@@ -12,8 +12,8 @@ Unzip it, put the folder `Win64_KohakuInDesignMCP` into InDesign's `Plug-Ins` fo
 It is a prototype: please tell us what you think on Discussions.
 
 ## Scripts
-What it adds to ExtendScript: [SCRIPTS.md](SCRIPTS.md)<br>
-Samples: [SAMPLES.md](SAMPLES.md)
+What it adds to ExtendScript, with samples to copy:
+https://kohakunekotarou.github.io/KohakuInDesignMCP/
 
 ## Sponsors
 https://github.com/sponsors/KohakuNekotarou
