@@ -200,7 +200,7 @@
 <p class="eyebrow">Kohaku InDesign MCP (Scripts only) / Windows, Adobe InDesign 2026 (21.x) / <a href="https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases">Download</a></p>
 <h1>Script Reference</h1>
 <div class="hero-grid">
-<p class="lede">The 206 names <strong>Kohaku InDesign MCP (Scripts only)</strong> adds to InDesign's scripting DOM, on 44 kinds of object. ExtendScript calls them as it calls InDesign's own (Read 105, Method 114, Read/write 47, Event 5, Collection 1).</p>
+<p class="lede">The 219 names <strong>Kohaku InDesign MCP (Scripts only)</strong> adds to InDesign's scripting DOM, on 44 kinds of object. ExtendScript calls them as it calls InDesign's own (Read 108, Method 124, Read/write 47, Event 5, Collection 1).</p>
 <div class="quote">Every name <b>starts with <code>kes</code></b> (Kohaku ExtendScript), so none can meet one of InDesign's. In an InDesign without the plug-in they read <code>undefined</code>. Arguments in <code>[ ]</code> may be left out. Events are heard with <code>addEventListener</code>, as InDesign's own are.</div>
 </div>
 <div class="legend">
@@ -209,9 +209,9 @@
 <span class="item"><span class="badge k-m">Method</span> a method to call</span>
 <span class="item"><span class="badge k-e">Event</span> an event to listen for</span>
 <span class="item"><span class="badge k-c">Collection</span> a collection of objects</span>
-<span class="item"><span class="badge k-s">SAMPLE</span> Has a sample script (157; 145 run on InDesign)</span>
+<span class="item"><span class="badge k-s">SAMPLE</span> Has a sample script (165; 164 run on InDesign)</span>
 </div><nav class="toc">
-<a href="#application"><span class="rank">Application</span><span class="what">44</span></a>
+<a href="#application"><span class="rank">Application</span><span class="what">55</span></a>
 <a href="#document"><span class="rank">Document</span><span class="what">32</span></a>
 <a href="#book"><span class="rank">Book</span><span class="what">2</span></a>
 <a href="#page"><span class="rank">Page</span><span class="what">10</span></a>
@@ -222,8 +222,8 @@
 <a href="#image"><span class="rank">Image</span><span class="what">5</span></a>
 <a href="#svg"><span class="rank">SVG</span><span class="what">1</span></a>
 <a href="#pdf"><span class="rank">PDF</span><span class="what">2</span></a>
-<a href="#story"><span class="rank">Story</span><span class="what">18</span></a>
-<a href="#text"><span class="rank">Text</span><span class="what">14</span></a>
+<a href="#story"><span class="rank">Story</span><span class="what">19</span></a>
+<a href="#text"><span class="rank">Text</span><span class="what">15</span></a>
 <a href="#character"><span class="rank">Character</span><span class="what">4</span></a>
 <a href="#line"><span class="rank">Line</span><span class="what">5</span></a>
 <a href="#textstylerange"><span class="rank">TextStyleRange</span><span class="what">5</span></a>
@@ -256,7 +256,7 @@
 <a href="#kescaptionlines"><span class="rank">KesCaptionLines</span><span class="what">1</span></a>
 <a href="#uidbased"><span class="rank">UIDBased</span><span class="what">1</span></a>
 </nav></header>
-<section class="rank" id="application"><div class="rank-head"><h2>Application</h2><span class="sub">app - 44</span></div>
+<section class="rank" id="application"><div class="rank-head"><h2>Application</h2><span class="sub">app - 55</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
 <tr id="application-kesActionIDForShortcut" class="has-sample"><td class="nm"><span class="sig">kesActionIDForShortcut(kesShortcut, [kesContext])</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">The id of the menu action a keyboard shortcut runs - what Edit &gt; Keyboard Shortcuts shows as Currently Assigned to - or 0 when none has it: in the context given, or, with none, as the keys would run now (the selection&#x27;s context, then the ones it falls back to). app.menuActions.itemByID(id) is the action.<details class="en"><summary>Details</summary><p><code>kesShortcut</code> (String): The keys, read as kesAddShortcut reads them: Ctrl+N, shift+ctrl+alt+f11, Ctrl+Space.<br><code>kesContext</code> (String, optional): A context&#x27;s name (app.kesShortcutContexts); default: as the keys would run now.<br>Returns: the action&#x27;s id, or 0</p></details></td><td class="ty">Number</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Keys of your own for one job, kept apart from your usual ones.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Keys of your own for one job, kept apart from your usual ones. The first run makes a keyboard shortcut set of your own - a copy
@@ -1025,7 +1025,7 @@ alert(&quot;Caption Setup:\n&quot; + said.join(&quot;\n&quot;) + &quot;\n&quot; 
           (skipped.length ? &quot;\rLeft as they were: &quot; + skipped.join(&quot;, &quot;) : &quot;&quot;));
 })();
 </code></pre></details></td></tr>
-<tr id="application-kesClipboardText" class="has-sample"><td class="nm"><span class="sig">kesClipboardText</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">The clipboard&#x27;s plain text, in full - &quot;&quot; when the clipboard holds no text.<details class="en"><summary>Details</summary><p>Set it to put text on the clipboard: it replaces what was there, for InDesign and every other program, as a copy does. Refused in words, with nothing done, when the program that owns the clipboard does not answer within half a second. (ExtendScript has no clipboard of its own beyond copying and pasting a selection.)</p></details></td><td class="ty">String</td></tr>
+<tr id="application-kesClipboardText" class="has-sample"><td class="nm"><span class="sig">kesClipboardText</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">The computer&#x27;s clipboard as plain text, in full - not InDesign&#x27;s alone: whatever another program copied last is read here too (text from an editor or a browser, and a password a password manager put there), and setting it replaces the clipboard for every program, as a copy does.<details class="en"><summary>Details</summary><p>So run only scripts you trust. &quot;&quot; when the clipboard holds no text. Refused in words, with nothing done, when the program that owns the clipboard does not answer within half a second. (ExtendScript has no clipboard of its own beyond copying and pasting a selection.)</p></details></td><td class="ty">String</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Put every web address the front document&#x27;s hyperlinks go to on the clipboard, one per line - ready to paste into a mail or a spreadsheet.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document with hyperlinks in front</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Put every web address the front document&#x27;s hyperlinks go to on the clipboard, one per line - ready to paste into a
 // mail or a spreadsheet. ExtendScript has no clipboard of its own beyond copying a selection.
 
@@ -1183,6 +1183,28 @@ if (sets(SET)) {
     var spelled = fit.kesAddShortcut(KEYS);         // DefaultContext - anywhere; returns the keys as InDesign spells them
     alert(&quot;\&quot;&quot; + SET + &quot;\&quot; is in use: &quot; + fit.name + &quot; has &quot; + spelled + &quot; too&quot; + (took ? &quot; (taken from &quot; + took + &quot;)&quot; : &quot;&quot;) +
           &quot;.\rRun this script again to go back to \&quot;&quot; + app.extractLabel(&quot;kesSampleJobKeysBefore&quot;) + &quot;\&quot;.&quot;);
+}
+</code></pre></details></td></tr>
+<tr id="application-kesDropKept" class="has-sample"><td class="nm"><span class="sig">kesDropKept([kesName])</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Lets go of the copy of this name, or of every copy when no name is given (an empty string names none, and throws).<details class="en"><summary>Details</summary><p>Returns how many went.<br><code>kesName</code> (String, optional): The copy&#x27;s name; left out for all of them.<br>Returns: how many copies went</p></details></td><td class="ty">Number</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.</summary><span class="needs">Needs: Kohaku InDesign MCP, page items selected, a document with two or more pages</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.
+
+var doc = app.activeDocument;
+if (app.selection.length == 0 || !app.selection[0].hasOwnProperty(&quot;parentPage&quot;)) {
+    alert(&quot;Select one or more page items.&quot;);
+} else {
+    var items = [];
+    for (var i = 0; i &lt; app.selection.length; i++) items.push(app.selection[i]);
+    // A copy of the items with their stories, styles and swatches - the person&#x27;s clipboard is left alone.
+    app.kesKeep(&quot;sample&quot;, items);
+    var page = items[0].parentPage;
+    var next = (page &amp;&amp; page.documentOffset + 1 &lt; doc.pages.length) ? doc.pages[page.documentOffset + 1] : null;
+    if (!next) {
+        alert(&quot;Kept as \&quot;sample\&quot; (&quot; + app.kesKept.join(&quot;, &quot;) + &quot;). There is no next page to put them on.&quot;);
+    } else {
+        var placed = app.kesPutBack(&quot;sample&quot;, next);   // where they stood on their spread, on that page; the layer they came from
+        app.kesDropKept(&quot;sample&quot;);                     // let the copy go (a restart drops every copy anyway)
+        alert(placed.length + &quot; item(s) put on page &quot; + next.name + &quot;. Copies still kept: &quot; + (app.kesKept.length ? app.kesKept.join(&quot;, &quot;) : &quot;none&quot;));
+    }
 }
 </code></pre></details></td></tr>
 <tr id="application-kesFall" class="has-sample"><td class="nm"><span class="sig">kesFall(kesItems, kesFormula, kesSeconds)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Puts every page item where it is that many seconds after it was let go: falling, bouncing on the foot and the sides of the page they stand on, turning, and heaping up on each other - each item a ball as wide as its narrower side.<details class="en"><summary>Details</summary><p>An item of several pieces - paths apart from each other, as a line of text made into outlines - falls apart into them: an outlined line falls letter by letter (a hole stays with its letter). The physics is worked out from 0 seconds every call (nothing is kept between calls), so the same time gives the same picture, and a script steps time forward for an animation (with app.kesShowNow) or back. Each item&#x27;s home - where it stood before its first fall - is kept in its own label kesHome; 0 seconds puts every item home and takes the label away. An item moved between two calls goes back on its way from its home: let it go home (0) first. The rules are lines of name = formula, as text.kesStyleEach&#x27;s are, worked out for each item from i (its number, from 1), n, u (0 to 1), x, y, w, h (where it stood - in points from the rulers&#x27; zero, y up - and its size): start (the second it is let go), vx, vy (its speed then, y up), spin (degrees a second, to the left), and for all of them gravity (980), wind, rebound (how much of a bounce&#x27;s speed is kept, 0.3), friction (0.5), ground, left, right (the page&#x27;s foot and sides, measured the same way), walls (1; 0: none), pile (1; 0: they pass through each other). All the items move in ONE step of the undo history. Refused in words, nothing moved: items of more than one page, more than 2000 items, a time past 60 seconds, a rule it does not know (bounce and floor are formula functions: rebound and ground are the rules).<br><code>kesItems</code> (PageItem or Array of PageItem): The page items: one, or an array of them - all of one document, none locked or anchored in text.<br><code>kesFormula</code> (String): The rules: lines of name = formula, parted by ; or a new line - an empty string for every default.<br><code>kesSeconds</code> (Number): The time since they were let go, 0 to 60 seconds: 0 puts every item home.</p></details></td><td class="ty"></td></tr>
@@ -1620,8 +1642,106 @@ if (file != null) {
     }
 }
 </code></pre></details></td></tr>
+<tr id="application-kesKeep" class="has-sample"><td class="nm"><span class="sig">kesKeep(kesName, kesWhat)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Keeps a copy aside under a name: page items of an open document (one, or an array - all of one document) with their stories, styles and swatches, or text with its formatting (a range in one story thread).<details class="en"><summary>Details</summary><p>The document need not be in front. Not the clipboard (the person&#x27;s), not the selection, not a document - InDesign&#x27;s own copy mechanism into a store of this plug-in. A copy outlives its document; a restart drops them; twenty at most. Keeping a name again replaces its copy. app.kesPutBack(name, to) puts it into the document of to, or the active one.<br><code>kesName</code> (String): The copy&#x27;s name, 64 characters at most.<br><code>kesWhat</code> (PageItem or Array of PageItem or Text): A page item, an array of page items, or text (characters of one story thread - not an insertion point).</p></details></td><td class="ty"></td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.</summary><span class="needs">Needs: Kohaku InDesign MCP, page items selected, a document with two or more pages</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.
+
+var doc = app.activeDocument;
+if (app.selection.length == 0 || !app.selection[0].hasOwnProperty(&quot;parentPage&quot;)) {
+    alert(&quot;Select one or more page items.&quot;);
+} else {
+    var items = [];
+    for (var i = 0; i &lt; app.selection.length; i++) items.push(app.selection[i]);
+    // A copy of the items with their stories, styles and swatches - the person&#x27;s clipboard is left alone.
+    app.kesKeep(&quot;sample&quot;, items);
+    var page = items[0].parentPage;
+    var next = (page &amp;&amp; page.documentOffset + 1 &lt; doc.pages.length) ? doc.pages[page.documentOffset + 1] : null;
+    if (!next) {
+        alert(&quot;Kept as \&quot;sample\&quot; (&quot; + app.kesKept.join(&quot;, &quot;) + &quot;). There is no next page to put them on.&quot;);
+    } else {
+        var placed = app.kesPutBack(&quot;sample&quot;, next);   // where they stood on their spread, on that page; the layer they came from
+        app.kesDropKept(&quot;sample&quot;);                     // let the copy go (a restart drops every copy anyway)
+        alert(placed.length + &quot; item(s) put on page &quot; + next.name + &quot;. Copies still kept: &quot; + (app.kesKept.length ? app.kesKept.join(&quot;, &quot;) : &quot;none&quot;));
+    }
+}
+</code></pre></details><details class="sample"><summary>Sample: Keep the selected page items - or the selected text, with its formatting - in a pocket: a copy put aside by Kohaku InDesign MCP, not on the clipboard, so whatever was copied stays there.</summary><span class="needs">Needs: Kohaku InDesign MCP, page items or text selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Keep the selected page items - or the selected text, with its formatting - in a pocket: a copy put aside by Kohaku InDesign MCP,
+// not on the clipboard, so whatever was copied stays there. The pocket outlasts closing the document and is emptied when InDesign
+// quits; keeping again replaces what it held. pocket-put.jsx (Put Kept Items Here) puts it on the page in front - in this
+// document or in another.
+
+var POCKET = &quot;pocket&quot;;
+var TEXT = { Text: 1, Word: 1, Character: 1, Paragraph: 1, Line: 1, TextStyleRange: 1, TextColumn: 1 };   // text a selection can be
+var sel = app.documents.length ? app.selection : [];
+var items = [];
+for (var i = 0; i &lt; sel.length; i++)
+    if (sel[i].hasOwnProperty(&quot;parentPage&quot;) &amp;&amp; sel[i].constructor.name != &quot;Guide&quot;) items.push(sel[i]);   // a guide: kesKeep refuses it
+if (sel.length == 1 &amp;&amp; TEXT[sel[0].constructor.name]) {
+    app.kesKeep(POCKET, sel[0]);                     // text: a copy with its formatting
+    alert(&quot;The selected text is in the pocket. Put Kept Items Here puts it at the text cursor.&quot;, &quot;Pocket&quot;);
+} else if (items.length) {
+    app.kesKeep(POCKET, items);                      // page items: copies with their stories, styles and swatches
+    alert(items.length + &quot; item(s) in the pocket. Put Kept Items Here puts them on the page in front - here or in another document.&quot;, &quot;Pocket&quot;);
+} else {
+    // nothing, a text cursor alone, table cells, guides: nothing of these goes in the pocket
+    alert(&quot;Select page items, or some text, first.&quot;, &quot;Pocket&quot;);
+}
+</code></pre></details></td></tr>
+<tr id="application-kesKept" class="has-sample"><td class="nm"><span class="sig">kesKept</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The names of the copies kept (app.kesKeep), in the order taken.</td><td class="ty">Array of String</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.</summary><span class="needs">Needs: Kohaku InDesign MCP, page items selected, a document with two or more pages</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.
+
+var doc = app.activeDocument;
+if (app.selection.length == 0 || !app.selection[0].hasOwnProperty(&quot;parentPage&quot;)) {
+    alert(&quot;Select one or more page items.&quot;);
+} else {
+    var items = [];
+    for (var i = 0; i &lt; app.selection.length; i++) items.push(app.selection[i]);
+    // A copy of the items with their stories, styles and swatches - the person&#x27;s clipboard is left alone.
+    app.kesKeep(&quot;sample&quot;, items);
+    var page = items[0].parentPage;
+    var next = (page &amp;&amp; page.documentOffset + 1 &lt; doc.pages.length) ? doc.pages[page.documentOffset + 1] : null;
+    if (!next) {
+        alert(&quot;Kept as \&quot;sample\&quot; (&quot; + app.kesKept.join(&quot;, &quot;) + &quot;). There is no next page to put them on.&quot;);
+    } else {
+        var placed = app.kesPutBack(&quot;sample&quot;, next);   // where they stood on their spread, on that page; the layer they came from
+        app.kesDropKept(&quot;sample&quot;);                     // let the copy go (a restart drops every copy anyway)
+        alert(placed.length + &quot; item(s) put on page &quot; + next.name + &quot;. Copies still kept: &quot; + (app.kesKept.length ? app.kesKept.join(&quot;, &quot;) : &quot;none&quot;));
+    }
+}
+</code></pre></details><details class="sample"><summary>Sample: Put what pocket-keep.jsx (Keep Selected Items in the Pocket) kept onto the page in front - where it stood on its spread - or, kept text, at the text cursor; the put items are selected.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, something kept</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Put what pocket-keep.jsx (Keep Selected Items in the Pocket) kept onto the page in front - where it stood on its spread - or,
+// kept text, at the text cursor; the put items are selected. One undo step. The pocket still holds it, to put again elsewhere.
+
+var POCKET = &quot;pocket&quot;;
+var kept = app.kesKept, has = false;
+for (var i = 0; i &lt; kept.length; i++)
+    if (kept[i] == POCKET) has = true;
+if (app.documents.length == 0) {
+    alert(&quot;Open a document first.&quot;);
+} else if (!has) {
+    alert(&quot;The pocket is empty: select page items or text and choose Keep Selected Items in the Pocket first.&quot;, &quot;Pocket&quot;);
+} else {
+    // The text cursor or the selected text (kept text goes in at its start), or the page in front - of the layout window: a
+    // Story Editor window in front has no page
+    var TEXT = { InsertionPoint: 1, Text: 1, Word: 1, Character: 1, Paragraph: 1, Line: 1, TextStyleRange: 1, TextColumn: 1 };
+    var sel = app.selection.length ? app.selection[0] : null, win = app.activeWindow;
+    if (win.constructor.name != &quot;LayoutWindow&quot;)
+        win = app.activeDocument.layoutWindows[0];
+    var to = (sel &amp;&amp; TEXT[sel.constructor.name]) ? sel : win.activePage, put = null;
+    try {
+        put = app.kesPutBack(POCKET, to);            // one undo step
+    } catch (e) {
+        // Where the pocket&#x27;s kind cannot go (kesPutBack says which, 2026-11-07): page items with the text cursor somewhere go
+        // onto the page in front; text with no text cursor waits for one. Anything else is said as it is.
+        if (/this copy is page items/.test(e.message))
+            put = app.kesPutBack(POCKET, win.activePage);
+        else if (/this copy is text/.test(e.message))
+            alert(&quot;The pocket holds text: click with the Type tool where it should go, then choose Put Kept Items Here again.&quot;, &quot;Pocket&quot;);
+        else
+            throw e;
+    }
+    try { if (put &amp;&amp; put.length &amp;&amp; put[0].hasOwnProperty(&quot;parentPage&quot;)) app.select(put); } catch (e) {}
+}
+</code></pre></details></td></tr>
 <tr id="application-kesKeyDown" class="has-sample"><td class="nm"><span class="sig">kesKeyDown(kesKey)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Whether this key is held down now - read the moment it is asked, so a long script can stop when Escape is held: if (app.kesKeyDown(&quot;escape&quot;)) break; (ScriptUI.environment.keyboardState keeps the keys as they were when the script began).<details class="en"><summary>Details</summary><p>False while another application is in front.<br><code>kesKey</code> (String): shift, ctrl, alt, escape, space, enter, tab, backspace, delete, insert, home, end, pageup, pagedown, left, right, up, down, capslock, f1 to f24, a letter, a digit, leftbutton, rightbutton or middlebutton (the mouse&#x27;s, as the person has them).<br>Returns: true while the key is held</p></details></td><td class="ty">Boolean</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Which key is down? Press and hold a key within 5 seconds (ScriptUI.environment.keyboardState cannot tell: it keeps the keys as they were when the script began).<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Which key is down? Press and hold a key within 5 seconds (ScriptUI.environment.keyboardState cannot tell: it keeps the keys as
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Which key is down? Press and hold a key within 5 seconds (ScriptUI.environment.keyboardState cannot tell: it keeps the keys as they were when the script began).</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Which key is down? Press and hold a key within 5 seconds (ScriptUI.environment.keyboardState cannot tell: it keeps the keys as
 // they were when the script began).
 
 var keys = [&quot;escape&quot;, &quot;space&quot;, &quot;enter&quot;, &quot;tab&quot;, &quot;shift&quot;, &quot;ctrl&quot;, &quot;alt&quot;, &quot;left&quot;, &quot;right&quot;, &quot;up&quot;, &quot;down&quot;];
@@ -1743,6 +1863,60 @@ if (file != null) {
     var from = app.kesPDFSourcePages(file);
     lines.push(&quot;&quot;, from.length ? &quot;Exported by InDesign: page 1 came from the page(s) of id &quot; + from[0][0].join(&quot;, &quot;) : &quot;Not a PDF InDesign exported (it says nothing of where its pages came from).&quot;);
     alert(lines.join(&quot;\r&quot;), decodeURI(file.name) + &quot;, page 1&quot;);
+}
+</code></pre></details></td></tr>
+<tr id="application-kesPinned" class="has-sample"><td class="nm"><span class="sig">kesPinned(kesName)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">The text the pin of this name covers now, as text of the kind InDesign makes for the range (an insertion point for one pinned there), or null when there is no such pin or its story or document went.<details class="en"><summary>Details</summary><p>Throws when the pin is LOST - an Undo or a Redo of an edit older than the pin came, and where it stopped cannot be trusted: unpin it and pin again.<br><code>kesName</code> (String): The pin&#x27;s name (app.kesPins lists them).<br>Returns: the text pinned, or null</p></details></td><td class="ty">Text</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Remember a place in the text that survives editing: pin the selected text, edit freely, then find it again.</summary><span class="needs">Needs: Kohaku InDesign MCP, text selected for the first run</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Remember a place in the text that survives editing: pin the selected text, edit freely, then find it again.
+// Run once with text selected to pin it; run again (any selection) to show where it is now.
+
+var NAME = &quot;sample-pin&quot;;
+var pinned = null;
+for (var i = 0; i &lt; app.kesPins.length; i++) if (app.kesPins[i] == NAME) pinned = NAME;
+
+if (!pinned) {
+    var t = app.selection[0];
+    if (!t || !t.hasOwnProperty(&quot;kesPin&quot;)) {
+        alert(&quot;Select some text to pin.&quot;);
+    } else {
+        t.kesPin(NAME);              // follows the text through typing, deleting, Find/Change, Undo and Redo - an index would not
+        alert(&quot;Pinned \&quot;&quot; + t.contents.substr(0, 40) + &quot;\&quot;. Edit before or after it, then run this again.&quot;);
+    }
+} else {
+    try {
+        var now = app.kesPinned(NAME);              // the text the pin covers now, or null when its story went
+        if (now) app.select(now);
+        alert(now ? &quot;The pinned text is now at index &quot; + now.index + &quot; - selected.&quot; : &quot;The pinned text&#x27;s story is gone.&quot;);
+    } catch (e) {
+        alert(&quot;The pin is lost (an undo of an older edit came): &quot; + e.message);
+    }
+    app.kesUnpin(NAME);
+}
+</code></pre></details></td></tr>
+<tr id="application-kesPins" class="has-sample"><td class="nm"><span class="sig">kesPins</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The names of the pins there are (text.kesPin), in the order made - those whose story or document went are let go first.</td><td class="ty">Array of String</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Remember a place in the text that survives editing: pin the selected text, edit freely, then find it again.</summary><span class="needs">Needs: Kohaku InDesign MCP, text selected for the first run</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Remember a place in the text that survives editing: pin the selected text, edit freely, then find it again.
+// Run once with text selected to pin it; run again (any selection) to show where it is now.
+
+var NAME = &quot;sample-pin&quot;;
+var pinned = null;
+for (var i = 0; i &lt; app.kesPins.length; i++) if (app.kesPins[i] == NAME) pinned = NAME;
+
+if (!pinned) {
+    var t = app.selection[0];
+    if (!t || !t.hasOwnProperty(&quot;kesPin&quot;)) {
+        alert(&quot;Select some text to pin.&quot;);
+    } else {
+        t.kesPin(NAME);              // follows the text through typing, deleting, Find/Change, Undo and Redo - an index would not
+        alert(&quot;Pinned \&quot;&quot; + t.contents.substr(0, 40) + &quot;\&quot;. Edit before or after it, then run this again.&quot;);
+    }
+} else {
+    try {
+        var now = app.kesPinned(NAME);              // the text the pin covers now, or null when its story went
+        if (now) app.select(now);
+        alert(now ? &quot;The pinned text is now at index &quot; + now.index + &quot; - selected.&quot; : &quot;The pinned text&#x27;s story is gone.&quot;);
+    } catch (e) {
+        alert(&quot;The pin is lost (an undo of an older edit came): &quot; + e.message);
+    }
+    app.kesUnpin(NAME);
 }
 </code></pre></details></td></tr>
 <tr id="application-kesPlugInDetails" class="has-sample"><td class="nm"><span class="sig">kesPlugInDetails(kesPlugIn)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">What one plug-in does, read from inside InDesign without taking it out: [[what, words], ...]. what is classes, menu (a menu item it handles: area &gt; name), panel, script (an object it defines, or a property or method it provides: Object.name), document data (what it adds to other plug-ins&#x27; objects and keeps - in documents or in InDesign&#x27;s settings), service (InDesign&#x27;s name for it, and what it means for the common ones), needs, needed by, or not loaded (what it does is read while it is loaded).<details class="en"><summary>Details</summary><p>The name is as app.kesPlugInList gives it, in any case, or the plug-in&#x27;s full path. A name no plug-in has is refused.<br><code>kesPlugIn</code> (String): The plug-in: its name (GENAI.APLN, in any case) or its full path.<br>Returns: the rows - [what, words] each</p></details></td><td class="ty">Array of (Array of (String) (2))</td></tr>
@@ -2196,6 +2370,61 @@ if (!item) {
     // Exactly, from the item&#x27;s path - not its bounding box: in the area its path encloses, and in the band its stroke paints.
     alert(said + &quot;: &quot; + item.constructor.name + &quot; &quot; + item.id +
           &quot;\ninside its fill: &quot; + item.kesContains(point, &quot;fill&quot;) + &quot;, on its stroke: &quot; + item.kesContains(point, &quot;stroke&quot;));
+}
+</code></pre></details></td></tr>
+<tr id="application-kesPutBack" class="has-sample"><td class="nm"><span class="sig">kesPutBack(kesName, [kesTo], [kesLayer])</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Puts the copy of this name into the document of to - a page, or text, of any open document, in front or not - or into the active document when to is not given, in one undo step, and returns what it placed.<details class="en"><summary>Details</summary><p>Page items go onto a page&#x27;s spread where they stood on theirs - to: the page (by default the one they were taken from); layer: by default the one they were taken from - and come back as an array. Text is inserted - to: an insertion point, or text (its start) - and comes back as the text inserted; a story locked against editing (story.kesLocked, or InCopy&#x27;s lock) is refused. The copy stays kept.<br><code>kesName</code> (String): The copy&#x27;s name (app.kesKept lists them).<br><code>kesTo</code> (Page or Text, optional): Page items: the page to put them on. Text: where to insert it - an insertion point, or text (its start).<br><code>kesLayer</code> (Layer or String, optional): Page items: the layer, or a layer&#x27;s name.<br>Returns: the page items placed, or the text inserted</p></details></td><td class="ty">Array of PageItem or Text</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.</summary><span class="needs">Needs: Kohaku InDesign MCP, page items selected, a document with two or more pages</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.
+
+var doc = app.activeDocument;
+if (app.selection.length == 0 || !app.selection[0].hasOwnProperty(&quot;parentPage&quot;)) {
+    alert(&quot;Select one or more page items.&quot;);
+} else {
+    var items = [];
+    for (var i = 0; i &lt; app.selection.length; i++) items.push(app.selection[i]);
+    // A copy of the items with their stories, styles and swatches - the person&#x27;s clipboard is left alone.
+    app.kesKeep(&quot;sample&quot;, items);
+    var page = items[0].parentPage;
+    var next = (page &amp;&amp; page.documentOffset + 1 &lt; doc.pages.length) ? doc.pages[page.documentOffset + 1] : null;
+    if (!next) {
+        alert(&quot;Kept as \&quot;sample\&quot; (&quot; + app.kesKept.join(&quot;, &quot;) + &quot;). There is no next page to put them on.&quot;);
+    } else {
+        var placed = app.kesPutBack(&quot;sample&quot;, next);   // where they stood on their spread, on that page; the layer they came from
+        app.kesDropKept(&quot;sample&quot;);                     // let the copy go (a restart drops every copy anyway)
+        alert(placed.length + &quot; item(s) put on page &quot; + next.name + &quot;. Copies still kept: &quot; + (app.kesKept.length ? app.kesKept.join(&quot;, &quot;) : &quot;none&quot;));
+    }
+}
+</code></pre></details><details class="sample"><summary>Sample: Put what pocket-keep.jsx (Keep Selected Items in the Pocket) kept onto the page in front - where it stood on its spread - or, kept text, at the text cursor; the put items are selected.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, something kept</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Put what pocket-keep.jsx (Keep Selected Items in the Pocket) kept onto the page in front - where it stood on its spread - or,
+// kept text, at the text cursor; the put items are selected. One undo step. The pocket still holds it, to put again elsewhere.
+
+var POCKET = &quot;pocket&quot;;
+var kept = app.kesKept, has = false;
+for (var i = 0; i &lt; kept.length; i++)
+    if (kept[i] == POCKET) has = true;
+if (app.documents.length == 0) {
+    alert(&quot;Open a document first.&quot;);
+} else if (!has) {
+    alert(&quot;The pocket is empty: select page items or text and choose Keep Selected Items in the Pocket first.&quot;, &quot;Pocket&quot;);
+} else {
+    // The text cursor or the selected text (kept text goes in at its start), or the page in front - of the layout window: a
+    // Story Editor window in front has no page
+    var TEXT = { InsertionPoint: 1, Text: 1, Word: 1, Character: 1, Paragraph: 1, Line: 1, TextStyleRange: 1, TextColumn: 1 };
+    var sel = app.selection.length ? app.selection[0] : null, win = app.activeWindow;
+    if (win.constructor.name != &quot;LayoutWindow&quot;)
+        win = app.activeDocument.layoutWindows[0];
+    var to = (sel &amp;&amp; TEXT[sel.constructor.name]) ? sel : win.activePage, put = null;
+    try {
+        put = app.kesPutBack(POCKET, to);            // one undo step
+    } catch (e) {
+        // Where the pocket&#x27;s kind cannot go (kesPutBack says which, 2026-11-07): page items with the text cursor somewhere go
+        // onto the page in front; text with no text cursor waits for one. Anything else is said as it is.
+        if (/this copy is page items/.test(e.message))
+            put = app.kesPutBack(POCKET, win.activePage);
+        else if (/this copy is text/.test(e.message))
+            alert(&quot;The pocket holds text: click with the Type tool where it should go, then choose Put Kept Items Here again.&quot;, &quot;Pocket&quot;);
+        else
+            throw e;
+    }
+    try { if (put &amp;&amp; put.length &amp;&amp; put[0].hasOwnProperty(&quot;parentPage&quot;)) app.select(put); } catch (e) {}
 }
 </code></pre></details></td></tr>
 <tr id="application-kesPutEach" class="has-sample"><td class="nm"><span class="sig">kesPutEach(kesItems, kesPlaces)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Puts each page item at its own place, turned: its middle at its row&#x27;s x and y - as the rulers give them, in the script&#x27;s units - and turned to its row&#x27;s angle, as rotationAngle counts it. kesPointsAlong&#x27;s answer goes in as it is: letters made into shapes, set along a path.<details class="en"><summary>Details</summary><p>Each item keeps its shape - its scale and its shear - and an item in a group is placed within its group. All of them move in ONE step of the undo history, however many there are. Refused in words, nothing moved: a row more or fewer than the items, an item locked or anchored in text, items of more than one document.<br><code>kesItems</code> (PageItem or Array of PageItem): The page items: one, or an array of them - all of one document, none locked or anchored in text.<br><code>kesPlaces</code> (Array of (Array of (Measurement | Number) (3))): One row an item, in the items&#x27; order: [x, y, angle] - x and y as the rulers give them, angle in degrees as rotationAngle counts it (0 to the right, 90 up the page).</p></details></td><td class="ty"></td></tr>
@@ -2777,7 +3006,7 @@ try {
 alert(written != null ? &quot;Written:\r&quot; + written.fsName + &quot;\r\rDrop it on a browser to see it move.&quot; : said, &quot;A Moving Picture&quot;);
 </code></pre></details></td></tr>
 <tr id="application-kesResetWarningDialogs" class="has-sample"><td class="nm"><span class="sig">kesResetWarningDialogs()</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Shows again every warning a person turned off with &quot;Don&#x27;t show again&quot; - InDesign&#x27;s own and plug-ins&#x27; alike - as Preferences &gt; General &gt; Reset All Warning Dialogs does.<details class="en"><summary>Details</summary><p>It changes the application&#x27;s settings, not a document&#x27;s; not undoable.</p></details></td><td class="ty"></td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Bring back every warning dialog whose &quot;Don&#x27;t show again&quot; was ticked - Preferences &gt; General &gt; Reset All Warning Dialogs, from a script (for a startup script, or before handing a machine to someone new).<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Bring back every warning dialog whose &quot;Don&#x27;t show again&quot; was ticked - Preferences &gt; General &gt; Reset All Warning Dialogs, from a
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Bring back every warning dialog whose &quot;Don&#x27;t show again&quot; was ticked - Preferences &gt; General &gt; Reset All Warning Dialogs, from a script (for a startup script, or before handing a machine to someone new).</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Bring back every warning dialog whose &quot;Don&#x27;t show again&quot; was ticked - Preferences &gt; General &gt; Reset All Warning Dialogs, from a
 // script (for a startup script, or before handing a machine to someone new). It asks first: it cannot be undone, and InDesign
 // keeps no list of what was hidden to put back.
 
@@ -6198,6 +6427,72 @@ alert(written != null ? &quot;Written:\r&quot; + written.fsName + &quot;\r\rDrop
     }
 })();
 </code></pre></details></td></tr>
+<tr id="application-kesTaskChanges" class="has-sample"><td class="nm"><span class="sig">kesTaskChanges()</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Every value of the task start&#x27;s document that differs from the task start (app.kesTaskStart()) - every property of every object, read in C++: [[object, property, was, now, key, label], ...]. object is the one whose value changed (NothingEnum.NOTHING once it is gone); property is the DOM&#x27;s name of the value, a path for one inside it (textFramePreferences.insetSpacing), empty for an object that came or went; was and now are the values as text; key and label name the object as the values reader does (&quot;Rectangle 259&quot;, and its name or label).<details class="en"><summary>Details</summary><p>The layout window&#x27;s views are left out. Refused when no task start is held, or when its values could not all be read when it was taken.<br>Returns: [[object, property, was, now, key, label], ...]</p></details></td><td class="ty">Array of (Array of (Any | NothingEnum | String) (6))</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: What changed since the task start?</summary><span class="needs">Needs: Kohaku InDesign MCP, a task start</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// What changed since the task start? Take one first (app.kesTaskStart()), work, then run this.
+
+var changes = null;
+try {
+    changes = app.kesTaskChanges();   // [[object, property, was, now, key, label], ...]
+} catch (e) {
+    alert(&quot;No task start is held. Run app.kesTaskStart() first, work, then run this again.&quot;);
+}
+if (changes != null) {
+    var lines = [];
+    for (var i = 0; i &lt; changes.length &amp;&amp; i &lt; 25; i++) {
+        var c = changes[i];
+        lines.push(c[4] + (c[1] != &quot;&quot; ? &quot; &quot; + c[1] : &quot;&quot;) + &quot;: &quot; + c[2] + &quot; -&gt; &quot; + c[3]);
+    }
+    alert(changes.length + &quot; value(s) changed since the task start&quot; + (changes.length ? &quot;:\r\r&quot; + lines.join(&quot;\r&quot;) : &quot;.&quot;)
+        + (changes.length &gt; 25 ? &quot;\r...&quot; : &quot;&quot;));
+}
+</code></pre></details></td></tr>
+<tr id="application-kesTaskEnd" class="has-sample"><td class="nm"><span class="sig">kesTaskEnd()</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Lets go of the task start (app.kesTaskStart()): the copy of the document and the values it held are released with their memory, and app.kesTaskChanges() and story.kesTaskStartContents have nothing to read against until a new one is taken.<details class="en"><summary>Details</summary><p>A new task start, or closing the document, lets it go too. IT CANNOT BE UNDONE: letting go is no step of the undo history, so Edit &gt; Undo takes back the document&#x27;s last change and the task start stays gone. Returns what was released; with no task start held it says so and changes nothing.<br>Returns: what was released, or that no task start was held</p></details></td><td class="ty">String</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Let go of the task start - the copy of the document app.kesTaskStart() took to compare against: its memory is released, and what it says is shown.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Let go of the task start - the copy of the document app.kesTaskStart() took to
+// compare against: its memory is released, and what it says is shown.
+
+alert(app.kesTaskEnd(), &quot;Task Start&quot;);
+</code></pre></details></td></tr>
+<tr id="application-kesTaskStart" class="has-sample"><td class="nm"><span class="sig">kesTaskStart([undoName])</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Marks now as the task&#x27;s starting point for the active document: a copy of the document and every value of it, held until app.kesTaskEnd(), a new task start, or the document closes - one task start is held at a time. app.kesTaskChanges() and story.kesTaskStartContents read against it.<details class="en"><summary>Details</summary><p>Refused inside app.kesTrial. Returns the stamp it carries, or why none could be taken.<br><code>undoName</code> (String, optional): A name for the job&#x27;s undo steps, 60 characters at most. Not every build of this plug-in names them: where none does, it is accepted and not used.<br>Returns: the stamp the mark carries, or the refusal</p></details></td><td class="ty">String</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Mark where a task begins, then see what the task did to a story: run once to mark, edit, run again to compare.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document with text in front, a text frame selected (or the first story is used)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Mark where a task begins, then see what the task did to a story: run once to mark, edit, run again to compare.
+
+var doc = app.activeDocument;
+var sel = app.selection.length ? app.selection[0] : null;
+var story = (sel &amp;&amp; sel.hasOwnProperty(&quot;parentStory&quot;)) ? sel.parentStory : doc.stories[0];
+
+var before = null;
+try {
+    before = story.kesTaskStartContents;     // the story&#x27;s text as it stood at the task start - refused when none is held
+} catch (e) {
+    before = null;
+}
+if (before === null) {
+    var stamp = app.kesTaskStart();          // the task start: what is compared against later
+    alert(&quot;Task start marked (&quot; + stamp + &quot;).\nEdit the story, then run this again.&quot;);
+} else {
+    var now = story.contents;
+    alert(before == now ? &quot;The story is as it was at the task start.&quot;
+                        : &quot;The story changed since the task start:\n\nthen: &quot; + before.substr(0, 200) + &quot;\n\nnow: &quot; + now.substr(0, 200));
+}
+</code></pre></details></td></tr>
+<tr id="application-kesTrial" class="has-sample"><td class="nm"><span class="sig">kesTrial(kesJob)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Runs a function (or a script&#x27;s text) for real, then throws its changes away: every document open before reads as it did, nothing is added to the undo or redo history, and a document that was not modified before is not modified after.<details class="en"><summary>Details</summary><p>Returns what the function returned - page items and other objects in it come back as null (one made inside is gone), and a plain object&#x27;s fields are lost (return obj.toSource(), a string, instead - or push what you want into an array declared outside the function: the script&#x27;s own variables are not rolled back, only the documents). An object taken before the trial can be gone after it when the function rebuilt what it stood on (measured: a character taken through a line, after createOutlines) - take it again. For trying something to read the result: will this text fit at 9 pt, how many pages would this make. Inside, InDesign refuses undo() and redo(), and a save once the function has changed something (a transaction is in progress); a save before any change goes through and stays. Not undone: a document opened or made, a file written. A function that throws throws here too (its changes thrown away); one that closes or reverts a document cannot be rolled back, and kesTrial throws to say so.<br><code>kesJob</code> (Function or String): The function to run (or a script&#x27;s text), in the engine of the script calling.<br>Returns: what the function returned, objects as null</p></details></td><td class="ty">Any</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Try a change without keeping it: how many text frames would overflow if every paragraph were [Basic Paragraph]?</summary><span class="needs">Needs: Kohaku InDesign MCP, a document with text in front</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Try a change without keeping it: how many text frames would overflow if every paragraph were [Basic Paragraph]?
+
+var doc = app.activeDocument;
+var basic = doc.paragraphStyles.itemByName(&quot;$ID/NormalParagraphStyle&quot;);   // [Basic Paragraph], whatever the UI&#x27;s language
+
+// The function runs for real; its changes are thrown away afterwards - the document reads as it did, nothing joins
+// the undo history, and a document that was not modified stays so. What the function returns comes back.
+var overflowing = app.kesTrial(function () {
+    doc.stories.everyItem().paragraphs.everyItem().appliedParagraphStyle = basic;
+    var n = 0;
+    for (var i = 0; i &lt; doc.textFrames.length; i++) {
+        if (doc.textFrames[i].overflows) n++;
+    }
+    return n;
+});
+
+alert(overflowing + &quot; text frame(s) would overflow with every paragraph in [Basic Paragraph].\nNothing was changed.&quot;);
+</code></pre></details></td></tr>
 <tr id="application-kesTurnOffPlugIns" class="has-sample"><td class="nm"><span class="sig">kesTurnOffPlugIns(kesPlugIns)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Leaves plug-ins out from InDesign&#x27;s NEXT start: their full paths written under =Exclude in PluginConfig.txt (the preferences folder above the Scripts folder), every other line of the file kept.<details class="en"><summary>Details</summary><p>Each plug-in answers [name, done, words]; one last row [&quot;&quot;, true, note] says when it takes effect, where the file and its backup are, and - for Adobe&#x27;s - that InDesign warns at a start that reads the plug-ins anew: its Ignore keeps them out, its Approve loads them all again. Refused, each in words: InDesign&#x27;s required plug-ins, this plug-in, a name no plug-in has, and one a plug-in staying on needs (turn the two off together). One already off is done, with nothing written. Before a write the file is copied to the folder Kohaku InDesign MCP Backups beside it, and InDesign Defaults too the first time an Adobe plug-in goes off.<br><code>kesPlugIns</code> (String or Array of (String)): The plug-ins: a name (as app.kesPlugInList gives it, in any case) or a full path, or an array of them.<br>Returns: each plug-in&#x27;s [name, done, words], then the note</p></details></td><td class="ty">Array of (Array of (String | Boolean) (3))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Manage Plug-Ins: every plug-in this InDesign has, what each one does, and which load at InDesign&#x27;s next start - turned off and on here.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Manage Plug-Ins: every plug-in this InDesign has, what each one does, and which load at InDesign&#x27;s next start - turned off and
 // on here. What a plug-in does is read from inside InDesign without taking it out: its menu items, panels, scripting, the data it
@@ -6569,6 +6864,33 @@ if (sel == null || !sel.hasOwnProperty(&quot;characters&quot;) || sel.characters
     alert(lines.join(&quot;\r&quot;), &quot;Unicode Names&quot;);
 }
 </code></pre></details></td></tr>
+<tr id="application-kesUnpin" class="has-sample"><td class="nm"><span class="sig">kesUnpin([kesName])</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Lets go of the pin of this name, or of every pin when no name is given (an empty string names none, and throws).<details class="en"><summary>Details</summary><p>Returns how many went.<br><code>kesName</code> (String, optional): The pin&#x27;s name; left out for all of them.<br>Returns: how many pins went</p></details></td><td class="ty">Number</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Remember a place in the text that survives editing: pin the selected text, edit freely, then find it again.</summary><span class="needs">Needs: Kohaku InDesign MCP, text selected for the first run</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Remember a place in the text that survives editing: pin the selected text, edit freely, then find it again.
+// Run once with text selected to pin it; run again (any selection) to show where it is now.
+
+var NAME = &quot;sample-pin&quot;;
+var pinned = null;
+for (var i = 0; i &lt; app.kesPins.length; i++) if (app.kesPins[i] == NAME) pinned = NAME;
+
+if (!pinned) {
+    var t = app.selection[0];
+    if (!t || !t.hasOwnProperty(&quot;kesPin&quot;)) {
+        alert(&quot;Select some text to pin.&quot;);
+    } else {
+        t.kesPin(NAME);              // follows the text through typing, deleting, Find/Change, Undo and Redo - an index would not
+        alert(&quot;Pinned \&quot;&quot; + t.contents.substr(0, 40) + &quot;\&quot;. Edit before or after it, then run this again.&quot;);
+    }
+} else {
+    try {
+        var now = app.kesPinned(NAME);              // the text the pin covers now, or null when its story went
+        if (now) app.select(now);
+        alert(now ? &quot;The pinned text is now at index &quot; + now.index + &quot; - selected.&quot; : &quot;The pinned text&#x27;s story is gone.&quot;);
+    } catch (e) {
+        alert(&quot;The pin is lost (an undo of an older edit came): &quot; + e.message);
+    }
+    app.kesUnpin(NAME);
+}
+</code></pre></details></td></tr>
 <tr id="application-kesUnwatchCommand" class="has-sample"><td class="nm"><span class="sig">kesUnwatchCommand(kesNames)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Takes back one kesWatchCommand of each name given - the calling script&#x27;s own when it has one (the same engine and script file), else the newest - so a name watched twice is still watched once.<details class="en"><summary>Details</summary><p>A name not watched is let pass.<br><code>kesNames</code> (String or Array of String): A name, or an array of names.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.
 
@@ -6932,7 +7254,7 @@ if (typeof tellDeleted != &quot;undefined&quot; &amp;&amp; tellDeleted != null) 
 }
 </code></pre></details></td></tr>
 <tr id="application-kesWatchedCommands" class="has-sample"><td class="nm"><span class="sig">kesWatchedCommands</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Every name watched and not taken back, with how many times and by whom: [[name, count, [[engine, script file, how], ...]], ...] - the engine&#x27;s name (main, a #targetengine&#x27;s), the full path of the script file that watched it (&quot;&quot; for a script with no file: a doScript of a string).<details class="en"><summary>Details</summary><p>Read-only.</p></details></td><td class="ty">Array of (Array of (String | Number | Array of (Array of String)) (3))</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Say which of InDesign&#x27;s commands scripts have asked to be told of (app.kesWatchCommand, for the kesAfterCommand event), each with how many times it was named.<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Say which of InDesign&#x27;s commands scripts have asked to be told of (app.kesWatchCommand, for the kesAfterCommand
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Say which of InDesign&#x27;s commands scripts have asked to be told of (app.kesWatchCommand, for the kesAfterCommand event), each with how many times it was named.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Say which of InDesign&#x27;s commands scripts have asked to be told of (app.kesWatchCommand, for the kesAfterCommand
 // event), each with how many times it was named.
 
 var watched = app.kesWatchedCommands, lines = [];
@@ -8046,15 +8368,23 @@ if (typeof tellDeleted != &quot;undefined&quot; &amp;&amp; tellDeleted != null) 
 }
 </code></pre></details></td></tr>
 <tr id="document-kesLayoutWindow" class="has-sample"><td class="nm"><span class="sig">kesLayoutWindow(kesIndex)</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">The document&#x27;s layout window of this number, from 0, in the order they were opened (Window &gt; Arrange &gt; New Window opens another). layoutWindows[n] is not that: it puts the active window first, then the front of each tab group, so it changes as another window or document comes to the front.<details class="en"><summary>Details</summary><p>A story editor is not counted. Throws for a number it does not have.<br><code>kesIndex</code> (Number): The window&#x27;s number in the order opened, from 0.<br>Returns: the layout window</p></details></td><td class="ty">LayoutWindow</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Make every layout window of the front document look where its first window looks: the windows are taken in the order they were opened (document.kesLayoutWindow - layoutWindows[n] puts the active one first), and each is scrolled so that t...<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document (Window &gt; Arrange &gt; New Window opens a second window)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Make every layout window of the front document look where its first window looks: the windows are taken in the order
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Make every layout window of the front document look where its first window looks: the windows are taken in the order they were opened (document.kesLayoutWindow - layoutWindows[n] puts the active one first), and each is scrolled so that t...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document (Window &gt; Arrange &gt; New Window opens a second window)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Make every layout window of the front document look where its first window looks: the windows are taken in the order
 // they were opened (document.kesLayoutWindow - layoutWindows[n] puts the active one first), and each is scrolled so that
-// the same point of the pasteboard is at its top left (layoutWindow.kesViewOrigin).
+// the same point of the pasteboard is at its top left (layoutWindow.kesViewOrigin). A view does not scroll past the edge of the
+// pasteboard, so each is read back: a window that stopped short is said.
 
 var doc = app.activeDocument, n = doc.layoutWindows.length;
-var at = doc.kesLayoutWindow(0).kesViewOrigin;
-for (var i = 1; i &lt; n; i++)
-    doc.kesLayoutWindow(i).kesViewOrigin = at;
-alert(n + &quot; window(s). The first looks at &quot; + Math.round(at[0]) + &quot;, &quot; + Math.round(at[1]) + &quot; on the pasteboard&quot; + (n &gt; 1 ? &quot;; the others now do too.&quot; : &quot;.&quot;));
+var at = doc.kesLayoutWindow(0).kesViewOrigin, stopped = [];
+for (var i = 1; i &lt; n; i++) {
+    var w = doc.kesLayoutWindow(i);
+    w.kesViewOrigin = at;
+    var now = w.kesViewOrigin, slack = 200 / w.zoomPercentage;          // a scroll lands on a whole screen pixel
+    if (Math.abs(now[0] - at[0]) &gt; slack || Math.abs(now[1] - at[1]) &gt; slack)
+        stopped.push(&quot;window &quot; + (i + 1) + &quot; stopped at &quot; + Math.round(now[0]) + &quot;, &quot; + Math.round(now[1]));
+}
+alert(n + &quot; window(s). The first looks at &quot; + Math.round(at[0]) + &quot;, &quot; + Math.round(at[1]) + &quot; on the pasteboard&quot; +
+      (n == 1 ? &quot;.&quot; : (stopped.length == 0 ? &quot;; the others now do too.&quot; :
+       &quot;; the others were scrolled there, but &quot; + stopped.join(&quot;; &quot;) + &quot; - the edge of the pasteboard.&quot;)));
 </code></pre></details></td></tr>
 <tr id="document-kesListObjects" class="has-sample"><td class="nm"><span class="sig">kesListObjects([kesKind], [kesIncludeDeleted])</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Lists the objects of this document&#x27;s database one by one, those the DOM never shows too: [[id, class, plugIn], ...] by id. id is the object&#x27;s UID - the DOM&#x27;s id for the objects it shows (pageItems.itemByID(id) finds a page item). class and plugIn are as kesObjectCounts gives them.<details class="en"><summary>Details</summary><p>Given a kind - a class, by its name (kSplineItemBoss) or its number (0x6201), or a plug-in, by its name (SPLINE.RPLN, in any case) - only its objects; left out or &quot;&quot;, every object. A kind no class and no plug-in is called is refused, as is a list longer than 20000 (give a kind). Only ids come back, never the objects: InDesign&#x27;s inner objects are not the DOM&#x27;s to hand to a script. Read from the database alone: no object is made or changed.<br><code>kesKind</code> (String or Number, optional): A class - its name (kSplineItemBoss) or its number (0x6201) - or a plug-in&#x27;s name (SPLINE.RPLN): only its objects. Left out, or &quot;&quot;: every object.<br><code>kesIncludeDeleted</code> (Boolean, optional): true: the objects deleted but still held for undo too, with class and plugIn &quot;&quot; - the database keeps no class for an object once it is deleted - when no kind is given. false when left out.<br>Returns: the objects - [id, class, plugIn] each</p></details></td><td class="ty">Array of (Array of (Number | String) (3))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: What the front document&#x27;s database holds: every kind of object, those the DOM shows and those it never does, the most first - and the objects of a plug-in that is not running here, kept but unreadable.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// What the front document&#x27;s database holds: every kind of object, those the DOM shows and those it never does, the most
@@ -12244,7 +12574,7 @@ alert((lines.length ? lines.join(&quot;\n&quot;) : &quot;No style of this docume
       &quot;\n\nCtrl+Num 1 applies: &quot; + (who ? who.name : &quot;nothing&quot;));
 </code></pre></details></td></tr>
 <tr id="document-kesTextCounts" class="has-sample"><td class="nm"><span class="sig">kesTextCounts</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The Info panel&#x27;s counts of the document&#x27;s stories or of this story, 16 numbers: the composed text&#x27;s words, characters, lines, paragraphs, full-width, half-width, kana and kanji characters, then the same eight of the overset text.<details class="en"><summary>Details</summary><p>A paragraph that runs on into the overset is counted once, where it ends (the Info panel shows it on both sides); an empty story counts nothing, and a story in no frame (document.xmlStories) is refused. The document is composed first. Read-only.</p></details></td><td class="ty">Array of Number (16)</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;)...<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document or a book open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;)...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document or a book open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice
 // 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;), with the
 // characters, paragraphs and lines, the overset text&#x27;s said apart; and for Japanese text the full-width and half-width characters,
 // the kana and the kanji. A script&#x27;s own count (words.length) cuts only at spaces, so a Japanese sentence reads as one word, and
@@ -12348,7 +12678,7 @@ alert(&quot;Composed: &quot; + set.join(&quot;, &quot;) + &quot;\rOverset: &quot
       &quot;\r\rWords in all, the overset ones too: &quot; + doc.kesWordCount + &quot;\r&quot; + most.join(&quot;\r&quot;));
 </code></pre></details></td></tr>
 <tr id="document-kesWordCount" class="has-sample"><td class="nm"><span class="sig">kesWordCount</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words in the document - every story a person can reach - or in this story, counted as InDesign&#x27;s Info panel counts them: the overset text&#x27;s too, and a story&#x27;s footnotes and table cells.<details class="en"><summary>Details</summary><p>A script&#x27;s own count (words.length) cuts only at spaces, so a Japanese sentence reads as one word, and leaves the cells and footnotes out. kesTextCounts has the characters, lines and paragraphs, and keeps the overset apart. Only text in a frame is counted: a story in no frame (document.xmlStories - XML not placed yet) is refused. The document is composed first. Read-only.</p></details></td><td class="ty">Number</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;)...<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document or a book open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;)...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document or a book open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice
 // 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;), with the
 // characters, paragraphs and lines, the overset text&#x27;s said apart; and for Japanese text the full-width and half-width characters,
 // the kana and the kanji. A script&#x27;s own count (words.length) cuts only at spaces, so a Japanese sentence reads as one word, and
@@ -15018,7 +15348,7 @@ try {
     win.screenMode = mode;
 }
 </code></pre></details></td></tr>
-<tr id="pageitem-kesExportSVG" class="has-sample"><td class="nm"><span class="sig">kesExportSVG(kesTo, [kesWith], [kesFlatten], [kesOutlineText])</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Writes the page item as an SVG file - a format File &gt; Export does not have.<details class="en"><summary>Details</summary><p>The picture&#x27;s box is the box round what is written, its origin the top left. Shapes are paths with their own fill, stroke and opacity; text is text, with the glyphs it uses carried in the file as an SVG font - a reader that does not read SVG fonts shows the words in a font of its own (most browsers; and InDesign itself, placing the file, showed Japanese as empty boxes), so for text that must look the same everywhere give outlineText: the text is written as outlines, and the document is not touched. An item is written whether or not its layer is shown or locked. A drop shadow or another effect is a picture inside the file. A name ending in .svgz is written compressed. The document is not changed.<br><code>kesTo</code> (File or String): The file to write: a File, or its full Windows path as a string - what File.fsName gives, not fullName&#x27;s ~/ form. Its folder must be there.<br><code>kesWith</code> (PageItem or Array of PageItem, optional): Other page items to write into the same file: one, or an array - app.selection, say (the item itself may be among them). They stand on the same spread as the item: one of another spread is refused.<br><code>kesFlatten</code> (Boolean, optional): true: flattened, as InDesign&#x27;s SVG exporter writes when left to itself - a stroke becomes a filled outline and transparency is worked out into plain shapes and pictures. false (when left out): a stroke stays a stroke and an opacity an opacity.<br><code>kesOutlineText</code> (Boolean, optional): true: the text is written as the shapes of its glyphs - no text and no font in the file, so it looks the same in every reader (InDesign among them, placing the file). The document is left as it was: nothing in its undo history, not modified. Each text frame among the items, inside their groups and anchored in their text is outlined where it stands, and its own fill and stroke, a table&#x27;s lines and what is anchored in the text are written as they are. Not written: what InDesign draws in the text&#x27;s own colour without its being a glyph of the story - an underline, a strikethrough, a paragraph rule, an automatic bullet or number - and text on a path stays text. false (when left out): text is text.<br>Returns: the file written</p></details></td><td class="ty">File</td></tr>
+<tr id="pageitem-kesExportSVG" class="has-sample"><td class="nm"><span class="sig">kesExportSVG(kesTo, [kesWith], [kesFlatten], [kesOutlineText])</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Writes the page item as an SVG file - a format File &gt; Export does not have.<details class="en"><summary>Details</summary><p>The picture&#x27;s box is the box round what is written, its origin the top left. Shapes are paths with their own fill, stroke and opacity; text is text, with the glyphs it uses carried in the file as an SVG font - a reader that does not read SVG fonts shows the words in a font of its own (most browsers; and InDesign itself, placing the file, showed Japanese as empty boxes), so for text that must look the same everywhere give outlineText: the text is written as outlines, and the document is not touched. An item is written whether or not its layer is shown or locked. A drop shadow or another effect is a picture inside the file. A name ending in .svgz is written compressed. The document is not changed.<br><code>kesTo</code> (File or String): The file to write: a File, or its full Windows path as a string - what File.fsName gives, not fullName&#x27;s ~/ form. Its folder must be there.<br><code>kesWith</code> (PageItem or Array of PageItem, optional): Other page items to write into the same file: one, or an array - app.selection, say (the item itself may be among them). They stand on the same spread as the item: one of another spread is refused.<br><code>kesFlatten</code> (Boolean, optional): true: flattened, as InDesign&#x27;s SVG exporter writes when left to itself - a stroke becomes a filled outline and transparency is worked out into plain shapes and pictures. false (when left out): a stroke stays a stroke and an opacity an opacity.<br><code>kesOutlineText</code> (Boolean, optional): true: the text is written as the shapes of its glyphs - no text and no font in the file, so it looks the same in every reader (InDesign among them, placing the file). The document is left as it was: nothing in its undo history, not modified. Each text frame among the items, inside their groups and anchored in their text is outlined where it stands, and its own fill and stroke, a table&#x27;s lines and what is anchored in the text are written as they are. Not written: what InDesign draws in the text&#x27;s own colour without its being a glyph of the story - an underline, a strikethrough, a paragraph rule, an automatic bullet or number - and text on a path stays text. Refused inside app.kesTrial. false (when left out): text is text.<br>Returns: the file written</p></details></td><td class="ty">File</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Write the selected page items as one SVG file - a format File &gt; Export does not have.</summary><span class="needs">Needs: Kohaku InDesign MCP, page items selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Write the selected page items as one SVG file - a format File &gt; Export does not have. Shapes are written as paths with
 // their fill, stroke and opacity, text as text. The file goes beside the document, or to the temporary folder for a
 // document never saved, and its place is said.
@@ -15317,7 +15647,7 @@ try {
     app.scriptPreferences.measurementUnit = was;
 }
 alert(said.length ? &quot;Die lines &quot; + OUT + &quot; out:\r&quot; + said.join(&quot;\r&quot;) : &quot;Select the shapes first.&quot;);
-</code></pre></details><details class="sample"><summary>Sample: Offset Path for the selected page items: Illustrator&#x27;s Object &gt; Path &gt; Offset Path, which InDesign has not.<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, page items selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Offset Path for the selected page items: Illustrator&#x27;s Object &gt; Path &gt; Offset Path, which InDesign has not. Each selected item
+</code></pre></details><details class="sample"><summary>Sample: Offset Path for the selected page items: Illustrator&#x27;s Object &gt; Path &gt; Offset Path, which InDesign has not.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, page items selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Offset Path for the selected page items: Illustrator&#x27;s Object &gt; Path &gt; Offset Path, which InDesign has not. Each selected item
 // with a path of its own (a rectangle, an oval, a polygon, a line, a frame of text or of a graphic) gets a new polygon just
 // behind it, its outline moved out from the item&#x27;s - or in, for a negative offset - with the item&#x27;s fill, stroke and
 // transparency; its corner options are in the outline already. Kohaku InDesign MCP adds pageItem.kesOffsetPath, which makes it
@@ -15405,7 +15735,7 @@ alert(said.length ? &quot;Die lines &quot; + OUT + &quot; out:\r&quot; + said.jo
 })();
 </code></pre></details></td></tr>
 <tr id="pageitem-kesOutlineStroke" class="has-sample"><td class="nm"><span class="sig">kesOutlineStroke()</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Makes a new polygon in the shape this item&#x27;s stroke paints - Illustrator&#x27;s Object &gt; Path &gt; Outline Stroke, which InDesign has not: as wide as the stroke and as its alignment (center, inside, outside) places it, its corners joined and an open path&#x27;s ends capped as the stroke&#x27;s end join, miter limit and end cap say, the item&#x27;s corner options in it.<details class="en"><summary>Details</summary><p>The polygon is filled as the stroke was painted (its swatch, tint and overprint) and has no stroke of its own; it goes just in front of the item, in its layer and its group, with the item&#x27;s transparency. The item is left as it is - take its stroke off (strokeColor = &quot;None&quot;) or remove it when the outline is to stand alone. A solid stroke only: refused in words for a dashed, dotted or striped one, for arrowheads, for an item with no stroke (None or 0 pt) and for one with no path of its own. One undo step, Outline Stroke.<br>Returns: the new polygon</p></details></td><td class="ty">PageItem</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Outline Stroke for the selected page items: Illustrator&#x27;s Object &gt; Path &gt; Outline Stroke, which InDesign has not.<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, page items selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Outline Stroke for the selected page items: Illustrator&#x27;s Object &gt; Path &gt; Outline Stroke, which InDesign has not. Each selected
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Outline Stroke for the selected page items: Illustrator&#x27;s Object &gt; Path &gt; Outline Stroke, which InDesign has not.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, page items selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Outline Stroke for the selected page items: Illustrator&#x27;s Object &gt; Path &gt; Outline Stroke, which InDesign has not. Each selected
 // item&#x27;s stroke becomes a filled polygon of exactly the shape it paints - as wide as the stroke and as its alignment places it,
 // its corners and a line&#x27;s ends as the stroke draws them - just in front of the item (pageItem.kesOutlineStroke, Kohaku
 // InDesign MCP&#x27;s). The item&#x27;s own stroke is then taken off: its fill and what it holds stay, and an item left with nothing to
@@ -17886,7 +18216,7 @@ try {
 }
 </code></pre></details></td></tr>
 <tr id="pageitem-kesSmoothPath" class="has-sample"><td class="nm"><span class="sig">kesSmoothPath([kesFidelity], [kesCornerAngle], [kesSmoothing], [kesNoiseLevel])</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Fits a smooth curve through the item&#x27;s path and puts it in the path&#x27;s place - the Pencil tool&#x27;s curve fitting, for a path that is already there: a jagged line of many points becomes a curve of few.<details class="en"><summary>Details</summary><p>The path begins and ends where it did, and a closed path stays closed; one undo step, Smooth Path. An item of several paths (a compound path), a path of fewer than three points and a locked item - itself, its layer or what it stands in - are refused.<br><code>kesFidelity</code> (Number, optional): How far the curve may stray from the points, in points of the path&#x27;s own (a scaled item&#x27;s are scaled with it); 2.5 when left out. The smaller, the closer the fit and the more points are left.<br><code>kesCornerAngle</code> (Number, optional): 0 to 180 degrees; 180 when left out. The larger, the more of the path&#x27;s sharp turns stay corners; a small angle rounds them all into one curve (measured on a zigzag: at 90 and above every corner stayed, at 60 and below none did).<br><code>kesSmoothing</code> (Number, optional): 0 to 200; 50 when left out, 0 turns smoothing off. As InDesign&#x27;s curve fitting counts it: 0 to 40 smooths a great deal, 40 to 80 moderately, above 80 a little.<br><code>kesNoiseLevel</code> (Number, optional): 0 to 12 passes of the noise filter before the fit; 4 when left out, 0 turns it off. More passes take out more of a hand&#x27;s tremble - and, past a point, the corners too.<br>Returns: the number of points the path has afterwards</p></details></td><td class="ty">Number</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Smooth the selected paths - the Pencil tool&#x27;s curve fitting, for paths that are there already (a traced outline, a line drawn by hand, a path made by a script).<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, paths selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Smooth the selected paths - the Pencil tool&#x27;s curve fitting, for paths that are there already (a traced outline, a line
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Smooth the selected paths - the Pencil tool&#x27;s curve fitting, for paths that are there already (a traced outline, a line drawn by hand, a path made by a script).</summary><span class="needs">Needs: Kohaku InDesign MCP, paths selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Smooth the selected paths - the Pencil tool&#x27;s curve fitting, for paths that are there already (a traced outline, a line
 // drawn by hand, a path made by a script). The path begins and ends where it did. CORNER_ANGLE says which sharp turns stay
 // corners: at 180 - what kesSmoothPath takes when nothing is given - every one stays, and a zigzag stays a zigzag; at 60
 // and below they are rounded into the curve. FIDELITY is how far the curve may stray from the points. One undo step.
@@ -18486,7 +18816,7 @@ try {
 <section class="rank" id="image"><div class="rank-head"><h2>Image</h2><span class="sub">5</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
 <tr id="image-kesLayerComp" class="has-sample"><td class="nm"><span class="sig">kesLayerComp</span><span class="own">image</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">The layer comp the image shows: a comp&#x27;s name while its layers show as that comp says, &quot;Last Document State&quot; while they show as the file was saved, &quot;[Custom]&quot; once a layer was turned since (by hand, or by graphicLayers).<details class="en"><summary>Details</summary><p>Set it to a comp&#x27;s name to show that comp, as Object Layer Options&#x27; Layer Comp and OK do - one undo step; the image is placed again, so an Image object held from before is the old one: take it again from its frame (frame.images[0]). &quot;Last Document State&quot; shows the file as it was saved. A name that is no comp throws, naming the comps; &quot;[Custom]&quot; cannot be set. An image with no comps reads &quot;Last Document State&quot;. The first read of an image just placed has InDesign read its layers first - a command, as graphicLayerOptions.graphicLayers does.</p></details></td><td class="ty">String</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Apply one layer comp to every selected Photoshop image at once.<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, placed Photoshop files with layer comps selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Apply one layer comp to every selected Photoshop image at once. Object &gt; Object Layer Options sets one image at a time, and a
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Apply one layer comp to every selected Photoshop image at once.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, placed Photoshop files with layer comps selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Apply one layer comp to every selected Photoshop image at once. Object &gt; Object Layer Options sets one image at a time, and a
 // script cannot choose a comp at all - the DOM has no layer comp (UserVoice 31341538 &quot;Make layercompositions targetable with
 // scripting&quot;); Kohaku InDesign MCP adds image.kesLayerComps, which lists an image&#x27;s comps, and image.kesLayerComp, which shows
 // one and says which one shows, as Object Layer Options does. The selection may hold the images, their frames, groups of them,
@@ -18634,7 +18964,7 @@ if (!image || image.kesLayerComps.length == 0) {
 }
 </code></pre></details></td></tr>
 <tr id="image-kesLayerComps" class="has-sample"><td class="nm"><span class="sig">kesLayerComps</span><span class="own">image</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The layer comps of a placed Photoshop file, as [name, comment] pairs in the order the file holds them - Object Layer Options&#x27; Layer Comp list, which scripting does not have.<details class="en"><summary>Details</summary><p>Empty for an image with none (a PNG, a PSD saved without comps). Read-only. The first read of an image just placed has InDesign read its layers first - a command, as graphicLayerOptions.graphicLayers does.</p></details></td><td class="ty">Array of (Array of (String | String) (2))</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Apply one layer comp to every selected Photoshop image at once.<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, placed Photoshop files with layer comps selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Apply one layer comp to every selected Photoshop image at once. Object &gt; Object Layer Options sets one image at a time, and a
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Apply one layer comp to every selected Photoshop image at once.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document open, placed Photoshop files with layer comps selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Apply one layer comp to every selected Photoshop image at once. Object &gt; Object Layer Options sets one image at a time, and a
 // script cannot choose a comp at all - the DOM has no layer comp (UserVoice 31341538 &quot;Make layercompositions targetable with
 // scripting&quot;); Kohaku InDesign MCP adds image.kesLayerComps, which lists an image&#x27;s comps, and image.kesLayerComp, which shows
 // one and says which one shows, as Object Layer Options does. The selection may hold the images, their frames, groups of them,
@@ -18996,7 +19326,7 @@ if (app.documents.length == 0) {
 }
 </code></pre></details></td></tr>
 </tbody></table></div></section>
-<section class="rank" id="story"><div class="rank-head"><h2>Story</h2><span class="sub">18</span></div>
+<section class="rank" id="story"><div class="rank-head"><h2>Story</h2><span class="sub">19</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
 <tr id="story-kesAfterTextChange" class="has-sample"><td class="nm"><span class="sig">kesAfterTextChange</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-e">Event</span></td><td class="what">Dispatched after a story&#x27;s text or formatting changed through InDesign&#x27;s text commands - typing, a script, a paste, find/change, a style - and after an undo or a redo of any of them, once the change is complete, never in the middle of a command.<details class="en"><summary>Details</summary><p>A MutationEvent: event.target is the story, event.attributeName is kesLastChange and event.attributeValue is [how, start, end, removed] (see Story.kesLastChange). It bubbles to the document and the application, so one listener there hears every story. A listener that changes the text gets an event for that too: change only what needs it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A log of the text changes in every open document, story by story - typing, a paste, Find/Change, a style, an undo or a redo: run once to start, run it again to stop and see the log.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A log of the text changes in every open document, story by story - typing, a paste, Find/Change, a style, an undo or a redo:
@@ -20062,7 +20392,7 @@ if (typeof storyEditLog != &quot;undefined&quot; &amp;&amp; storyEditLog != null
     alert(&quot;Logging text changes. Run this script again to stop and see them.&quot;);
 }
 </code></pre></details></td></tr>
-<tr id="story-kesLocked" class="has-sample"><td class="nm"><span class="sig">kesLocked</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">Whether this story&#x27;s text is locked against editing; true locks it, false unlocks it - the lock InDesign puts on a story checked in to InCopy, put on without exporting anything (no InCopy file, no link; story.lockState stays NONE).<details class="en"><summary>Details</summary><p>A person cannot change its text then - typing, Delete, Backspace, cut and paste do nothing (measured) - and a script&#x27;s contents, insertionPoints, and footnotes, notes, text variables and cross-reference sources added in it are refused with &quot;Object is locked&quot;, and find and change passes it by. NOT held - InDesign&#x27;s DOM does not look at the lock for these (measured): a script&#x27;s remove() of its text or of the story, changecase(), duplicate() into it, a frame or a table added at an insertion point, convertToTable(), a table&#x27;s rows added or removed, convertToText(), a cell&#x27;s text removed, its formatting, and its frames (removing its last frame removes the story). This plug-in&#x27;s own methods refuse it: kesMove, kesDuplicate and kesInsertGlyph. One undo step. It is SAVED WITH THE DOCUMENT, and InDesign&#x27;s own menus have no command to take it off: set this false (with this plug-in), or save the document as IDML and open that (IDML has no place for it). A story InCopy manages is refused - check it in or out instead; true also when InCopy&#x27;s lock holds it. The story&#x27;s own text only: an anchored frame&#x27;s text is a story of its own.</p></details></td><td class="ty">Boolean</td></tr>
+<tr id="story-kesLocked" class="has-sample"><td class="nm"><span class="sig">kesLocked</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">Whether this story&#x27;s text is locked against editing; true locks it, false unlocks it - the lock InDesign puts on a story checked in to InCopy, put on without exporting anything (no InCopy file, no link; story.lockState stays NONE).<details class="en"><summary>Details</summary><p>A person cannot change its text then - typing, Delete, Backspace, cut and paste do nothing (measured) - and a script&#x27;s contents, insertionPoints, and footnotes, notes, text variables and cross-reference sources added in it are refused with &quot;Object is locked&quot;, and find and change passes it by. NOT held - InDesign&#x27;s DOM does not look at the lock for these (measured): a script&#x27;s remove() of its text or of the story, changecase(), duplicate() into it, a frame or a table added at an insertion point, convertToTable(), a table&#x27;s rows added or removed, convertToText(), a cell&#x27;s text removed, its formatting, and its frames (removing its last frame removes the story). This plug-in&#x27;s own methods refuse it: kesMove, kesDuplicate, kesInsertGlyph and kesPutBack. One undo step. It is SAVED WITH THE DOCUMENT, and InDesign&#x27;s own menus have no command to take it off: set this false (with this plug-in), or save the document as IDML and open that (IDML has no place for it). A story InCopy manages is refused - check it in or out instead; true also when InCopy&#x27;s lock holds it. The story&#x27;s own text only: an anchored frame&#x27;s text is a story of its own.</p></details></td><td class="ty">Boolean</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A demo: a new document with two stories, one locked against editing (kesLocked - the lock InCopy keeps a checked-in story with, set without InCopy) and one not: click in each with the Type tool and try typing, deleting or pasting.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A demo: a new document with two stories, one locked against editing (kesLocked - the lock InCopy keeps a checked-in story
 // with, set without InCopy) and one not: click in each with the Type tool and try typing, deleting or pasting. Outside InCopy,
 // InDesign has no way to lock a story&#x27;s text; Lock or Unlock Selected Stories locks and unlocks those of a document of your own.
@@ -21688,8 +22018,30 @@ if (frame == null || picture == null) {
     if (said != &quot;&quot;) alert(said, &quot;Shade Text by Picture&quot;);
 }
 </code></pre></details></td></tr>
+<tr id="story-kesTaskStartContents" class="has-sample"><td class="nm"><span class="sig">kesTaskStartContents</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The story&#x27;s text as it stood at the task start (app.kesTaskStart()), as contents spells it - a copy: compare it with contents to see what was done to the story since.<details class="en"><summary>Details</summary><p>Refused when no task start is held for the document, or the story was not there then. Read-only.</p></details></td><td class="ty">String</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Mark where a task begins, then see what the task did to a story: run once to mark, edit, run again to compare.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document with text in front, a text frame selected (or the first story is used)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Mark where a task begins, then see what the task did to a story: run once to mark, edit, run again to compare.
+
+var doc = app.activeDocument;
+var sel = app.selection.length ? app.selection[0] : null;
+var story = (sel &amp;&amp; sel.hasOwnProperty(&quot;parentStory&quot;)) ? sel.parentStory : doc.stories[0];
+
+var before = null;
+try {
+    before = story.kesTaskStartContents;     // the story&#x27;s text as it stood at the task start - refused when none is held
+} catch (e) {
+    before = null;
+}
+if (before === null) {
+    var stamp = app.kesTaskStart();          // the task start: what is compared against later
+    alert(&quot;Task start marked (&quot; + stamp + &quot;).\nEdit the story, then run this again.&quot;);
+} else {
+    var now = story.contents;
+    alert(before == now ? &quot;The story is as it was at the task start.&quot;
+                        : &quot;The story changed since the task start:\n\nthen: &quot; + before.substr(0, 200) + &quot;\n\nnow: &quot; + now.substr(0, 200));
+}
+</code></pre></details></td></tr>
 <tr id="story-kesTextCounts" class="has-sample"><td class="nm"><span class="sig">kesTextCounts</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The Info panel&#x27;s counts of the document&#x27;s stories or of this story, 16 numbers: the composed text&#x27;s words, characters, lines, paragraphs, full-width, half-width, kana and kanji characters, then the same eight of the overset text.<details class="en"><summary>Details</summary><p>A paragraph that runs on into the overset is counted once, where it ends (the Info panel shows it on both sides); an empty story counts nothing, and a story in no frame (document.xmlStories) is refused. The document is composed first. Read-only.</p></details></td><td class="ty">Array of Number (16)</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;)...<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document or a book open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;)...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document or a book open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice
 // 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;), with the
 // characters, paragraphs and lines, the overset text&#x27;s said apart; and for Japanese text the full-width and half-width characters,
 // the kana and the kanji. A script&#x27;s own count (words.length) cuts only at spaces, so a Japanese sentence reads as one word, and
@@ -22486,7 +22838,7 @@ if (stories.length == 0) {
 }
 </code></pre></details></td></tr>
 <tr id="story-kesWordCount" class="has-sample"><td class="nm"><span class="sig">kesWordCount</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words in the document - every story a person can reach - or in this story, counted as InDesign&#x27;s Info panel counts them: the overset text&#x27;s too, and a story&#x27;s footnotes and table cells.<details class="en"><summary>Details</summary><p>A script&#x27;s own count (words.length) cuts only at spaces, so a Japanese sentence reads as one word, and leaves the cells and footnotes out. kesTextCounts has the characters, lines and paragraphs, and keeps the overset apart. Only text in a frame is counted: a story in no frame (document.xmlStories - XML not placed yet) is refused. The document is composed first. Read-only.</p></details></td><td class="ty">Number</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;)...<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document or a book open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;)...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document or a book open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Count the words of the front document - or of every document of the open book - as InDesign&#x27;s Info panel counts them (UserVoice
 // 20357026: &quot;a system by which one could simply and easily find out the total number of words in the document&quot;), with the
 // characters, paragraphs and lines, the overset text&#x27;s said apart; and for Japanese text the full-width and half-width characters,
 // the kana and the kanji. A script&#x27;s own count (words.length) cuts only at spaces, so a Japanese sentence reads as one word, and
@@ -22590,7 +22942,7 @@ alert(&quot;Composed: &quot; + set.join(&quot;, &quot;) + &quot;\rOverset: &quot
       &quot;\r\rWords in all, the overset ones too: &quot; + doc.kesWordCount + &quot;\r&quot; + most.join(&quot;\r&quot;));
 </code></pre></details></td></tr>
 </tbody></table></div></section>
-<section class="rank" id="text"><div class="rank-head"><h2>Text</h2><span class="sub">characters, words, lines, paragraphs, insertion points and every other text object - 14</span></div>
+<section class="rank" id="text"><div class="rank-head"><h2>Text</h2><span class="sub">characters, words, lines, paragraphs, insertion points and every other text object - 15</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
 <tr id="text-kesCaret" class="has-sample"><td class="nm"><span class="sig">kesCaret</span><span class="own">text</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The X and Y the Info panel shows with the caret placed here (Window &gt; Info): [container, x, y] - the DOM&#x27;s own point (horizontalOffset, baseline) in the axes of what holds the text, as it was before it was rotated or scaled, from the top-left of where it is laid out: the column of a text frame, inside the frame&#x27;s insets (in a second column, from that column&#x27;s left); a table cell&#x27;s text area, inside the cell&#x27;s insets; the path a text runs on, from the path&#x27;s top-left.<details class="en"><summary>Details</summary><p>The container is that frame, cell or path. In vertical text the axes turn with the lines: x runs down the line from the top, y across from the right. In the script&#x27;s units (app.scriptPreferences.measurementUnit, or the document&#x27;s rulers). At a longer text, its start. null where the text is overset. Read-only; composes the story to answer, as horizontalOffset does.</p></details></td><td class="ty">Array of (PageItem | Cell | Number)</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Where the caret is: the X and Y the Info panel shows, and the line InDesign draws.</summary><span class="needs">Needs: Kohaku InDesign MCP, the Type tool&#x27;s caret placed in text (or text selected - its start is asked)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Where the caret is: the X and Y the Info panel shows, and the line InDesign draws.
@@ -24133,6 +24485,33 @@ if (!text) {
     }
     if (!own.length) said.push(&quot;No local overrides.&quot;);
     alert(said.join(&quot;\r&quot;));
+}
+</code></pre></details></td></tr>
+<tr id="text-kesPin" class="has-sample"><td class="nm"><span class="sig">kesPin(kesName)</span><span class="own">text</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Remembers where this text is, under a name, and follows it through typing, deleting, Find/Change, Undo and Redo - where an index, or a Text a script holds, points at whatever moved there. app.kesPinned(name) gives the text it covers now.<details class="en"><summary>Details</summary><p>In memory only: the document is not changed or made modified, no undo step is added; a closing document takes its pins. Pinning a name again moves it here.<br><code>kesName</code> (String): The pin&#x27;s name, 64 characters at most.</p></details></td><td class="ty"></td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Remember a place in the text that survives editing: pin the selected text, edit freely, then find it again.</summary><span class="needs">Needs: Kohaku InDesign MCP, text selected for the first run</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Remember a place in the text that survives editing: pin the selected text, edit freely, then find it again.
+// Run once with text selected to pin it; run again (any selection) to show where it is now.
+
+var NAME = &quot;sample-pin&quot;;
+var pinned = null;
+for (var i = 0; i &lt; app.kesPins.length; i++) if (app.kesPins[i] == NAME) pinned = NAME;
+
+if (!pinned) {
+    var t = app.selection[0];
+    if (!t || !t.hasOwnProperty(&quot;kesPin&quot;)) {
+        alert(&quot;Select some text to pin.&quot;);
+    } else {
+        t.kesPin(NAME);              // follows the text through typing, deleting, Find/Change, Undo and Redo - an index would not
+        alert(&quot;Pinned \&quot;&quot; + t.contents.substr(0, 40) + &quot;\&quot;. Edit before or after it, then run this again.&quot;);
+    }
+} else {
+    try {
+        var now = app.kesPinned(NAME);              // the text the pin covers now, or null when its story went
+        if (now) app.select(now);
+        alert(now ? &quot;The pinned text is now at index &quot; + now.index + &quot; - selected.&quot; : &quot;The pinned text&#x27;s story is gone.&quot;);
+    } catch (e) {
+        alert(&quot;The pin is lost (an undo of an older edit came): &quot; + e.message);
+    }
+    app.kesUnpin(NAME);
 }
 </code></pre></details></td></tr>
 <tr id="text-kesRunInStyles" class="has-sample"><td class="nm"><span class="sig">kesRunInStyles</span><span class="own">text</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Which character styles this text&#x27;s paragraphs give it by their nested styles, nested line styles and GREP styles - the formatting a person sees and appliedCharacterStyle and textStyleRanges never show: [[text, [characterStyle, ...]], ...], each run of the text such a style formats as a Text object, with the character styles on it in the order they apply (more than one where a GREP style lies over a nested one); [None] left out; [] when none does.<details class="en"><summary>Details</summary><p>Read as InDesign composes them (IRunInStylesUtils, the composer&#x27;s own reckoning): a nested style&#x27;s &quot;through the first tab&quot; or &quot;up to 2 sentences&quot;, a GREP style&#x27;s expression and a nested line style&#x27;s lines as they fall now - the story is composed first where an edit left it. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | Array of CharacterStyle) (2))</td></tr>
@@ -29368,27 +29747,33 @@ alert(lines.length ? lines.length + &quot; of &quot; + sources.length + &quot; c
 <section class="rank" id="annotation"><div class="rank-head"><h2>Annotation</h2><span class="sub">2</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
 <tr id="annotation-kesTarget" class="has-sample"><td class="nm"><span class="sig">kesTarget</span><span class="own">annotation</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">What this comment is on: its text (as kesText), a page item, or a page - one of the three, so ask which (target.constructor.name). null for an orphan (commentIsOrphan).</td><td class="ty">Text or PageItem or Page</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: For every PDF comment imported into the front document (File &gt; Import PDF Comments), say what it is on: the text it highlights or strikes through, a page item, or a page - which scripting does not say.<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document with imported PDF comments</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// For every PDF comment imported into the front document (File &gt; Import PDF Comments), say what it is on: the text it
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: For every PDF comment imported into the front document (File &gt; Import PDF Comments), say what it is on: the text it highlights or strikes through, a page item, or a page - which scripting does not say.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document with imported PDF comments</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// For every PDF comment imported into the front document (File &gt; Import PDF Comments), say what it is on: the text it
 // highlights or strikes through, a page item, or a page - which scripting does not say.
 
 var comments = app.activeDocument.pdfComments, lines = [];
 for (var i = 0; i &lt; comments.length &amp;&amp; i &lt; 15; i++) {
     var target = comments[i].kesTarget, text = comments[i].kesText;
     if (target == null) lines.push((i + 1) + &quot;. on nothing (the place it was on is gone)&quot;);
-    else if (text != null) lines.push((i + 1) + &quot;. on the text \&quot;&quot; + String(text.contents).substr(0, 40) + &quot;\&quot;&quot;);
+    else if (text != null) {
+        var words = String(text.contents).replace(/\uFEFF/g, &quot;&quot;);     // an insert-text comment holds only its zero-width mark
+        lines.push((i + 1) + (words == &quot;&quot; ? &quot;. at a point in the text&quot; : &quot;. on the text \&quot;&quot; + words.substr(0, 40) + &quot;\&quot;&quot;));
+    }
     else lines.push((i + 1) + &quot;. on a &quot; + target.constructor.name);
 }
 alert(comments.length ? lines.join(&quot;\r&quot;) : &quot;The document has no imported PDF comment.&quot;, &quot;PDF Comments&quot;);
 </code></pre></details></td></tr>
 <tr id="annotation-kesText" class="has-sample"><td class="nm"><span class="sig">kesText</span><span class="own">annotation</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The text of the document this comment is on: the characters a highlight, an underline, a strike-through or a replacement covers, as text - InDesign picks the kind for the range: a Word, a Character, a Text (its contents, parentStory, index and parentTextFrames say what and where) - and for an insert-text comment the zero-width character InDesign puts where the text is to go.<details class="en"><summary>Details</summary><p>It follows the text as it is edited. null for a comment on a page or a page item (kesTarget has those), or an orphan (commentIsOrphan).</p></details></td><td class="ty">Text</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: For every PDF comment imported into the front document (File &gt; Import PDF Comments), say what it is on: the text it highlights or strikes through, a page item, or a page - which scripting does not say.<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document with imported PDF comments</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// For every PDF comment imported into the front document (File &gt; Import PDF Comments), say what it is on: the text it
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: For every PDF comment imported into the front document (File &gt; Import PDF Comments), say what it is on: the text it highlights or strikes through, a page item, or a page - which scripting does not say.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document with imported PDF comments</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// For every PDF comment imported into the front document (File &gt; Import PDF Comments), say what it is on: the text it
 // highlights or strikes through, a page item, or a page - which scripting does not say.
 
 var comments = app.activeDocument.pdfComments, lines = [];
 for (var i = 0; i &lt; comments.length &amp;&amp; i &lt; 15; i++) {
     var target = comments[i].kesTarget, text = comments[i].kesText;
     if (target == null) lines.push((i + 1) + &quot;. on nothing (the place it was on is gone)&quot;);
-    else if (text != null) lines.push((i + 1) + &quot;. on the text \&quot;&quot; + String(text.contents).substr(0, 40) + &quot;\&quot;&quot;);
+    else if (text != null) {
+        var words = String(text.contents).replace(/\uFEFF/g, &quot;&quot;);     // an insert-text comment holds only its zero-width mark
+        lines.push((i + 1) + (words == &quot;&quot; ? &quot;. at a point in the text&quot; : &quot;. on the text \&quot;&quot; + words.substr(0, 40) + &quot;\&quot;&quot;));
+    }
     else lines.push((i + 1) + &quot;. on a &quot; + target.constructor.name);
 }
 alert(comments.length ? lines.join(&quot;\r&quot;) : &quot;The document has no imported PDF comment.&quot;, &quot;PDF Comments&quot;);
@@ -29397,20 +29782,23 @@ alert(comments.length ? lines.join(&quot;\r&quot;) : &quot;The document has no i
 <section class="rank" id="assignment"><div class="rank-head"><h2>Assignment</h2><span class="sub">1</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
 <tr id="assignment-kesAddContent" class="has-sample"><td class="nm"><span class="sig">kesAddContent(kesItems)</span><span class="own">assignment</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Puts page items into this assignment, as Add to Assignment in the Assignments panel does: a text frame whose story is not InCopy content yet is exported first, the way the panel does it - as ICML into the content folder beside the assignment&#x27;s file, named after the document and the story&#x27;s first characters, and linked - and an item in another assignment moves here.<details class="en"><summary>Details</summary><p>Returns what was exported and how many were taken, by what the assignment holds afterwards, and what was left out. Save the document afterwards for InCopy users to see the stories linked.<br><code>kesItems</code> (PageItem or Array of PageItem): A page item of this document, or an array of them.<br>Returns: What was done.</p></details></td><td class="ty">String</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Put the selected page items into the front document&#x27;s last assignment, as Add to Assignment in the Assignments panel does - a text frame whose story is not InCopy content yet is exported first, the way the panel does it.<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, an assignment in the document, page items selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Put the selected page items into the front document&#x27;s last assignment, as Add to Assignment in the Assignments panel
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Put the selected page items into the front document&#x27;s newest assignment, as Add to Assignment in the Assignments panel does - a text frame whose story is not InCopy content yet is exported first, the way the panel does it.</summary><span class="needs">Needs: Kohaku InDesign MCP, an assignment in the document, page items selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Put the selected page items into the front document&#x27;s newest assignment, as Add to Assignment in the Assignments panel
 // does - a text frame whose story is not InCopy content yet is exported first, the way the panel does it. Make the
 // assignment in the Assignments panel first (Window &gt; Editorial &gt; Assignments).
 
-var doc = app.activeDocument, items = [];
+var doc = app.activeDocument, items = [], assignment = null;
 for (var i = 0; i &lt; app.selection.length; i++)
     if (app.selection[i].hasOwnProperty(&quot;geometricBounds&quot;)) items.push(app.selection[i]);
-if (doc.assignments.length &lt; 2) {
+// doc.assignments lists the assignments in the order they were made and, last, the panel&#x27;s Unassigned InCopy Content, which
+// has no file: the newest one with a file is the one to add to.
+for (var i = doc.assignments.length - 1; i &gt;= 0 &amp;&amp; assignment == null; i--)
+    if (doc.assignments[i].filePath != &quot;&quot;) assignment = doc.assignments[i];
+if (assignment == null) {
     alert(&quot;The document has no assignment of its own yet: make one in the Assignments panel first.&quot;);
 } else if (items.length == 0) {
     alert(&quot;Select page items first.&quot;);
 } else {
     try {
-        var assignment = doc.assignments[doc.assignments.length - 1];
         alert(assignment.kesAddContent(items), &quot;Added to &quot; + assignment.name);
     } catch (e) {
         alert(e.message, &quot;Add to Assignment&quot;);
@@ -29526,15 +29914,23 @@ for (var i = 1; i &lt; windows.length; i++) {
 alert((windows.length - 1) + &quot; window(s) now look at &quot; + front.kesViewCenter.join(&quot;, &quot;) + &quot; pt.&quot;);
 </code></pre></details></td></tr>
 <tr id="layoutwindow-kesViewOrigin" class="has-sample"><td class="nm"><span class="sig">kesViewOrigin</span><span class="own">layoutWindow</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">Where the window&#x27;s view is looking: the point at its top-left corner, [x, y] in pasteboard points.<details class="en"><summary>Details</summary><p>Set it to scroll so that point is at the top-left, in one move. Two windows of different sizes agree at their centres (kesViewCenter) or at their corners (this). The rectangle the view shows runs from this to the corner across its centre, [2 * kesViewCenter[0] - x, 2 * kesViewCenter[1] - y]; to show a rectangle, set zoomPercentage and then kesViewCenter. A view does not scroll past the edge of the pasteboard: read it back to see where it went. The first view of a split window.</p></details></td><td class="ty">Array of Number (2)</td></tr>
-<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Make every layout window of the front document look where its first window looks: the windows are taken in the order they were opened (document.kesLayoutWindow - layoutWindows[n] puts the active one first), and each is scrolled so that t...<span class="untested">not yet run on InDesign</span></summary><span class="needs">Needs: Kohaku InDesign MCP, a document (Window &gt; Arrange &gt; New Window opens a second window)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Make every layout window of the front document look where its first window looks: the windows are taken in the order
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Make every layout window of the front document look where its first window looks: the windows are taken in the order they were opened (document.kesLayoutWindow - layoutWindows[n] puts the active one first), and each is scrolled so that t...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document (Window &gt; Arrange &gt; New Window opens a second window)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Make every layout window of the front document look where its first window looks: the windows are taken in the order
 // they were opened (document.kesLayoutWindow - layoutWindows[n] puts the active one first), and each is scrolled so that
-// the same point of the pasteboard is at its top left (layoutWindow.kesViewOrigin).
+// the same point of the pasteboard is at its top left (layoutWindow.kesViewOrigin). A view does not scroll past the edge of the
+// pasteboard, so each is read back: a window that stopped short is said.
 
 var doc = app.activeDocument, n = doc.layoutWindows.length;
-var at = doc.kesLayoutWindow(0).kesViewOrigin;
-for (var i = 1; i &lt; n; i++)
-    doc.kesLayoutWindow(i).kesViewOrigin = at;
-alert(n + &quot; window(s). The first looks at &quot; + Math.round(at[0]) + &quot;, &quot; + Math.round(at[1]) + &quot; on the pasteboard&quot; + (n &gt; 1 ? &quot;; the others now do too.&quot; : &quot;.&quot;));
+var at = doc.kesLayoutWindow(0).kesViewOrigin, stopped = [];
+for (var i = 1; i &lt; n; i++) {
+    var w = doc.kesLayoutWindow(i);
+    w.kesViewOrigin = at;
+    var now = w.kesViewOrigin, slack = 200 / w.zoomPercentage;          // a scroll lands on a whole screen pixel
+    if (Math.abs(now[0] - at[0]) &gt; slack || Math.abs(now[1] - at[1]) &gt; slack)
+        stopped.push(&quot;window &quot; + (i + 1) + &quot; stopped at &quot; + Math.round(now[0]) + &quot;, &quot; + Math.round(now[1]));
+}
+alert(n + &quot; window(s). The first looks at &quot; + Math.round(at[0]) + &quot;, &quot; + Math.round(at[1]) + &quot; on the pasteboard&quot; +
+      (n == 1 ? &quot;.&quot; : (stopped.length == 0 ? &quot;; the others now do too.&quot; :
+       &quot;; the others were scrolled there, but &quot; + stopped.join(&quot;; &quot;) + &quot; - the edge of the pasteboard.&quot;)));
 </code></pre></details></td></tr>
 </tbody></table></div></section>
 <section class="rank" id="panel"><div class="rank-head"><h2>Panel</h2><span class="sub">4</span></div>
@@ -29835,7 +30231,7 @@ alert(&quot;Caption Setup:\n&quot; + said.join(&quot;\n&quot;) + &quot;\n&quot; 
       &quot;, grouped &quot; + prefs.kesGroupCaptionWithImage + &quot;\nStyle &quot; + doc.paragraphStyles.itemByID(prefs.kesCaptionParagraphStyleID).name +
       &quot;, layer &quot; + prefs.kesCaptionLayerName + &quot;\n\nKinds of metadata: &quot; + kinds.join(&quot;, &quot;));
 </code></pre></details></td></tr>
-<tr id="kescaptionpreference-kesCaptionParagraphStyleID" class="has-sample"><td class="nm"><span class="sig">kesCaptionParagraphStyleID</span><span class="own">kesCaptionPreference</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">The id of the caption&#x27;s paragraph style.</td><td class="ty">Number</td></tr>
+<tr id="kescaptionpreference-kesCaptionParagraphStyleID" class="has-sample"><td class="nm"><span class="sig">kesCaptionParagraphStyleID</span><span class="own">kesCaptionPreference</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">The id of the caption&#x27;s paragraph style: one of the same document&#x27;s paragraph styles (the application&#x27;s, for app.kesCaptionPreferences), or 0 for none.<details class="en"><summary>Details</summary><p>Any other id is refused.</p></details></td><td class="ty">Number</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Set up captions for the front document by script (Object &gt; Captions &gt; Caption Setup): &quot;Photo: &lt;name&gt; (&lt;ppi&gt;)&quot;, under the image, grouped with it, in the paragraph style &quot;Caption&quot; on the layer &quot;Captions&quot; (each made when missing).</summary><span class="needs">Needs: Kohaku InDesign MCP, a document in front</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Set up captions for the front document by script (Object &gt; Captions &gt; Caption Setup): &quot;Photo: &lt;name&gt; (&lt;ppi&gt;)&quot;,
 // under the image, grouped with it, in the paragraph style &quot;Caption&quot; on the layer &quot;Captions&quot; (each made when missing).
 
@@ -30129,7 +30525,7 @@ alert(&quot;Caption Setup:\n&quot; + said.join(&quot;\n&quot;) + &quot;\n&quot; 
           (skipped.length ? &quot;\rLeft as they were: &quot; + skipped.join(&quot;, &quot;) : &quot;&quot;));
 })();
 </code></pre></details></td></tr>
-<tr id="kescaptionpreference-kesFrameOffset" class="has-sample"><td class="nm"><span class="sig">kesFrameOffset</span><span class="own">kesCaptionPreference</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">The offset of the caption from the image, in the vertical unit.</td><td class="ty">Number</td></tr>
+<tr id="kescaptionpreference-kesFrameOffset" class="has-sample"><td class="nm"><span class="sig">kesFrameOffset</span><span class="own">kesCaptionPreference</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">The offset of the caption from the image, in the vertical unit.<details class="en"><summary>Details</summary><p>A number that is not finite, or farther than 1e15 points either way, is refused.</p></details></td><td class="ty">Number</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Set up captions for the front document by script (Object &gt; Captions &gt; Caption Setup): &quot;Photo: &lt;name&gt; (&lt;ppi&gt;)&quot;, under the image, grouped with it, in the paragraph style &quot;Caption&quot; on the layer &quot;Captions&quot; (each made when missing).</summary><span class="needs">Needs: Kohaku InDesign MCP, a document in front</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Set up captions for the front document by script (Object &gt; Captions &gt; Caption Setup): &quot;Photo: &lt;name&gt; (&lt;ppi&gt;)&quot;,
 // under the image, grouped with it, in the paragraph style &quot;Caption&quot; on the layer &quot;Captions&quot; (each made when missing).
 
