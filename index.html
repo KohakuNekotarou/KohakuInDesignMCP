@@ -186,15 +186,23 @@
   button.copy.done { color: var(--ink-2); border-color: var(--rule); background: var(--surface-2); }
   .copy-said { font-size: 12px; color: var(--ink-3); }
 
-  header.hero .lede, header.hero .quote { max-width: none; }
+  .wrap { max-width: 1520px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 48px; align-items: start; }
+  .hero-grid .lede { max-width: none; margin: 0; }
+  .hero-grid .quote { margin: 4px 0 0; max-width: none; }
+  @media (max-width: 1000px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+  nav.toc { display: flex; flex-wrap: wrap; }
+  nav.toc a { flex: 1 1 calc(12.5% - 1px); min-width: 170px; }
 </style>
 </head><body>
 <div class="wrap">
 <header class="hero">
 <p class="eyebrow">Kohaku InDesign MCP (Scripts only) / Windows, Adobe InDesign 2026 (21.x) / <a href="https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases">Download</a></p>
 <h1>Script Reference</h1>
+<div class="hero-grid">
 <p class="lede">The 206 names <strong>Kohaku InDesign MCP (Scripts only)</strong> adds to InDesign's scripting DOM, on 44 kinds of object. ExtendScript calls them as it calls InDesign's own (Read 105, Method 114, Read/write 47, Event 5, Collection 1).</p>
 <div class="quote">Every name <b>starts with <code>kes</code></b> (Kohaku ExtendScript), so none can meet one of InDesign's. In an InDesign without the plug-in they read <code>undefined</code>. Arguments in <code>[ ]</code> may be left out. Events are heard with <code>addEventListener</code>, as InDesign's own are.</div>
+</div>
 <div class="legend">
 <span class="item"><span class="badge k-r">Read</span> a property to read</span>
 <span class="item"><span class="badge k-rw">Read/write</span> a property you can also set</span>
