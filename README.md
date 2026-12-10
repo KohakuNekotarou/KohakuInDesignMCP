@@ -4,6 +4,17 @@ Adobe InDesign C++ SDK Plug-In.
 ## Note
 We cannot be held responsible for any issues that may arise; please use this service at your own risk.
 
+## Download (prototype)
+**Kohaku InDesign MCP (Scripts only)** - its script functions alone, for Windows and Adobe InDesign 2026 (21.x):
+https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases
+
+Unzip it, put the folder `Win64_KohakuInDesignMCP` into InDesign's `Plug-Ins` folder, and start InDesign.
+It is a prototype: please tell us what you think on Discussions.
+
+## Scripts
+What it adds to ExtendScript: [SCRIPTS.md](SCRIPTS.md)<br>
+Samples: [SAMPLES.md](SAMPLES.md)
+
 ## Sponsors
 https://github.com/sponsors/KohakuNekotarou
 
