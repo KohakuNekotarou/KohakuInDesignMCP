@@ -10,7 +10,7 @@ Shows: `kesColorsAt`, `kesDots`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A picture as a newspaper prints one - dots, larger where it is dark: select a picture (a frame with an image, a shape, a
 // group) and round dots are made over it, one in every CELL points, each as large as the picture is dark there.
 // pageItem.kesColorsAt reads the picture's darkness at every cell in one call, and pageItem.kesDots makes all the dots
@@ -70,7 +70,7 @@ Shows: `kesAltText`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Give every hyperlink without alternate text one - what a screen reader says for the link in an exported PDF.
 // needs: Kohaku InDesign MCP, a document with hyperlinks in front
 
@@ -96,7 +96,7 @@ Shows: `kesSpotChannels`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // The spot channels of the selected image - a Photoshop or TIFF file's.
 // needs: Kohaku InDesign MCP, a placed image selected (or its frame)
 
@@ -125,7 +125,7 @@ Shows: `kesInflate`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Inflate the picture data of a PNG file - a zlib stream, as a PDF's FlateDecode streams are - and say how many bytes come
 // out: the first IDAT chunk is found in the file, and what it holds is written inflated to the temporary folder. (A PNG
 // whose data is spread over several IDAT chunks holds only the beginning of its stream in the first: that is refused in
@@ -167,7 +167,7 @@ Shows: `kesTextCounts`, `kesWordCount`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // The Info panel's text counts of the front document, by script: the words, characters, lines and paragraphs of the composed text
 // and of the overset text, with its full-width, half-width, kana and kanji characters - counted as the panel counts them (a
 // Japanese sentence is many words; table cells and footnotes are in) - and the stories with the most words.
@@ -200,7 +200,7 @@ Shows: `kesInksAt`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // The inks each selected item prints at its middle, as CMYK percents and their total - a placed image's own values, overprints and
 // transparency put together, as a press would lay them down: to check a rich black or a total ink limit without opening the
 // Separations Preview. Nothing in the document changes.
@@ -228,7 +228,7 @@ Shows: `kesInksAt`, `kesPointer`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say the CMYK the point under the mouse pointer prints, and its total ink - give this script a keyboard shortcut and press it
 // with the pointer over the page (from the ExtendScript Samples menu: Edit > Keyboard Shortcuts, Product Area: Palette Menus).
 // Placed images' own values, overprints and transparency are put together; what does not print is not read. Kohaku Change
@@ -256,7 +256,7 @@ Shows: `kesInsertGlyph`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Put in, at the text cursor, the glyph of a given ID of the font applied there - one with no character of its own too (a
 // ligature form, a swash, an ornament), as the Glyphs panel does. The ID is the one the Glyphs panel's tooltip shows (GID).
 // needs: Kohaku InDesign MCP, the text cursor in text
@@ -285,7 +285,7 @@ Shows: `kesEmperorDate`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // The front document's date variables - creation, modification and output date - in the Japanese era calendar (Reiwa 8 for
 // 2026), as the Edit Text Variable dialog's Japanese-era check box does: a script has the format but not the box. A variable
 // whose format has no era (G) is given the format Gy-year M-month d-day. Each variable changes in one undo step, wherever it stands.
@@ -315,7 +315,7 @@ Shows: `kesShortcutSets`, `kesNewShortcutSet`, `kesAddShortcut`, `kesRemoveShort
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Keys of your own for one job, kept apart from your usual ones. The first run makes a keyboard shortcut set of your own - a copy
 // of the set in use - puts it in use, and gives Fit Frame to Content one more key (taken from the action that holds it in that
 // set, if one does). The second run puts the set you used before back in use and deletes the job's set. A set of your own is
@@ -361,7 +361,7 @@ Shows: `kesClipboardText`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Text copied from a PDF has a line end at the end of every line. This joins the clipboard's lines into running text - a line end
 // becomes a space, a hyphen at a line end joins its word, an empty line stays a paragraph break - puts the result back on the
 // clipboard (for any program), and types it where the text cursor is. A script has no clipboard of its own beyond copying and
@@ -395,7 +395,7 @@ Shows: `kesWatchCommand`, `kesUnwatchCommand`, `kesAfterCommand`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Writes a journal of your work to a file as you go - the time, the document, each undo step's name and what it touched (what a
 // Delete took away too) - one line a step, added to "InDesign journal.txt" on the desktop. Run once to start; run again to stop.
 // needs: Kohaku InDesign MCP
@@ -439,7 +439,7 @@ Shows: `kesLabels`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Show every script label the selected item carries - the Script Label panel's own and each one insertLabel(key, value) put there,
 // which extractLabel can read only when you already know the key. With text selected, its story's; with nothing, the document's.
 // needs: Kohaku InDesign MCP, an item, a table or a cell selected - or text, or nothing in an open document
@@ -468,7 +468,7 @@ Shows: `kesHjViolation`, `kesHyphenationViolation`, `kesKeepsViolation`, `kesTig
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Check every line of the selected story as the composer set it: justification, hyphens, keeps and spacing.
 // needs: Kohaku InDesign MCP, a text frame or text selected
 
@@ -501,7 +501,7 @@ Shows: `kesSelectedLinks`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Links panel selection: read what is selected there, then select every missing link.
 // needs: Kohaku InDesign MCP, a document with placed files in front
 
@@ -533,7 +533,7 @@ Shows: `kesSpellingErrors`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // List the words InDesign marks with a wavy line in the front document - each with its kind and page - then offer to fix
 // every repeated pair ("the the" -> "the"). The list is InDesign's own spelling record, as fresh as InDesign's last look: it
 // checks when it is idle (never while a script runs), and keeps no record while Dynamic Spelling is off.
@@ -570,7 +570,7 @@ Shows: `kesLocked`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Lock the text of the selected frames' stories against editing - or, when all of them are locked already, unlock them - in one
 // undo step. A person cannot type, delete, cut or paste in a locked story, Find/Change passes it by, and a script cannot set its
 // contents or insert into it; its formatting and its frames stay free (and a script's remove() and changecase() are not held).
@@ -614,7 +614,7 @@ Shows: `kesPixelHashGrid`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Remember how every page of the front document looks, and on the next run say which pages look different, and where - a story
 // that recomposed, a font put in for a missing one, a link brought up to date, or another script's work: whatever changes the
 // look, whether a value says so or not. The grid is kept in the document's own script label, so the run after a save and an
@@ -662,7 +662,7 @@ Shows: `kesPixelWidth`, `kesPixelHeight`, `kesWidth`, `kesHeight`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // List the placed images that print under 300 ppi - from each image's own pixels and the size it is placed at, what the Links
 // panel's Info says one image at a time. Right for a rotated or skewed image too, where actualPpi times the size goes wrong.
 // needs: Kohaku InDesign MCP, a document with placed images
@@ -706,7 +706,7 @@ Shows: `kesPlugInList`, `kesPlugInDetails`, `kesTurnOffPlugIns`, `kesTurnOnPlugI
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Manage Plug-Ins: every plug-in this InDesign has, what each one does, and which load at InDesign's next start - turned off and
 // on here. What a plug-in does is read from inside InDesign without taking it out: its menu items, panels, scripting, the data it
 // keeps, what it works on, what it needs and what needs it. Turning off writes the plug-in's full path under =Exclude in
@@ -896,7 +896,7 @@ Shows: `kesFindMissingGlyphs`, `kesMissingGlyphs`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Find the characters the font cannot show - the pink boxes - and select the first one: Preflight's Missing Glyph check, without
 // opening Preflight (text in no frame is left out, as that check leaves it). With the text cursor in a story, that story's count
 // is said too, overset text included.
@@ -935,7 +935,7 @@ Shows: `kesMove`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Move the selected table rows - or the row the text cursor is in - to the top of the table's body, under its header rows, whole,
 // as dragging them does: their cells' formatting, styles, graphics and anchored objects go with them (a script without kesMove
 // copies contents over and loses what contents does not carry). One undo step.
@@ -979,7 +979,7 @@ Shows: `kesNumber`, `kesNumberText`, `kesNoteNumberText`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // The numbers the footnotes show - as Footnote Options count them (start number, restarts), not their places in the story.
 // needs: Kohaku InDesign MCP, a document with footnotes in front
 
@@ -1005,7 +1005,7 @@ Shows: `kesOffsetPath`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Offset Path for the selected page items: Illustrator's Object > Path > Offset Path, which InDesign has not. Each selected item
 // with a path of its own (a rectangle, an oval, a polygon, a line, a frame of text or of a graphic) gets a new polygon just
 // behind it, its outline moved out from the item's - or in, for a negative offset - with the item's fill, stroke and
@@ -1105,7 +1105,7 @@ Shows: `kesOutOfDate`, `kesDestinationState`, `kesUpdatedContents`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // List the front document's cross-references that are out of date - and what each would read after updating - without updating
 // any of them: update() changes the document, and a check before export should not. The page each source is on and where its
 // destination stands (KesDestinationState.OK, MISSING, HIDDEN_LAYER...) are listed too.
@@ -1136,7 +1136,7 @@ Shows: `kesGeometricBounds`, `kesParentPage`, `kesParentTextFrame`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Draw a red rectangle over the selected table cell - where it is laid out, on its own page.
 // needs: Kohaku InDesign MCP, a table cell selected (or the text cursor in one)
 
@@ -1168,7 +1168,7 @@ Shows: `kesOutlineStroke`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Outline Stroke for the selected page items: Illustrator's Object > Path > Outline Stroke, which InDesign has not. Each selected
 // item's stroke becomes a filled polygon of exactly the shape it paints - as wide as the stroke and as its alignment places it,
 // its corners and a line's ends as the stroke draws them - just in front of the item (pageItem.kesOutlineStroke, Kohaku
@@ -1246,7 +1246,7 @@ Shows: `kesOverride`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Override every master page item shown on the active page, each where the master shows it - InDesign's own Override All
 // Master Page Items puts them there, and the DOM's override() can land them off (a document made in one page size and turned
 // another, facing pages: UserVoice 38904757). Items that cannot be overridden are counted, not stopped at.
@@ -1274,7 +1274,7 @@ Shows: `kesUseMasterGrid`, `kesGridStartingPoint`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say whether the page in front follows its master's layout grid or has a grid of its own, and where its grid starts - the
 // Layout Grid dialog's two settings scripting has no name for. (Both can be set: page.kesUseMasterGrid = false;
 // page.kesGridStartingPoint = "TopInside";)
@@ -1295,7 +1295,7 @@ Shows: `kesPixelHashGrid`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say which pages of the front document look different from when remember-page-looks.jsx remembered them, and where on each page
 // - then turn to the first one. A story that reflowed, a font put in for a missing one, an image updated, a colour redefined:
 // whatever changed the look, whether a value says so or not. Each page is drawn small as it prints and compared in 8 x 8 parts
@@ -1363,7 +1363,7 @@ Shows: `kesUsesTransparency`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say which pages of the front document use transparency - what the Pages panel marks with a checkerboard, and what is
 // flattened when the document goes to PDF/X-1a or to a printer that knows no transparency.
 // needs: Kohaku InDesign MCP, a document
@@ -1384,7 +1384,7 @@ Shows: `kesPathLength`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Add up the length of the selected paths - a cutting line's or a stitching line's length, curves and all, as Illustrator's
 // pathItem.length gives it, after the items' own scaling. A group is opened into its items; a text frame's path is its frame.
 // Said in the document's horizontal ruler units (kesPathLength answers in the script's units, which follow the rulers).
@@ -1442,7 +1442,7 @@ Shows: `kesTarget`, `kesText`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // For every PDF comment imported into the front document (File > Import PDF Comments), say what it is on: the text it
 // highlights or strikes through, a page item, or a page - which scripting does not say.
 // needs: Kohaku InDesign MCP, a document with imported PDF comments
@@ -1467,7 +1467,7 @@ Shows: `kesPDFPageBoxes`, `kesPDFSourcePages`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Read a PDF file without placing it: the boxes of its first page as the file states them (media, crop, trim, bleed, art),
 // its rotation - and, for a PDF InDesign exported, which InDesign pages each of its pages came from. FILE names the file;
 // left empty, the script asks for one.
@@ -1497,7 +1497,7 @@ Shows: `kesColorsAt`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A picture as a table: select a picture (a frame with an image, a shape, a group) and a table is made over it whose cells
 // are filled with the picture's colours - a mosaic, a pattern for cross-stitch or beads, pixel art that is a real table: type
 // in its cells, resize its rows. pageItem.kesColorsAt reads the picture's colour at every cell in one call. One undo step.
@@ -1595,7 +1595,7 @@ Shows: `kesPDFPageCount`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Place every page of a PDF, one to a page of the front document, adding pages as needed - in one undo step. A script cannot ask
 // InDesign how many pages a PDF has - and for a page the file does not have, InDesign places page 1 again, silently - so the
 // count comes first.
@@ -1633,7 +1633,7 @@ Shows: `kesHasTransparency`, `kesSpotColors`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // List the placed PDFs of the front document that hold transparency, and the spot colours each brought with it - what to look at
 // before the file goes to print: a press that wants PDF/X-1a takes no live transparency, and a spot colour that should have been
 // process prints on a plate of its own. What InDesign read of each PDF when it was placed.
@@ -1676,7 +1676,7 @@ Shows: `kesPlugIns`, `kesPlugInsWithData`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say what plug-ins this InDesign has and how many of them run: every plug-in InDesign knows of is loaded, or is not for a
 // reason - not for this product, not for this feature set (a Japanese InDesign leaves some out, a Roman one others),
 // failed. Then the plug-ins that have written into the front document, with whether each is here and whether InDesign
@@ -1721,7 +1721,7 @@ Shows: `kesQRCodes`, `kesQRCodeType`, `kesQRCodeContents`, `kesQRCodeColor`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Point every web QR code of the front document at a new address, keeping each one's colour.
 // needs: Kohaku InDesign MCP, a document with QR codes in front
 
@@ -1751,7 +1751,7 @@ Shows: `kesStyleEach`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Colour the selected text - or the text of the selected frames - through the colours of the rainbow, from its first
 // character to its last: every character is given its colour by a formula of how far along the text it is
 // (text.kesStyleEach's u, 0 at the first character and 1 at the last). FORMULA can say other things of each character:
@@ -1801,7 +1801,7 @@ Shows: `kesIdmlValue`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Read a value InDesign keeps and an IDML file carries, by the name the IDML writes it under - for what scripting has no
 // name for. NAME is the name, or a path through objects with / between; the object is the selected frame's story (a page,
 // a style, a page item, the document do as well).
@@ -1830,7 +1830,7 @@ Shows: `kesRecordWebP`, `kesRecordEnd`, `kesShowNow`, `kesStyleEach`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Record what a script shows as an animated WebP - a moving picture any browser plays, as it plays an animated GIF: one line
 // before the loop that moves things (page.kesRecordWebP), one after it (app.kesRecordEnd), and every app.kesShowNow in
 // between is a frame, shown for as long as kesShowNow was given. Here a line of letters waves and runs through the colours
@@ -1889,7 +1889,7 @@ Shows: `kesMiniSaveInterval`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // How often is the recovery data written? (Neither Preferences nor scripting shows it.)
 // needs: Kohaku InDesign MCP
 
@@ -1909,7 +1909,7 @@ Shows: `kesPixelHashGrid`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Remember how every page of the front document looks now - for pages-that-look-different.jsx to compare with later: after
 // relinking, a missing font found, a style redefined, another script's work - whatever changes the look, whether any value says
 // so or not. Each page is drawn small as it prints and kept as 8 x 8 parts' hashes (kesPixelHashGrid), in a file of the
@@ -1955,7 +1955,7 @@ Shows: `kesPointsAlong`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Set copies of a thing along a path: select the thing and the path - the larger of the two is taken as the path - and COUNT
 // copies are set at even distances along it, by its length, round its curves (pageItem.kesPointsAlong), each turned the way
 // the path runs there. Beads on a string, the teeth of a zip, the marks of a scale, leaves on a stem. One undo step.
@@ -2005,7 +2005,7 @@ Shows: `kesResetWarningDialogs`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Bring back every warning dialog whose "Don't show again" was ticked - Preferences > General > Reset All Warning Dialogs, from a
 // script (for a startup script, or before handing a machine to someone new). It asks first: it cannot be undone, and InDesign
 // keeps no list of what was hidden to put back.
@@ -2028,7 +2028,7 @@ Shows: `kesX`, `kesY`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Tidy the selected items' positions: each one's X and Y as the Transform panel shows them - from its reference point, the rulers'
 // zero point counting - moved onto the nearest whole millimetre, a nudge of half a millimetre at the most each way.
 // needs: Kohaku InDesign MCP, page items selected
@@ -2063,7 +2063,7 @@ Shows: `kesRubyOn`, `kesRubyBase`, `kesClearRuby`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // List the ruby a reader sees in the selected text, then (after asking) remove every ruby attribute from it.
 // needs: Kohaku InDesign MCP, text selected
 
@@ -2098,7 +2098,7 @@ Shows: `kesLayerComps`, `kesLayerComp`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Show one layer comp in every placed Photoshop file of the front document that has it - a whole catalogue switched to its "Night"
 // shots at once: the comp the selected image shows is the one, and each image with a comp of that name is set to it (Object Layer
 // Options sets one image at a time, and the DOM has no layer comp at all). One undo step for each image.
@@ -2138,7 +2138,7 @@ Shows: `kesFrontBook`, `kesSelectedBookContents`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // In the Book panel, select the chapters of the book in front that need fixing - missing, or changed since the book last saw them -
 // so the panel's own commands (Replace Document, Synchronize ...) take them at once. The book's tab is brought to the front first:
 // a tab behind another has no list of chapters to select in. activeBook stays as it was.
@@ -2174,7 +2174,7 @@ Shows: `kesSelectedPages`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Select in the Pages panel every page based on the same parent as the page in view - so the panel's commands take them all at
 // once: Apply Parent to Pages, Duplicate, Move Pages, Page Attributes. The panel comes out when it is hidden; the layout's own
 // selection and the page in view stay as they are.
@@ -2201,7 +2201,7 @@ Shows: `kesSendSelection`, `kesSelectedLinks`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Select something and read what a panel shows for it in the same script - the Links panel's row for the selected
 // frame's file. InDesign tells the panels about a new selection only when it is idle; kesSendSelection tells them now.
 // needs: Kohaku InDesign MCP, a document with placed files in front
@@ -2234,7 +2234,7 @@ Shows: `kesSelectedPathPoints`, `kesSelected`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Which path points are selected? Select some anchors with the Direct Selection tool, then run this.
 // needs: Kohaku InDesign MCP, a document in front
 
@@ -2257,7 +2257,7 @@ Shows: `kesStyleEach`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Shade a text by a picture: select a text frame and a picture that lies under it (or over it), and every character is
 // tinted as the picture is dark where it stands - the picture shows in the text's own grey, and the text stays what it was:
 // its words, its lines, its sizes (text.kesStyleEach reads the picture's darkness by the name dark). With STRETCH the
@@ -2297,7 +2297,7 @@ Shows: `kesOverlaps`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Do the two selected items really touch? Their shapes, not their bounding boxes - an oval and a frame near its corner
 // overlap as boxes and may not as shapes.
 // needs: Kohaku InDesign MCP, two page items selected
@@ -2322,7 +2322,7 @@ Shows: `kesSmoothPath`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Smooth the selected paths - the Pencil tool's curve fitting, for paths that are there already (a traced outline, a line
 // drawn by hand, a path made by a script). The path begins and ends where it did. CORNER_ANGLE says which sharp turns stay
 // corners: at 180 - what kesSmoothPath takes when nothing is given - every one stays, and a zigzag stays a zigzag; at 60
@@ -2357,7 +2357,7 @@ Shows: `kesWatchCommand`, `kesUnwatchCommand`, `kesAfterCommand`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Every rotation lands on the nearest 15-degree step - rotate freely, and it snaps as soon as you let go.
 // Run once to start; run again to stop. The snap is an undo step of its own: one Undo takes it back, the next the rotation.
 // needs: Kohaku InDesign MCP
@@ -2398,7 +2398,7 @@ Shows: `kesMove`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Sort the body rows of the table the cursor is in by their first column's text - each row moved whole, as dragging it does, so
 // its cells keep their formatting, styles, graphics and anchored objects (a script without kesMove copies contents over and
 // loses what contents does not carry). Numbers go by their value, other text as the language orders it; a table already in
@@ -2476,7 +2476,7 @@ Shows: `kesSplit`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Split the front layout window into two views - or join it again when it is split: Window > Arrange > Split Window, which
 // scripting has no name for.
 // needs: Kohaku InDesign MCP, a document's window in front
@@ -2499,7 +2499,7 @@ Shows: `kesWatchCommand`, `kesUnwatchCommand`, `kesAfterCommand`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Every new item is labelled with who made it and when, and a copy as a copy of what - for a document many hands touch.
 // Run once to start; run again to stop. Only an item with no label yet is labelled. See them in Window > Utilities > Script Label.
 // needs: Kohaku InDesign MCP
@@ -2550,7 +2550,7 @@ Shows: `kesVertical`, `kesSetIdmlValue`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Set the way the story of the selected text frame (or of the text the cursor is in) runs: DIRECTION is
 //   "vertical"       - lines from top to bottom, one after another from the right of the frame to the left;
 //   "right to left"  - lines across the page, every character from the right of the line to the left, Japanese and Roman
@@ -2620,7 +2620,7 @@ Shows: `kesAfterTextChange`, `kesLastChange`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A log of the text changes in every open document, story by story - typing, a paste, Find/Change, a style, an undo or a redo:
 // run once to start, run it again to stop and see the log. The event comes once a change is complete (never in the middle of a
 // command), one for each story it changed, and story.kesLastChange keeps what the last one said: [how, start, end, removed].
@@ -2668,7 +2668,7 @@ Shows: `kesVertical`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Set the stories of the selected text frames (or the story the text cursor is in) from right to left - every character,
 // Japanese and Roman alike, one after another from the right of the line to the left, as Japanese was once written across
 // a page - or, when all of them run so already, from left to right again. One undo step.
@@ -2730,7 +2730,7 @@ Shows: `kesVertical`, `kesSetIdmlValue`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Set the stories of the selected text frames (or the story the text cursor is in) vertically - lines from top to bottom,
 // one after another from the right of the frame to the left - or, when all of them are vertical already, horizontally
 // again. The orientation is InDesign's own, and story.kesVertical is on a Story in every language version of InDesign:
@@ -2793,7 +2793,7 @@ Shows: `kesOutlineStroke`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // The shape each selected item's stroke paints, as a filled polygon on a layer of its own - "Stroke outlines", made when missing -
 // with the items left as they are: to see where a heavy stroke really reaches, or to hand the strokes to a foil plate or a cutter
 // apart from the rest. InDesign has no Outline Stroke of its own.
@@ -2824,7 +2824,7 @@ Shows: `kesShortcut`, `kesStyleForShortcut`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // The keyboard shortcuts the front document's styles carry - the Shortcut field of each style's options.
 // needs: Kohaku InDesign MCP, a document in front
 
@@ -2851,7 +2851,7 @@ Shows: `kesUseCount`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // How much each paragraph style and character style of the front document is used - paragraphs for a paragraph style, characters
 // for a character style, in every story, overset text, table cells, footnotes and notes alike - most used first, the ones no
 // text has listed last. The document is counted once, so asking every style is quick even in a long book chapter.
@@ -2883,7 +2883,7 @@ Shows: `kesViewCenter`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Make every window of the front document look where the active window looks, at the same zoom.
 // needs: Kohaku InDesign MCP, a document with two or more windows (Window > Arrange > New Window)
 
@@ -2906,7 +2906,7 @@ Shows: `kesTaper`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Make the selected lines brush strokes: each begins in a point, swells and ends in a point - a stroke whose width changes
 // along it, which InDesign's own strokes do not. The line's path becomes the stroke's outline (pageItem.kesTaper), filled
 // with what the stroke's colour was; FORMULA says the width at each place from u, 0 at the line's beginning and 1 at its
@@ -2948,7 +2948,7 @@ Shows: `kesWatchCommand`, `kesUnwatchCommand`, `kesAfterCommand`, `kesLastComman
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // After anything is deleted, say what it was - its kind, name, label and page - though nothing of it is left to ask.
 // Run once to start; run again to stop.
 // needs: Kohaku InDesign MCP
@@ -2987,7 +2987,7 @@ Shows: `kesStories`, `kesAppliedTOCStyle`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say which TOC styles of the front document have a table of contents made from them, and - for the selected frame - which
 // TOC style its story was made from: the two ways between a table of contents and its style, which scripting has neither
 // of.
@@ -3015,7 +3015,7 @@ Shows: `kesX`, `kesY`, `kesWidth`, `kesHeight`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say the selected item's X, Y, W and H as the Transform panel shows them - from its reference point, with its stroke in or out as
 // the panel's Dimensions Include Stroke Weight says, and the size a rotated item has itself (geometricBounds is the box around a
 // rotated item, not its size).
@@ -3042,7 +3042,7 @@ Shows: `kesShowNow`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Type Text In: the text of the selected frame (or of the story the caret stands in) appears a few letters at a time, as if
 // it were being typed - on the page itself, while the script runs - and ends exactly as it was. For a screen recording of a
 // page coming to life. The text keeps its formatting throughout: nothing is deleted and typed again - the part not yet
@@ -3111,7 +3111,7 @@ Shows: `kesUnicodeName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say the Unicode name of each selected character, as the Glyphs panel shows it - LATIN SMALL LETTER A, HIRAGANA LETTER A,
 // NO-BREAK SPACE: what a character that looks like another, or shows as nothing, really is. The Character objects are
 // given, not their contents (a special character's contents is no string).
@@ -3138,7 +3138,7 @@ Shows: `kesPointer`, `kesItemAt`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Unlock the item under the mouse pointer and select it - give this a keyboard shortcut (Edit > Keyboard Shortcuts) and press it
 // with the pointer over a locked item: no hunting for its padlock. A locked group it is in is unlocked with it; an item on a
 // locked layer is only said to be (unlocking the layer would free everything on it). One undo step.
@@ -3179,7 +3179,7 @@ Shows: `kesPixelHash`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Update every link of the front document whose file has changed, and say which of them now print differently: a hash of how the
 // area of the link's frame prints, taken before the update and after. A new version that looks the same - its metadata or its
 // date changed, nothing a reader sees - reads "looks the same". The hashes themselves change nothing and are no undo step.
@@ -3213,7 +3213,7 @@ Shows: `kesWatchedCommands`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say which of InDesign's commands scripts have asked to be told of (app.kesWatchCommand, for the kesAfterCommand
 // event), each with how many times it was named.
 // needs: Kohaku InDesign MCP
@@ -3233,7 +3233,7 @@ Shows: `kesColorsAt`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A picture drawn in lines that swell: select a picture (a frame with an image, a shape, a group) and lines are drawn across
 // it, LINES of them, each a wave that is flat where the picture is light and high where it is dark - a portrait in one kind
 // of stroke, as an engraver cuts one (pageItem.kesColorsAt reads the picture's darkness along a line in one call). One
@@ -3297,7 +3297,7 @@ Shows: `kesActionIDForShortcut`, `kesShortcuts`, `kesShortcutContexts`, `kesAllS
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // What a keyboard shortcut runs now, and every key the same action has - as Edit > Keyboard Shortcuts shows them.
 // needs: Kohaku InDesign MCP
 
@@ -3332,7 +3332,7 @@ Shows: `kesRunInStyles`, `kesOverrides`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // What formats the selected text that the styles panels do not say: the character styles its paragraphs' nested styles, nested
 // line styles and GREP styles put on it (appliedCharacterStyle reads [None] there), and its local overrides - the "+" by a style's
 // name - property by property, with their values. A run's overrides can be put on other text as they are: other.properties = run[1].
@@ -3382,7 +3382,7 @@ Shows: `kesPointer`, `kesItemAt`, `kesContains`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // What is under the mouse pointer - run it from a keyboard shortcut. Off the layout, the page's centre is asked instead.
 // needs: Kohaku InDesign MCP, a document in front
 
@@ -3417,7 +3417,7 @@ Shows: `kesVendor`, `kesFromAdobeFonts`, `kesHasColorGlyphs`, `kesIsEmojiFont`, 
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Where the document's fonts come from: who made each, whether Adobe Fonts brought it, and when its file was put on this machine.
 // needs: Kohaku InDesign MCP, a document open (with no document: every font InDesign has)
 
@@ -3463,7 +3463,7 @@ Shows: `kesHyphenate`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Where InDesign would hyphenate each long word of the selected text - by its language's dictionary, the user dictionary and its
 // hyphenation exceptions, then its rules - to check the breaks before they fall at the end of a line. A script alone finds a
 // break only by narrowing a frame until the word breaks.
@@ -3498,7 +3498,7 @@ Shows: `kesKeyDown`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Which key is down? Press and hold a key within 5 seconds (ScriptUI.environment.keyboardState cannot tell: it keeps the keys as
 // they were when the script began).
 // needs: Kohaku InDesign MCP
@@ -3531,7 +3531,7 @@ Shows: `kesLayoutWindow`, `kesViewOrigin`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Make every layout window of the front document look where its first window looks: the windows are taken in the order
 // they were opened (document.kesLayoutWindow - layoutWindows[n] puts the active one first), and each is scrolled so that
 // the same point of the pasteboard is at its top left (layoutWindow.kesViewOrigin).
@@ -3554,7 +3554,7 @@ Shows: `kesIsWordCorrect`, `kesSpellingSuggestions`, `kesSynonyms`, `kesAntonyms
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // For the selected word: is it spelled right, what the spelling dictionary suggests, its synonyms and its antonyms - asked of the
 // language the text is set in (its appliedLanguage), as InDesign's Check Spelling dialog and InCopy's Thesaurus panel would
 // answer. Any word can be asked of any language: app.languagesWithVendors.itemByName("English: USA").kesSynonyms("happy") - the

@@ -158,7 +158,7 @@ Shows: `kesAddContent`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Put the selected page items into the front document's last assignment, as Add to Assignment in the Assignments panel
 // does - a text frame whose story is not InCopy content yet is exported first, the way the panel does it. Make the
 // assignment in the Assignments panel first (Window > Editorial > Assignments).
@@ -191,7 +191,7 @@ Shows: `kesLayerComps`, `kesLayerComp`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Apply one layer comp to every selected Photoshop image at once. Object > Object Layer Options sets one image at a time, and a
 // script cannot choose a comp at all - the DOM has no layer comp (UserVoice 31341538 "Make layercompositions targetable with
 // scripting"); Kohaku InDesign MCP adds image.kesLayerComps, which lists an image's comps, and image.kesLayerComp, which shows
@@ -325,7 +325,7 @@ Shows: `kesTypeEach`, `kesInk`, `kesMissingGlyphs`, `kesColorFrom`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Type a picture in characters - ASCII art, in any characters: select a picture (a frame with an image, a shape, a group)
 // and a text frame is made over it, filled with characters whose ink is as dense as the picture is dark there. WHICH
 // characters is said by a regular expression for one character - kanji only (~K), hiragana, katakana, the alphabet, your
@@ -603,7 +603,7 @@ Shows: `kesIsWordCorrect`, `kesSpellingSuggestions`, `kesSynonyms`, `kesAntonyms
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Ask InDesign's dictionaries about any words - no document, no text frame needed: whether each is spelled right in English: USA,
 // what its spelling dictionary suggests, and its thesaurus's synonyms and antonyms (InCopy's Thesaurus panel's, which InDesign has
 // no panel for). The untranslated language name works in every language of InDesign.
@@ -632,7 +632,7 @@ Shows: `kesMorph`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Blend two shapes: select two paths, and STEPS shapes are set between them, each a little further from the one to the other
 // - in its form (pageItem.kesMorph), its fill's colour, its stroke's weight and its place in the stack. What Illustrator's
 // Blend does, which InDesign has no command for. The two shapes may have any points: a circle and a star blend. One undo step.
@@ -693,7 +693,7 @@ Shows: `kesLineBoxes`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A thin box round each line of the selected text, where InDesign laid it out - the box selecting the line highlights, so it is
 // right in vertical text, on a path and in a turned frame too, where a box built from baseline and ascent goes wrong. Each run
 // takes the boxes of the run before away; run it with nothing selected to take them away only.
@@ -729,7 +729,7 @@ Shows: `kesClosed`, `kesIconic`, `kesPlacement`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Bring a panel out in full: open it when its close box closed it, unfold its column when the column is folded into icons, and say
 // where it stands now. A panel's visible is false in each of those cases alike; kesClosed and kesIconic tell them apart, and
 // kesIconic = false unfolds the column as its double arrow does - the other panels in that column come out with it.
@@ -759,7 +759,7 @@ Shows: `kesCaptionPreferences`, `kesGetNumInfoProviders`, `kesGetInfoProviderDes
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Set up captions for the front document by script (Object > Captions > Caption Setup): "Photo: <name> (<ppi>)",
 // under the image, grouped with it, in the paragraph style "Caption" on the layer "Captions" (each made when missing).
 // needs: Kohaku InDesign MCP, a document in front
@@ -807,7 +807,7 @@ Shows: `kesCaret`, `kesCaretLine`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Where the caret is: the X and Y the Info panel shows, and the line InDesign draws.
 // needs: Kohaku InDesign MCP, the Type tool's caret placed in text (or text selected - its start is asked)
 
@@ -836,7 +836,7 @@ Shows: `kesChangeCount`, `kesChangeCounts`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Has the front document changed since this script last looked? Run it twice.
 // needs: Kohaku InDesign MCP, a document in front
 
@@ -872,7 +872,7 @@ Shows: `kesColorFrom`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Give the text of the selected text frames the colours of a picture - a picture shown by the colours of ordinary text.
 // Select the text frame (or frames) AND the picture that lies under or over the text - a frame with an image, a shape, a
 // group: every character takes the colour the picture has where the character stands, and where the picture draws nothing
@@ -918,7 +918,7 @@ Shows: `kesConvertToPaths`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Convert Selected SVGs to Paths: each selected SVG replaced by InDesign's own paths where it stands - its place, size and turn,
 // on its layer - which InDesign cannot do: it places an SVG as a picture (Kohaku InDesign MCP adds svg.kesConvertToPaths). The
 // paths are path items and groups with the SVG's colours (unnamed - no swatch is added), strokes, the even-odd fill rule and
@@ -995,7 +995,7 @@ Shows: `kesDuplicate`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Copy the table column the text cursor is in to the right end of its table, whole, as Alt-dragging it does: its cells' text,
 // formatting, styles, graphics and anchored objects come along (a script without kesDuplicate adds an empty column and copies
 // contents over, losing what contents does not carry). One undo step.
@@ -1028,7 +1028,7 @@ Shows: `kesClipboardText`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Put every web address the front document's hyperlinks go to on the clipboard, one per line - ready to paste into a
 // mail or a spreadsheet. ExtendScript has no clipboard of its own beyond copying a selection.
 // needs: Kohaku InDesign MCP, a document with hyperlinks in front
@@ -1063,7 +1063,7 @@ Shows: `kesWatchCommand`, `kesUnwatchCommand`, `kesAfterCommand`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.
 // needs: Kohaku InDesign MCP
 
@@ -1106,7 +1106,7 @@ Shows: `kesWordCount`, `kesTextCounts`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Count the words of the front document - or of every document of the open book - as InDesign's Info panel counts them (UserVoice
 // 20357026: "a system by which one could simply and easily find out the total number of words in the document"), with the
 // characters, paragraphs and lines, the overset text's said apart; and for Japanese text the full-width and half-width characters,
@@ -1203,7 +1203,7 @@ Shows: `kesDefaultComposer`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Have the front document compose with the Adobe Japanese Paragraph Composer wherever its text sets no composer of its own, as
 // Preferences > Advanced Type > Default Composer does for new documents - its root style and text defaults, which a script setting
 // [Basic Paragraph]'s composer leaves as they were. Says what it was, and the application's default that new documents start from.
@@ -1225,7 +1225,7 @@ Shows: `kesUseCount`, `kesCaptionPreferences`, `kesCaptionParagraphStyleID`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Delete the paragraph styles no text uses - in the front document, or in every document of the open book at once (UserVoice
 // 39059389: "delete all unused paragraph styles in one fell swoop ... instead of a file by file case"; in a book, a style used in
 // any of its documents is kept in all of them). kesUseCount counts a style's paragraphs in all of a document's text in one pass:
@@ -1497,7 +1497,7 @@ Shows: `kesTypeEach`, `kesInk`, `kesMissingGlyphs`, `kesShowNow`, `kesRecordWebP
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a picture typed in characters - ASCII art that follows its picture. At the top of the page stands a
 // small picture, drawn here with a few shapes: a ball over a floor. Below it lies ordinary text, a grid of characters, and
 // every character is typed over with one as dense as the picture is dark at that place (text.kesTypeEach, its formula
@@ -1699,7 +1699,7 @@ Shows: `kesStyleEach`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a label wrapped round a can. The label is live text, flat at first; then every character is given the
 // width and the rise it has seen round a cylinder - a formula of WHERE THE CHARACTER STANDS in the label
 // (text.kesStyleEach's x and w): a letter round the side is narrower (width = 100*cos(a)), and the line of letters dips in
@@ -1814,7 +1814,7 @@ Shows: `kesClipboardText`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: a new document with a price list in a table, put on the clipboard as text a spreadsheet takes - one row a line, the
 // cells parted by tabs (kesClipboardText: an ExtendScript script can copy a selection and nothing else) - and what the clipboard
 // holds then written on the page, read back from it. Paste it into a spreadsheet or a mail. Nothing goes beyond this computer.
@@ -1885,7 +1885,7 @@ Shows: `kesStyleEach`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: rain of green characters - or of the colour set below - down a dark page. The page holds ordinary horizontal text, a grid of
 // characters - ROWS lines of COLUMNS characters each; every character is given its colour by a formula of WHERE IT STANDS -
 // which column (text.kesStyleEach's col: its number in its line) and how far down (line): each column has a drop of its
@@ -2027,7 +2027,7 @@ Shows: `kesDrawPart`, `kesShowNow`, `kesShape`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a new document where a Spirograph's curve is drawn little by little, as a pen would draw it, and a
 // line of text is set along a spiral as the spiral grows - on the page itself, in Preview, while the script runs.
 // pageItem.kesDrawPart(0, part) leaves the part of a path up to a fraction of its length (the whole path is kept with the
@@ -2115,7 +2115,7 @@ Shows: `kesStyleEach`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a dark page full of figures that keep changing, and words that come out of them. Every character of
 // the text is a figure at first - another one in every picture - and one after another the characters settle into the
 // letters they were to be, line by line down the page, in no order within a line; the rows of figures between the lines of
@@ -2260,7 +2260,7 @@ Shows: `kesXHeight`, `kesCapHeight`, `kesAscent`, `kesDescent`, `kesEmBox`, `kes
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: big letters with a line drawn where the font says each of its measures stands - the baseline, the x-height, the cap
 // height, how far its letters reach up (ascent) and down (descent) - and the em box round the first letter, each labelled with
 // its value, read from the font itself (kesXHeight, kesCapHeight, kesAscent, kesDescent, kesEmBox - in ems, times the
@@ -2347,7 +2347,7 @@ Shows: `kesShape`, `kesPlot`, `kesShapes`, `kesName`, `kesWorkOut`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: a new document with every named shape of Kohaku InDesign MCP on one page - a rose, a Spirograph's curve, a heart,
 // a gear, a guilloche - each a path of a few Bezier points made from a formula (pageItem.kesShape), and under them three
 // shapes from formulas written here (pageItem.kesPlot): a frame of text with a formula's outline among them. A script alone
@@ -2496,7 +2496,7 @@ Shows: `kesPlot`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: grass in the wind, grown from rules. One plant - "X -> F+[[X]-X]-F[-FX]+X; F -> FF", written out six
 // times over into some six thousand strokes - fills the page and sways: its foot stays, its top moves most (lean), and its
 // branches' angle flutters a little. Every picture is the same rules with other numbers, plotted again (pageItem.kesPlot);
@@ -2609,7 +2609,7 @@ Shows: `kesShape`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a helix - a spring in space, kesShape("helix") - first in one colour, then lighter the farther its places are,
 // in eight steps (the back argument [15, 8] - a gradient by depth: InDesign has none along a stroke), turning round once; its top
 // growing three times as wide as its foot (grow); tipped toward the eye and back; and one colour again.
@@ -2722,7 +2722,7 @@ Shows: `kesInksAt`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: a new document of overlapping colours - an overprint, a multiply blend, a tint over black, a rich black - with the ink
 // each point prints written beside a cross at it (kesInksAt: overprints and transparency put together, as printed). InDesign
 // shows these only in Separations Preview, one point at a time under the pointer; Inks Under the Pointer reads any point of a
@@ -2800,7 +2800,7 @@ Shows: `kesPlot`, `kesDrawPart`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: Koch's snowflake. A pen draws its outline, it fills, and then its shape changes - snowflake, triangle,
 // the snowflake turned inward, triangle, snowflake. Every picture is grown from three short rules by pageItem.kesPlot:
 // "start: F--F--F; F -> F+<F--F>+F; angle = 60". The bump's two sides are a step of another length (ratio = 1/r): r = 1
@@ -2925,7 +2925,7 @@ Shows: `kesStyleEach`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a lens passing over a block of text, as a fisheye. Every character is given its own size by a formula
 // of WHERE IT STANDS in the block - its line and how far along the line it is (text.kesStyleEach's line, lines and v) -
 // larger the nearer it is to the lens's middle, and the lens's middle moves on a little for every picture
@@ -3022,7 +3022,7 @@ Shows: `kesStyleEach`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a new document where a line of text waves, its letters swelling, turning and running through the
 // colours - every character given its size, rotation, baseline shift and colour by a formula of its number in the text
 // (text.kesStyleEach), and the formula's phase moved on a little for each picture (app.kesShowNow). A script alone sets a
@@ -3111,7 +3111,7 @@ Shows: `kesStyleEach`, `kesShape`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: lights run along text on a path, as round a sign. The words are set along a spiral and do not move;
 // every character is given its colour by a formula of HOW FAR ALONG THE TEXT IT IS (text.kesStyleEach's u: 0 at the first
 // character, 1 at the last) and of the time: a character at a light is white, those behind it are of the light's colour
@@ -3206,7 +3206,7 @@ Shows: `kesLocked`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: a new document with two stories, one locked against editing (kesLocked - the lock InCopy keeps a checked-in story
 // with, set without InCopy) and one not: click in each with the Type tool and try typing, deleting or pasting. Outside InCopy,
 // InDesign has no way to lock a story's text; Lock or Unlock Selected Stories locks and unlocks those of a document of your own.
@@ -3266,7 +3266,7 @@ Shows: `kesIsWordCorrect`, `kesSpellingSuggestions`, `kesSynonyms`, `kesAntonyms
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: a new document with an English sentence, and beside it what InDesign's own dictionaries say of three of its words -
 // spelled right or not, the spelling check's suggestions, synonyms and antonyms (kesIsWordCorrect, kesSpellingSuggestions,
 // kesSynonyms, kesAntonyms). InDesign has a thesaurus but no panel for it (InCopy has one); Look Up the Selected Word asks it
@@ -3343,7 +3343,7 @@ Shows: `kesStyleEach`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a mass game played by the characters of a text - a stand of people with cards, seen from across the
 // field. Hundreds of squares stand in rows and columns, each a character of ordinary text: a card, with a picture on its
 // front and another on its back. Every one is given its width, its size and its colour by a formula of its row and its
@@ -3511,7 +3511,7 @@ Shows: `kesMorph`, `kesWorkOut`, `kesShowNow`, `kesShape`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a new document where one shape changes into another and another - a circle into a star, the star into
 // a heart, the heart into a gear - travelling across the page as it goes. pageItem.kesMorph(from, to, amount) gives an
 // item's path the shape between two other items' paths, whatever their points; app.kesWorkOut works the amount out with
@@ -3604,7 +3604,7 @@ Shows: `kesPathLength`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: a new document of shapes - a circle, a star, a curve, a rectangle - each with its length written beside it
 // (kesPathLength: curves and all, after the item's own scaling). InDesign shows no path length anywhere (Illustrator has
 // pathItem.length); Length of Selected Paths adds up the selected paths of a document of your own - a die line, a stitch line.
@@ -3675,7 +3675,7 @@ Shows: `kesColorFrom`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: a picture shown by the colours of ordinary text, as the plants of a field are grown to show one. A page of plain
 // text lies over a picture - Mount Fuji at dawn over a lake, here drawn with plain shapes; a placed photograph does as well -
 // and every character takes the colour the picture has where the character stands (text.kesColorFrom). Then the picture
@@ -3838,7 +3838,7 @@ Shows: `kesStyleEach`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: ripples spread through a block of ordinary text, as from drops that fall into still water. The words
 // do not move; every character is given its colour by a formula of WHERE IT STANDS (text.kesStyleEach's x and y - the
 // middle of the character's place, from the left and up from the bottom of the box round the text) and of the time: how
@@ -3958,7 +3958,7 @@ Shows: `kesPlot`, `kesDrawPart`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: one line of text folded into Sierpinski's triangle. A pen draws the triangle - one line that never
 // crosses itself, the arrowhead curve, grown from rules by pageItem.kesPlot - a line of text is set along it, the line fades
 // and the text alone is the triangle; then the text unfolds into one straight line that can be read, folds back, and breathes.
@@ -4158,7 +4158,7 @@ Shows: `kesPlot`, `kesRoundPath`, `kesDrawPart`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: the word Snowflake set round Koch's snowflake. A pen draws the outline, the text is set along it, the
 // outline fades - the text alone is the flake, nothing filled - and then its shape changes: snowflake, triangle, the snowflake
 // turned inward, and back, the text riding the rim (more of it shows as the rim grows longer). The outline is grown from rules
@@ -4314,7 +4314,7 @@ Shows: `kesRoundPath`, `kesWarp`, `kesWorkOut`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a new document where large square letters turn soft, then melt: they sag, run down the page in drops and
 // sink into themselves, as wax does. The word is made into outlines (text.createOutlines - one compound path, every letter
 // and every hole a path of its own), and a copy of them is given the outlines rounded more and more
@@ -4412,7 +4412,7 @@ Shows: `kesSolid`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: a word made into outlines becomes a solid - pushed back into the page, turned in space - turns round once
 // and over once, and lies flat again. Every picture is one call: group.kesSolid(word, thickness, [spin, tip, roll], zoom,
 // distance) works out which walls of the letters the eye sees, and the face, and draws them into the group's own path items, back
@@ -4588,7 +4588,7 @@ Shows: `kesVertical`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: the same words set three ways on one page - vertical with the Roman letters upright, vertical with them on their
 // side, and from right to left - each set before the eyes (app.kesShowNow). Everything set is InDesign's own: the story's
 // orientation (story.kesVertical - on a Story in every language version of InDesign; InDesign's own storyOrientation is in
@@ -4686,7 +4686,7 @@ Shows: `kesTurn`, `kesPlot`, `kesShowNow`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: flat shapes turned in space. Koch's snowflake spins like a coin, a ring of text tips back and turns - the text
 // turned over while the ring shows its back - and a word made into outlines turns round its upright axis and then over backwards,
 // into the depth - and then all three at once, and each comes back flat. Every picture is one call:
@@ -4841,7 +4841,7 @@ Shows: `kesUseCount`, `kesName`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo: a new document with paragraph styles in use, styles no text uses, and unused ones something else still names - for
 // delete-unused-paragraph-styles.jsx, run after it, to list what can go and
 // what stays, and why. The page says which is which.
@@ -4907,7 +4907,7 @@ Shows: `kesPlot`, `kesDrawPart`, `kesPutEach`, `kesFall`, `kesShowNow`, `kesName
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A demo that moves: words in the grass. The grass of Grass in the Wind sways and comes to rest; a line of a poem grows along
 // each of its longest branches; the grass itself fades, and the words alone are the grass; the wind rises and the words sway
 // with it; then it drops, and every letter lets go and falls to the ground, where they pile up.
@@ -5262,7 +5262,7 @@ Shows: `kesOffsetPath`, `kesPathLength`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // A cutting line 3 mm outside each selected shape - a sticker's or a label's die line: a new path with no fill and a thin stroke
 // in a spot colour named CutContour, overprinting, as a cutter's software looks for it - and the length of each line, to price
 // the cutting. The offset follows the shape's own outline, its round corners and curves too; InDesign has no Offset Path.
@@ -5300,7 +5300,7 @@ Shows: `kesPointsAlong`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Put dots at even distances along the selected path - round its curves and all: the places are worked out by the path's
 // length (pageItem.kesPointsAlong), each with the way the path runs there. COUNT is how many. One undo step.
 // needs: Kohaku InDesign MCP, a path selected
@@ -5331,7 +5331,7 @@ Shows: `kesDuplicate`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Copy the table row the text cursor is in right below itself - the whole row, as Alt-dragging it does: its cells' formatting,
 // styles, graphics and anchored objects come along (a script without kesDuplicate adds an empty row and copies contents over,
 // losing what contents does not carry). A header or footer row is copied within its own part. One undo step.
@@ -5375,7 +5375,7 @@ Shows: `kesWidth`, `kesHeight`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Make each selected item 60 mm wide, its height following in proportion - each item on its own, from its own reference point, as
 // typing W in the Transform panel does for one item (with several selected the panel sizes the selection as one). A turned item
 // is sized along its own sides; the width is the panel's, with or without the stroke as its Dimensions Include Stroke Weight says.
@@ -5411,7 +5411,7 @@ Shows: `kesEpubCoverAltText`, `kesEpubPageBreakSource`, `kesEpubPageBreakSourceT
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Set three things the EPUB export keeps with the document and scripting has no name for: the alternative text of the cover
 // picture, where the EPUB's page breaks come from (KesEpubPageBreakSource.NONE, ISBN or OTHER) and that source itself - the
 // print edition's ISBN.
@@ -5438,7 +5438,7 @@ Shows: `kesExportWebP`, `kesExportTIFF`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Write every page of the front document as two pictures, in a folder beside the document's file: a WebP for the screen (150 dpi,
 // lossless - less than half a PNG's bytes) and a CMYK TIFF for print (300 dpi, with the document's bleed). File > Export offers
 // neither format. A page is drawn as InDesign's own PNG export draws it; the document is not changed, and Export PNG's own settings
@@ -5471,7 +5471,7 @@ Shows: `kesSelectedPages`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Export to PDF the pages chosen in the Pages panel, and only them: a file is asked for, then InDesign's own Export Adobe PDF
 // dialog opens with its range set to those pages, so the preset and everything else are chosen as ever (UserVoice 31859596
 // "Export selected pages"). The range is written in absolute page numbers (+1, +3-+5), so a section's own numbering, its prefix
@@ -5542,7 +5542,7 @@ Shows: `kesExportSVG`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Write the selected page items as one SVG file - a format File > Export does not have. Shapes are written as paths with
 // their fill, stroke and opacity, text as text. The file goes beside the document, or to the temporary folder for a
 // document never saved, and its place is said.
@@ -5574,7 +5574,7 @@ Shows: `kesCopyright`, `kesLicenseURL`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say the copyright notice and the licence's web address of every font the front document uses, as the fonts themselves
 // carry them - what is looked at before a font goes into a package, an EPUB or an app.
 // needs: Kohaku InDesign MCP, a document
@@ -5597,7 +5597,7 @@ Shows: `kesXHeight`, `kesCapHeight`, `kesAscent`, `kesDescent`, `kesEmBox`, `kes
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // The selected text's font metrics in points: the font gives them in ems, times the point size.
 // needs: Kohaku InDesign MCP, text selected (its first character is asked)
 
@@ -5627,7 +5627,7 @@ Shows: `kesGlyphID`, `kesActualFont`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Say which glyph InDesign draws for each selected character and in which font - the glyph's number is the one the Glyphs
 // panel shows, and the font is the one that really draws it (a composite font's kanji, kana or roman font; the font
 // InDesign fell back on where the applied one has no such glyph).
@@ -5656,7 +5656,7 @@ Shows: `kesWatchCommand`, `kesUnwatchCommand`, `kesAfterCommand`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Items labelled "pinned" stay put: moving one is undone, and so is deleting one - the deleted item comes back.
 // Run once to start; run again to stop. Label an item "pinned" in Window > Utilities > Script Label.
 // needs: Kohaku InDesign MCP
@@ -5701,7 +5701,7 @@ Shows: `kesGuessEncoding`
 
 <details><summary>Code</summary>
 
-```javascript
+```
 // Guess which encoding a text file is in - UTF-8, Shift_JIS, windows-1252 ... - and read its first line in the likeliest
 // one: the name of a guess is what File.encoding takes. FILE names the file; left empty, the script asks for one.
 // needs: Kohaku InDesign MCP
