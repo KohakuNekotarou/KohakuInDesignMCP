@@ -301,7 +301,7 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleCountWordsActionID,	kKIDMCPUIPrefix 
 	on the menu - IKIDMCPFileSwitch.h). A switch like the input switch: a fixed label, the check mark carries the
 	state, a script cannot turn it (RefusedToAScript). */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIFileSwitchActionID,	kKIDMCPUIPrefix + 60)
-/** Command Log... (2026-11-08 - a log like Maya's, as a dialog): opens the log dialog (KIDMCPUILogDialog.cpp). Not a switch -
+/** Command Log... (2026-11-08 - a log, as a dialog): opens the log dialog (KIDMCPUILogDialog.cpp). Not a switch -
 	a script may open it as a person may (the suite does). */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUICommandLogActionID,	kKIDMCPUIPrefix + 61)
 // Apply Layer Comp to Selected Images... (2026-11-08, UserVoice 31341538 - image.kesLayerComps / kesLayerComp)

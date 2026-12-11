@@ -353,23 +353,23 @@ enum KIDMCPScriptProperties
 	//  kesViewCenter and three PageDown keys both took it to page 3. kmcpViewBounds and kmcpVisiblePages were written and taken
 	//  out; 'pKDD' was in one build on this machine only and is free again.)
 	// ...and one a script can do but badly (2026-11-05 - like W and H, complicated in a script, not impossible): whether
-	// a line ends in a hyphen - the composer's own above all, which is no character of the text: Peter Kahrel's get_hyphens.jsx
-	// guesses it from the words either side of the break and says itself that it breaks on tables; Find cannot find it.
+	// a line ends in a hyphen - the composer's own above all, which is no character of the text: a script
+	// can only guess it from the words either side of the break; Find cannot find it.
 	p_KIDMCPEndsWithHyphen			= 'pKDe',	// e=Ends with a hyphen
 	// ...and what kinsoku did to a line and how far its characters stand outside the column (2026-12-10 - KIDMCPLineViolations; nothing in
 	// the wax says the first and the kinsoku highlight colours by position).
 	p_KIDMCPKinsoku					= 'pKWk',	// k=Kinsoku (tag W: pKDk is taken)
 	p_KIDMCPAki						= 'pKWj',	// j=Japanese spacing (tag W: a and k taken) - text.kesAki
 	p_KIDMCPOverhang				= 'pKDo',	// o=Overhang
-	// ...a table cell's box as geometricBounds gives a rectangle's (m1b's getCellBounds duplicates the frame and turns the cell into
+	// ...a table cell's box as geometricBounds gives a rectangle's (a script duplicates the frame and turns the cell into
 	// a graphic cell to measure it - KIDMCPTableWhere::RulerBox);
 	p_KIDMCPGeometricBounds			= 'pKDG',	// G=Geometric bounds
 	// ...and the Transform panel's X and Y - W and H's other two fields: where its reference point is, in the rulers' coordinates
 	// (KIDMCPItemSize - the panel's own reference point read from the layout window).
 	p_KIDMCPX						= 'pKD1',	// 1=the first of the two
 	p_KIDMCPY						= 'pKD2',	// 2=the second
-	// ...a placed image's own pixels (actualPpi x size spoils with a rotation or a shear) and an item's path length (Illustrator has
-	// pathItem.length; a script needs its own Bezier arithmetic) - KIDMCPItemFacts.
+	// ...a placed image's own pixels (actualPpi x size spoils with a rotation or a shear) and an item's path length (a script
+	// needs its own Bezier arithmetic) - KIDMCPItemFacts.
 	p_KIDMCPPixelWidth				= 'pKD3',	// 3, 4=the image's pixels across and down
 	p_KIDMCPPixelHeight				= 'pKD4',
 	p_KIDMCPPathLength				= 'pKD5',	// 5=the path's length
@@ -448,7 +448,7 @@ enum KIDMCPScriptProperties
 	// 2026-11-08 - UserVoice 31341538, a placed Photoshop file's layer comps (KIDMCPLayerComps): Object Layer Options' Layer Comp
 	p_KIDMCPLayerComps				= 'pKIL',	// L=Layer comps - image.kesLayerComps, [[name, comment], ...]
 	p_KIDMCPLayerComp				= 'pKIa',	// a=applied - image.kesLayerComp, the comp shown
-	// 2026-11-08 - Illustrator's Offset Path and Outline Stroke, which InDesign has neither of (KIDMCPOffsetPath)
+	// 2026-11-08 - an item's outline offset and its stroke outlined, which InDesign has neither of (KIDMCPOffsetPath)
 	e_KIDMCPOffsetPath				= 'eKIo',	// o=offset - pageItem.kesOffsetPath(offset[, joins][, miterLimit])
 	e_KIDMCPOutlineStroke			= 'eKIS',	// S=Stroke outlined - pageItem.kesOutlineStroke()
 	p_KIDMCPOffsetAmount			= 'pKIf',	// f=oFfset - how far, out (+) or in (-) (an argument)
@@ -488,14 +488,14 @@ enum KIDMCPScriptProperties
 	p_KIDMCPIdmlValue				= 'pKIV',	// V=Value - kesSetIdmlValue's value argument
 	p_KIDMCPUseMasterGrid			= 'pKIM',	// M=Master - page.kesUseMasterGrid
 	p_KIDMCPGridStartingPoint		= 'pKIg',	// g=grid - page.kesGridStartingPoint
-	// 2026-11-09 night - the command event (KIDMCPCommandEvents): a script told when a command it named has run - Maya's scriptJob for
-	// InDesign's commands. Taken after each code counted 0 in source/ (the SDK's ScriptingDefs.h included).
+	// 2026-11-09 night - the command event (KIDMCPCommandEvents): a script told when a command it named has run.
+	// Taken after each code counted 0 in source/ (the SDK's ScriptingDefs.h included).
 	e_KIDMCPAfterCommand			= 'eKIA',	// A=After a command - the event kesAfterCommand
 	e_KIDMCPWatchCommand			= 'eKIw',	// w=watch - app.kesWatchCommand(names)
 	e_KIDMCPUnwatchCommand			= 'eKIu',	// u=unwatch - app.kesUnwatchCommand(names)
 	p_KIDMCPCommandNames			= 'pKIz',	// z=the names given - their argument
 	p_KIDMCPWatchedCommands			= 'pKIY',	// Y=what is watched - app.kesWatchedCommands
-	p_KIDMCPLastCommand				= 'pKIJ',	// J=Job (as Maya's scriptJob) - document.kesLastCommand, what the event tells
+	p_KIDMCPLastCommand				= 'pKIJ',	// J=Job - document.kesLastCommand, what the event tells
 	// 2026-11-16 night - the watch and the listener in one call. Taken after each code counted 0 in KIDMCPScriptingDefs.h and passed
 	// the ScriptID check (the other plug-ins, Adobe's headers, the retired codes).
 	e_KIDMCPOnCommand				= 'eKIn',	// n=oN - app.kesOnCommand(names, function)

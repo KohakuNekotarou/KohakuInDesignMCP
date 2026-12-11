@@ -84,7 +84,7 @@
 #include "KIDMCPGeometry.h"			// pageItem.kesContains / kesOverlaps - hit tests and geometry without drawing
 #include "KIDMCPMasterOverride.h"		// pageItem.kesOverride(page) - a master item overridden where InDesign's own UI puts it
 #include "KIDMCPMoveInto.h"			// pageItem.kesMoveInto(into) - into a group, onto a layer, into an empty frame (2026-12-11)
-#include "KIDMCPOffsetPath.h"			// pageItem.kesOffsetPath / kesOutlineStroke - Illustrator's Offset Path and Outline Stroke
+#include "KIDMCPOffsetPath.h"			// pageItem.kesOffsetPath / kesOutlineStroke
 #include "KIDMCPRunInStyles.h"			// text / story.kesRunInStyles - what nested, nested line and GREP styles format
 #include "KIDMCPCharacterGlyph.h"		// character.kesGlyphID / kesActualFont - the glyph drawn and its font
 #include "KIDMCPTransparency.h"			// spread / page / pageItem.kesUsesTransparency - what flattening deals with

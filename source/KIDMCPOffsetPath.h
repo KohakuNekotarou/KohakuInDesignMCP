@@ -1,7 +1,7 @@
 //========================================================================================
 //
 //  KIDMCPOffsetPath.h - pageItem.kesOffsetPath(offset[, joins][, miterLimit]) and pageItem.kesOutlineStroke() (2026-11-08):
-//  Illustrator's Offset Path and Outline Stroke, which InDesign has neither of.
+//  an item's outline offset and its stroke outlined, which InDesign has neither of.
 //
 //  WHAT A SCRIPT HAS INSTEAD: no offset and no outline of a stroke (the type library 21.0 names neither). An offset is had by a
 //   trick - a contour text wrap given the offset, its textWrapPreferences.paths copied into a new polygon; a stroke's outline not

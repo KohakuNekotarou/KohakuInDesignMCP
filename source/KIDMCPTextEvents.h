@@ -3,7 +3,7 @@
 //  Owner: KohakuNekotarou
 //
 //  Kohaku InDesign MCP (KIDMCP) - the scripting event kesAfterTextChange and story.kesLastChange (2026-11-03 -
-//  ChatGPT's observe / onTextChange, sorted against the DOM: a story's events are
+//  sorted against the DOM: a story's events are
 //  beforePlace and afterPlace only, and afterAttributeChanged belongs to windows, links and the tool box).
 //
 //  WHAT A SCRIPT GETS: after a story's text or formatting changed - typing, a script, a paste, find/change, and an

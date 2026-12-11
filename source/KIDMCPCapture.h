@@ -223,7 +223,7 @@ namespace KIDMCPCapture
 	long DifferingPixels(const Bits& before, const Bits& now, int& left, int& top, int& right, int& bottom);
 
 	/** A watch's moments, kept for FilmPicture (capture frames=, 2026-10-31). WHY: a watch said when pixels changed and sent the last
-		picture, so what stood there for 200 ms was named and never seen - the ripple's frames were cut out of a recording with ffmpeg
+		picture, so what stood there for 200 ms was named and never seen - the ripple's frames were cut out of a recording
 		the same evening. FULL PICTURES, a main window's about 4 MB each: fWanted is at most 16, and when it is reached every other
 		one goes. */
 	struct Film

@@ -7,8 +7,8 @@
 //        written, those anchors become the selection ([] - no point stays selected).
 //    pathPoint.kesSelected - whether this point's anchor is selected; written true or false, it is added to or taken from the
 //        selection.
-//  A script gets the polygon from app.selection and never its points (Illustrator has selectedPathPoints; a 2023 thread on the
-//  InDesign forum ended "selection stops at the page item"). InDesign keeps them in the layout's path selection - the suite
+//  A script gets the polygon from app.selection and never its points: the
+//  selection stops at the page item. InDesign keeps them in the layout's path selection - the suite
 //  IPathSelectionSuite on the selection manager (layout/IPathSelectionSuite.h: "Based on IPathSelection ... lives on the selection
 //  manager boss"), whose IID is the layout UI's: the UI half reads and selects (IKIDMCPUiReader::PathPointSelection /
 //  SelectPathPoints - the model half must not drive the UI), this half turns its (item, path, point) into the DOM's PathPoint

@@ -4,7 +4,7 @@
 //  styles and GREP styles give which of its characters - the runs a person sees formatted by them, read as InDesign composes them.
 //
 //  WHAT A SCRIPT HAS INSTEAD: nothing that names them. appliedCharacterStyle and textStyleRanges show only the character styles
-//   applied by hand (forum answers: "that formatting does not show in textStyleRanges"; no answer gives the range a GREP style
+//   applied by hand (nothing gives the range a GREP style
 //   took); a script has to search again with each GREP style's own expression, and to imitate each nested style's rule ("through
 //   the first tab", "up to 2 sentences") itself.
 //  WHAT C++ HAS: IRunInStylesUtils::ParseParagraphForRunInStyles (kUtilsBoss) - "calculate the Run-In style transition points

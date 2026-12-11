@@ -39,7 +39,7 @@ pub use xml::{Element, parse_xml};
 
 /// The largest SVG that is read, in bytes.
 pub const MAX_BYTES: usize = 64 << 20;
-/// How deep elements may stand one inside another - libxml2's own limit - and how deep a drawing may go through use.
+/// How deep elements may stand one inside another, and how deep a drawing may go through use.
 pub const MAX_DEPTH: usize = 256;
 /// How many elements an SVG may hold.
 pub const MAX_ELEMENTS: usize = 1_000_000;

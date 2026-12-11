@@ -4,12 +4,12 @@
 //  from the UserVoice requests):
 //    image.kesPixelWidth / kesPixelHeight - a placed image's own pixels, as the Links panel's Info gives its dimensions: the
 //        image item's IImageAttributes, kPMTagImageWidth / kPMTagImageHeight. A script works them out from actualPpi, effectivePpi
-//        and the bounds, which a rotation or a shear spoils (community: "Having trouble extracting the pixel dimensions of an image
-//        link" - one answer copies the image into a temporary document to measure it there).
+//        and the bounds, which a rotation or a shear spoils (or copies the image into a temporary document
+//        to measure it there).
 //    pageItem.kesPathLength - the length of an item's paths as drawn: every segment, curves too, after the item's scaling,
 //        skewing and its groups' (the control points taken to the pasteboard first - an affine map keeps a Bezier a Bezier), a
-//        closed path's closing segment in. Illustrator has pathItem.length; InDesign's DOM has nothing, and a script needs its own
-//        Bezier arithmetic (Loic Aigon's script). The SDK has no length either: PMBezierCurve evaluates and flattens, no more.
+//        closed path's closing segment in. InDesign's DOM has nothing, and a script needs its own
+//        Bezier arithmetic. The SDK has no length either: PMBezierCurve evaluates and flattens, no more.
 //        Each segment is integrated with Gauss-Legendre (16 points over 8 equal parts) - far finer than a point's thousandth.
 //    pdf.kesHasTransparency / kesSpotColors (2026-11-07, from the capability catalogue, B-217) - whether a
 //        placed PDF holds transparency, and the spot colours it uses, as InDesign read them placing it (IPDFAttributes). The DOM's

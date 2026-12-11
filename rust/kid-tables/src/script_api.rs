@@ -70,7 +70,7 @@ static ENTRIES: &[Entry] = &[
         kind: "global",
         name: "_",
         note: concat!(
-            "THIS SERVER'S: lists and collections the lodash way. _(x) is a list of an array or a DOM collection; _.map / filter / ",
+            "THIS SERVER'S: lists and collections. _(x) is a list of an array or a DOM collection; _.map / filter / ",
             "find / each / some / every / sum / max / min / uniq / sortBy / countBy / groupBy / pick / keys / values / trim / range / ",
             "zip / flat / round; _.doc(name) a document by its name; _.dump(obj, word) every property's value now; ",
             "_.using(obj, {...}, fn) sets, runs and puts back; _.uxp(code, args) modern JavaScript.",

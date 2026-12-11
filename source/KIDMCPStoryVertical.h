@@ -7,7 +7,7 @@
 //
 //  WHY: a story's orientation is InDesign's own (IStoryOptions, on every story), and a Japanese InDesign's scripting DOM names
 //   it (story.storyPreferences.storyOrientation). The scripting DOM of other language versions is reported to have no such
-//   property (forum reports, not Adobe's word; this plug-in was made on a Japanese InDesign and that could not be measured),
+//   property (not Adobe's word; this plug-in was made on a Japanese InDesign and that could not be measured),
 //   though a document with vertical stories opens and shows in them, and an IDML whose StoryOrientation was edited by hand is
 //   read as vertical. This property is on a Story in every language version, and writes THE ROAD AN IDML TAKES: InDesign's
 //   own IDML import DOM (KIDMCPIdmlValue::Write - its setter runs InDesign's own command, one undo step).

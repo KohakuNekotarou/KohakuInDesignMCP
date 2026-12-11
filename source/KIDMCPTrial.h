@@ -127,7 +127,7 @@ namespace KIDMCPTrial
 	/** Whether a trial's step is open now - app.kesTaskStart() is refused then (KIDMCPVerify::MarkTaskStart). */
 	bool StepOpen();
 
-	/** app.kesTrial(job) (2026-11-02 - ChatGPT's rollback / preview): the job - a function, or a script's text - run in the engine of the script that called, as one ENTIRE_SCRIPT
+	/** app.kesTrial(job) (2026-11-02): the job - a function, or a script's text - run in the engine of the script that called, as one ENTIRE_SCRIPT
 		step inside the abortable one; then the step thrown away as run_extendscript trial=true does (Finish), and the job's
 		value handed back. OBJECTS IN THE VALUE COME BACK AS null: one made inside is gone with the step, and the value's
 		references are let go BEFORE the abort (a reference held across the rollback of its object is not known to be

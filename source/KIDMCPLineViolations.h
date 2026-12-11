@@ -16,7 +16,7 @@
 //   hyphen (its last character a letter - "internation|alization" with English: USA), for a discretionary hyphen used (last character
 //   DISCRETIONARY_HYPHEN, hyphenation on or off) and for a hard hyphen ("-"); false for the last line. A Japanese paragraph (the
 //   Japanese edition's default language) hyphenates no English word. A script can only guess the composer's hyphen from the words
-//   either side of the break (Peter Kahrel's get_hyphens.jsx, gappy by its own account); Find cannot find it.
+//   either side of the break; Find cannot find it.
 //  AND KINSOKU (2026-12-10): line.kesKinsoku - what kinsoku did to the line (pushed a character in, pushed one out, hung one past
 //   the measure) - and line.kesOverhang - how far its characters stand outside the column at each end. Nothing in the wax says the
 //   first: the run flags IWaxRun::kRunKinsoku_PushIn / PushOut were 0 on every run measured, and InDesign's kinsoku highlight colours

@@ -1076,7 +1076,7 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPGeometricBoundsPropertyScriptElement, kReadOnly },
 			}
 		}
-		// A cell's box as geometricBounds gives a rectangle's (2026-11-05, KIDMCPTableWhere::RulerBox - m1b's getCellBounds
+		// A cell's box as geometricBounds gives a rectangle's (2026-11-05, KIDMCPTableWhere::RulerBox - a script
 		// duplicates the frame and turns the cell into a graphic cell to measure it).
 		Property
 		{
@@ -1181,7 +1181,7 @@ resource VersionedScriptElementInfo(1)
 				Method{ kKIDMCPOverrideMethodScriptElement },
 				// an existing item moved into a group, onto a layer or into an empty frame (2026-12-11 - KIDMCPMoveInto)
 				Method{ kKIDMCPMoveIntoMethodScriptElement },
-				// Illustrator's Offset Path and Outline Stroke, which InDesign has neither of (2026-11-08 - KIDMCPOffsetPath)
+				// An item's outline offset and its stroke outlined, which InDesign has neither of (2026-11-08 - KIDMCPOffsetPath)
 				Method{ kKIDMCPOffsetPathMethodScriptElement },
 				Method{ kKIDMCPOutlineStrokeMethodScriptElement },
 			}
@@ -1191,7 +1191,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPOffsetPathMethodScriptElement,
 			e_KIDMCPOffsetPath,
 			"kes offset path",				// name -> rectangle.kesOffsetPath("3mm") / oval.kesOffsetPath(-2, "round")
-			"Makes a new polygon whose outline is this item's moved out from it (a positive offset) or in (a negative one) - Illustrator's Object > Path > Offset Path, which InDesign has not. The outline is the item's as InDesign draws it, its corner options in it (a rounded rectangle's corners stay round, their radius grown or shrunk by the offset), curves kept as curves, a compound path's holes kept as holes (they shrink as the outline grows). An open path - a line - is offset out only, on both sides and round its ends as its end cap shapes them (as a stroke twice the offset wide). The offset is the eye's, on the spread, whatever the item's own scale. The new polygon goes just behind the item, in its layer and its group (an item anchored in text or held in a frame: next to that frame), with the item's fill, stroke and transparency, without its corner options; the item is left as it is. One undo step, Offset Path. Refused in words: an item with no path of its own (a group, an image), an offset of 0, an inward offset nothing is left of. Without this plug-in it is undefined.",
+			"Makes a new polygon whose outline is this item's moved out from it (a positive offset) or in (a negative one). The outline is the item's as InDesign draws it, its corner options in it (a rounded rectangle's corners stay round, their radius grown or shrunk by the offset), curves kept as curves, a compound path's holes kept as holes (they shrink as the outline grows). An open path - a line - is offset out only, on both sides and round its ends as its end cap shapes them (as a stroke twice the offset wide). The offset is the eye's, on the spread, whatever the item's own scale. The new polygon goes just behind the item, in its layer and its group (an item anchored in text or held in a frame: next to that frame), with the item's fill, stroke and transparency, without its corner options; the item is left as it is. One undo step, Offset Path. Refused in words: an item with no path of its own (a group, an image), an offset of 0, an inward offset nothing is left of. Without this plug-in it is undefined.",
 			ObjectType( kPageItemObjectScriptElement ), "the new polygon",
 			{
 				p_KIDMCPOffsetAmount, "kes offset", "How far: out from the path (+) or in (-), in the script's units (a string such as \"3mm\" too).", UnitType, kRequired,
@@ -1204,7 +1204,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPOutlineStrokeMethodScriptElement,
 			e_KIDMCPOutlineStroke,
 			"kes outline stroke",			// name -> graphicLine.kesOutlineStroke()
-			"Makes a new polygon in the shape this item's stroke paints - Illustrator's Object > Path > Outline Stroke, which InDesign has not: as wide as the stroke and as its alignment (center, inside, outside) places it, its corners joined and an open path's ends capped as the stroke's end join, miter limit and end cap say, the item's corner options in it. The polygon is filled as the stroke was painted (its swatch, tint and overprint) and has no stroke of its own; it goes just in front of the item, in its layer and its group, with the item's transparency. The item is left as it is - take its stroke off (strokeColor = \"None\") or remove it when the outline is to stand alone. A solid stroke only: refused in words for a dashed, dotted or striped one, for arrowheads, for an item with no stroke (None or 0 pt) and for one with no path of its own. One undo step, Outline Stroke. Without this plug-in it is undefined.",
+			"Makes a new polygon in the shape this item's stroke paints: as wide as the stroke and as its alignment (center, inside, outside) places it, its corners joined and an open path's ends capped as the stroke's end join, miter limit and end cap say, the item's corner options in it. The polygon is filled as the stroke was painted (its swatch, tint and overprint) and has no stroke of its own; it goes just in front of the item, in its layer and its group, with the item's transparency. The item is left as it is - take its stroke off (strokeColor = \"None\") or remove it when the outline is to stand alone. A solid stroke only: refused in words for a dashed, dotted or striped one, for arrowheads, for an item with no stroke (None or 0 pt) and for one with no path of its own. One undo step, Outline Stroke. Without this plug-in it is undefined.",
 			ObjectType( kPageItemObjectScriptElement ), "the new polygon",
 			{
 			}
@@ -1394,7 +1394,7 @@ resource VersionedScriptElementInfo(1)
 		}
 		// (2026-11-18, UserVoice 34549234) The fonts placed graphics name but do not carry, as Find Font lists them - IDocumentFontUsage
 		// (KIDMCPItemFacts). Measured the same day: InDesign records a font a placed PDF or EPS names without carrying it, and none for a
-		// PDF it made or an EPS with its fonts embedded - the first wording ("the fonts placed PDF, Illustrator and EPS files use") was
+		// PDF it made or an EPS with its fonts embedded - the first wording was
 		// wider than that.
 		Property
 		{
@@ -2644,8 +2644,8 @@ resource VersionedScriptElementInfo(1)
 			kMutationScriptEventBoss,
 			c_MutationEvent
 		}
-		// THE COMMAND EVENT (2026-11-09 night - KIDMCPCommandEvents): a script told when a command it named has run - Maya's
-		// scriptJob for InDesign's commands. The same shape as kesAfterTextChange: InDesign's own MutationEvent, from the document
+		// THE COMMAND EVENT (2026-11-09 night - KIDMCPCommandEvents): a script told when a command it named has run.
+		// The same shape as kesAfterTextChange: InDesign's own MutationEvent, from the document
 		// up to the application, its value read from document.kesLastCommand.
 		Provider
 		{
@@ -3592,7 +3592,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPPathLengthPropertyScriptElement,
 			p_KIDMCPPathLength,
 			"kes path length",
-			"The length of this item's paths as drawn - Illustrator's pathItem.length: every segment, curves too, all its paths, a closed path's closing segment in, after its own and its groups' scaling and skewing. The path, not the stroke's outer edge. A group has no path of its own and is refused: ask its items. In the script's units. Read-only. Without this plug-in it is undefined.",
+			"The length of this item's paths as drawn: every segment, curves too, all its paths, a closed path's closing segment in, after its own and its groups' scaling and skewing. The path, not the stroke's outer edge. A group has no path of its own and is refused: ask its items. In the script's units. Read-only. Without this plug-in it is undefined.",
 			UnitType,
 			{}
 			kNoAttributeClass,

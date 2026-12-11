@@ -52,8 +52,8 @@ namespace KIDMCPTableWhere
 		KIDMCPSvgExport: an anchored frame is no child of the frame in the hierarchy, and its holder has no parent to climb to). */
 	UID TextFrameAt(ITextModel* model, TextIndex at);
 
-	/** cell.kesGeometricBounds (2026-11-05 - one a script can do, but badly; community: m1b's getCellBounds
-		duplicates the frame and turns the cell into a graphic cell to measure it, Marc Autret's TableCellBox.jsx): the cell's box as
+	/** cell.kesGeometricBounds (2026-11-05 - one a script can do, but badly: a script
+		duplicates the frame and turns the cell into a graphic cell to measure it): the cell's box as
 		geometricBounds gives a rectangle's - [top, left, bottom, right] in the rulers' coordinates, points. The box is ITableLayout's
 		path bounds of the cell's parcel (along its strokes' centres - cell.width by cell.height), through GetParcelToTextFrameMatrix
 		and the column's InnerToPasteboardMatrix, boxed as geometricBounds boxes a rotated item, less the rulers' zero point on the

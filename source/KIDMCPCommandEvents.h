@@ -3,8 +3,7 @@
 //  Owner: KohakuNekotarou
 //
 //  Kohaku InDesign MCP (KIDMCP) - the command event (2026-11-09 night): app.kesWatchCommand(names) / kesUnwatchCommand(names) /
-//  kesWatchedCommands, the event kesAfterCommand and document.kesLastCommand - a script told when a command it named has run,
-//  Maya's scriptJob for InDesign's commands.
+//  kesWatchedCommands, the event kesAfterCommand and document.kesLastCommand - a script told when a command it named has run.
 //
 //  WHAT A SCRIPT GETS: a MutationEvent named kesAfterCommand on the document, bubbling to the application, after a command it named
 //   has run there - by its class name (kApplyObjectStyleCmdBoss, as KIDMCPCmdNames has it), by InDesign's own name for it ("Add New
