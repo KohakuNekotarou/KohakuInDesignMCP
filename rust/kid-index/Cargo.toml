@@ -1,0 +1,8 @@
+[package]
+name = "kid-index"
+description = "Kohaku InDesign MCP: the document index's tables - a table's objects and columns read from what a caller writes, and the SQL that says what changed in one"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]

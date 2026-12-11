@@ -1,0 +1,8 @@
+[package]
+name = "kid-pdf"
+description = "Kohaku InDesign MCP: a PDF's page count, page boxes and InDesign's page records, read from the file's own structure"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]

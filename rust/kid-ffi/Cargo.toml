@@ -1,0 +1,8 @@
+[package]
+name = "kid-ffi"
+description = "Kohaku plug-ins: the C boundary they share"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]

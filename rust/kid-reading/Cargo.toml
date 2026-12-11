@@ -1,0 +1,9 @@
+[package]
+name = "kid-reading"
+description = "Kohaku InDesign MCP: the order a person reads a spread's page items in, and what each is for - worked out from where they stand and what they hold"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+kid-spatial = { path = "../kid-spatial" }

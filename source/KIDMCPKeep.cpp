@@ -1,0 +1,908 @@
+﻿//========================================================================================
+//
+//  Owner: KohakuNekotarou
+//
+//  Kohaku InDesign MCP (KIDMCP) - the keep tool. See KIDMCPKeep.h.
+//
+//========================================================================================
+
+#include "VCPlugInHeaders.h"
+
+// Interface includes:
+#include "IActiveContext.h"
+#include "ICommand.h"
+#include "ICopyCmdData.h"			// kCopyCmdBoss / kDuplicateCmdBoss's data - items in one database, parent in another
+#include "IDataBase.h"
+#include "IDataExchangeController.h"
+#include "IDataExchangeHandler.h"
+#include "IDocument.h"
+#include "IDocumentLayer.h"
+#include "IGeometry.h"
+#include "IGraphicFrameData.h"		// a text frame's story - describe
+#include "LayerID.h"				// kSpreadLayerBoss - not a page item (take)
+#include "MasterPageID.h"			// kMasterPagesBoss - not a page item (take)
+#include "SpreadID.h"				// kPageBoss, kSpreadBoss - not page items (take)
+#include "IHierarchy.h"
+#include "ILayerList.h"
+#include "ILayoutUtils.h"			// GetOwnerPageUID - the page an item stood on
+#include "IMultiColumnTextFrame.h"
+#include "IPageItemScrapData.h"		// the store's page item handler: its root node, what it holds
+#include "IPageItemTypeUtils.h"
+#include "IPageList.h"
+#include "ISession.h"
+#include "IMasterSpreadList.h"		// items named: the parent pages' too
+#include "ISpread.h"
+#include "ISpreadLayer.h"
+#include "ISpreadList.h"			// items named: the spreads walked
+#include "ITextModel.h"
+#include "ITextStoryThread.h"
+#include "ITextUtils.h"
+
+// General includes:
+#include "CDataExchangeController.h"
+#include "CmdUtils.h"
+#include "CreateObject.h"
+#include "DBUtils.h"
+#include "ErrorUtils.h"
+#include "PersistUtils.h"
+#include "PMFlavorTypes.h"			// kPageItemFlavor
+#include "PMString.h"
+#include "RangeData.h"
+#include "UIDList.h"
+#include "Utils.h"
+
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <sstream>
+#include <vector>
+#include <windows.h>				// GetLocalTime - when a copy was taken
+
+// Project includes:
+#include "KIDMCPCmdWatch.h"			// Quiet - a take is this plug-in's housekeeping, not a script's work
+#include "KIDMCPID.h"
+#include "KIDMCPKeep.h"
+#include "KIDMCPStoryLock.h"			// Held - text is not put back into a locked story
+#include "KIDMCPTextAttr.h"			// FindStory - the same story ids text_attributes accepts
+#include "KIDMCPTextFoci.h"			// ShownText - text shown as text_focus shows it
+#include "KIDMCPTextRead.h"			// WholeCodePoints
+#include "KIDMCPTouchedPages.h"		// NameOf / LabelOf - items given by their name or label
+
+namespace
+{
+	int32 gNextStoreNumber = 0;		// each store's scrap file gets a number of its own (KIDMCPKeep.h)
+}
+
+/** A keep store's controller - KIDMCPTaskStoreController's shape (itself KT's spike) with a number in its scrap's file
+	name. Nothing registers it with the clipboard or a drag, so the person's clipboard is never touched. */
+class KIDMCPKeepStoreController : public CDataExchangeController
+{
+public:
+	KIDMCPKeepStoreController(IPMUnknown* boss) : CDataExchangeController(boss), fNumber(++gNextStoreNumber) {}
+	virtual ~KIDMCPKeepStoreController() {}
+
+	virtual IDataExchangeHandler* QueryHandlerForInternalize(DataExchangeResponse& /*response*/,
+		const PMFlavor& /*internalizeToThisFlavor*/) const
+	{
+		return nil;		// nothing is ever brought in from outside
+	}
+	virtual bool16 NeedsToInternalize() const
+	{
+		return kFalse;
+	}
+	virtual ErrorCode FulfillPromise(IPMDataObject* /*whichItem*/, const ExternalPMFlavor& /*whichFlavor*/) const
+	{
+		return kFailure;	// nothing is ever promised to another application
+	}
+	/** NEVER PURGED (KIDMCPTaskStoreController's addition): it holds the only copy there is, let go by drop and nothing else. */
+	virtual void Purge(int32 /*level*/) {}
+
+protected:
+	virtual PMString GetScrapDBFileName() const
+	{
+		PMString name("KohakuInDesignMCPKeep");
+		name.AppendNumber(fNumber);
+		name.SetTranslatable(kFalse);
+		return name;
+	}
+	virtual IDataBase* CreateDataBase() const
+	{
+		// DBUtils.h: set the magic bytes of the kind of database to make, make it, set them back.
+		static const DBUtils::MagicBytes kStoreBytes = { 'K', 'M', 'C', 'P', 'K', 'E', 'E', 'P' };
+		DBUtils::SetMagicBytes(kStoreBytes);
+		IDataBase* db = DBUtils::CreateDataBase(IDataBase::kNoUndoSupport);
+		ResetMagicBytes();
+		return db;
+	}
+	virtual void ResetMagicBytes() const
+	{
+		static const DBUtils::MagicBytes kDocumentBytes = { 'D', 'O', 'C', 'U', 'M', 'E', 'N', 'T' };
+		DBUtils::SetMagicBytes(kDocumentBytes);
+	}
+
+private:
+	int32 fNumber;
+};
+
+CREATE_PMINTERFACE(KIDMCPKeepStoreController, kKIDMCPKeepStoreImpl)
+
+
+namespace
+{
+	struct Slot
+	{
+		std::string					name;
+		IDataExchangeController*	store;		// ours, Initialize()d - Cleanup() and Release() let it go
+		bool						isText;
+		std::vector<UID>			copies;		// items: the store's copies, top level
+		UID							story;		// text: the store's story
+		int32						length;		// text: the characters copied (not the store story's own end)
+		std::string					from;		// the document's name when taken
+		int32						page;		// items: the page the first one stood on (from 1); 0 when not known
+		std::string					layer;		// items: that one's layer
+		std::string					when;
+		Slot() : store(nil), isText(false), story(kInvalidUID), length(0), page(0) {}
+	};
+	std::vector<Slot> gSlots;		// in the order taken
+	const size_t kMostSlots = 20;
+	const size_t kMostShown = 4000;
+
+	void LetGo(Slot& s)
+	{
+		if (s.store == nil)
+			return;
+		s.store->Cleanup();
+		s.store->Release();
+		s.store = nil;
+	}
+
+	Slot* Find(const std::string& name)
+	{
+		for (size_t i = 0; i < gSlots.size(); ++i)
+			if (gSlots[i].name == name)
+				return &gSlots[i];
+		return nil;
+	}
+
+	std::string Clock()
+	{
+		SYSTEMTIME t;
+		::GetLocalTime(&t);
+		char text[16] = { 0 };
+		std::snprintf(text, sizeof(text), "%02u:%02u:%02u", t.wHour, t.wMinute, t.wSecond);
+		return text;
+	}
+
+	std::string Utf8Of(PMString s)
+	{
+		s.SetTranslatable(kFalse);
+		return s.GetUTF8String();
+	}
+
+	IDocument* ActiveDocument(std::string& why)
+	{
+		ISession* const session = GetExecutionContextSession();
+		IActiveContext* const context = (session != nil) ? session->GetActiveContext() : nil;
+		IDocument* const doc = (context != nil) ? context->GetContextDocument() : nil;
+		if (doc == nil)
+			why = "there is no active document";
+		return doc;
+	}
+
+	/* The document a call works on: the one the DOM named (r.db - the document of the page items or the page it was given), or the
+	   active one (the tool's way). Not AddRef'd: held by its database while it is open, as GetContextDocument's is. */
+	IDocument* TargetDocument(const KIDMCPKeep::Request& r, std::string& why)
+	{
+		if (r.db == nil)
+			return ActiveDocument(why);
+		InterfacePtr<IDocument> doc(r.db, r.db->GetRootUID(), UseDefaultIID());
+		if (doc == nil)
+			why = "that document is not open";
+		return doc;
+	}
+
+	/* "the active document" or "the document" - what the refusals call the one a call works on. */
+	const char* Whose(const KIDMCPKeep::Request& r)
+	{
+		return (r.db != nil) ? "the document" : "the active document";
+	}
+
+	std::string DocumentName(IDocument* doc)
+	{
+		PMString name;
+		if (doc != nil)
+			doc->GetName(name);
+		return Utf8Of(name);
+	}
+
+	std::string KindOf(const UIDRef& ref)
+	{
+		Utils<IPageItemTypeUtils> types;
+		if (!types.Exists())
+			return "item";
+		if (types->IsGroup(ref))			return "group";
+		if (types->IsTextFrame(ref))		return "text frame";
+		if (types->IsGraphicFrame(ref))		return "graphic frame";
+		if (types->IsGuide(ref))			return "guide";
+		if (types->IsMedia(ref))			return "media";
+		return "unassigned frame or path";
+	}
+
+	/** A new store, Initialize()d, or nil (and why). */
+	IDataExchangeController* MakeStore(std::string& why)
+	{
+		IDataExchangeController* const store = ::CreateObject2<IDataExchangeController>(kKIDMCPKeepStoreBoss);
+		if (store == nil)
+		{
+			why = "a store could not be made (kKIDMCPKeepStoreBoss - is KIDMCPFactoryList.h current?)";
+			return nil;
+		}
+		const ErrorCode result = store->Initialize();
+		ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+		if (result != kSuccess || store->GetScrapDataBase() == nil || !store->IsValid())
+		{
+			store->Cleanup();
+			store->Release();
+			why = "a store's scrap database could not be made";
+			return nil;
+		}
+		return store;
+	}
+
+	/** The spread layer an item stands on (its own parent, or a group's above), or kInvalidUID. */
+	UID SpreadLayerOf(IDataBase* db, UID item)
+	{
+		UID at = item;
+		for (int depth = 0; depth < 32 && at != kInvalidUID; ++depth)
+		{
+			InterfacePtr<IHierarchy> h(db, at, UseDefaultIID());
+			const UID parent = (h != nil) ? h->GetParentUID() : kInvalidUID;
+			InterfacePtr<ISpreadLayer> layer(db, parent, UseDefaultIID());
+			if (layer != nil)
+				return parent;
+			at = parent;
+		}
+		return kInvalidUID;
+	}
+
+	/** The page items of a document whose name (pageItem.name) or label is `given` - every spread and parent spread walked down
+		its layers, groups included. (2026-11-03: keep's items took ids alone, and the
+		usability round of the same day had to ask a script for an id first.) */
+	void ItemsNamed(IDataBase* db, const std::string& given, std::vector<UID>& out)
+	{
+		out.clear();
+		InterfacePtr<IDocument> doc(db, db->GetRootUID(), UseDefaultIID());
+		InterfacePtr<ISpreadList> spreads(doc, UseDefaultIID());
+		InterfacePtr<IMasterSpreadList> masters(doc, UseDefaultIID());
+		std::vector<UID> walk;
+		if (spreads != nil)
+			for (int32 i = 0; i < spreads->GetSpreadCount(); ++i)
+				walk.push_back(spreads->GetNthSpreadUID(i));
+		if (masters != nil)
+			for (int32 i = 0; i < masters->GetMasterSpreadCount(); ++i)
+				walk.push_back(masters->GetNthMasterSpreadUID(i));
+		// Depth first with a stack of our own; a bound on how much is looked at, so a strange document cannot keep this here.
+		for (size_t looked = 0; !walk.empty() && looked < 200000; ++looked)
+		{
+			const UID at = walk.back();
+			walk.pop_back();
+			InterfacePtr<IHierarchy> hier(db, at, UseDefaultIID());
+			if (hier == nil)
+				continue;
+			InterfacePtr<IGeometry> geometry(hier, UseDefaultIID());
+			InterfacePtr<ISpread> isSpread(hier, UseDefaultIID());
+			InterfacePtr<ISpreadLayer> isLayer(hier, UseDefaultIID());
+			if (geometry != nil && isSpread == nil && isLayer == nil
+				&& (KIDMCPTouchedPages::NameOf(db, at) == given || KIDMCPTouchedPages::LabelOf(db, at) == given))
+				out.push_back(at);
+			for (int32 c = hier->GetChildCount() - 1; c >= 0; --c)
+				walk.push_back(hier->GetChildUID(c));
+		}
+	}
+
+	bool TakeItems(const KIDMCPKeep::Request& r, Slot& slot, std::string& out)
+	{
+		std::string why;
+		IDocument* const doc = TargetDocument(r, why);
+		if (doc == nil)
+		{
+			out = why + " - nothing was taken";
+			return false;
+		}
+		IDataBase* const db = ::GetDataBase(doc);
+		UIDList items(db);
+		std::istringstream in(r.items);
+		std::string part;
+		while (std::getline(in, part, ','))
+		{
+			// Spaces around a comma are the writer's, not the name's.
+			while (!part.empty() && part.front() == ' ')
+				part.erase(0, 1);
+			while (!part.empty() && part.back() == ' ')
+				part.pop_back();
+			char* end = nil;
+			const unsigned long value = ::strtoul(part.c_str(), &end, 10);
+			UID uid(static_cast<uint32>(value));
+			// A NAME OR A LABEL TOO (2026-11-03): what is not a whole number is looked for as
+			//  a page item's name (pageItem.name) or its label. One found is taken; several are refused with their ids.
+			if (end == nil || *end != '\0' || value == 0)
+			{
+				std::vector<UID> named;
+				ItemsNamed(db, part, named);
+				if (named.size() != 1)
+				{
+					std::ostringstream o;
+					if (named.empty())
+						o << "\"" << part << "\" is no page item of " << Whose(r) << " - not an id (the DOM's pageItem.id), nor a page "
+							 "item's name or label - nothing was taken";
+					else
+					{
+						o << "\"" << part << "\" is the name or label of " << named.size() << " page items - give their ids to say "
+							 "which; nothing was taken:";
+						for (size_t i = 0; i < named.size() && i < 20; ++i)
+							o << (i ? "," : "") << " " << named[i].Get();
+					}
+					out = o.str();
+					return false;
+				}
+				uid = named.front();
+			}
+			InterfacePtr<IGeometry> geometry(uid != kInvalidUID && db->IsValidUID(uid) ? db : nil, uid, UseDefaultIID());
+			InterfacePtr<IHierarchy> hierarchy(geometry, UseDefaultIID());
+			if (geometry == nil || hierarchy == nil)
+			{
+				out = "\"" + part + "\" is no page item of " + Whose(r) + " (ids are the DOM's pageItem.id, comma-separated; a "
+					  "page item's name or label is taken too) - nothing was taken";
+				return false;
+			}
+			// NOT A PAGE, A SPREAD OR A LAYER OF ONE (2026-11-03, the re-check: they have a geometry and a hierarchy too, and
+			//  app.kesKeep(name, doc.pages[0]) handed a page to the copy command) - the containers KIDMCPCmdWatch::NoteWritten
+			//  leaves out as well.
+			const ClassID cls = ::GetClass(geometry);
+			if (cls == kPageBoss || cls == kSpreadBoss || cls == kSpreadLayerBoss || cls == kMasterPagesBoss)
+			{
+				out = "\"" + part + "\" is a " + (cls == kPageBoss ? "page" : cls == kSpreadLayerBoss ? "spread's layer" : "spread")
+					+ ", not a page item - what is kept is page items (or text); nothing was taken";
+				return false;
+			}
+			items.Append(uid);
+		}
+		if (items.Length() == 0)
+		{
+			out = "take needs items (page item ids, comma-separated) or story and range - nothing was taken";
+			return false;
+		}
+		if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+		{
+			out = "InDesign has an error pending from something before this, so no command is run now - nothing was taken";
+			return false;
+		}
+
+		// OUR OWN HOUSEKEEPING, NOT A SCRIPT'S WORK (KIDMCPTaskStore::Take, measured): the copy's commands are not recorded.
+		KIDMCPCmdWatch::Quiet quietCommands;
+		slot.store = MakeStore(why);
+		if (slot.store == nil)
+		{
+			out = why + " - nothing was taken";
+			return false;
+		}
+		InterfacePtr<IDataExchangeHandler> handler(slot.store->QueryHandler(kPageItemFlavor));
+		InterfacePtr<IPageItemScrapData> scrapData(handler, UseDefaultIID());
+		InterfacePtr<ICommand> command(CmdUtils::CreateCommand(kCopyCmdBoss));
+		InterfacePtr<ICopyCmdData> data(command, UseDefaultIID());
+		if (scrapData == nil || command == nil || data == nil)
+		{
+			out = "the store's page item handler or the copy command could not be had - nothing was taken";
+			return false;
+		}
+		// ONE kCopyCmdBoss INTO THE STORE'S OWN HANDLER (KT's measured way in) - never kDuplicateCmdBoss into a store.
+		data->Set(command, new UIDList(items), scrapData->GetRootNode(), handler);	// Set owns the list (ICopyCmdData.h)
+		const ErrorCode result = CmdUtils::ProcessCommand(command);
+		data->ReleaseDestinationHandler();		// ICopyCmdData.h: soon after the command
+		if (result != kSuccess)
+		{
+			ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+			std::ostringstream o;
+			o << "the copy into the store failed (error " << result << ") - nothing was taken";
+			out = o.str();
+			return false;
+		}
+		UIDList* held = scrapData->CreateUIDList();		// the caller deletes it (IPageItemScrapData.h)
+		if (held != nil)
+			for (int32 i = 0; i < held->Length(); ++i)
+				slot.copies.push_back((*held)[i]);
+		delete held;
+
+		// Where the first one stood: its page (from 1) and its layer's name - the defaults of put_back.
+		InterfacePtr<IHierarchy> first(db, items[0], UseDefaultIID());
+		Utils<ILayoutUtils> layout;
+		const UID pageUid = (layout.Exists() && first != nil) ? layout->GetOwnerPageUID(first) : kInvalidUID;
+		InterfacePtr<IPageList> pages(doc, UseDefaultIID());
+		if (pages != nil && pageUid != kInvalidUID)
+			slot.page = pages->GetPageIndex(pageUid) + 1;
+		InterfacePtr<ISpreadLayer> spreadLayer(db, SpreadLayerOf(db, items[0]), UseDefaultIID());
+		InterfacePtr<IDocumentLayer> docLayer(spreadLayer != nil ? spreadLayer->QueryDocLayer() : nil);
+		if (docLayer != nil)
+			slot.layer = Utf8Of(docLayer->GetName());
+		slot.from = DocumentName(doc);
+
+		std::ostringstream o;
+		o << "took \"" << r.name << "\": " << slot.copies.size() << " page item(s) of the " << items.Length() << " asked from "
+		  << slot.from << " (page " << slot.page << ", layer \"" << slot.layer << "\") into a store of its own - not the "
+			 "clipboard, not the selection. keep describe says what it holds; keep put_back brings it into the active document.";
+		out = o.str();
+		return slot.copies.size() > 0;
+	}
+
+	bool TakeText(const KIDMCPKeep::Request& r, Slot& slot, std::string& out)
+	{
+		UIDRef found(r.storyRef);
+		std::string why;
+		if ((found.GetDataBase() == nil || found.GetUID() == kInvalidUID) && !KIDMCPTextAttr::FindStory(r.story, found, why))
+		{
+			out = why;
+			return false;
+		}
+		int32 from = 0, to = -1;
+		{
+			char dash = 0;
+			std::istringstream in(r.range);
+			if (!(in >> from) || from < 0 || !(in >> dash) || dash != '-' || !(in >> to) || to <= from)
+			{
+				out = "range is 'from-to' (to excluded, beyond from) - the story's text indexes, as text_attributes chars= "
+					  "prints them; '" + r.range + "' is not. Nothing was taken.";
+				return false;
+			}
+		}
+		IDataBase* const db = found.GetDataBase();
+		InterfacePtr<ITextModel> model(found, UseDefaultIID());
+		if (model == nil)
+		{
+			out = "the story has no text model - nothing was taken";
+			return false;
+		}
+		// ONE THREAD ONLY (copy-mechanism-research rule 2 - a copy across threads crashed InDesign): the range ends at most
+		//  just before its thread's last character.
+		TextIndex threadStart = 0;
+		int32 threadSpan = 0;
+		InterfacePtr<ITextStoryThread> thread(model->QueryStoryThread(from, &threadStart, &threadSpan));
+		if (thread == nil || to > threadStart + threadSpan - 1)
+		{
+			std::ostringstream bad;
+			bad << "range " << r.range << " crosses out of its story thread (" << threadStart << ".." << (threadStart + threadSpan - 1)
+				<< ", its end excluded - the body, a cell or a footnote) - copying across threads crashes InDesign. Take one "
+				   "thread at a time. Nothing was taken.";
+			out = bad.str();
+			return false;
+		}
+		if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+		{
+			out = "InDesign has an error pending from something before this, so no command is run now - nothing was taken";
+			return false;
+		}
+
+		KIDMCPCmdWatch::Quiet quietCommands;
+		slot.store = MakeStore(why);
+		if (slot.store == nil)
+		{
+			out = why + " - nothing was taken";
+			return false;
+		}
+		IDataBase* const sdb = slot.store->GetScrapDataBase();
+		Utils<ITextUtils> textUtils;
+		slot.story = textUtils.Exists() ? textUtils->CreateNewStory(sdb, kFalse) : kInvalidUID;
+		InterfacePtr<ICommand> copy(slot.story != kInvalidUID
+			? textUtils->QueryCopyStoryToEndCommand(found, UIDRef(sdb, slot.story), StoryRange(from, to)) : nil);
+		const ErrorCode result = (copy != nil) ? CmdUtils::ProcessCommand(copy) : kFailure;
+		if (result != kSuccess)
+		{
+			ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+			out = "the copy of the text into the store failed - nothing was taken";
+			return false;
+		}
+		slot.isText = true;
+		slot.length = to - from;
+		InterfacePtr<IDocument> doc(db, db->GetRootUID(), UseDefaultIID());
+		slot.from = (doc != nil) ? DocumentName(doc) : std::string("its document");
+
+		std::vector<int32> cps;
+		InterfacePtr<ITextModel> kept(sdb, slot.story, UseDefaultIID());
+		KIDMCPTextRead::WholeCodePoints(kept, cps);
+		bool cut = false;
+		const std::string shown = KIDMCPTextFoci::ShownText(cps, 0, slot.length, 60, cut);
+		std::ostringstream o;
+		o << "took \"" << r.name << "\": text of " << slot.length << " character(s) of story " << r.story << " [" << from << "-"
+		  << to << ") from " << slot.from << " - \"" << shown << (cut ? "...\"" : "\"") << " - into a store of its own (its "
+			 "formatting with it). keep put_back story= at= inserts it.";
+		out = o.str();
+		return true;
+	}
+
+	bool Take(const KIDMCPKeep::Request& r, std::string& out)
+	{
+		if (r.name.empty() || r.name.size() > 64)
+		{
+			out = "take needs name - 64 characters at most. Nothing was taken.";
+			return false;
+		}
+		if (Find(r.name) != nil)
+		{
+			out = "a copy named \"" + r.name + "\" is kept already - drop it first, or choose another name. Nothing was taken.";
+			return false;
+		}
+		if (gSlots.size() >= kMostSlots + (r.replacing ? 1 : 0))
+		{
+			out = "twenty copies are kept already - drop some first. Nothing was taken.";
+			return false;
+		}
+		const bool asText = !r.story.empty() || !r.range.empty();
+		if (asText == !r.items.empty())
+		{
+			out = "take needs items (page item ids) or story and range (text) - one of them. Nothing was taken.";
+			return false;
+		}
+		Slot slot;
+		slot.name = r.name;
+		slot.when = Clock();
+		const bool took = asText ? TakeText(r, slot, out) : TakeItems(r, slot, out);
+		if (!took)
+		{
+			LetGo(slot);
+			return false;
+		}
+		gSlots.push_back(slot);
+		return true;
+	}
+
+	std::string Summary(const Slot& s)
+	{
+		std::ostringstream o;
+		o << s.name << "\t";
+		if (s.isText)
+			o << "text of " << s.length << " character(s)";
+		else
+		{
+			std::map<std::string, int> kinds;
+			IDataBase* const sdb = (s.store != nil) ? s.store->GetScrapDataBase() : nil;
+			for (size_t i = 0; i < s.copies.size(); ++i)
+				++kinds[KindOf(UIDRef(sdb, s.copies[i]))];
+			o << s.copies.size() << " page item(s)";
+			const char* lead = ": ";
+			for (std::map<std::string, int>::const_iterator k = kinds.begin(); k != kinds.end(); ++k, lead = ", ")
+				o << lead << k->second << " " << k->first;
+		}
+		o << "\tfrom " << s.from;
+		if (!s.isText)
+			o << " (page " << s.page << ", layer \"" << s.layer << "\")";
+		o << "\ttaken " << s.when;
+		return o.str();
+	}
+
+	bool List(std::string& out)
+	{
+		if (gSlots.empty())
+		{
+			out = "nothing is kept - keep take makes a copy";
+			return true;
+		}
+		std::ostringstream o;
+		o << gSlots.size() << " cop(ies) kept - name, what, where from, when:";
+		for (size_t i = 0; i < gSlots.size(); ++i)
+			o << "\n" << Summary(gSlots[i]);
+		out = o.str();
+		return true;
+	}
+
+	bool Describe(const std::string& name, std::string& out)
+	{
+		const Slot* const s = Find(name);
+		if (s == nil)
+		{
+			out = "nothing is kept as \"" + name + "\" - keep list names them";
+			return false;
+		}
+		IDataBase* const sdb = s->store->GetScrapDataBase();
+		std::ostringstream o;
+		o << Summary(*s);
+		if (s->isText)
+		{
+			std::vector<int32> cps;
+			InterfacePtr<ITextModel> kept(sdb, s->story, UseDefaultIID());
+			KIDMCPTextRead::WholeCodePoints(kept, cps);
+			bool cut = false;
+			o << "\n\"" << KIDMCPTextFoci::ShownText(cps, 0, s->length, kMostShown, cut) << (cut ? "...\"" : "\"");
+		}
+		else
+		{
+			for (size_t i = 0; i < s->copies.size(); ++i)
+			{
+				const UIDRef ref(sdb, s->copies[i]);
+				o << "\n" << (i + 1) << "\t" << KindOf(ref);
+				InterfacePtr<IGraphicFrameData> frame(ref, UseDefaultIID());
+				const UID content = (frame != nil) ? frame->GetTextContentUID() : kInvalidUID;
+				InterfacePtr<IMultiColumnTextFrame> columns(sdb, content, UseDefaultIID());
+				InterfacePtr<ITextModel> model(columns != nil ? columns->QueryTextModel() : nil);
+				if (model != nil)
+				{
+					std::vector<int32> cps;
+					KIDMCPTextRead::WholeCodePoints(model, cps);
+					bool cut = false;
+					const int32 body = model->GetPrimaryStoryThreadSpan() - 1;		// the story's own end not shown
+					o << "\t\"" << KIDMCPTextFoci::ShownText(cps, 0, body > 0 ? body : 0, 80, cut) << (cut ? "...\"" : "\"");
+				}
+			}
+		}
+		out = o.str();
+		return true;
+	}
+
+	bool PutBackItems(const KIDMCPKeep::Request& r, const Slot& s, std::string& out, KIDMCPKeep::Placed* placed)
+	{
+		std::string why;
+		IDocument* const doc = TargetDocument(r, why);
+		if (doc == nil)
+		{
+			out = why + " - nothing was put back";
+			return false;
+		}
+		IDataBase* const db = ::GetDataBase(doc);
+		const int32 page = r.hasPage ? r.page : (s.page > 0 ? s.page : 1);
+		const std::string layerName = !r.layer.empty() ? r.layer : s.layer;
+		InterfacePtr<IPageList> pages(doc, UseDefaultIID());
+		const UID pageUid = (pages != nil && page >= 1 && page <= pages->GetPageCount()) ? pages->GetNthPageUID(page - 1)
+																						  : kInvalidUID;
+		InterfacePtr<IHierarchy> pageH(db, pageUid, UseDefaultIID());
+		InterfacePtr<ISpread> spread(db, pageH != nil ? pageH->GetSpreadUID() : kInvalidUID, UseDefaultIID());
+		if (spread == nil)
+		{
+			std::ostringstream bad;
+			bad << Whose(r) << " has no page " << page << " (pages " << (pages != nil ? pages->GetPageCount() : 0)
+				<< ") - nothing was put back";
+			out = bad.str();
+			return false;
+		}
+		PMString wanted;
+		wanted.SetTranslatable(kFalse);
+		wanted.SetUTF8String(layerName);
+		InterfacePtr<ILayerList> layers(doc, UseDefaultIID());
+		const UID layerUid = (layers != nil && !layerName.empty()) ? layers->FindByName(wanted) : kInvalidUID;
+		InterfacePtr<IDocumentLayer> docLayer(db, layerUid, UseDefaultIID());
+		InterfacePtr<ISpreadLayer> target(docLayer != nil ? spread->QueryLayer(docLayer) : nil);
+		if (target == nil)
+		{
+			out = std::string(Whose(r)) + " has no layer \"" + layerName + "\" - give layer= (a layer's name). Nothing was put back.";
+			return false;
+		}
+		if (docLayer->IsLocked())
+		{
+			out = "layer \"" + layerName + "\" is locked - nothing was put back";
+			return false;
+		}
+		if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+		{
+			out = "InDesign has an error pending from something before this, so no command is run now - nothing was put back";
+			return false;
+		}
+		IDataBase* const sdb = s.store->GetScrapDataBase();
+		UIDList copies(sdb);
+		for (size_t i = 0; i < s.copies.size(); ++i)
+			copies.Append(s.copies[i]);
+		// OUT OF A STORE: kDuplicateCmdBoss onto a live spread layer, offset (0, 0) - basicdragdrop's drop, KIDMCPTaskStore's
+		//  BringBack. One command: one undo step of the person's.
+		InterfacePtr<ICommand> command(CmdUtils::CreateCommand(kDuplicateCmdBoss));
+		InterfacePtr<ICopyCmdData> data(command, UseDefaultIID());
+		if (command == nil || data == nil)
+		{
+			out = "kDuplicateCmdBoss could not be made - nothing was put back";
+			return false;
+		}
+		data->Set(command, new UIDList(copies), ::GetUIDRef(target));	// Set owns the list (ICopyCmdData.h)
+		data->SetOffset(PMPoint(0, 0));
+		const ErrorCode result = CmdUtils::ProcessCommand(command);
+		if (result != kSuccess)
+		{
+			ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+			std::ostringstream bad;
+			bad << "the duplicate from the store failed (error " << result << ") - nothing was put back";
+			out = bad.str();
+			return false;
+		}
+		const UIDList* made = command->GetItemList();
+		if (placed != nil && made != nil)
+		{
+			placed->db = db;
+			for (int32 i = 0; i < made->Length(); ++i)
+				placed->items.push_back((*made)[i]);
+		}
+		std::ostringstream o;
+		o << "put \"" << s.name << "\" back: " << (made != nil ? made->Length() : 0) << " new page item(s) on page " << page
+		  << "'s spread, layer \"" << layerName << "\", where they stood on their spread (ids";
+		for (int32 i = 0; made != nil && i < made->Length(); ++i)
+			o << (i > 0 ? ", " : " ") << (*made)[i].Get();
+		o << ") - one undo step. The copy stays kept.";
+		out = o.str();
+		return made != nil && made->Length() > 0;
+	}
+
+	bool PutBackText(const KIDMCPKeep::Request& r, const Slot& s, std::string& out, KIDMCPKeep::Placed* placed)
+	{
+		UIDRef found(r.storyRef);
+		std::string why;
+		const bool storyGiven = found.GetDataBase() != nil && found.GetUID() != kInvalidUID;
+		if ((r.story.empty() && !storyGiven) || !r.hasAt)
+		{
+			out = "put_back of text needs story (the story to insert into) and at (the text index) - nothing was put back";
+			return false;
+		}
+		if (!storyGiven && !KIDMCPTextAttr::FindStory(r.story, found, why))
+		{
+			out = why;
+			return false;
+		}
+		InterfacePtr<ITextModel> model(found, UseDefaultIID());
+		const int32 total = (model != nil) ? model->TotalLength() : 0;
+		if (r.at < 0 || r.at >= total)
+		{
+			std::ostringstream bad;
+			bad << "at=" << r.at << " is outside the story (0.." << (total - 1) << ") - nothing was put back";
+			out = bad.str();
+			return false;
+		}
+		// A LOCKED STORY IS REFUSED (2026-11-07): the copy command goes through story.kesLocked (measured: kesPutBack put the
+		//  text in).
+		if (KIDMCPStoryLock::Held(found))
+		{
+			out = std::string(KIDMCPStoryLock::HeldWords()) + " - nothing was put back";
+			return false;
+		}
+		if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+		{
+			out = "InDesign has an error pending from something before this, so no command is run now - nothing was put back";
+			return false;
+		}
+		IDataBase* const sdb = s.store->GetScrapDataBase();
+		Utils<ITextUtils> textUtils;
+		// One command: the kept text over the empty range [at, at) - an insert (copy-mechanism-research's way back).
+		InterfacePtr<ICommand> copy(textUtils.Exists() ? textUtils->QueryCopyStoryCommand(UIDRef(sdb, s.story), found,
+			StoryRange(0, s.length), StoryRange(r.at, r.at)) : nil);
+		const ErrorCode result = (copy != nil) ? CmdUtils::ProcessCommand(copy) : kFailure;
+		if (result != kSuccess)
+		{
+			ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+			out = "the copy of the kept text into the story failed - nothing was put back";
+			return false;
+		}
+		if (placed != nil)
+		{
+			placed->db = found.GetDataBase();
+			placed->story = found.GetUID();
+			placed->at = r.at;
+			placed->length = s.length;
+		}
+		std::ostringstream o;
+		o << "put \"" << s.name << "\" back: " << s.length << " character(s) inserted at " << r.at << " of story " << r.story
+		  << " (now [" << r.at << "-" << (r.at + s.length) << ")), its formatting with it - one undo step. The copy stays kept.";
+		out = o.str();
+		return true;
+	}
+
+	bool PutBack(const KIDMCPKeep::Request& r, std::string& out, KIDMCPKeep::Placed* placed)
+	{
+		const Slot* const s = Find(r.name);
+		if (s == nil)
+		{
+			out = "nothing is kept as \"" + r.name + "\" - keep list names them";
+			return false;
+		}
+		if (s->isText && (r.hasPage || !r.layer.empty()))
+		{
+			out = "page and layer are for page items - this copy is text (story and at). Nothing was put back.";
+			return false;
+		}
+		if (!s->isText && (!r.story.empty() || r.hasAt))
+		{
+			out = "story and at are for text - this copy is page items (page and layer). Nothing was put back.";
+			return false;
+		}
+		return s->isText ? PutBackText(r, *s, out, placed) : PutBackItems(r, *s, out, placed);
+	}
+
+	bool Drop(const std::string& name, std::string& out)
+	{
+		for (std::vector<Slot>::iterator it = gSlots.begin(); it != gSlots.end(); ++it)
+		{
+			if (it->name != name)
+				continue;
+			LetGo(*it);
+			gSlots.erase(it);
+			out = "dropped \"" + name + "\" - " + std::to_string(gSlots.size()) + " cop(ies) kept";
+			return true;
+		}
+		out = "nothing is kept as \"" + name + "\" - keep list names them";
+		return false;
+	}
+
+	void LetAll()
+	{
+		for (size_t i = 0; i < gSlots.size(); ++i)
+			LetGo(gSlots[i]);
+		std::vector<Slot>().swap(gSlots);
+	}
+}
+
+void KIDMCPKeep::Names(std::vector<std::string>& out)
+{
+	out.clear();
+	for (size_t i = 0; i < gSlots.size(); ++i)
+		out.push_back(gSlots[i].name);
+}
+
+bool KIDMCPKeep::Rename(const std::string& from, const std::string& to)
+{
+	Slot* const s = Find(from);
+	if (s == nil)
+		return false;
+	s->name = to;
+	return true;
+}
+
+bool KIDMCPKeep::Run(const Request& r, std::string& out, Placed* placed)
+{
+	// THE OTHER TOOLS' WORDS FOR LETTING GO (2026-11-03, the usability round - text_focus takes them too): clear / remove / forget /
+	//  delete drop the one named, or all of them without a name.
+	std::string a = r.action;
+	if (a == "clear" || a == "remove" || a == "forget" || a == "delete")
+		a = r.name.empty() ? "drop_all" : "drop";
+	if (a != "take" && a != "list" && a != "describe" && a != "put_back" && a != "drop" && a != "drop_all")
+	{
+		out = "keep's action is take, list (default), describe, put_back, drop or drop_all";
+		return false;
+	}
+	// What one action takes is refused for another rather than ignored.
+	if (a != "take" && (!r.items.empty() || !r.range.empty()))
+	{
+		out = "items and range are for action=take only - nothing was done";
+		return false;
+	}
+	if (a != "put_back" && (r.hasPage || r.hasAt || !r.layer.empty()))
+	{
+		out = "page, layer and at are for action=put_back only - nothing was done";
+		return false;
+	}
+	if (a != "take" && a != "put_back" && !r.story.empty())
+	{
+		out = "story is for take and put_back - nothing was done";
+		return false;
+	}
+	if ((a == "list" || a == "drop_all") && !r.name.empty())
+	{
+		out = "name is not for " + a + " - nothing was done";
+		return false;
+	}
+	if ((a == "describe" || a == "put_back" || a == "drop") && r.name.empty())
+	{
+		out = a + " needs name - keep list names the copies. Nothing was done.";
+		return false;
+	}
+	if (a == "take")
+		return Take(r, out);
+	if (a == "list")
+		return List(out);
+	if (a == "describe")
+		return Describe(r.name, out);
+	if (a == "put_back")
+		return PutBack(r, out, placed);
+	if (a == "drop")
+		return Drop(r.name, out);
+	const size_t had = gSlots.size();
+	LetAll();
+	out = "dropped all " + std::to_string(had) + " cop(ies)";
+	return true;
+}
+
+void KIDMCPKeep::Shutdown()
+{
+	LetAll();
+}
+
+// End, KIDMCPKeep.cpp.

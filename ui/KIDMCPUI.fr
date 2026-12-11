@@ -1,0 +1,363 @@
+﻿//========================================================================================
+//
+//  Kohaku InDesign MCP (UI half): the plug-in's resources.
+//
+//========================================================================================
+
+#include "VCPlugInHeaders.h"
+
+// General includes:
+#include "MenuDef.fh"
+#include "ActionDef.fh"
+#include "ActionDefs.h"			// kOtherActionArea / kNormalAction / kDisableIfLowMem
+#include "ActionID.h"			// IID_IACTIONCOMPONENT (ActionID.h:122 - ActionDef.fh does not carry it)
+#include "AdobeMenuPositions.h"
+#include "LocaleIndex.h"
+#include "PMLocaleIds.h"
+#include "StringTable.fh"
+#include "ObjectModelTypes.fh"
+#include "ShuksanID.h"			// IID_ISTARTUPSHUTDOWN / IID_IK2SERVICEPROVIDER / kLazyStartupShutdownProviderImpl
+#include "BuildNumber.h"
+#include "PlugInModel_UIAttributes.h"	// kUIPlugIn
+
+// The Blue Pencil's note dialog (until 2026-09-02 these served the console dialog; its
+// DialogLayoutID.h - IID_IEVEINFO / kFixedSizeEVEInfoImpl, the console body's fixed frame - went
+// on 2026-10-12, unused since):
+#include "CoreResTypes.h"		// kViewRsrcType
+#include "WidgetID.h"			// kDialogBoss / kGenericPanelWidgetBoss / IID_IDIALOGCONTROLLER
+#include "IControlViewDefs.h"	// kBindNone
+#include "Widgets.fh"			// the DialogBoss and GenericPanelWidget view types
+#include "EveInfo.fh"			// WidgetEveInfo, and the kEVE* flags every EVE-placed widget carries
+
+// The Blue Pencil (2026-09-06): a toolbox tool, its tracker (with a sprite), its cursor, and the
+// one-line dialog that takes the note. The tool half of the includes is KCMUI.fr's, line for line.
+#include "Tool.fh"				// ToolDef resource type
+#include "ToolBoxDefs.h"		// kSixthAdobeToolsGroup / kFirstAdobeTool / kDoesNotApply
+#include "ToolboxID.h"			// kGenericToolBoss, kToolBoxEnumScriptElement
+#include "LayoutUIID.h"			// kPointerToolBoss (the ToolDef's tool type = exclusion group)
+#include "CursorID.h"			// IID_ICURSORPROVIDER
+#include "Cursor.fh"			// PNGC / HOTC resource types
+#include "CursorDefs.h"			// kHIDPICrsrOffset / kHIDPI150CrsrOffset
+#include "IconPNGDefs.h"		// kHIDPIIconOffset / kHIDPIIconOffset150
+#include "GraphicsID.h"			// IID_ISPRITE / IID_IPATHGEOMETRY / kPathGeometryImpl - the tracker's sprite (the sprite impl itself is ours)
+#include "ScriptInfoTypes.fh"	// VersionedScriptElementInfo / Enumerator - the tool's ScriptID
+#include "SysControlIds.h"		// kSysEditBoxPMRsrcId / kSysStaticTextPMRsrcId / kSysButtonPMRsrcId
+#include "WorkspaceID.h"		// IID_IPALETTEMGRSERVICE - the palette manager's service (2026-10-29)
+#include "TreeViewDefs.h"		// kHideRootNode - the Last Action windows' lists (2026-11-17)
+#include "InterfaceColorDefines.h"	// kInterfacePaletteFill - their background
+
+// Project includes:
+#include "KIDMCPUIID.h"
+#include "KIDMCPUIScriptingDefs.h"	// en_KIDMCPPencilTool
+// THE MODEL HALF'S ids, read from the UI half - the allowed direction of dependency. Needed for
+// IID_IKIDMCPACTIONQUERY, whose implementation lives here because action components are UI
+// components, while the id belongs to the half that has to name it in order to ask
+// (IKIDMCPActionQuery.h).
+#include "KIDMCPID.h"
+
+#ifdef __ODFRC__
+
+/*
+ * Plugin version definition.
+ */
+resource PluginVersion (kSDKDefPluginVersionResourceID)
+{
+	kTargetVersion,
+	kKIDMCPUIPluginID,
+	kSDKDefPlugInMajorVersionNumber, kSDKDefPlugInMinorVersionNumber,
+	kSDKDefHostMajorVersionNumber, kSDKDefHostMinorVersionNumber,
+	kKIDMCPUICurrentMajorFormatNumber, kKIDMCPUICurrentMinorFormatNumber,
+	{ kInDesignProduct },
+	{ kWildFS },
+	kUIPlugIn,
+	kKIDMCPVersion
+};
+
+/*
+ * The ExtraPluginInfo resource adds extra information to the Missing Plug-in dialog.
+ */
+resource ExtraPluginInfo(1)
+{
+	kKIDMCPCompanyValue,			// Company name
+	kKIDMCPMissingPluginURLValue,	// URL
+	kKIDMCPMissingPluginAlertValue,	// Missing plug-in alert text
+};
+
+/*
+ * What this half cannot work without.
+ *
+ * ***** A UI PLUG-IN MAKES NO SENSE WITHOUT ITS MODEL HALF, SO SAY SO. ***** Declaring it lets
+ * InDesign enforce the load order and name the missing half in its own report, instead of this
+ * plug-in failing later with nil interfaces and no explanation.
+ * Shape copied from the SDK's own model/UI pair: transparencyeffectui/TranFxUI.fr:77-86, which
+ * is also what KCM's UI half follows (KCMUI.fr).
+ * ONE-WAY. The model half must NOT declare a dependency on this one - it has to keep working
+ *  when only it is installed, which is the whole point of the split.
+ */
+resource PluginDependency(kSDKDefPluginDependencyResourceID)
+{
+	kWildFS
+	{
+		kKIDMCPPluginID,		// the model half's PluginID (KIDMCPBoundaryID.h)
+		kKIDMCPPluginName,		// "KohakuInDesignMCP"
+		kSDKDefPlugInMajorVersionNumber,
+		kSDKDefPlugInMinorVersionNumber,
+	}
+}
+
+/*
+ * Boss class definitions.
+ */
+resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
+{{{
+
+
+	/** The click events' watcher (2026-12-11, KIDMCPUIClicks.cpp): an IEventWatcher of the application's event dispatcher, and its own
+		startup service - the spell panel's shape (open/components/spellpanel, SpellPanelClass.fr) - so that the scripts-only edition,
+		which has no other startup service in this half, hears the clicks too. kLazyStartupShutdownProviderImpl, as
+		kKIDMCPUIStartupShutdownBoss: a UI plug-in is never loaded on a background thread.
+	*/
+	Class
+	{
+		kKIDMCPUIClickWatchBoss,
+		kInvalidClass,
+		{
+			IID_IEVENTWATCHER,		kKIDMCPUIClickWatchImpl,
+			IID_ISTARTUPSHUTDOWN,	kKIDMCPUIClickStartupImpl,
+			IID_IK2SERVICEPROVIDER,	kLazyStartupShutdownProviderImpl,
+		}
+	},
+
+	// kKIDMCPUIAlertHandlerBoss STOOD HERE until 2026-10-11 - an IAlertHandler registered as a service
+	//  (kAlertHandlerService), which intercepted CAlert alerts while the model half's app.kmcpAlertAnswer had armed it.
+	//  Retired with the interception in the tidy-up: nothing had
+	//  armed it since 2026-09-11, and unarmed it answered nothing. The shape - IID_IALERTHANDLER is the work,
+	//  IID_IK2SERVICEPROVIDER is how the alert machinery finds it, kInvalidClass because a service is found by its
+	//  ServiceID - is in git at d7e1666 (ui/KIDMCPUIAlertHandler.cpp), and KT carried the same shape until 2026-10-05.
+
+	/** The observer that keeps the menu-bar column up to date.
+
+		ADDED TO kSessionBoss FROM THE UI HALF, WHICH IS THE ALLOWED DIRECTION and is stated as
+		 such: "A UI interface implementation can be added to a model boss only via the AddIn
+		 directive in a UI plugin resource" (guide vol1-07, Object-Model Rules). The model half
+		 puts its own IKIDMCPMenuBarState on the same boss; this listens for its changes.
+		 It follows from that sentence that this implementation does NOT exist on background
+		  threads - which is correct and wanted. There are no menus there.
+
+		Its own id rather than IID_IOBSERVER: a boss holds one implementation per id, and the
+		 session already carries observers. An id of our own is how something is added to a shared
+		 boss without displacing what is already there.
+	*/
+	AddIn
+	{
+		kSessionBoss,
+		kInvalidClass,
+		{
+
+			/** Reading and firing menu actions, for the model half which may not do it itself.
+
+				THE SAME DIRECTION AS THE OBSERVER ABOVE, AND FOR A HARDER REASON. That one is
+				 a convenience; this one is a crash fix. UpdateActionStates runs the
+				 IActionComponent of whichever plug-in owns the action, and those are UI
+				 components - so the model half calling it directly was "reusing UI
+				 implementations", which the guide says causes crashes, and did: six of them on
+				 2026-08-29 (KIDMCPUIAction.cpp, IKIDMCPActionQuery.h).
+				IT DOES NOT EXIST ON BACKGROUND THREADS, which is correct: the model half queries
+				 for it and accepts nil, and there are no menus to ask about there anyway.
+			*/
+			IID_IKIDMCPACTIONQUERY,			kKIDMCPUIActionQueryImpl,
+
+
+			/** The document windows and the palette tree, for the model half which may not touch
+				them itself - layout_windows, goto, a document brought forward, the panel tool
+				(IKIDMCPWindowQuery.h has the list).
+
+				THE SAME DIRECTION AGAIN, AND THE REASON IS THE LINKER THIS TIME. The
+				 predicates that pick out layout windows - FindPresCriteria::is_layout and its
+				 siblings - are declared WIDGET_DECL, so using them links WidgetBin.lib. That
+				 library is in UI_PLUGIN_LINKLIST and deliberately NOT in MODEL_PLUGIN_LINKLIST,
+				 because the guide tells model plug-ins to remove it. So the work happens here.
+				(It began on 2026-08-31 to hide verify's rewind flickering in front of the user;
+				 the rewind went on 2026-09-02, and this said so until 2026-10-12.)
+				IT DOES NOT EXIST ON BACKGROUND THREADS; the model half queries and accepts nil.
+			*/
+			IID_IKIDMCPWINDOWQUERY,			kKIDMCPUIWindowQueryImpl,
+
+			/** InDesign's own user interface READ for the model half - panels, dialogs, widgets, the keyboard's
+				holder, the canvas, the front layout view (2026-10-24).
+
+				THE SAME DIRECTION AGAIN, AND THIS TIME THE GUIDE'S REASON RATHER THAN THE LINKER'S. These readings
+				 linked in the model half without trouble - IPanelMgr and IControlView are pure virtual - and stood there
+				 from 2026-08-26; but they call UI components, which the guide keeps out of a model plug-in (vol1-06), and
+				 the model half's last such call cost six crashes (the action query above). IKIDMCPUiReader.h has the rest.
+				IT DOES NOT EXIST ON BACKGROUND THREADS; the model half queries and accepts nil.
+			*/
+			IID_IKIDMCPUIREADER,			kKIDMCPUIUiReaderImpl,
+
+			// (IID_IKIDMCPPROGRESS - how far a long job of the model half had got, InDesign's own progress bars held
+			//  down meanwhile - stood here from 2026-08-31 to 2026-10-13: its one caller, the page comparison, went on
+			//  2026-10-12.)
+		}
+	},
+
+	// ***** THE BLUE PENCIL (2026-09-06) - the person writes back to Claude on the layout. *****
+	//  Four bosses, the
+	//  shape of KCMUI.fr's tool (kKCMToolBoss / kKCMTrackerBoss / kKCMTrackerRegisterBoss) plus a
+	//  dialog. What a stroke records lives in the MODEL half (kKIDMCPPencilControlBoss, KIDMCP.fr):
+	//  the tracker crosses over with CreateObject2, the allowed direction.
+
+
+}}};
+
+/*
+ * Implementation definition.
+ */
+resource FactoryList (kSDKDefFactoryListResourceID)
+{
+	kImplementationIDSpace,
+	{
+		#include "KIDMCPUIFactoryList.h"
+	}
+};
+
+// The MCP Settings sub-menu's path (2026-11-10): under the column - the four switches of the MCP side stand in it.
+#define kKIDMCPUISettingsPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUISettingsMenuKey
+
+// The Last Action sub-menu's path (2026-11-17): under the column - Repeat Last Action's windows' three switches.
+#define kKIDMCPUILastActionPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUILastActionSubmenuKey
+
+// The ExtendScript Samples sub-menu's paths (2026-11-07): under the column, and its two sub-menus under it.
+#define kKIDMCPUISamplesPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUISamplesMenuKey
+#define kKIDMCPUIActionsPath	kKIDMCPUISamplesPath kSDKDefDelimitMenuPath kKIDMCPUISamplesActionsMenuKey
+#define kKIDMCPUIDemosPath		kKIDMCPUISamplesPath kSDKDefDelimitMenuPath kKIDMCPUISamplesDemosMenuKey
+// The Python Samples sub-menu's paths (2026-11-14): the same shape - its own Actions and Demos under it.
+#define kKIDMCPUIPySamplesPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUIPySamplesMenuKey
+#define kKIDMCPUIPyActionsPath	kKIDMCPUIPySamplesPath kSDKDefDelimitMenuPath kKIDMCPUISamplesActionsMenuKey
+#define kKIDMCPUIPyDemosPath	kKIDMCPUIPySamplesPath kSDKDefDelimitMenuPath kKIDMCPUISamplesDemosMenuKey
+
+
+/*
+ * The note dialog. "DialogBoss" is the exotic name of what is really a widget type - the
+ * basicdialog shape, WidgetEveInfo and all (KESCL.fr's KESCLOffsetDialogWidget is the model).
+ */
+type KIDMCPUIPencilDialogWidget(kViewRsrcType) : DialogBoss(ClassID = kKIDMCPUIPencilDialogBoss)
+{
+	WidgetEveInfo;
+};
+
+
+/*
+ * ***** THE COMMAND LOG'S DIALOG (2026-11-08) *****
+ *
+ * A classic DialogBoss without EVE, as Kohaku Graph's editor dialog (KGUI.fr). The layout is drawn at the head of
+ * KIDMCPUILogDialog.cpp. Person is greyed: the person's own menus, keys and clicks are the next step's.
+ *
+ * IT GROWS (2026-11-08 - using it: at this width every run_extendscript line read the same, the script's head cut where its
+ *  boilerplate ended). These frames are its LEAST size. A modeless dialog's panel does not follow its window by itself,
+ *  so KIDMCPUILogDialog.cpp takes the window's procedure and fits the panel to it - Kohaku Graph's
+ *  editor's way - and the widgets follow by the bindings below: the boxes stay at the top left, Translucent at the top right, the
+ *  rows' panel grows both ways and its rows widen with it, the scroll bar keeps to the right, the buttons to the bottom left and the
+ *  count to the bottom right. 120 rows are made - enough for a window maximized or snapped to a screen's height; as many show as
+ *  the panel's height holds (the others are hidden), and a window taller than 120 rows leaves the rest of the panel empty.
+ *
+ * THE LOG IS ROWS, NOT ONE TEXT (2026-11-08, measured). The first build had SnippetRunner's log (SnipRun.fr) - one
+ *  StaticMultiLineTextWidget tied to a ScrollBarWidget - and with 2,000 lines in it, every new line cost the main thread about
+ *  0.7 s (20 calls: 16.2 s with the dialog open, 2.3 s closed): the widget lays out the whole text each time it is set. Now the
+ *  rows that show are all there is - 19 one-line static texts, the end of a long line ellipsized - and the scroll bar is the
+ *  dialog's own to drive, cellpanel's shape (TableCellObserver.cpp: kCounterChangeStateMessage, the view drawn from the value).
+ */
+type KIDMCPUILogDialogWidget(kViewRsrcType) : DialogBoss(ClassID = kKIDMCPUILogDialogBoss)
+{
+};
+
+// The rows' panel: GenericPanelWidget's fields, our boss (the wheel - kKIDMCPUILogRowsBoss above).
+type KIDMCPUILogRowsWidget(kViewRsrcType) : GenericPanelWidget(ClassID = kKIDMCPUILogRowsBoss) { };
+
+// One row of the log: 18 pixels high (the dialog's font, as the boxes above), at row n of the log's panel, as wide as the panel
+// (it widens with it - kBindLeft | kBindRight). The text is set at run time; a line wider than the row ends in "..." (Copy and
+// Save... write it whole). `shown`: the 19 that fit the least size are shown; the rest wait, hidden, for a taller window
+// (KIDMCPUILogDialog.cpp shows as many as fit).
+#define KIDMCPUI_LOG_ROW(n, shown)																\
+		StaticTextWidget																	\
+		(																					\
+			kKIDMCPUILogRowWidgetID, kSysStaticTextPMRsrcId, kBindLeft | kBindRight | kBindTop,	\
+			Frame(2, (n) * 18, 642, (n) * 18 + 18)											\
+			shown, kTrue, kAlignLeft,														\
+			kEllipsizeEnd, kFalse,		/* Ellipsize style; Convert ampersands: a script's '&' is shown as it is */	\
+			"",																				\
+			kInvalidWidgetID,																\
+		),
+
+
+/*
+ * String LocaleIndex.
+ *
+ * Every locale is pointed at the English table on purpose - there is no Japanese table here (KIDMCP
+ * speaks English only, its alerts included, 2026-10-12 - KIDMCPLoc.h) - and ONE k_Wild row says that for
+ * every locale. A row is a MATCH, not a default (LocaleIndex.h): until 2026-10-12 this listed
+ * thirteen locales and no k_Wild, so a UI language outside them (Chinese, Korean, Russian...) would
+ * have drawn every menu item as its raw key. KCM measured exactly that on 2026-08-05 and went to
+ * this one row (KCM.fr, KCMUI.fr).
+ */
+resource LocaleIndex (kSDKDefStringsResourceID)
+{
+	kStringTableRsrcType,
+	{
+		kWildFS, k_Wild, kSDKDefStringsResourceID + index_enUS
+	}
+};
+
+/*
+ * The Last Action window (2026-11-17 - KIDMCPUIRepeatWindow.cpp): the recent ones, the newest first, a list as a style panel's -
+ *  a click on a row does it again. MODELESS, and as InDesign makes a modeless dialog: a tool window, no minimize box, its size
+ *  fixed. The rows are made at run time (KIDMCPUILastActionList.cpp); one that cannot be done now is greyed.
+ */
+type KIDMCPUILastActionDialogWidget(kViewRsrcType) : DialogBoss(ClassID = kKIDMCPUILastActionDialogBoss)
+{
+};
+
+// The list: the stock tree view's type on our boss (KESCL's lists' shape).
+type KIDMCPUILastActionListWidget(kViewRsrcType) : TreeViewWidget(ClassID = kKIDMCPUILastActionListWidgetBoss)
+{
+};
+
+// A row: the stock tree node boss, a panel holding its words.
+type KIDMCPUILastActionRowWidget(kViewRsrcType) : PrimaryResourcePanelWidget(ClassID = kTreeNodeWidgetBoss)
+{
+};
+
+// The windows' width - each window's, its list's and its rows' (2026-11-17: 300 before).
+#define KIDMCPUI_LAST_ACTION_WIDTH	240
+
+// A list of rows high, the window's width. Its fields in order: WidgetId, RsrcId; Frame binding; Frame (rows of 24); Visible,
+// Enabled; EraseBeforeDraw; InterfaceColor; Panel name; Options (the root is not a row); H and V scroll bars (none: the window
+// holds as many rows as it ever shows); the four scroll increments (one row); Items selectable (one at a time); children of more
+// than one parent selected; discontiguous selection; no children of its own (KESCL's lists, field for field).
+#define KIDMCPUI_LAST_ACTION_LIST(id, rows)						\
+		KIDMCPUILastActionListWidget								\
+		(															\
+			id, kPMRsrcID_None,										\
+			kBindNone,												\
+			Frame(0, 0, KIDMCPUI_LAST_ACTION_WIDTH, (rows) * 24)	\
+			kTrue, kTrue,											\
+			kTrue,													\
+			kInterfacePaletteFill,									\
+			"",														\
+			kHideRootNode,											\
+			kFalse,													\
+			kFalse,													\
+			24,														\
+			24,														\
+			24,														\
+			24,														\
+			1,														\
+			kFalse,													\
+			kFalse,													\
+			{														\
+			},														\
+		),
+
+
+#include "KIDMCPUI_enUS.fr"
+
+#endif // __ODFRC__

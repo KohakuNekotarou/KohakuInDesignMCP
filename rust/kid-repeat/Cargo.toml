@@ -1,0 +1,8 @@
+[package]
+name = "kid-repeat"
+description = "Kohaku InDesign MCP: Repeat Last Action's rules - what may be recorded as the last thing a person did, and the words the windows show"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]

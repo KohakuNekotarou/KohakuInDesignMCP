@@ -1,0 +1,10 @@
+# The source is kept byte for byte as it was built and tested: git changes no line endings in it.
+/buildproj/** -text
+/rust/** -text
+/source/** -text
+/third_party/** -text
+/ui/** -text
+/LICENSE -text
+/THIRD-PARTY-NOTICES.txt -text
+/.gitignore -text
+/.gitattributes -text

@@ -1,0 +1,8 @@
+[package]
+name = "kid-order"
+description = "Kohaku InDesign MCP: putting things in order as the C++ the Rust parts replaced did - std::sort's own order for things that compare equal"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
