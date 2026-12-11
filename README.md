@@ -20,8 +20,6 @@ The source of **Kohaku InDesign MCP (Scripts only)** 0.1.1.5 is in this reposito
 
 With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
 
-公開すれば、プログラミングの深い知識がない方でも、AI に頼むことで、InDesign が続く限りスクリプトを拡張し続けられるようになります。また、自分が使いたい拡張の部分だけを選び、動きなどを自分好みに変えて、自分用のプラグインにして使うこともできます。
-
 ### What is not in it
 - The task start: `app.kesTaskStart()`, `app.kesTaskEnd()`, `app.kesTaskChanges()` and `story.kesTaskStartContents`. They work with a comparison of two versions of a document that is shared with another product, and that part is not published. The download has them; a plug-in built from this source does not.
 - The comments were written while it was being made: some name parts and products that are not published, or tell how something was measured.
