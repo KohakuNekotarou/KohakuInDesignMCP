@@ -59,7 +59,8 @@ namespace KIDMCPFormulaText
 		kesStyleEach's names, count (how many there are to choose from) and, with a picture, what it draws where the
 		character stands. A negative pick or nth leaves the character. Each keeps its formatting (a stretch typed in one
 		command ends where the formatting changes); the ends of lines, tabs and InDesign's own marks are never typed
-		over. One undo step. The answer is how many characters changed. */
+		over. A story locked against editing is refused (kObjectIsLockedError, in words - the replace command's own refusal
+		says nothing). One undo step. The answer is how many characters changed. */
 	ErrorCode TypeEach(const ScriptID& methodID, IScriptRequestData* data, IScript* script, std::string& why);
 
 	/** text.kesInk (2026-11-12, read-only): how much of its place each character inks, 0 to 1 - the text's own frames

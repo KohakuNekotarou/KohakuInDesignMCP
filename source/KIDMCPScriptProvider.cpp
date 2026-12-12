@@ -72,7 +72,7 @@
 #include "KIDMCPIndexDom.h"			// document.kesQuery / kesIndexTable (2026-11-17)
 #include "KIDMCPOverrides.h"			// text / story.kesOverrides - what of a text's formatting is its own
 #include "KIDMCPCaret.h"			// text.kesCaret / kesCaretLine - where a text's caret stands
-#include "KIDMCPMissingGlyphs.h"	// story / document / text .kesMissingGlyphs
+#include "KIDMCPMissingGlyphs.h"	// story.kesMissingGlyphs
 #include "KIDMCPPageReferences.h"	// story / text .kesPageReferences
 #include "KIDMCPSpelling.h"		// story / document / text .kesSpellingErrors
 #include "KIDMCPItemSize.h"		// pageItem.kesWidth / kesHeight
@@ -404,7 +404,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 
 		case p_KIDMCPMissingGlyphs:
 		{
-			// story / document / text .kesMissingGlyphs (2026-11-04, UserVoice 33285634 - KIDMCPMissingGlyphs); read-only.
+			// story.kesMissingGlyphs (2026-11-04, UserVoice 33285634 - KIDMCPMissingGlyphs); read-only.
 			if (data->IsPropertyPut())
 				return RefuseWrite(data, propID);
 			std::string why;
@@ -1181,14 +1181,6 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// The tools' pins and copies as the DOM (2026-11-03 - KIDMCPDomGaps::ToolInDom); what it cannot take is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPDomGaps::ToolInDom(methodID, data, script, why);
-		return Thrown(result, why);
-	}
-
-	if (methodID.Get() == e_KIDMCPFindMissingGlyphs)
-	{
-		// story / document / text .kesFindMissingGlyphs([layers][, pasteboard][, nonprinting]) (2026-11-04 - KIDMCPMissingGlyphs::Call).
-		std::string why;
-		const ErrorCode result = KIDMCPMissingGlyphs::Call(data, script, why);
 		return Thrown(result, why);
 	}
 

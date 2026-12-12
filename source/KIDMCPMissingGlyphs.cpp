@@ -7,83 +7,129 @@
 
 #include "VCPlugInHeaders.h"
 
-#include "AttributeBossList.h"			// none - GetGlyphsForOverrides with no overrides
-#include "IComposeScanner.h"
-#include "IDocumentLayer.h"			// a layer visible / printable - the scope
-#include "IGraphicAttributeUtils.h"	// GetNonPrint - a frame marked Nonprinting
-#include "IGraphicStyleDescriptor.h"
-#include "IHierarchy.h"
-#include "IParcelList.h"				// GetParcelFrameUID - the frame a character is composed in
-#include "ISpreadLayer.h"			// QueryDocLayer
-#include "ITextParcelList.h"
-#include "LayerID.h"				// kSpreadLayerBoss
+#include "TextID.h"					// kFrameListBoss, kTextAdornmentRubyBoss, IID_IWAXSTRAND
 #include "IDocument.h"
-#include "IDrawingStyle.h"
+#include "IEndnoteSettings.h"
+#include "IFootnoteSettings.h"
 #include "IFrameList.h"
 #include "IFrameListComposer.h"
+#include "IItemStrand.h"			// GetOwnedItemIndex - where a footnote's reference stands
 #include "IPMFont.h"
 #include "IScript.h"
 #include "IScriptRequestData.h"
-#include "IStoryList.h"
+#include "ITableModel.h"
+#include "ITableModelList.h"		// a story's tables, a nested one too
+#include "ITableTextContainer.h"	// GetAnchorTextIndex - where a table stands
+#include "ITextAdornmentData.h"
 #include "ITextModel.h"
+#include "ITextParcelList.h"		// GetIsOverset - a cell's text that does not fit
 #include "ITextScriptUtils.h"
-#include "ITextUtils.h"
+#include "ITextStoryThread.h"
+#include "ITextStoryThreadDict.h"	// a cell's own text, on the table
+#include "ITextUtils.h"				// IsOverset - the story's red plus
 #include "IWaxGlyphs.h"
 #include "IWaxIterator.h"
 #include "IWaxLine.h"
 #include "IWaxRenderData.h"
 #include "IWaxRun.h"
+#include "IWaxRunIterator.h"
 #include "IWaxStrand.h"
+#include "ConditionalTextID.h"		// kHiddenTextBoss
+#include "InCopySharedID.h"			// kDeletedTextBoss, kNoteDataBoss
 #include "K2SmartPtr.h"				// K2::scoped_ptr - the wax iterator is the caller's to delete
+#include "PersistUtils.h"			// ::GetDataBase, ::GetClass
 #include "RangeData.h"
 #include "ScriptData.h"
 #include "ScriptingDefs.h"			// c_Character
+#include "TablesID.h"				// kTableModelBoss - a cell is a thread of its table's model
+#include "TextChar.h"				// kTextChar_FootnoteMarker, kTextChar_EndnoteMarker
 #include "TextIterator.h"
 #include "Utils.h"
 
-#include "KIDMCPEnumWords.h"			// AsWord - ExportLayerOptions' members as the layers' words
 #include "KIDMCPMissingGlyphs.h"
-#include "KIDMCPScriptText.h"		// StoryAndRange - the story and the range a script object stands for
+#include "KIDMCPScriptText.h"		// StoryAndRange - the story a script object stands for
 #include "KIDMCPScriptingDefs.h"
-#include "KIDMCPTouchedPages.h"		// PageOfItem - on a page or the pasteboard
-#include "KIDMCPWordCount.h"			// IsInAFrame - a story with no frame list is passed over (Find) and refused (Answer)
+#include "KIDMCPWordCount.h"			// IsInAFrame - a story with no frame list is refused (Answer)
 
 #include <algorithm>
-#include <cctype>
-#include <map>
 #include <set>
-#include <utility>
 #include <vector>
 
 namespace
 {
-/* A text range [first, second). */
-typedef std::pair<int32, int32> Span;
-
-/* The glyphs made for a character, by its text index. */
-typedef std::multimap<int32, Text::GlyphID> GlyphsAt;
-
-/* Which frames' characters count - the preflight check's own three (Preflight Options' Include). Everything by default:
-   kesMissingGlyphs. A character in no frame (overset, a note's, hidden conditional text, text deleted with Track Changes on)
-   always counts - no frame to ask. */
-struct Scope
+/* Whether the document sets a footnote's - `endnote`: an endnote's - reference number as ruby (Footnote / Endnote Options,
+   Position). */
+bool NumberSetAsRuby(ITextModel* model, bool endnote)
 {
-	enum Layers { kAllLayers, kVisibleLayers, kVisiblePrintableLayers };
-	Layers layers = kAllLayers;
-	bool pasteboard = true;		// a frame on no page (the pasteboard) counts
-	bool nonprinting = true;	// a frame marked Nonprinting (Attributes panel) counts
-};
+	IDataBase* db = ::GetDataBase(model);
+	if (db == nil)
+		return false;
+	InterfacePtr<IDocument> doc(db, db->GetRootUID(), UseDefaultIID());
+	if (doc == nil)
+		return false;
+	if (endnote)
+	{
+		InterfacePtr<IEndnoteSettings> settings(doc->GetDocWorkSpace(), UseDefaultIID());
+		return settings != nil && settings->GetMarkerPositioning() == IEndnoteSettings::kPositionRuby;
+	}
+	InterfacePtr<IFootnoteSettings> settings(doc->GetDocWorkSpace(), UseDefaultIID());
+	return settings != nil && settings->GetMarkerPositioning() == IFootnoteSettings::kPositionRuby;
+}
 
-/* The wax: every glyph that is its run's font's notdef, by the text index of its character; and the text the walked lines hold. */
-void ReadWax(ITextModel* model, int32 from, int32 to, std::set<int32>& missing, std::vector<Span>& lines)
+/* Whether the run at `at` draws a footnote's or an endnote's reference number as ruby with a glyph its font lacks (2026-12-12).
+   A reference number set as ruby - the position a Japanese InDesign sets by default - stands in no run: the marker's character
+   holds the space glyph in its own, and the number's glyphs are those of that run's ruby adornment, whose data holds them and
+   their font. The marker was in no answer with its number drawn as a pink box, and the preflight lists it (as ruby); at the
+   other positions - superscript, subscript, normal - the number's glyphs stand in the run itself. Ruby on text is not read:
+   it is no character of the text. A RUBY PUT BY HAND ON A MARKER IS RUBY ON TEXT: with the number at superscript and a ruby
+   with a kanji on the marker's character, the marker had been answered missing in Minion Pro for the ruby's glyph. So the
+   adornment is read only where the document sets that kind of note's number as ruby (NumberSetAsRuby); there it holds what
+   is drawn in the number's place, a ruby put by hand included. */
+bool NumberAsRubyMissing(ITextModel* model, const IWaxRun* run, int32 at)
+{
+	int32 count = 0;
+	const ClassID* ids = nil;
+	const Text::DrawPriority* priorities = nil;
+	const ITextAdornmentData** data = nil;
+	run->GetAdornments(&count, &ids, &priorities, &data);
+	for (int32 i = 0; ids != nil && data != nil && i < count; ++i)
+	{
+		if (data[i] == nil || !(ids[i] == kTextAdornmentRubyBoss))
+			continue;
+		TextIterator character(model, at);
+		const UTF32TextChar c = *character;
+		if (!(c == kTextChar_FootnoteMarker || c == kTextChar_EndnoteMarker) || !NumberSetAsRuby(model, c == kTextChar_EndnoteMarker))
+			return false;
+		// Querying is no write: the run hands its adornments' data as const.
+		IPMUnknown* ruby = const_cast<IPMUnknown*>(static_cast<const IPMUnknown*>(data[i]));
+		InterfacePtr<IWaxGlyphs> glyphs(ruby, UseDefaultIID());
+		InterfacePtr<IWaxRenderData> render(ruby, UseDefaultIID());
+		InterfacePtr<IPMFont> font(render != nil ? render->QueryFont() : nil);
+		if (glyphs == nil || font == nil)
+			continue;
+		const Text::GlyphID notdef = font->GetNotDefinedGlyph();
+		for (int32 g = 0; g < glyphs->GetGlyphCount(); ++g)
+			if (glyphs->GetGlyphAt(g) == notdef)
+				return true;
+	}
+	return false;
+}
+
+/* The wax: every glyph that is its run's font's notdef, by the text index of its character - in the lines set in a frame. */
+void ReadWax(ITextModel* model, int32 from, int32 to, std::set<int32>& missing)
 {
 	InterfacePtr<IWaxStrand> strand(static_cast<IWaxStrand*>(model->QueryStrand(kFrameListBoss, IID_IWAXSTRAND)));
 	if (strand == nil)
 		return;		// never composed: no line holds any of it
 	// THE WAX IS THE COMPOSER'S LAST ANSWER, NOT THE TEXT NOW: an edit since it composed leaves glyphs of text that is no longer
 	//  there.
+	// THE COMPOSER IS ASKED WHATEVER THE FRAME LIST SAYS OF ITS DAMAGE (2026-12-12): inside an abortable step (app.kesTrial) a
+	//  frame a script has just resized leaves IFrameList::GetFirstDamagedFrameIndex at -1 - and its parcel list's first damaged
+	//  parcel invalid - until the composer is asked, and the wax read at once was the composition before the resize: a frame
+	//  made large enough inside a trial, and its text still read as not set (after the DOM's overflows, which composes, as
+	//  set). Asked with nothing to compose it returns in 1 to 40 microseconds (a story of 130,000 characters).
 	InterfacePtr<IFrameList> frames(strand, UseDefaultIID());
-	if (frames != nil && frames->GetFirstDamagedFrameIndex() != -1)
+	if (frames != nil)
 	{
 		InterfacePtr<IFrameListComposer> composer(frames, UseDefaultIID());
 		if (composer != nil)
@@ -98,26 +144,33 @@ void ReadWax(ITextModel* model, int32 from, int32 to, std::set<int32>& missing, 
 		const int32 lineFrom = line->TextOrigin();
 		if (lineFrom >= to)
 			break;
-		// AN OVERSET LINE HOLDS NO GLYPHS (measured 2026-11-04, a probe: its parcel key invalid - IWaxLine.h: overset ==
-		//  !ParcelKey.IsValid() - and its run count 0): its text is read as text no line holds (ReadUnheld). (Taking it for held
-		//  lost an overset kanji: the first build of this answered 7 where 8 were missing.)
-		// NOR IS A DAMAGED ONE (2026-12-11): the overset text past its first lines can stand as one damaged line to the story's end, its
-		//  parcel key valid at times and its runs an older composition's - glyphs of text that
-		//  may no longer be there. The damaged frames were recomposed above; a damaged line left is one recomposing does not mend, so its
-		//  text is read as drawn as an overset line's is. KIDMCPCaret and KIDMCPAki skip it the same way.
+		// ONLY A LINE SET IN A FRAME IS READ. An overset line holds no glyphs (measured 2026-11-04: its parcel key invalid - IWaxLine.h:
+		//  overset == !ParcelKey.IsValid() - and its run count 0), and the overset text past its first lines can stand as one damaged
+		//  line to the story's end, its parcel key valid at times and its runs an older composition's
+		//  - glyphs of text that may no longer be there. The damaged frames were recomposed above; a
+		//  damaged line left is one recomposing does not mend. Text that is not set is not judged (the header's note). KIDMCPCaret and
+		//  KIDMCPAki skip such a line the same way.
 		if (!line->GetParcelKey().IsValid() || line->IsDamaged() || line->GetRunCount() == 0)
 			continue;
-		lines.push_back(Span(lineFrom, lineFrom + line->GetTextSpan()));
-		for (int32 r = 0; r < line->GetRunCount(); ++r)
+		// THE LEAF RUNS, NOT THE LINE'S OWN (2026-12-12): warichu and tate-chu-yoko stand in the line as one run with no glyphs of its
+		//  own, their text runs under it (a warichu set, its lines, the text runs; a tate-chu-yoko line, the text runs). The line's
+		//  own runs had been walked: a missing glyph composed in either was in no answer -
+		//  it was read nowhere - and the preflight lists it. IWaxLine::QueryWaxRunIterator "only iterates the leaf waxRuns"; a run
+		//  of its is not reference counted and stands until the next is asked for (IWaxRunIterator.h). Ruby and kenten are no
+		//  part of the hierarchy (IWaxRun::GetOwner) and are not walked, as before.
+		K2::scoped_ptr<IWaxRunIterator> leaves(line->QueryWaxRunIterator());
+		for (IWaxRun* run = (leaves != nil) ? leaves->GetFirstRun() : nil; run != nil; run = leaves->GetNextRun())
 		{
-			InterfacePtr<IWaxRun> run(line->QueryRun(r));
+			const int32 runFrom = line->TextOrigin(run);
+			// A reference number set as ruby stands in no run: in the ruby of its marker's.
+			if (from <= runFrom && runFrom < to && NumberAsRubyMissing(model, run, runFrom))
+				missing.insert(runFrom);
 			InterfacePtr<IWaxGlyphs> glyphs(run, UseDefaultIID());
 			InterfacePtr<IWaxRenderData> render(run, UseDefaultIID());
 			InterfacePtr<IPMFont> font(render != nil ? render->QueryFont() : nil);
 			if (glyphs == nil || font == nil)
 				continue;
 			const Text::GlyphID notdef = font->GetNotDefinedGlyph();
-			const int32 runFrom = line->TextOrigin(run);
 			for (int32 g = 0; g < glyphs->GetGlyphCount(); ++g)
 			{
 				if (glyphs->GetGlyphAt(g) != notdef)
@@ -132,332 +185,144 @@ void ReadWax(ITextModel* model, int32 from, int32 to, std::set<int32>& missing, 
 	}
 }
 
-/* Text no walked line holds, in [from, to): what is left of it after the lines. */
-std::vector<Span> Unheld(int32 from, int32 to, std::vector<Span> lines)
-{
-	std::sort(lines.begin(), lines.end());
-	std::vector<Span> out;
-	int32 at = from;
-	for (size_t i = 0; i < lines.size() && at < to; ++i)
-	{
-		if (lines[i].second <= at)
-			continue;
-		if (lines[i].first > at)
-			out.push_back(Span(at, std::min(lines[i].first, to)));
-		at = std::max(at, lines[i].second);
-	}
-	if (at < to)
-		out.push_back(Span(at, to));
-	return out;
-}
-
-/* Where GetGlyphsForOverrides is started for the body's text from `from` (2026-12-12): it makes no glyph at all for a range that
-   starts inside a damaged wax line, and an edit leaves the overset text past its first lines as one damaged line to the story's
-   end - a range read there answered nothing while the story's read found every one.
-   Measured (a probe): from inside that line, a paragraph's start in it
-   included, nothing; from inside the line before it or at its start, every glyph to the end, across paragraphs. So from the
-   start of the last line at or before `from` that is not damaged - `from` itself when its own line is not. */
-int32 GlyphStart(ITextModel* model, int32 from)
-{
-	InterfacePtr<IWaxStrand> strand(static_cast<IWaxStrand*>(model->QueryStrand(kFrameListBoss, IID_IWAXSTRAND)));
-	if (strand == nil)
-		return from;
-	K2::scoped_ptr<IWaxIterator> iter(strand->NewWaxIterator());
-	if (iter == nil)
-		return from;
-	IWaxLine* line = iter->GetFirstWaxLine(from);
-	if (line == nil || !line->IsDamaged())
-		return from;
-	while (line != nil && line->IsDamaged())
-		line = iter->GetPreviousWaxLine();
-	return line != nil ? std::min<int32>(line->TextOrigin(), from) : 0;
-}
-
-/* Whether a glyph made for the character at `at` is `notdef`. A character no glyph is made for (inside a ligature) has none. */
-bool MadeNotdef(const GlyphsAt& glyphsAt, int32 at, Text::GlyphID notdef)
-{
-	const std::pair<GlyphsAt::const_iterator, GlyphsAt::const_iterator> glyphs = glyphsAt.equal_range(at);
-	for (GlyphsAt::const_iterator g = glyphs.first; g != glyphs.second; ++g)
-		if (g->second == notdef)
-			return true;
-	return false;
-}
-
-/* The characters of [span.first, span.second) that are missing, by drawing style run against the notdef of the run's font: a
-   glyph made for the character (`glyphsAt`) - or, with no glyphs given (nil), the character's own glyph in the font's character
-   map. Left out, as InDesign draws them itself: what missing glyph protection skips (ITextUtils::SkipTextCharForFontLocking: the
-   tab, the return, the em space, the zero width space, U+FEFF, a variation selector - measured) and the C0 controls InDesign
-   uses as markers (a table's, a footnote's, a page number's, a special glyph's place holder). */
-void Judge(ITextModel* model, const Span& span, const GlyphsAt* glyphsAt, std::set<int32>& missing)
-{
-	InterfacePtr<IComposeScanner> scanner(model, UseDefaultIID());
-	Utils<ITextUtils> textUtils;
-	if (scanner == nil || !textUtils)
-		return;
-	int32 at = span.first;
-	while (at < span.second)
-	{
-		IDrawingStyle* style = nil;
-		int32 count = 0;
-		scanner->QueryDataAt(at, &style, &count);
-		InterfacePtr<IDrawingStyle> owned(style);		// QueryDataAt hands it AddRef'd (SnpInsertGlyph.cpp)
-		if (count <= 0)
-			count = 1;
-		const int32 runEnd = std::min<int32>(at + count, span.second);
-		InterfacePtr<IPMFont> font(owned != nil ? owned->QueryFont() : nil);
-		if (font != nil)
-		{
-			const Text::GlyphID notdef = font->GetNotDefinedGlyph();
-			TextIterator character(model, at);
-			for (int32 k = at; k < runEnd; ++k, ++character)
-			{
-				const UTF32TextChar c = *character;
-				if (c.GetValue() < 0x20 || textUtils->SkipTextCharForFontLocking(c))
-					continue;
-				if (glyphsAt != nil ? MadeNotdef(*glyphsAt, k, notdef) : font->GetGlyphID(c) == notdef)
-					missing.insert(k);
-			}
-		}
-		at += count;
-	}
-}
-
-/* The body's text no line holds, as InDesign would draw it (2026-12-11): the glyphs the composer makes for it - ITextUtils::
-   GetGlyphsForOverrides with no overrides, once for the whole of it from where it makes glyphs (GlyphStart) - by the text index
-   each glyph is made for. Not the font's character map, which is not what InDesign draws: Symbol's ASCII (drawn through the
-   platform encoding) and the micro sign in a font without one (drawn all the same) are notdef in the map and drawn in a frame
-   (measured, a probe: the glyphs made were the wax's, glyph for glyph, in three
-   fonts). The map only when the composer makes no glyph at all - a range it does not start (GlyphStart): an empty answer would
-   say none of it is missing. A character it makes no glyph for among others (inside a ligature) is not missing. */
-void ReadAsDrawn(ITextModel* model, const Span& span, std::set<int32>& missing)
-{
-	Utils<ITextUtils> textUtils;
-	if (!textUtils)
-		return;
-	AttributeBossList none;
-	std::vector<std::pair<Text::GlyphID, TextIndex> > made;
-	textUtils->GetGlyphsForOverrides(model, RangeData(GlyphStart(model, span.first), span.second), &none, &made, kFalse);
-	if (made.empty())
-	{
-		Judge(model, span, nil, missing);
-		return;
-	}
-	GlyphsAt glyphsAt;
-	for (size_t g = 0; g < made.size(); ++g)
-		if (span.first <= made[g].second && made[g].second < span.second)
-			glyphsAt.insert(std::make_pair(static_cast<int32>(made[g].second), made[g].first));
-	Judge(model, span, &glyphsAt, missing);
-}
-
-/* Text no line holds. THE COMPOSER IS GIVEN THE BODY'S TEXT ONLY (2026-12-12, a probe):
-   GetGlyphsForOverrides of text in a footnote that stands in no frame - its anchor
-   overset - took InDesign down in the paragraph composer, four times: a range that ran into it from the body, by one character,
-   and a range inside it alike. (With the footnote's wax line damaged, a range inside it only made nothing; the line stood
-   undamaged in the suite's document, and there InDesign went down.) The body's own text is safe with an anchor inside the
-   overset - a footnote's, a table's, a note's, a deletion's, hidden conditional text's, an inline frame's, an endnote's: a glyph
-   made for every character, and for the story of an inline frame anchored there. So the body's (the primary story thread's) is
-   read as drawn, its final return not handed on (a return is never missing, and the range then ends short of the next
-   thread) - and the other story threads' - a table's cells, a footnote, a note, deleted text, hidden conditional text - by the
-   font's character map: an empty answer would say none of it is missing, and the map's error is to name a character InDesign
-   would draw (Symbol's ASCII). */
-void ReadUnheld(ITextModel* model, const Span& span, std::set<int32>& missing)
-{
-	const int32 bodyEnd = model->GetPrimaryStoryThreadSpan();
-	const Span body(span.first, std::min<int32>(span.second, bodyEnd - 1));
-	if (body.first < body.second)
-		ReadAsDrawn(model, body, missing);
-	const Span others(std::max<int32>(span.first, bodyEnd), span.second);
-	if (others.first < others.second)
-		Judge(model, others, nil, missing);
-}
-
-/* Whether the frame the character at `at` is composed in counts in the scope (Preflight Options' Include): its spread layer visible
-   (and printable), it on a page, it not marked Nonprinting. A character no frame holds - overset, hidden conditional text, text
-   deleted with Track Changes on - always counts: there is no frame to ask. The frame is the frame column of the parcel that
-   contains the text, walked up to its spread layer. */
-bool Counts(ITextModel* model, int32 at, const Scope& scope)
-{
-	if (scope.layers == Scope::kAllLayers && scope.pasteboard && scope.nonprinting)
-		return true;
-	InterfacePtr<ITextParcelList> parcels(model->QueryTextParcelList(at));
-	InterfacePtr<IParcelList> list(parcels, UseDefaultIID());
-	if (parcels == nil || list == nil)
-		return true;
-	const ParcelKey key = parcels->GetParcelContaining(at);
-	IDataBase* const db = ::GetDataBase(model);
-	const UID column = key.IsValid() ? list->GetParcelFrameUID(key) : kInvalidUID;
-	if (column == kInvalidUID || db == nil)
-		return true;
-	Utils<IGraphicAttributeUtils> attrs;
-	UID frame = kInvalidUID;
-	UID up = column;
-	for (int depth = 0; depth < 32 && up != kInvalidUID; ++depth)
-	{
-		if (db->GetClass(up) == kSpreadLayerBoss)
-		{
-			InterfacePtr<ISpreadLayer> spreadLayer(db, up, UseDefaultIID());
-			InterfacePtr<IDocumentLayer> layer(spreadLayer != nil ? spreadLayer->QueryDocLayer() : nil);
-			if (layer != nil && scope.layers != Scope::kAllLayers && !layer->IsVisible())
-				return false;
-			if (layer != nil && scope.layers == Scope::kVisiblePrintableLayers && !layer->IsPrintable())
-				return false;
-			break;
-		}
-		// Nonprinting is a graphic attribute of a frame (kGraphicStyleNonPrintAttrBoss) - of the text frame, or a group it is in.
-		InterfacePtr<IGraphicStyleDescriptor> style(db, up, IID_IGRAPHICSTYLE_DESCRIPTOR);
-		if (style != nil)
-		{
-			if (frame == kInvalidUID)
-				frame = up;
-			bool16 nonprint = kFalse;
-			if (!scope.nonprinting && attrs.Exists() && attrs->GetNonPrint(nonprint, style) == kSuccess && nonprint)
-				return false;
-		}
-		InterfacePtr<IHierarchy> hier(db, up, UseDefaultIID());
-		if (hier == nil)
-			break;
-		up = hier->GetParentUID();
-	}
-	// On no page: the pasteboard (KIDMCPTouchedPages::PageOfItem answers a page or nothing - never the spread).
-	if (!scope.pasteboard && KIDMCPTouchedPages::PageOfItem(db, frame != kInvalidUID ? frame : column) == kInvalidUID)
-		return false;
-	return true;
-}
-
-/* The characters of [from, to) of a story whose glyph is missing, as text indices in order: in a line composed in a frame each
-   run's glyphs against its font's notdef - what InDesign draws; in overset text, a damaged line's and text no line holds, the
-   glyphs the composer makes for the body's against its run's font's notdef and the font's character map for the other story
-   threads' (ReadUnheld). A damaged frame list is recomposed first (the wax is the composer's last answer). Then the scope: the frame a
-   character is composed in, by its layer, its page and its Nonprinting. Main thread. */
-void Find(ITextModel* model, int32 from, int32 to, std::vector<int32>& out, const Scope& scope)
+/* The characters of [from, to) of a story whose glyph is missing, as text indices in order: in each line set in a frame, every
+   run's glyphs against its font's notdef - what InDesign draws as a pink box (ReadWax). A damaged frame list is recomposed first
+   (the wax is the composer's last answer). Text that is drawn nowhere - a note's, hidden conditional text - is not read (the header's
+   note). Main thread. */
+void Find(ITextModel* model, int32 from, int32 to, std::vector<int32>& out)
 {
 	out.clear();
-	// IN A FRAME ONLY (2026-12-12): GetGlyphsForOverrides on a story with no frame list - the XML backing store (document.xmlStories),
-	//  a story placed in no frame - read 0x0 in TEXT.RPLN and took InDesign down, twice (a probe), as
-	//  GetWordCountInfo did (KIDMCPWordCount::IsInAFrame). Such text is drawn nowhere; a story asked for alone is refused (Answer).
-	if (model == nil || !KIDMCPWordCount::IsInAFrame(model))
+	if (model == nil)
 		return;
-	const int32 total = model->TotalLength();
 	from = std::max<int32>(from, 0);
-	to = std::min<int32>(to, total);
+	to = std::min<int32>(to, model->TotalLength());
 	if (from >= to)
 		return;
 	std::set<int32> missing;
-	std::vector<Span> lines;
-	ReadWax(model, from, to, missing, lines);
-	const std::vector<Span> unheld = Unheld(from, to, lines);
-	for (size_t i = 0; i < unheld.size(); ++i)
-		ReadUnheld(model, unheld[i], missing);
-	for (std::set<int32>::const_iterator at = missing.begin(); at != missing.end(); ++at)
-		if (Counts(model, *at, scope))
-			out.push_back(*at);
+	ReadWax(model, from, to, missing);
+	out.assign(missing.begin(), missing.end());
 }
 
-/* The missing characters of one story's [from, to), appended as Character objects. */
-void AppendCharacters(IScriptRequestData* data, ITextModel* model, int32 from, int32 to, ScriptListData& list,
-					  const Scope& scope)
+/* Whether the character at `at` stands in text the page does not set - hidden by a condition, deleted with Track Changes on, a
+   note's - itself or through the anchor of what holds it, a cell's table or a footnote's reference (KIDMCPIndexNotes' PlaceOf's
+   climb, bounded against a model that loops). */
+bool IsSetAside(ITextModel* model, TextIndex at)
 {
-	std::vector<int32> found;
-	Find(model, from, to, found, scope);
-	Utils<ITextScriptUtils> textScripts;
-	if (!textScripts)
-		return;
-	for (size_t i = 0; i < found.size(); ++i)
+	IDataBase* const db = ::GetDataBase(model);
+	for (int32 climb = 0; db != nil && at >= 0 && climb < 16; ++climb)
 	{
-		InterfacePtr<IScript> character(textScripts->QueryTextObject(data->GetRequestContext(), model, RangeData(found[i], found[i] + 1),
-																	 ScriptID(c_Character)));
-		if (character != nil)
-			list.push_back(ScriptData(character));
+		InterfacePtr<ITextStoryThread> thread(model->QueryStoryThread(at, nil, nil));
+		if (thread == nil)
+			return false;
+		const ClassID kind = ::GetClass(thread);
+		if (kind == kHiddenTextBoss || kind == kDeletedTextBoss || kind == kNoteDataBoss)
+			return true;
+		const UID dict = thread->GetDictUID();
+		const ClassID owner = (dict != kInvalidUID && db->IsValidUID(dict)) ? db->GetClass(dict) : kInvalidClass;
+		if (owner == kFootnoteReferenceBoss)
+		{
+			InterfacePtr<IItemStrand> owned(static_cast<IItemStrand*>(model->QueryStrand(kOwnedItemStrandBoss, IItemStrand::kDefaultIID)));
+			at = (owned != nil) ? owned->GetOwnedItemIndex(kFootnoteReferenceBoss, dict) : kInvalidTextIndex;
+		}
+		else if (owner == kTableModelBoss)
+		{
+			InterfacePtr<ITableTextContainer> table(db, dict, UseDefaultIID());
+			at = (table != nil) ? table->GetAnchorTextIndex() : kInvalidTextIndex;
+		}
+		else
+			return false;
 	}
+	return false;
 }
 
-/* The answer of the property and the method alike: on a document every story a person can reach (document.stories - IStoryList's
-   other text models are InDesign's own: one held only U+FEFF markers, measured), else the story or the text's range. */
-ErrorCode Answer(IScriptRequestData* data, IScript* script, const Scope& scope, const ScriptID& answerID, std::string& why)
+/* What of a story's text does not fit, in words - empty when all of it is set: overset text past the last frame (the red plus -
+   ITextUtils::IsOverset), a table cell's (the red dot: a cell is a thread of its own in the story's text model, the frame
+   list's IsOverset does not see it, its own parcel list's GetIsOverset does; only the anchor cell of a merged cell has a
+   thread, and a table nested in a cell is in the story's list - KIDMCPPageWatch's ReadOversetCells), or a footnote or other
+   content that does not fit where it is placed (ITextParcelList::GetParcelContainsOversetContent - "Tables and Footnotes ... can
+   be overset without this TextParcelList itself being overset"). The composer is asked first, as ReadWax asks it. A table that
+   stands in text the page does not set - hidden by a condition, deleted with Track Changes on - is passed by: its cells are
+   drawn nowhere, and a script does not meet them in the story (story.tables leaves the table out while it is hidden - it
+   stands in story.hiddenTexts, where its cell still says overflows; measured). */
+std::string NotSet(ITextModel* model)
 {
-	ScriptListData list;
-	InterfacePtr<IDocument> doc(script, UseDefaultIID());
-	if (doc != nil)
+	InterfacePtr<IFrameList> frames(model->QueryFrameList());
+	Utils<ITextUtils> textUtils;
+	if (frames == nil || !textUtils.Exists())
+		return std::string();
+	InterfacePtr<IFrameListComposer> composer(frames, UseDefaultIID());
+	if (composer != nil)
+		composer->RecomposeThruLastFrame();
+	if (textUtils->IsOverset(frames))
+		return "this story has overset text";
+	InterfacePtr<ITableModelList> tables(model, UseDefaultIID());
+	for (int32 t = 0; tables != nil && t < tables->GetModelCount(); ++t)
 	{
-		InterfacePtr<IStoryList> stories(doc, UseDefaultIID());
-		for (int32 i = 0; stories != nil && i < stories->GetUserAccessibleStoryCount(); ++i)
+		InterfacePtr<ITableModel> table(tables->QueryNthModel(t));
+		InterfacePtr<ITextStoryThreadDict> dict(table, UseDefaultIID());
+		InterfacePtr<ITableTextContainer> container(table, UseDefaultIID());
+		if (table == nil || dict == nil || container == nil || IsSetAside(model, container->GetAnchorTextIndex()))
+			continue;
+		for (ITableModel::const_iterator it(table->begin()), end(table->end()); it != end; ++it)
 		{
-			InterfacePtr<ITextModel> model(stories->GetNthUserAccessibleStoryUID(i), UseDefaultIID());
-			if (model != nil)
-				AppendCharacters(data, model, 0, model->TotalLength(), list, scope);
+			const GridAddress at = *it;
+			if (!table->IsAnchor(at))
+				continue;
+			InterfacePtr<ITextStoryThread> thread(dict->QueryThread(table->GetGridID(at)));
+			if (thread == nil)
+				continue;
+			InterfacePtr<ITextParcelList> cellParcels(model->QueryTextParcelList(thread->GetTextStart()));
+			if (cellParcels != nil && cellParcels->GetIsOverset())
+				return "a table cell of this story has overset text";
 		}
 	}
-	else
-	{
-		InterfacePtr<ITextModel> model;
-		int32 from = 0, to = 0;
-		if (!KIDMCPScriptText::StoryAndRange(script, model, from, to))
-		{
-			why = "kesMissingGlyphs is read of a story, a document or text (a character, a word, a paragraph, app.selection[0])";
-			return kFailure;
-		}
-		// A story in no frame - document.xmlStories, XML content not placed yet - is refused, as kesWordCount refuses it: an empty
-		// array would say none of it is missing, and it is not drawn at all.
-		if (!KIDMCPWordCount::IsInAFrame(model))
-		{
-			why = "this text is in no text frame (an XML story not placed yet, for one) - kesMissingGlyphs reads text that is laid out";
-			return kInvalidParameterError;
-		}
-		AppendCharacters(data, model, from, to, list, scope);
-	}
-	data->AppendReturnData(script, answerID, ScriptData(list));
-	return kSuccess;
+	InterfacePtr<ITextParcelList> parcels(model->QueryTextParcelList(0));
+	int32 guard = 0;
+	for (ParcelKey key = (parcels != nil) ? parcels->GetFirstLogicalParcelKey() : ParcelKey(); key.IsValid() && guard < 10000;
+		 key = parcels->GetNextLogicalParcelKey(key), ++guard)
+		if (parcels->GetParcelContainsOversetContent(key) != kFalse)
+			return "a footnote or other content of this story does not fit where it is placed";
+	return std::string();
 }
 }	// anonymous namespace
 
 
 ErrorCode KIDMCPMissingGlyphs::Get(IScriptRequestData* data, IScript* script, std::string& why)
 {
-	return Answer(data, script, Scope(), ScriptID(p_KIDMCPMissingGlyphs), why);
-}
-
-
-ErrorCode KIDMCPMissingGlyphs::Call(IScriptRequestData* data, IScript* script, std::string& why)
-{
-	// The preflight's own defaults (Preflight Options' Include: Visible & Printable Layers, no pasteboard, no non-printing objects).
-	Scope scope;
-	scope.layers = Scope::kVisiblePrintableLayers;
-	scope.pasteboard = false;
-	scope.nonprinting = false;
-	ScriptData value;
-	PMString word;
-	if (data->ExtractRequestData(p_KIDMCPGlyphLayers, value) == kSuccess)
+	InterfacePtr<ITextModel> model;
+	int32 from = 0, to = 0;
+	if (!KIDMCPScriptText::StoryAndRange(script, model, from, to))
 	{
-		KIDMCPEnumWords::AsWord(value, KIDMCPEnumWords::kExportLayers);	// ExportLayerOptions' member, or the word as before
-		if (value.GetPMString(word) != kSuccess)
-		{
-			why = "layers is ExportLayerOptions.EXPORT_VISIBLE_PRINTABLE_LAYERS (the preflight's default), EXPORT_VISIBLE_LAYERS or EXPORT_ALL_LAYERS - or \"visiblePrintable\", \"visible\" or \"all\"";
-			return kInvalidParameterError;
-		}
-		word.SetTranslatable(kFalse);
-		const std::string given = word.GetUTF8String().c_str();
-		std::string w;
-		for (size_t i = 0; i < given.size(); ++i)
-			if (given[i] != ' ' && given[i] != '&' && given[i] != '_')
-				w += static_cast<char>(std::tolower(static_cast<unsigned char>(given[i])));
-		if (w == "all")
-			scope.layers = Scope::kAllLayers;
-		else if (w == "visible")
-			scope.layers = Scope::kVisibleLayers;
-		else if (w == "visibleprintable")
-			scope.layers = Scope::kVisiblePrintableLayers;
-		else
-		{
-			why = "layers is ExportLayerOptions.EXPORT_VISIBLE_PRINTABLE_LAYERS (the preflight's default), EXPORT_VISIBLE_LAYERS or EXPORT_ALL_LAYERS - or \"visiblePrintable\", \"visible\" or \"all\" - not \"" + given + "\"";
-			return kInvalidParameterError;
-		}
+		why = "kesMissingGlyphs is read of a story";
+		return kFailure;
 	}
-	bool16 flag = kFalse;
-	if (data->ExtractRequestData(p_KIDMCPGlyphPasteboard, value) == kSuccess && value.GetBoolean(&flag) == kSuccess)
-		scope.pasteboard = (flag != kFalse);
-	if (data->ExtractRequestData(p_KIDMCPGlyphNonprinting, value) == kSuccess && value.GetBoolean(&flag) == kSuccess)
-		scope.nonprinting = (flag != kFalse);
-	return Answer(data, script, scope, ScriptID(e_KIDMCPFindMissingGlyphs), why);
+	// A story in no frame - document.xmlStories, XML content not placed yet - is refused, as kesWordCount refuses it: an empty
+	// array would say none of it is missing, and it is not drawn at all.
+	if (!KIDMCPWordCount::IsInAFrame(model))
+	{
+		why = "this text is in no text frame (an XML story not placed yet, for one) - kesMissingGlyphs reads text that is laid out";
+		return kInvalidParameterError;
+	}
+	// A story with text that does not fit is refused: an answer is the whole story's (the header's note).
+	const std::string notSet = NotSet(model);
+	if (!notSet.empty())
+	{
+		why = notSet + " - kesMissingGlyphs answers for a story whose text is all set (see overflows), so that its answer is the whole story's";
+		return kInvalidParameterError;
+	}
+	std::vector<int32> found;
+	Find(model, from, to, found);
+	ScriptListData list;
+	Utils<ITextScriptUtils> textScripts;
+	for (size_t i = 0; textScripts && i < found.size(); ++i)
+	{
+		InterfacePtr<IScript> character(textScripts->QueryTextObject(data->GetRequestContext(), model, RangeData(found[i], found[i] + 1),
+																	 ScriptID(c_Character)));
+		if (character != nil)
+			list.push_back(ScriptData(character));
+	}
+	data->AppendReturnData(script, ScriptID(p_KIDMCPMissingGlyphs), ScriptData(list));
+	return kSuccess;
 }
 
 // End, KIDMCPMissingGlyphs.cpp.

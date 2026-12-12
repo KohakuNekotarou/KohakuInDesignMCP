@@ -35,6 +35,7 @@
 #include "GenericID.h"					// kAddToHierarchyCmdBoss, kRemoveFromHierarchyCmdBoss - the back item's place
 #include "GraphicTypes.h"				// kPMButtCap, kPMMiterJoin - the back item's stroke when the item's cannot be read
 #include "GroupID.h"					// kGroupItemBoss - what kesSolid draws into
+#include "LayerID.h"					// kSpreadLayerBoss - where a back item can be made (a layer, a group)
 #include "PageItemScrapID.h"			// kDeleteCmdBoss - the back item taken away
 #include "PathTypes.h"
 #include "PersistUtils.h"				// ::GetUIDRef
@@ -44,6 +45,7 @@
 #include "ScriptData.h"
 #include "ScriptingID.h"				// kInvalidParameterError
 #include "SplineID.h"					// kSplineItemBoss, kSetSplineFramePointsCmdBoss
+#include "TextID.h"						// kInlineBoss - an anchor: what is taken away from under it takes the anchor along
 #include "TransformUtils.h"				// InnerToPasteboardMatrix
 #include "UIDList.h"
 #include "Utils.h"
@@ -198,6 +200,30 @@ ErrorCode WritePaths(const UIDRef& item, const Paths& paths, std::string& why)
 	{
 		why = "there is no path to set";
 		return kFailure;
+	}
+	// THE COMMAND ASKS NOTHING OF WHERE THE PATH LIES (measured 2026-12-13: a plot at a scale of a million points, a dot a
+	//  million points away, a shape seen 10000 times as large and a place warped a million points off were all written, the item
+	//  left where no window shows it - and the DOM's own entirePath writes 1e9 pt): a path that would reach more than InDesign's
+	//  largest page side (15552 pt) past its spread's bounds, or to what is no number, is refused (KIDMCPItemSize::
+	//  PathOutOfMeasure - wider than the limit of kesX and kesPutEach: a circle thousands of points across may show its arc).
+	{
+		double left = 0.0, top = 0.0, right = 0.0, bottom = 0.0;
+		InterfacePtr<IGeometry> geometry(item, UseDefaultIID());
+		bool stands = geometry != nil && KIDMCPCurveMath::Bounds(paths, left, top, right, bottom) && std::isfinite(left) && std::isfinite(top)
+					  && std::isfinite(right) && std::isfinite(bottom);
+		if (stands)
+		{
+			PMPoint corners[4] = { PMPoint(left, top), PMPoint(right, top), PMPoint(right, bottom), PMPoint(left, bottom) };
+			const PMMatrix toPasteboard = ::InnerToPasteboardMatrix(geometry);
+			for (int32 i = 0; i < 4; ++i)
+				toPasteboard.Transform(&corners[i]);
+			stands = !KIDMCPItemSize::PathOutOfMeasure(item, corners, 4);
+		}
+		if (!stands)
+		{
+			why = "the path would reach more than 15552 pt (InDesign's largest page side) past its spread, or to what is no number - nothing is changed";
+			return kInvalidParameterError;
+		}
 	}
 	set->SetItemList(UIDList(item));
 	const ErrorCode result = CmdUtils::ProcessCommand(set);
@@ -467,6 +493,25 @@ PMString Name(const char* text)
 	return name;
 }
 
+/** One of this file's undo steps begun, named `name`. nil with `why`.
+	NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h). */
+IAbortableCmdSeq* Begin(const char* name, std::string& why)
+{
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return nil;
+	}
+	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	if (sequence == nil)
+	{
+		why = "InDesign's command sequence could not be begun";
+		return nil;
+	}
+	sequence->SetName(Name(name));
+	return sequence;
+}
+
 double gLastShown = 0.0;		///< when ShowNow last began to draw (Clock); 0 before the first
 
 /** Milliseconds, to a fraction of one (GetTickCount64 steps by 10 to 16). */
@@ -554,7 +599,8 @@ bool Pasteboard(const UIDRef& item, bool toPasteboard, Paths& paths);
 //      curve's own upright axis (KIDMCPPicture) drawn by a second path item just behind the item - or, in steps, the depth in
 //      levels, each farther level an item of its own just behind the nearer one, its tint a step lighter (a gradient by depth:
 //      InDesign has none along a stroke). Made by the first plot that asks for them, found again by their label by the plots
-//      after (an animation makes no item after its first picture), taken away by a plot with the back off. The item names its
+//      after (an animation makes no item after its first picture), taken away by a plot with the back off - only for an item that
+//      stands on a layer or in a group (MakeBackItem says why), and a back item that is locked is refused as the item is. The item names its
 //      back items by UID, nearest first, and each names the item: a copy of the item names back items that name another, and
 //      makes its own.
 
@@ -623,7 +669,23 @@ bool BackOf(IScriptRequestData* data, IDataBase* db, BackAsked& back, std::strin
 	return true;
 }
 
-/** The back items the item names, nearest first - each while it is there and names the item, a nil UIDRef where it is not. */
+/** Whether taking `candidate` away would take the item with it: the item itself, something the item stands in, or what hangs
+	from an anchor the item stands in - an anchor's item taken away takes the anchor and all it holds (measured 2026-12-13:
+	a back item made beside an anchored item, then taken away, took the item too, and the label written to it next brought
+	InDesign down). */
+bool TakesItemAlong(const UIDRef& item, const UIDRef& candidate)
+{
+	IDataBase* const db = item.GetDataBase();
+	if (KIDMCPItemSize::StandsIn(item, candidate.GetUID()))
+		return true;
+	InterfacePtr<IHierarchy> hierarchy(candidate, UseDefaultIID());
+	const UID parent = (hierarchy != nil) ? hierarchy->GetParentUID() : kInvalidUID;
+	return parent != kInvalidUID && db->GetClass(parent) == kInlineBoss && KIDMCPItemSize::StandsIn(item, parent);
+}
+
+/** The back items the item names, nearest first - each while it is there and names the item, a nil UIDRef where it is not.
+	THE LABELS ARE A SCRIPT'S TO WRITE TOO: what they name is a back item only when it is a path item of its own (ItemOf's
+	rule) that holds nothing, and taking it away leaves the item standing (TakesItemAlong). */
 std::vector<UIDRef> BackItemsOf(IScript* script, const UIDRef& item)
 {
 	std::vector<UIDRef> found;
@@ -642,7 +704,11 @@ std::vector<UIDRef> BackItemsOf(IScript* script, const UIDRef& item)
 			const UIDRef candidate(db, UID(static_cast<uint32>(uid)));
 			InterfacePtr<IScript> backScript(candidate, UseDefaultIID());
 			InterfacePtr<IPathGeometry> path(candidate, UseDefaultIID());
-			if (backScript != nil && path != nil && Label(backScript, kBackOfLabel) == std::to_string(item.GetUID().Get()))
+			InterfacePtr<IHierarchy> holds(candidate, UseDefaultIID());
+			// (holds nothing: a back item someone has since put text or a picture into is theirs, and is not taken away)
+			if (backScript != nil && path != nil && holds != nil && holds->GetChildCount() == 0
+				&& db->GetClass(candidate.GetUID()) == kSplineItemBoss && !TakesItemAlong(item, candidate)
+				&& Label(backScript, kBackOfLabel) == std::to_string(item.GetUID().Get()))
 				back = candidate;
 		}
 		found.push_back(back);
@@ -698,6 +764,17 @@ UIDRef MakeBackItem(const UIDRef& item, const UIDRef& behind, const Paths& onPas
 	if (parentHierarchy == nil || onPasteboard.empty() || onPasteboard[0].knots.size() < 2)
 	{
 		why = "the item's place among the others could not be read - its back item is not made";
+		return none;
+	}
+	// MADE ON A LAYER OR IN A GROUP, AND NOWHERE ELSE (measured 2026-12-13, InDesign 21.0.2): beside an item anchored in text it
+	//  was a second item under the anchor - the story then listed no anchored item at all, and taking the back item away took the
+	//  anchor and the item with it (a crash on the next label written); beside an item inside a frame it was a second item in a
+	//  frame, which the DOM itself never makes.
+	const ClassID parentClass = db->GetClass(parentUID);
+	if (parentClass != kSpreadLayerBoss && parentClass != kGroupItemBoss)
+	{
+		why = "the back is drawn by a second item just behind this one, and one can be put only behind an item that stands on a page or in a "
+			  "group - not one anchored in text or inside a frame: back false here";
 		return none;
 	}
 	const UIDRef parent(db, parentUID);
@@ -773,10 +850,9 @@ UIDRef MakeBackItem(const UIDRef& item, const UIDRef& behind, const Paths& onPas
 /** The back, as asked: on - `levels` (the levels behind the item's own, nearest first, in the item's own coordinates; an empty one
 	a path of no area at (dotX, dotY)) written to the back items, each made first when it is not there, the farthest at the tint
 	asked and those between a step apart; off - the back items taken away. Inside the caller's sequence. */
-ErrorCode PlotBack(IScriptRequestData* data, IScript* script, const UIDRef& item, const BackAsked& back, std::vector<Paths> levels, double dotX, double dotY,
-				   std::string& why)
+ErrorCode PlotBack(IScriptRequestData* data, IScript* script, const UIDRef& item, const BackAsked& back, const std::vector<UIDRef>& existing,
+				   std::vector<Paths> levels, double dotX, double dotY, std::string& why)
 {
-	const std::vector<UIDRef> existing = BackItemsOf(script, item);
 	const size_t wanted = back.on ? levels.size() : 0;
 	for (size_t i = wanted; i < existing.size(); ++i)
 	{
@@ -924,6 +1000,18 @@ ErrorCode KIDMCPFormulaPath::Plot(const ScriptID& methodID, IScriptRequestData* 
 		why = "this item's path is not changed: " + locked;
 		return kInvalidParameterError;
 	}
+	// Its back items are written to, or taken away, with it: one that is locked is refused as the item is (measured 2026-12-13:
+	// a locked back item was redrawn, and deleted by a plot with the back off - the DOM's own remove() refuses a locked item).
+	const std::vector<UIDRef> backItems = BackItemsOf(script, item);
+	for (size_t i = 0; i < backItems.size(); ++i)
+	{
+		const std::string backLocked = (backItems[i].GetDataBase() != nil) ? KIDMCPItemSize::WhyLocked(backItems[i]) : std::string();
+		if (!backLocked.empty())
+		{
+			why = "this item's back item is not changed: " + backLocked;
+			return kInvalidParameterError;
+		}
+	}
 
 	// The box the curve goes into: the one the last plot was fitted into while the path is still that plot's (or a part of it
 	// that kesDrawPart made), the path's own box otherwise.
@@ -1025,16 +1113,12 @@ ErrorCode KIDMCPFormulaPath::Plot(const ScriptID& methodID, IScriptRequestData* 
 			return kInvalidParameterError;
 		}
 	}
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	IAbortableCmdSeq* const sequence = Begin("Plot Formula", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	sequence->SetName(Name("Plot Formula"));
 	ErrorCode result = WritePaths(item, fitted, why);
 	if (result == kSuccess)
-		result = PlotBack(data, script, item, back, behind, cx, cy, why);		// the back items made, written, or taken away
+		result = PlotBack(data, script, item, back, backItems, behind, cx, cy, why);		// the back items made, written, or taken away
 	if (result == kSuccess)
 	{
 		// What the item remembers: the box, with a hash of the path as InDesign holds it now; the formula; and no whole path -
@@ -1188,13 +1272,9 @@ ErrorCode KIDMCPFormulaPath::DrawPart(const ScriptID& methodID, IScriptRequestDa
 			return kInvalidParameterError;
 		}
 	}
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	IAbortableCmdSeq* const sequence = Begin("Draw Part of Path", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	sequence->SetName(Name("Draw Part of Path"));
 	ErrorCode result = (all && !keeping) ? kSuccess : WritePaths(item, part, why);		// (all of a path that is whole: nothing to do)
 	if (result == kSuccess)
 	{
@@ -1415,13 +1495,9 @@ ErrorCode KIDMCPFormulaPath::Morph(const ScriptID& methodID, IScriptRequestData*
 			return kInvalidParameterError;
 		}
 	}
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	IAbortableCmdSeq* const sequence = Begin("Morph Path", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	sequence->SetName(Name("Morph Path"));
 	ErrorCode result = WritePaths(item, fitted, why);
 	// The path is neither a formula's nor a part any more: what the item remembered of those is let go.
 	const char* const labels[3] = { kFormulaLabel, kBoxLabel, kWholeLabel };
@@ -1513,13 +1589,9 @@ ErrorCode KIDMCPFormulaPath::RoundPath(const ScriptID& methodID, IScriptRequestD
 			return kInvalidParameterError;
 		}
 	}
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	IAbortableCmdSeq* const sequence = Begin("Round Path", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	sequence->SetName(Name("Round Path"));
 	ErrorCode result = WritePaths(item, rounded, why);
 	const char* const labels[3] = { kFormulaLabel, kBoxLabel, kWholeLabel };
 	for (int i = 0; i < 3 && result == kSuccess; ++i)
@@ -1806,7 +1878,7 @@ bool NumbersOf(const ScriptData& value, size_t count, double* out)
 	if (list.size() != count)
 		return false;
 	for (size_t i = 0; i < count; ++i)
-		if (!NumberOf(list[i], out[i]) || !std::isfinite(out[i]))
+		if (!NumberOf(list[i], out[i]))
 			return false;
 	return true;
 }
@@ -1919,13 +1991,9 @@ ErrorCode KIDMCPFormulaPath::Turn(const ScriptID& methodID, IScriptRequestData* 
 			return kInvalidParameterError;
 		}
 	}
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	IAbortableCmdSeq* const sequence = Begin("Turn Path", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	sequence->SetName(Name("Turn Path"));
 	ErrorCode result = WritePaths(item, turned, why);
 	// What the item kept of a part (kesDrawPart) is let go - the path is no part any more; the box its last plot was fitted into is
 	// kept, as kesRoundPath keeps it; the formula it was drawn from stays the flat shape's.
@@ -2175,13 +2243,9 @@ ErrorCode KIDMCPFormulaPath::Solid(const ScriptID& methodID, IScriptRequestData*
 		at->second.Append(items[i].GetUID());
 	}
 
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	IAbortableCmdSeq* const sequence = Begin("Solid", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	sequence->SetName(Name("Solid"));
 	ErrorCode result = kSuccess;
 	for (size_t i = 0; result == kSuccess && i < items.size(); ++i)
 		result = WritePaths(items[i], given[i], why);
@@ -2304,13 +2368,9 @@ ErrorCode KIDMCPFormulaPath::Warp(const ScriptID& methodID, IScriptRequestData* 
 			return kInvalidParameterError;
 		}
 	}
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	IAbortableCmdSeq* const sequence = Begin("Warp Path", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	sequence->SetName(Name("Warp Path"));
 	ErrorCode result = WritePaths(item, warped, why);
 	const char* const labels[3] = { kFormulaLabel, kBoxLabel, kWholeLabel };
 	for (int i = 0; i < 3 && result == kSuccess; ++i)
@@ -2419,13 +2479,9 @@ ErrorCode KIDMCPFormulaPath::Taper(const ScriptID& methodID, IScriptRequestData*
 			return kInvalidParameterError;
 		}
 	}
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	IAbortableCmdSeq* const sequence = Begin("Taper Line", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	sequence->SetName(Name("Taper Line"));
 	ErrorCode result = WritePaths(item, outline, why);
 	const char* const labels[3] = { kFormulaLabel, kBoxLabel, kWholeLabel };
 	for (int i = 0; i < 3 && result == kSuccess; ++i)
@@ -2562,13 +2618,9 @@ ErrorCode KIDMCPFormulaPath::Dots(const ScriptID& methodID, IScriptRequestData* 
 			return kInvalidParameterError;
 		}
 	}
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaPath");
+	IAbortableCmdSeq* const sequence = Begin("Dots", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	sequence->SetName(Name("Dots"));
 	ErrorCode result = WritePaths(item, dots, why);
 	const char* const labels[3] = { kFormulaLabel, kBoxLabel, kWholeLabel };
 	for (int i = 0; i < 3 && result == kSuccess; ++i)

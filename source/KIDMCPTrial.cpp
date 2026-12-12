@@ -44,7 +44,7 @@
 #include "KIDMCPID.h"				// kKIDMCPPythonFunctorBoss - a Python function is its own language's to run
 #include "KIDMCPCmdWatch.h"			// Quiet - app.kesTrial's job is not the calling script's work (RunForScript)
 #include "KIDMCPCommandEvents.h"	// Recorded / ThrowAwaySince / Aborting - a trial's commands are not told (2026-11-17)
-#include "KIDMCPTextEvents.h"		// TrialBegan / TrialThrownAway / TrialKept - nor its text edits
+#include "KIDMCPTextEvents.h"		// TrialBegan / TrialAborting / TrialThrownAway / TrialKept - nor its text edits
 #include "KIDMCPTextRead.h"			// WholeCodePoints
 #include "KIDMCPTrial.h"
 
@@ -247,6 +247,11 @@ bool KIDMCPTrial::Step::Begin(std::string& why)
 			continue;
 		Kept k;
 		k.fDb = db;
+		k.fModified = db->IsModified() != kFalse;
+		PMString docName;
+		doc->GetName(docName);
+		docName.SetTranslatable(kFalse);
+		k.fName = docName.GetUTF8String();
 		fKept.push_back(k);
 	}
 	return true;
@@ -270,6 +275,27 @@ bool KIDMCPTrial::StepOpen()
 	return gOpen;
 }
 
+void KIDMCPTrial::Step::PutModifiedBack() const
+{
+	for (size_t i = 0; i < fKept.size(); ++i)
+		if (!fKept[i].fModified && OpenDocumentOf(fKept[i].fDb) != nil)
+			fKept[i].fDb->SetModified(kFalse);
+}
+
+bool KIDMCPTrial::Step::AnyGone(std::vector<std::string>* gone) const
+{
+	bool any = false;
+	for (size_t i = 0; i < fKept.size(); ++i)
+	{
+		if (OpenDocumentOf(fKept[i].fDb) != nil)
+			continue;
+		any = true;
+		if (gone != nil && std::find(gone->begin(), gone->end(), fKept[i].fName) == gone->end())
+			gone->push_back(fKept[i].fName);
+	}
+	return any;
+}
+
 void KIDMCPTrial::Step::ThrownAway()
 {
 	KIDMCPCommandEvents::ThrowAwaySince(fCommandMark);
@@ -279,6 +305,7 @@ void KIDMCPTrial::Step::ThrownAway()
 ErrorCode KIDMCPTrial::Step::Abort(IAbortableCmdSeq* seq)
 {
 	KIDMCPCommandEvents::Aborting(true);
+	KIDMCPTextEvents::TrialAborting();		// until ThrownAway: what the rollback tells of is not read as the trial's edit
 	const ErrorCode aborted = CmdUtils::AbortCommandSequence(seq);
 	KIDMCPCommandEvents::Aborting(false);
 	return aborted;
@@ -292,7 +319,7 @@ KIDMCPTrial::Step::~Step()
 	IAbortableCmdSeq* const seq = fSeq;
 	fSeq = nil;
 	gOpen = false;
-	const bool aborting = gClosed.empty();
+	const bool aborting = gClosed.empty() && !AnyGone(nil);
 	if (aborting)
 		(void)Abort(seq);
 	else
@@ -301,6 +328,7 @@ KIDMCPTrial::Step::~Step()
 	ErrorUtils::PMSetGlobalErrorCode(kSuccess);
 	if (aborting)
 	{
+		PutModifiedBack();
 		(void)LetGoStatesTakenInside();
 		ThrownAway();
 	}
@@ -311,7 +339,7 @@ KIDMCPTrial::Step::~Step()
 	}
 }
 
-std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool* allBack)
+std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool* allBack, bool forScript)
 {
 	if (allBack != nil)
 		*allBack = false;		// true only where every document open before is measured to read as it did
@@ -330,6 +358,7 @@ std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool
 	for (size_t i = 0; i < before.size(); ++i)
 		if (OpenDocumentOf(before[i].fDb) == nil && std::find(gone.begin(), gone.end(), before[i].fName) == gone.end())
 			gone.push_back(before[i].fName);
+	(void)AnyGone(&gone);		// the documents Take did not read, too
 	if (!gone.empty())
 	{
 		// Not aborted: the step can hold changes of a database that is gone (KIDMCPTrial.h). What the verify kept during
@@ -341,9 +370,16 @@ std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool
 		o << "[!] NOT ROLLED BACK: a document was closed during the trial (a revert closes and opens again):";
 		for (size_t i = 0; i < gone.size(); ++i)
 			o << (i > 0 ? ", \"" : " \"") << gone[i] << "\"";
-		o << " - an abort reaching into a database that is gone is not known to be safe, so the step was ENDED instead: "
-			 "what the script did stands, as one undo step named \"KIDMCP trial\" in each document it changed. A trial must "
-			 "leave every document open.";
+		o << " - an abort reaching into a database that is gone is not known to be safe, so the step was ENDED instead: ";
+		// WHAT STANDS DEPENDS ON WHO CALLED (measured 2026-12-12, from ExtendScript and from Python): the tool's trial answers,
+		//  and the ended step stands; app.kesTrial fails, and what a scripting method that fails changed InDesign takes back -
+		//  the documents still open read as before, their modified flag left set.
+		if (forScript)
+			o << "as this call fails, InDesign takes back what the function changed in the documents still open - they read as "
+				 "before, and stay marked modified - and the closing stands.";
+		else
+			o << "what the script did stands, as one undo step named \"KIDMCP trial\" in each document it changed.";
+		o << " A trial must leave every document open.";
 		if (ended != kSuccess)
 			o << "\n[!] InDesign answered the end with error " << ended << ".";
 		return o.str();
@@ -354,10 +390,29 @@ std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool
 	for (size_t i = 0; i < before.size(); ++i)
 		if (!before[i].fModified)
 			before[i].fDb->SetModified(kFalse);		// an abort leaves the flag set; a document clean before is clean again
+	PutModifiedBack();		// and every other document open as the step began
+	// The documents open as the step began, held past LetGoStatesTakenInside: one open now and not among them was opened or
+	// made inside.
+	std::vector<IDataBase*> openAtBegin;
+	for (size_t i = 0; i < fKept.size(); ++i)
+		openAtBegin.push_back(fKept[i].fDb);
 	const int letGo = LetGoStatesTakenInside();
 	ThrownAway();
 
-	const Before now = Take();
+	// THE SAME DOCUMENTS READ AGAIN, IN THE SAME ORDER (2026-12-12): the document list's order, and which twelve stand first
+	//  in it, are not relied on - a document read before and not found among the first twelve now would have gone uncompared
+	//  under a report that says each reads as it did.
+	Before now;
+	now.fPurges = KIDMCPPurgeWatch::Now();
+	{
+		long long hashed = 0;
+		for (size_t i = 0; i < before.size(); ++i)
+		{
+			IDocument* const doc = OpenDocumentOf(before[i].fDb);
+			if (doc != nil)
+				now.fDocs.push_back(Read(doc, hashed));
+		}
+	}
 	const std::vector<Reading>& after = now.fDocs;
 	const uint32 purges = KIDMCPPurgeWatch::LowMemoryCountBetween(was.fPurges, now.fPurges);
 	std::ostringstream wrong;
@@ -377,13 +432,30 @@ std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool
 		}
 	}
 	std::ostringstream opened;
-	for (size_t k = 0; k < after.size(); ++k)
+	int unread = 0;		// open as the step began, and not among the documents read
 	{
-		bool known = false;
-		for (size_t i = 0; i < before.size() && !known; ++i)
-			known = (before[i].fDb == after[k].fDb);
-		if (!known)
-			opened << (opened.tellp() > 0 ? ", \"" : "\"") << after[k].fName << "\"";
+		InterfacePtr<IDocumentList> documents(QueryDocuments());
+		for (int32 i = 0; documents != nil && i < documents->GetDocCount(); ++i)
+		{
+			IDocument* const doc = documents->GetNthDoc(i);
+			IDataBase* const db = (doc != nil) ? ::GetDataBase(doc) : nil;
+			if (db == nil)
+				continue;
+			bool read = false;
+			for (size_t k = 0; k < before.size() && !read; ++k)
+				read = (before[k].fDb == db);
+			if (read)
+				continue;
+			if (std::find(openAtBegin.begin(), openAtBegin.end(), db) != openAtBegin.end())
+			{
+				++unread;
+				continue;
+			}
+			PMString docName;
+			doc->GetName(docName);
+			docName.SetTranslatable(kFalse);
+			opened << (opened.tellp() > 0 ? ", \"" : "\"") << docName.GetUTF8String() << "\"";
+		}
 	}
 	if (allBack != nil)
 		*allBack = wrong.str().empty();
@@ -411,6 +483,9 @@ std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool
 			 "purge's:" << trimmedAll.str();
 	if (opened.tellp() > 0)
 		o << "\n[i] opened or made during the trial and still open (opening a document is not undone): " << opened.str();
+	if (unread > 0)
+		o << "\n[i] " << unread << " more document(s) were open before the trial - " << before.size() << " are read and compared; the "
+			 "others went back with the same step and their modified flag was put back, and they were not compared.";
 	for (size_t i = 0; i < before.size(); ++i)
 		if (!before[i].fHashed)
 		{
@@ -520,9 +595,10 @@ ErrorCode KIDMCPTrial::RunForScript(IScriptRequestData* data, const ScriptData& 
 	//  that no longer stand, and read as the script having changed that frame. The command watch and the dirty watch are quiet
 	//  while the step is open (KIDMCPKeep and the task-start store quiet the same pair); run_extendscript trial=true does not
 	//  come here and keeps its report - there it is the point ("what the script WOULD have changed").
-	//  IF THE ROLLBACK FAILS the job's changes stand and these two did not see them: the exception says so in words ("the
-	//   trial could not be rolled back ... what the script did stands"), and ALSO CHANGED - every value read before and after
-	//   the call, not this record - lists them.
+	//  WHEN THE STEP IS ENDED INSTEAD OF ABORTED (a document closed inside) these two did not see the job's commands - and
+	//   what they would have told does not stand either: this method then fails, and InDesign takes back what a method that
+	//   fails changed in the documents still open (measured 2026-12-12 in both languages; their modified flag stays set).
+	//   The exception says so in words (Finish, forScript).
 	KIDMCPCmdWatch::Quiet quietCommands;
 	Step step;
 	if (!step.Begin(why))
@@ -544,7 +620,7 @@ ErrorCode KIDMCPTrial::RunForScript(IScriptRequestData* data, const ScriptData& 
 	result = ScriptData();
 
 	bool allBack = false;
-	const std::string report = step.Finish(before, false, &allBack);
+	const std::string report = step.Finish(before, false, &allBack, true /*forScript*/);
 	if (!allBack)
 	{
 		why = "the trial could not be rolled back: " + Verdict(report);

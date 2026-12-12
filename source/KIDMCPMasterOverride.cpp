@@ -16,6 +16,7 @@
 #include "IScriptRequestData.h"
 #include "IShape.h"						// kSkipChildren
 #include "CmdUtils.h"
+#include "ErrorUtils.h"
 #include "LayerID.h"					// kSpreadLayerBoss
 #include "MasterPageID.h"				// kMasterPagesBoss
 #include "PersistUtils.h"
@@ -82,6 +83,13 @@ ErrorCode KIDMCPMasterOverride::Override(IScriptRequestData* data, IScript* scri
 	if (utils->IsMasterItemOverriddenOnPage(item, page))
 	{
 		why = "this master item is overridden on that page already";
+		return kFailure;
+	}
+
+	// NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
 		return kFailure;
 	}
 

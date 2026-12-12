@@ -44,7 +44,6 @@ namespace KIDMCPEnumWords
 	// InDesign's own.
 	extern const Table kEndJoin;				// EndJoin - kesOffsetPath's joins: miter, round, bevel
 	extern const Table kLocation;				// LocationOptions - kesMove's and kesDuplicate's position: before, after
-	extern const Table kExportLayers;			// ExportLayerOptions - kesFindMissingGlyphs' layers: all, visible, visiblePrintable
 	extern const Table kColorSpace;				// EPSColorSpace / PNGColorSpaceEnum (JpegColorSpaceEnum alike) - kesExportTIFF's: rgb, cmyk, gray
 	// This plug-in's.
 	extern const Table kShapeName;				// KesShapeName - kesShape's name

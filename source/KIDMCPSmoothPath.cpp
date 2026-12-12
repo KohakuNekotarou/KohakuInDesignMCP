@@ -39,6 +39,9 @@ const int32 kSamples = 8;		///< How many pieces a curved segment of the path is 
 //  the noise filter averages neighbours, and four points are all neighbours). A line drawn by hand has its points closer than
 //  this already and is given as it is.
 const double kLongestPiece = 10.0;
+// AND THE LINE HAS NO MORE POINTS THAN THIS: the fit's time grows much faster than its points, and nothing stops it - measured
+//  2026-12-13, a zigzag with sides of 700 pt: 600 points (42,000 given to the fit) 0.6 s, 3,000 points (210,000) 30 s.
+const size_t kMostFitted = 100000;
 
 /** An optional number of the request: `value` is left as it was when the argument is not given. False when it is no number. */
 bool ReadNumber(IScriptRequestData* data, const ScriptID& id, double& value)
@@ -164,7 +167,19 @@ ErrorCode KIDMCPSmoothPath::Smooth(const ScriptID& methodID, IScriptRequestData*
 	}
 	if (closed)
 		line.push_back(line[0]);
+	if (line.size() > kMostFitted)
+	{
+		why = "this path is too long to smooth at once - read every " + std::to_string(static_cast<int>(kLongestPiece)) + " pt it is "
+			  + std::to_string(line.size()) + " points, and the most is " + std::to_string(kMostFitted) + ": cut it into shorter paths first";
+		return kInvalidParameterError;
+	}
 
+	// NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return kFailure;
+	}
 	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPSmoothPath");
 	if (sequence == nil)
 	{
@@ -199,18 +214,27 @@ ErrorCode KIDMCPSmoothPath::Smooth(const ScriptID& methodID, IScriptRequestData*
 		return result;
 	}
 
+	// WHAT CAME BACK IS COUNTED: a path of no length - its points all on one spot - came back with no path at all, and the item
+	//  was left so (measured 2026-12-13). Fewer points than a path has: everything taken back.
+	InterfacePtr<IPathGeometry> fitted(item, UseDefaultIID());
+	const int32 now = (fitted != nil && fitted->GetNumPaths() == 1) ? fitted->GetNumPoints(0) : 0;
+	if (now < (closed ? 3 : 2))
+	{
+		CmdUtils::AbortCommandSequence(sequence);
+		why = "the fit left no path (it came back with " + std::to_string(now) + " points) - a path of no length has nothing to smooth; left as it was";
+		return kFailure;
+	}
+
 	// A closed path came back open, its last point on its first: that point folded into the first (its incoming handle kept),
 	// and the path closed again.
 	if (closed)
 	{
-		InterfacePtr<IPathGeometry> fitted(item, UseDefaultIID());
-		const int32 now = (fitted != nil && fitted->GetNumPaths() == 1) ? fitted->GetNumPoints(0) : 0;
 		InterfacePtr<ICommand> set(CmdUtils::CreateCommand(kSetSplineFramePointsCmdBoss));
 		InterfacePtr<IPathGeometry> setPaths(set, IID_IPATHGEOMETRY);
-		if (now < 3 || set == nil || setPaths == nil)
+		if (set == nil || setPaths == nil)
 		{
 			CmdUtils::AbortCommandSequence(sequence);
-			why = "the fitted path could not be closed again (it came back with " + std::to_string(now) + " points)";
+			why = "InDesign's command that sets a path could not be made";
 			return kFailure;
 		}
 		const PMPathPoint first = fitted->GetNthPoint(0, 0), last = fitted->GetNthPoint(0, now - 1);
@@ -234,9 +258,8 @@ ErrorCode KIDMCPSmoothPath::Smooth(const ScriptID& methodID, IScriptRequestData*
 	}
 	CmdUtils::EndCommandSequence(sequence);
 
-	InterfacePtr<IPathGeometry> after(item, UseDefaultIID());
 	ScriptData count;
-	count.SetInt32(after != nil && after->GetNumPaths() > 0 ? after->GetNumPoints(0) : 0);
+	count.SetInt32(fitted->GetNumPaths() > 0 ? fitted->GetNumPoints(0) : 0);
 	data->AppendReturnData(script, methodID, count);
 	return kSuccess;
 }

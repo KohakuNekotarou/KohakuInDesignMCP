@@ -94,12 +94,7 @@ resource ExtraPluginInfo(1)
 resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 {{{
 
-	/** Startup and shutdown for this half (KIDMCPStartupShutdown.cpp - the crash records, the
-		crossing, the pipe, the command watcher's guard, and the door when this machine asks for it).
-
-		Both methods were empty in the first build. The boss was there anyway because the threading
-		declaration below is a property of the RESOURCE, and getting it right from the start was
-		cheaper than remembering to add it on the day the pipe arrived.
+	/** Startup and shutdown for this half (KIDMCPStartupShutdown.cpp).
 
 		kCMainThreadStartupShutdownProviderImpl, not kLazyStartupShutdownProviderImpl. A
 		 startup/shutdown boss in a model plug-in is called on the startup and shutdown of every
@@ -108,7 +103,7 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		 time any background work finishes. Saying "main thread only" here is how the SDK offers
 		 to solve that; a guard inside Shutdown() would risk skipping the real shutdown too.
 		 Adobe's own DiagnosticLog uses this same line (DiagLogClass.fr), and so does KCM's
-		 model half (KCM.fr - KESCM.fr before the rename).
+		 model half (KCM.fr).
 	*/
 	Class
 	{
@@ -120,29 +115,6 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		}
 	},
 
-	/** Serves everything this half publishes to scripting - since 2026-10-11 four app.kes*
-		properties and app.kesTaskStart(), text.kesClearRuby() and character.kesRubyOn / kesRubyBase,
-		all declared in the VersionedScriptElementInfo resource at the end of this file. Count them
-		again whenever one is added or retired: this sentence named app.kmcpPipe alone until the M1
-		audit, by which time there were ten, and said "eight properties and two methods" until four
-		properties and a method were retired on 2026-10-11.
-
-		kBaseScriptProviderBoss, NOT kInvalidClass. A boss that names no parent still gets
-		 created - and then never gets asked to do anything, because what the parent supplies is
-		 the machinery that dispatches the work. That is exactly the shape of the failure that
-		 cost a session on 2026-08-25 in KIDMCPUI.fr, where an action component named kInvalidClass:
-		 the plug-in loaded, the menu item existed, ::CreateObject succeeded, and DoAction was
-		 never entered once. Same lesson, different ID
-		 space.
-		 ADOBE NAMES THIS PARENT TOO, in eleven samples - snippetrunner/SnipRun.fr:465 and :522,
-		 scriptingcomms, snapshot, persistentlist, paneltreeview, printselection, hyphenator,
-		 transparencyeffect, xdocbookworkflow, inxerrorlogging. The siblings agree: KT.fr's
-		 kKTScriptProviderBoss and KCM.fr's kKCMScriptProviderBoss.
-		 This line cited "KESCM.fr:432-433" until the M1 audit (2026-09-03) - a file renamed on
-		  2026-08-25 and a line that had moved to 427. A line number into OUR OWN code rots; one
-		  into the SDK does not, so the siblings are named by
-		  boss and Adobe's by line.
-	*/
 	// Caption Setup in the DOM (2026-11-01, KIDMCPCaptionPrefs.cpp).
 	Class
 	{
@@ -214,21 +186,7 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 	},
 
 
-	// A kesOnCommand job as InDesign holds its listener's function (2026-11-16, KIDMCPCommandEvents.cpp): the listener InDesign's
-	// own addEventListener makes is given THIS as its function. Its context is the Python language's engine's, so InDesign calls
-	// that language's runner - this plug-in's - which hands it to KIDMCPCommandEvents::CallJob: the person's function (of any
-	// language) is called through its own runner only for the commands the job named. Beside it the job's number (IIntData).
-	Class
-	{
-		kKIDMCPCommandJobBoss,
-		kInvalidClass,
-		{
-			IID_ISCRIPTCOREFUNCTOR,	kKIDMCPCommandJobFunctorImpl,
-			IID_IINTDATA,			kIntDataImpl,
-		}
-	},
-
-
+	// A font's measures in the DOM (KIDMCPFontMetrics.cpp).
 	Class
 	{
 		kKIDMCPFontMetricsProviderBoss,
@@ -238,6 +196,15 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		}
 	},
 
+	/** Serves what this half publishes to scripting, through the Provider blocks below that name it.
+
+		kBaseScriptProviderBoss, NOT kInvalidClass. A boss that names no parent still gets
+		 created - and then never gets asked to do anything, because what the parent supplies is
+		 the machinery that dispatches the work.
+		 ADOBE NAMES THIS PARENT TOO - snippetrunner/SnipRun.fr:465 and :522,
+		 scriptingcomms, snapshot, persistentlist, paneltreeview, printselection, hyphenator,
+		 transparencyeffect, xdocbookworkflow, inxerrorlogging.
+	*/
 	Class
 	{
 		kKIDMCPScriptProviderBoss,
@@ -246,11 +213,6 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 			IID_ISCRIPTPROVIDER,	kKIDMCPScriptProviderImpl,
 		}
 	},
-
-	// kKIDMCPAlertStateBoss STOOD HERE until 2026-10-11 - the alert-interception state carried to KIDMCPUI's alert
-	//  handler (app.kmcpAlertAnswer / app.kmcpLastAlert). Retired with the interception: no session had armed it since
-	//  2026-09-11, and list_modal_dialogs / answer_modal_dialog read and answer dialogs without the main thread.
-	//  Its ids stay retired in KIDMCPID.h.
 
 
 	/** The click events' door for the UI half (2026-12-11, KIDMCPClickEvents.cpp - IKIDMCPClickControl): the UI's watcher hands a
@@ -264,20 +226,6 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 			IID_IKIDMCPCLICKCONTROL,	kKIDMCPClickControlImpl,
 		}
 	},
-
-	// kKIDMCPDiffMethodBoss STOOD HERE (2026-09-01 to 2026-09-02): a switch the UI half set so
-	//  that verify could take its "before" from the undo history instead of a database copy. The
-	//  undo/redo route was deleted with it - the copy is the only route now. The ids stay retired
-	//  in KIDMCPID.h rather than being reused.
-	//  THE REASON THAT STOOD HERE HAS LAPSED (found by the M1 audit, 2026-09-03). It read
-	//   "this plug-in is not going to Adobe Exchange, so the guide's third-party restriction on
-	//   IDataBase::Clone is not a reason to keep a second instrument" - and that decision was
-	//   reversed the SAME EVENING (2026-09-02): KIDMCP IS going to Exchange. So Exchange cannot be
-	//   what keeps the second instrument away.
-	//   What does keep it away is the measurement, which has not changed: undo cannot serve as the
-	//   "before" at all - InDesign cuts the undo history at script boundaries, and ICmdHistory::Undo
-	//   throws on a document created in the same call. (The database clone that replaced it went on
-	//   2026-10-12 too - the guide says cloning is not for third parties; verify reads INX now.)
 
 	/** What the menu-bar column should currently say, put on the SESSION so there is exactly one
 		of it and it lives as long as the application.
@@ -299,9 +247,10 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		kSessionBoss,
 		kInvalidClass,
 		{
-			// kesAfterCommand's undo and redo (2026-11-16, KIDMCPCommandEvents.cpp): REGULAR on the command processor's subject under
-			// IID_ICMDHISTORY while "undo" or "redo" is watched - the session lives as long as that subject (measured with KT's
-			// docnotify observer: each undone step ends in kUndoHistoryItemMessage, each redone one in kRedoHistoryItemMessage).
+			// kesAfterCommand's undo and redo (2026-11-16, KIDMCPCommandEvents.cpp) and kesAfterTextChange's (2026-12-13): REGULAR on
+			// the command processor's subject under IID_ICMDHISTORY from the first document to shutdown - the session lives as long
+			// as that subject (measured with KT's docnotify observer: each undone step ends in kUndoHistoryItemMessage, each redone
+			// one in kRedoHistoryItemMessage).
 			IID_IKIDMCPHISTORYOBSERVER,	kKIDMCPHistoryObserverImpl,
 		}
 	},
@@ -340,10 +289,6 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 			IID_ITEXTEDITPOSTPROCESS,	kKIDMCPTextEditRecorderImpl,
 		}
 	},
-
-	// kKIDMCPDeferIdleTaskBoss STOOD HERE until 2026-10-11 - app.kmcpDefer's "idle:" forms, an August instrument that
-	//  compared InDesign's idle task manager with a Win32 timer for running a booked script outside DoScript. Retired
-	//  with app.kmcpDefer (no use since 2026-09-11). Its ids stay retired in KIDMCPID.h.
 
 	/** The command watcher - see KIDMCPCmdWatch.h for what it answers and why it is off by default.
 
@@ -430,20 +375,18 @@ resource FactoryList (kSDKDefFactoryListResourceID)
  * still compiles, links and loads - and `app.kmcpPipe` is `undefined`.
  *
  * Object{}, not Parent{}: Object names an EXISTING scripting object to add members to, while
- * Parent hangs a NEW object underneath one. KBS (now KFC) learned that the hard way - with Parent
- * the property never appeared on app at all (BPI.fr:603-612
- * is the form, and BPI.fr:580 the Parent shape, for a new object). (This cited KBS.fr by line
- * until 2026-10-12; KFC publishes no scripting today.)
+ * Parent hangs a NEW object underneath one - with Parent the property never appears on app at
+ * all (BPI.fr:603-612 is the form, and BPI.fr:580 the
+ * Parent shape, for a new object).
  */
 resource VersionedScriptElementInfo(1)
 {
 	//Contexts
 	{
-		// kCS2, matching what KBS published at. The version field is the DOM version an element STARTS being
-		// published at, so an older value publishes to more callers, not fewer - measured for
-		// KESCM (now KCM) on 2026-08-18, where kCS5 really did hide its properties from a script that had
-		// set app.scriptPreferences.version to 6.0. There is nothing to be gained by starting
-		// later here.
+		// kCS2: the version field is the DOM version an element STARTS being published at, so an
+		// older value publishes to more callers, not fewer - measured in KCM on 2026-08-18, where
+		// kCS5 really did hide its properties from a script that had set
+		// app.scriptPreferences.version to 6.0. There is nothing to be gained by starting later here.
 		//
 		// kWildFS rather than kInDesignAllLanguagesFS: this resource holds properties only. The
 		// narrower value exists for resources that register a toolbox entry, since a toolbox is
@@ -455,10 +398,6 @@ resource VersionedScriptElementInfo(1)
 	//Elements
 	{
 
-		// app.kmcpMcp(request) STOOD HERE until 2026-10-11 - the retired relay's door (a JSON-RPC request in, the
-		//  response out, the JSON passed as a DoScript argument so the relay escaped nothing). The HTTP door is the only
-		//  way in; the method went in the tidy-up with the August self-tests that were its last callers.
-
 
 		// app.kesTrial(job) (2026-11-02) - a script's way to TRY changes and leave no trace:
 		// the job runs for real inside an abortable step, then the step is thrown away (KIDMCPTrial::RunForScript). A
@@ -468,7 +407,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPTrialMethodScriptElement,
 			e_KIDMCPTrial,
 			"kes trial",						// name -> app.kesTrial(function () { ... })
-			"Runs a function (or a script's text) for real, then throws its changes away: every document open before reads as it did, nothing is added to the undo or redo history, and a document that was not modified before is not modified after. Returns what the function returned - page items and other objects in it come back as null (one made inside is gone), and a plain object's fields are lost (return obj.toSource(), a string, instead - or push what you want into an array declared outside the function: the script's own variables are not rolled back, only the documents). An object taken before the trial can be gone after it when the function rebuilt what it stood on (measured: a character taken through a line, after createOutlines) - take it again. For trying something to read the result: will this text fit at 9 pt, how many pages would this make. Inside, InDesign refuses undo() and redo(), and a save once the function has changed something (a transaction is in progress); a save before any change goes through and stays. Not undone: a document opened or made, a file written. A function that throws throws here too (its changes thrown away); one that closes or reverts a document cannot be rolled back, and kesTrial throws to say so. Without this plug-in it is undefined.",
+			"Runs a function (or a script's text) for real, then throws its changes away: every document open before reads as it did, nothing is added to the undo or redo history, and a document that was not modified before is not modified after. Returns what the function returned - page items and other objects in it come back as null (one made inside is gone), and a plain object's fields are lost (return obj.toSource(), a string, instead - or push what you want into an array declared outside the function: the script's own variables are not rolled back, only the documents). Text taken inside the function and carried out that way fails at its first use after the trial (the object no longer exists): ask its isValid first - that finds it again by its place - or carry out its index and take it again; text of a table or a frame that only stood inside the trial is gone. An object taken before the trial can be gone after it when the function rebuilt what it stood on (measured: a character taken through a line, after createOutlines) - take it again. For trying something to read the result: will this text fit at 9 pt, how many pages would this make. Inside, InDesign refuses undo() and redo(), and a save once the function has changed something (a transaction is in progress); a save before any change goes through and stays. Not undone: a document opened or made, a file written, a copy kept with app.kesKeep, and what is no document's - the script preferences, the tool, a window's zoom. A function that throws throws here too (its changes thrown away); one that closes or reverts a document cannot be rolled back as a trial is: kesTrial throws to say so, the closing stands, and what the function changed in the documents still open is taken back as the call fails - they read as before and stay marked modified. Without this plug-in it is undefined.",
 			AnyType, "what the function returned, objects as null",
 			{
 				p_KIDMCPJob,
@@ -512,7 +451,7 @@ resource VersionedScriptElementInfo(1)
 				p_KIDMCPKeyName, "kes key", "shift, ctrl, alt, escape, space, enter, tab, backspace, delete, insert, home, end, pageup, pagedown, left, right, up, down, capslock, f1 to f24, a letter, a digit, leftbutton, rightbutton or middlebutton (the mouse's, as the person has them).", StringType, kRequired,
 			}
 		}
-		// app.kesSendSelection() (2026-11-06 - what Claude wanted most from scripts): a
+		// app.kesSendSelection() (2026-11-06): a
 		// script that changes the selection and reads a panel in the same run read the selection before - InDesign sends a
 		// selection's change to what follows it only at idle (the Links panel, measured; KIDMCP's own answers waited ~1 s for the
 		// Transform panel). The UI half sends it now (IKIDMCPUiReader::SendSelection - ISelectionManager::BroadcastQueuedMessages).
@@ -1780,7 +1719,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPExportSVGMethodScriptElement,
 			e_KIDMCPExportSVG,
 			"kes export s v g",				// name -> app.selection[0].kesExportSVG(File("~/Desktop/logo.svg"), app.selection, false, true)
-			"Writes the page item as an SVG file - a format File > Export does not have. The picture's box is the box round what is written, its origin the top left. Shapes are paths with their own fill, stroke and opacity; text is text, with the glyphs it uses carried in the file as an SVG font - a reader that does not read SVG fonts shows the words in a font of its own (most browsers; and InDesign itself, placing the file, showed Japanese as empty boxes), so for text that must look the same everywhere give outlineText: the text is written as outlines, and the document is not touched. An item is written whether or not its layer is shown or locked. A drop shadow or another effect is a picture inside the file. A name ending in .svgz is written compressed. The document is not changed. Without this plug-in it is undefined.",
+			"Writes the page item as an SVG file - a format File > Export does not have. The picture's box is the box round what is written, its origin the top left. Shapes are paths with their own fill, stroke and opacity; text is text, with the glyphs it uses carried in the file as an SVG font - a reader that does not read SVG fonts shows the words in a font of its own (most browsers; and InDesign itself, placing the file, showed Japanese as empty boxes), so for text that must look the same everywhere give outlineText: the text is written as outlines, and the document is not touched. An item is written whether or not its layer is shown or locked. A drop shadow or another effect is a picture inside the file. A name ending in .svgz is written compressed. A file there already is replaced - in one step, or left as it was; a name Windows does not keep a file under is refused, with nothing written. The document is not changed. Without this plug-in it is undefined.",
 			FileType, "the file written",
 			{
 				p_KIDMCPExportTo, "kes to", "The file to write: a File, or its full Windows path as a string - what File.fsName gives, not fullName's ~/ form. Its folder must be there.", VariableType { FileType, StringType }, kRequired,
@@ -1794,7 +1733,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPSmoothPathMethodScriptElement,
 			e_KIDMCPSmoothPath,
 			"kes smooth path",				// name -> var points = app.selection[0].kesSmoothPath();
-			"Fits a smooth curve through the item's path and puts it in the path's place - the Pencil tool's curve fitting, for a path that is already there: a jagged line of many points becomes a curve of few. The path begins and ends where it did, and a closed path stays closed; one undo step, Smooth Path. An item of several paths (a compound path), a path of fewer than three points and a locked item - itself, its layer or what it stands in - are refused. Without this plug-in it is undefined.",
+			"Fits a smooth curve through the item's path and puts it in the path's place - the Pencil tool's curve fitting, for a path that is already there: a jagged line of many points becomes a curve of few. The path begins and ends where it did, and a closed path stays closed; one undo step, Smooth Path. An item of several paths (a compound path), a path of fewer than three points, of no length or too long to fit at once (more than 100,000 points when read every 10 pt), and a locked item - itself, its layer or what it stands in - are refused. Without this plug-in it is undefined.",
 			Int32Type, "the number of points the path has afterwards",
 			{
 				p_KIDMCPSmoothFidelity, "kes fidelity", "How far the curve may stray from the points, in points of the path's own (a scaled item's are scaled with it); 2.5 when left out. The smaller, the closer the fit and the more points are left.", RealType, kOptional,
@@ -1829,7 +1768,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPTurnMethodScriptElement,
 			e_KIDMCPTurn,
 			"kes turn",					// name -> flake.kesTurn(90)   /   flake.kesTurn([spin, 20, 0], 1, undefined, 600)
-			"Turns the item's flat shape in space and gives its path what the eye sees: spun round its upright axis like a coin (at 90 degrees edge-on, at 180 seen from behind), tipped back round its level axis, rolled in its own plane, made larger or smaller - seen from endlessly far, or from a distance, where what is nearer is larger. It is turned about the middle of its box, and a corner stays a corner: a straight side stays straight and a polygon keeps its points; a curve seen from near is cut into as many as keep within a small part of the shape's size. THE ITEM REMEMBERS ITS FLAT SHAPE (its label kesFlatPath) and every turn is of that, not of the last one: a loop of growing angles turns the same shape round and round with no drift, and kesTurn(0) gives it back exactly and forgets it. A path changed by anything else since is the new flat shape. With another item given, that item's shape is turned and given to this one, where the other stands; the other is left as it is. Text on the item's path stays on it. With app.kesShowNow, an animation. What the item remembered of a part (kesDrawPart) is let go; the box its last plot was fitted into is kept. One undo step, Turn Path. Refused in words: angles that are no numbers or more than three, a zoom of 0, a distance below 0, a shape that would come to the eye or behind it, an item with no path of its own (a group: its items one by one), a locked item, paths that would need more than 20000 points. Without this plug-in it is undefined.",
+			"Turns the item's flat shape in space and gives its path what the eye sees: spun round its upright axis like a coin (at 90 degrees edge-on, at 180 seen from behind), tipped back round its level axis, rolled in its own plane, made larger or smaller - seen from endlessly far, or from a distance, where what is nearer is larger. It is turned about the middle of its box, and a corner stays a corner: a straight side stays straight and a polygon keeps its points; a curve seen from near is cut into as many as keep within a small part of the shape's size. THE ITEM REMEMBERS ITS FLAT SHAPE (its label kesFlatPath) and every turn is of that, not of the last one: a loop of growing angles turns the same shape round and round with no drift, and kesTurn(0) gives it back exactly and forgets it. A path changed by anything else since is the new flat shape. With another item given, that item's shape is turned and given to this one, where the other stands; the other is left as it is. Text on the item's path stays on it. With app.kesShowNow, an animation. What the item remembered of a part (kesDrawPart) is let go; the box its last plot was fitted into is kept. One undo step, Turn Path. Refused in words: angles that are no numbers or more than three, a zoom of 0, a distance below 0, a shape that would come to the eye or behind it, a zoom that would take the path more than 15552 pt past its spread, an item with no path of its own (a group: its items one by one), a locked item, paths that would need more than 20000 points. Without this plug-in it is undefined.",
 			Int32Type, "the number of points the paths have afterwards",
 			{
 				p_KIDMCPTurnAngles, "kes angles", "[spin, tip, roll] in degrees: spin round the upright axis (90: edge-on), tip round the level axis (the top goes away from the eye), roll in the shape's own plane, counterclockwise as the eye sees it - one, two or three numbers, or the spin alone.", VariableType { RealType, RealArrayType( kVariableLength ) }, kRequired,
@@ -1880,7 +1819,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPPlaceSvgMethodScriptElement,
 			e_KIDMCPPlaceSvg,
 			"kes place s v g",				// name -> page.kesPlaceSVG(svgText)   /   page.kesPlaceSVG(File("C:/art/logo.svg"), ["20mm", "30mm"])
-			"Draws an SVG - its text, or its file - as InDesign's own paths on this page, in the document's active layer: every shape a path item (a compound path for a shape of several paths), every group of two or more a group, painted as the SVG says - fill and stroke colours (as unnamed colours, no swatch added), stroke weight, caps, joins and miter limit, the even-odd fill rule (which a script cannot set), and the object's, the fill's and the stroke's opacity. Read: path data of every command, rect (rounded), circle, ellipse, line, polyline, polygon, use, transforms, viewBox and preserveAspectRatio, style attributes and style sheets (element, class and id rules). Not drawn, and said: text, images and other content; a gradient is drawn flat in its first colour; clip-path, mask, filter and markers are left out. One SVG pixel is one point - the size InDesign places an SVG at. What was drawn and what was not is in the made item's label kesSvgReport (item.extractLabel(\"kesSvgReport\")). One undo step, Place SVG as Paths. Refused in words: text that is no SVG, a file not there, an SVG that draws nothing, a locked active layer. Without this plug-in it is undefined.",
+			"Draws an SVG - its text, or its file - as InDesign's own paths on this page, in the document's active layer: every shape a path item (a compound path for a shape of several paths), every group of two or more a group, painted as the SVG says - fill and stroke colours (as unnamed colours, no swatch added), stroke weight, caps, joins and miter limit, the even-odd fill rule (which a script cannot set), and the object's, the fill's and the stroke's opacity. Read: path data of every command, rect (rounded), circle, ellipse, line, polyline, polygon, use, transforms, viewBox and preserveAspectRatio, style attributes and style sheets (element, class and id rules). Not drawn, and said: text, images and other content; a gradient is drawn flat in its first colour; clip-path, mask, filter and markers are left out. One SVG pixel is one point - the size InDesign places an SVG at. What was drawn and what was not is in the made item's label kesSvgReport (item.extractLabel(\"kesSvgReport\")). One undo step, Place SVG as Paths. A stroke is no heavier than 800 pt. Refused in words: text that is no SVG, a file not there, an SVG that draws nothing, a locked active layer, a drawing that would stand more than 15552 pt past the spread (nothing is made). Without this plug-in it is undefined.",
 			ObjectType( kPageItemObjectScriptElement ), "the item made: one path item, or a group of what the SVG holds",
 			{
 				p_KIDMCPSvgSource, "kes source", "The SVG: its text (beginning with '<'), a File, or the file's full Windows path (what File.fsName gives).", VariableType { StringType, FileType }, kRequired,
@@ -1901,7 +1840,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPConvertSvgMethodScriptElement,
 			e_KIDMCPConvertSvg,
 			"kes convert to paths",		// name -> frame.svgs[0].kesConvertToPaths()
-			"Replaces this placed SVG with InDesign's own paths, drawn from its file (through its link) where it stands - its place, size and turn, on its layer and in its place among the items there - and takes the SVG and its frame away, as kesPlaceSVG draws them: path items, groups, colours (unnamed), strokes, the even-odd fill rule and opacities; what is not drawn is said in the made item's label kesSvgReport. One undo step, Convert SVG to Paths, which also brings the SVG back. Refused in words: a link whose file is not there (an SVG kept in the document is not read), a frame anchored in text or inside another frame, a locked layer, an SVG that draws nothing. Without this plug-in it is undefined.",
+			"Replaces this placed SVG with InDesign's own paths, drawn from its file (through its link) where it stands - its place, size and turn, on its layer and in its place among the items there - and takes the SVG and its frame away, as kesPlaceSVG draws them: path items, groups, colours (unnamed), strokes, the even-odd fill rule and opacities; what is not drawn is said in the made item's label kesSvgReport. A hidden SVG's paths are hidden. One undo step, Convert SVG to Paths, which also brings the SVG back. Refused in words: a link whose file is not there (an SVG kept in the document is not read), a frame anchored in text or inside another frame, a frame that is locked - itself, its layer, or a group it is in - a frame with text on its path, an SVG that draws nothing. Without this plug-in it is undefined.",
 			ObjectType( kPageItemObjectScriptElement ), "the item made: one path item, or a group of what the SVG holds",
 			{
 			}
@@ -1911,7 +1850,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPWarpMethodScriptElement,
 			e_KIDMCPWarp,
 			"kes warp",					// name -> line.kesWarp("dy = -30*sin(pi*x/w)")   // the middle hangs down
-			"Moves every place of the item's paths by a formula of where it is: a line that sags as under its own weight, letters that drip, a shape that bulges or leans or waves. The formula is kesPlot's kind, lines of name = expression parted by ; - worked out for each place from x and y (where it is in the shape's box, in the rulers' units from the box's bottom left, y going up as in a mathematics book), u (how far along its path it is, 0 to 1), w and h (the box's width and height) and p (the number of its path, from 0); what it gives as dx and dy is how far the place moves across and up, in the rulers' units too - so dy below 0 pulls down. \"dy = -30*sin(pi*x/w)\" hangs the middle of a line down; \"dx = 0.3*y\" leans a shape; \"dy = -40*(1 - y/h)^2*max(0, sin(x/6))\" lets its foot drip; \"dx = 8*sin(y/10)\" waves it. Each path is walked in small steps, every place moved and the line fitted again with few points: a corner stays a corner, and a straight stretch bends as the formula bends it. With another item given, that item's paths are warped and given to this one, where the other stands - called again and again with a number that grows, the same shape is pulled further and further: with app.kesShowNow, an animation. What the item remembered of a formula or of a part (kesPlot, kesDrawPart) is let go - but not, when the paths are the item's own, the box its last plot was fitted into: plotted again it goes where it stood. One undo step, Warp Path. Refused in words: a formula that cannot be read or gives neither dx nor dy, a value that is not a number, an item with no path of its own, a locked item. Without this plug-in it is undefined.",
+			"Moves every place of the item's paths by a formula of where it is: a line that sags as under its own weight, letters that drip, a shape that bulges or leans or waves. The formula is kesPlot's kind, lines of name = expression parted by ; - worked out for each place from x and y (where it is in the shape's box, in the rulers' units from the box's bottom left, y going up as in a mathematics book), u (how far along its path it is, 0 to 1), w and h (the box's width and height) and p (the number of its path, from 0); what it gives as dx and dy is how far the place moves across and up, in the rulers' units too - so dy below 0 pulls down. \"dy = -30*sin(pi*x/w)\" hangs the middle of a line down; \"dx = 0.3*y\" leans a shape; \"dy = -40*(1 - y/h)^2*max(0, sin(x/6))\" lets its foot drip; \"dx = 8*sin(y/10)\" waves it. Each path is walked in small steps, every place moved and the line fitted again with few points: a corner stays a corner, and a straight stretch bends as the formula bends it. With another item given, that item's paths are warped and given to this one, where the other stands - called again and again with a number that grows, the same shape is pulled further and further: with app.kesShowNow, an animation. What the item remembered of a formula or of a part (kesPlot, kesDrawPart) is let go - but not, when the paths are the item's own, the box its last plot was fitted into: plotted again it goes where it stood. One undo step, Warp Path. Refused in words: a formula that cannot be read or gives neither dx nor dy, a value that is not a number, a path that would reach more than 15552 pt past its spread, an item with no path of its own, a locked item. Without this plug-in it is undefined.",
 			Int32Type, "the number of points the paths have afterwards",
 			{
 				p_KIDMCPPlotFormula, "kes formula", "The formula, as a string: what it gives as dx and dy is how far each place moves.", StringType, kRequired,
@@ -1935,7 +1874,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPMorphMethodScriptElement,
 			e_KIDMCPMorph,
 			"kes morph",					// name -> shape.kesMorph(circle, star, 0.5)
-			"Gives the item's path the shape between two other items' paths: at 0 the first, at 1 the second, at 0.5 halfway - where the two stand, so the shape travels from one to the other as it changes. Each path is walked by its length and the places of the two matched one to one - two closed paths turned to lie nearest, two open ones matched end to end the nearer way - so any two shapes change into one another, whatever their points: a circle into a star, a letter's outline into another's. A shape of several paths (a letter with its holes, a word's outlines) is changed path by path: each path of the first is paired with the path of the second that stands most as it does in its shape - where it is and how large - and a path with no partner draws in to its own middle and is gone at 1, or grows out of its own from 0. The shape between is paths of few points, corners kept as corners; at 0 and at 1 it is the first or the second shape itself. An amount that changes from call to call is a shape changing - with app.kesShowNow, an animation; ease(t) or bounce(t) of app.kesWorkOut makes it move as a thing moves. The item may be one of the two shapes' copies, or any item: its fill, stroke and text stay. What it remembered of a formula or of a part (kesPlot, kesDrawPart) is let go. One undo step, Morph Path. Refused in words: a shape with no path of its own (a group), a shape of more than 100 paths, a locked item, an amount below -1 or above 2. Without this plug-in it is undefined.",
+			"Gives the item's path the shape between two other items' paths: at 0 the first, at 1 the second, at 0.5 halfway - where the two stand, so the shape travels from one to the other as it changes. Each path is walked by its length and the places of the two matched one to one - two closed paths turned to lie nearest, two open ones matched end to end the nearer way - so any two shapes change into one another, whatever their points: a circle into a star, a letter's outline into another's. A shape of several paths (a letter with its holes, a word's outlines) is changed path by path: each path of the first is paired with the path of the second that stands most as it does in its shape - where it is and how large - and a path with no partner draws in to its own middle and is gone at 1, or grows out of its own from 0. The shape between is paths of few points, corners kept as corners; at 0 and at 1 it is the first or the second shape itself. An amount that changes from call to call is a shape changing - with app.kesShowNow, an animation; ease(t) or bounce(t) of app.kesWorkOut makes it move as a thing moves. The item may be one of the two shapes' copies, or any item: its fill, stroke and text stay. What it remembered of a formula or of a part (kesPlot, kesDrawPart) is let go. One undo step, Morph Path. Refused in words: a shape with no path of its own (a group), a shape of more than 100 paths, a locked item, an amount below -1 or above 2, a path that would reach more than 15552 pt past its spread. Without this plug-in it is undefined.",
 			Int32Type, "the number of points the path has afterwards",
 			{
 				p_KIDMCPMorphFrom, "kes morph from", "The first shape: a page item of this document with a path of its own.", ObjectType( kPageItemObjectScriptElement ), kRequired,
@@ -1948,13 +1887,13 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPPlotMethodScriptElement,
 			e_KIDMCPPlot,
 			"kes plot",					// name -> frame.kesPlot("r = cos(4*t)")
-			"Gives the item's path the shape a formula draws. The item stays what it is - a line, a rectangle, a text frame, a frame with a picture - its fill, stroke, text and picture with it, and its path becomes the curve, fitted into the box the path had: the largest that fits, in the middle, the formula's y going up as in a mathematics book. The curve is followed with as few Bezier curves as keep within 4 parts in 100,000 of its size (a circle is 8 points), corners kept as corners and a straight stretch as two points; where the formula has no value, or jumps, the pen lifts and the item has several paths. A formula is lines of name = expression, parted by ; or new lines (a comma between two will do) and worked out from the top for every point: \"x = cos(3*t); y = sin(2*t)\" is a curve by its x and y, \"r = cos(4*t)\" a polar curve, \"y = sin(x)\" a graph. The one name with no value runs along the curve from 0 to 2*pi, or give it a range: \"t = 0 .. 10\". A range with a step draws one curve for each value: \"i = 1 .. 8 step 1; r = i/8\". A formula that gives z too is a curve in space - z toward the eye - drawn as the eye sees it, held by its own plain values spin, tip, roll (degrees) and distance as kesTurn holds a shape: \"x = cos(t); z = sin(t); y = t/8; t = 0 .. 8pi; tip = -20\" is a spring seen from above; with back, its far part (behind its own upright axis) is drawn in another colour. Written as a person writes: 2t and 3cos(t) multiply, ^ is a power, pi, e, tau and phi are known, angles are radians; the functions are sin cos tan asin acos atan sinh cosh tanh exp ln log10 log2 sqrt cbrt abs sign floor ceil round frac mod min max pow hypot clamp lerp smoothstep if(test, then, otherwise) gcd lcm deg rad noise(x) noise(x, y) rand tri square saw gamma zeta(x) zetare(s, t) zetaim(s, t) (the real and imaginary parts of zeta at s + it: x = zetare(0.5, t), y = zetaim(0.5, t) is the critical line's spiral) hardyz(t) (Hardy's Z, 0 at zeta's zeros on that line). A second plot on the same item goes into the same box, so a loop that changes a number in the formula keeps the shape in its place - with app.kesShowNow, an animation. The item remembers its formula: item.extractLabel(\"kesFormula\"). One undo step, Plot Formula. Refused in words that say what to write instead: a formula that cannot be read, one with no point anywhere, a curve that needs more than 20000 points, a locked item, an item with no path of its own. Without this plug-in it is undefined.",
+			"Gives the item's path the shape a formula draws. The item stays what it is - a line, a rectangle, a text frame, a frame with a picture - its fill, stroke, text and picture with it, and its path becomes the curve, fitted into the box the path had: the largest that fits, in the middle, the formula's y going up as in a mathematics book. The curve is followed with as few Bezier curves as keep within 4 parts in 100,000 of its size (a circle is 8 points), corners kept as corners and a straight stretch as two points; where the formula has no value, or jumps, the pen lifts and the item has several paths. A formula is lines of name = expression, parted by ; or new lines (a comma between two will do) and worked out from the top for every point: \"x = cos(3*t); y = sin(2*t)\" is a curve by its x and y, \"r = cos(4*t)\" a polar curve, \"y = sin(x)\" a graph. The one name with no value runs along the curve from 0 to 2*pi, or give it a range: \"t = 0 .. 10\". A range with a step draws one curve for each value: \"i = 1 .. 8 step 1; r = i/8\". A formula that gives z too is a curve in space - z toward the eye - drawn as the eye sees it, held by its own plain values spin, tip, roll (degrees) and distance as kesTurn holds a shape: \"x = cos(t); z = sin(t); y = t/8; t = 0 .. 8pi; tip = -20\" is a spring seen from above; with back, its far part (behind its own upright axis) is drawn in another colour. Written as a person writes: 2t and 3cos(t) multiply, ^ is a power, pi, e, tau and phi are known, angles are radians; the functions are sin cos tan asin acos atan sinh cosh tanh exp ln log10 log2 sqrt cbrt abs sign floor ceil round frac mod min max pow hypot clamp lerp smoothstep if(test, then, otherwise) gcd lcm deg rad noise(x) noise(x, y) rand tri square saw gamma zeta(x) zetare(s, t) zetaim(s, t) (the real and imaginary parts of zeta at s + it: x = zetare(0.5, t), y = zetaim(0.5, t) is the critical line's spiral) hardyz(t) (Hardy's Z, 0 at zeta's zeros on that line). A second plot on the same item goes into the same box, so a loop that changes a number in the formula keeps the shape in its place - with app.kesShowNow, an animation. The item remembers its formula: item.extractLabel(\"kesFormula\"). One undo step, Plot Formula. Refused in words that say what to write instead: a formula that cannot be read, one with no point anywhere, a curve that needs more than 20000 points, a path that would reach more than 15552 pt past its spread (a smaller scale), a locked item, an item with no path of its own. Without this plug-in it is undefined.",
 			Int32Type, "the number of points the path has afterwards",
 			{
 				p_KIDMCPPlotFormula, "kes formula", "The formula, as a string.", StringType, kRequired,
 				p_KIDMCPPlotScale, "kes scale", "How long one unit of the formula is, in the script's units (a string such as \"10mm\" too): the curve is drawn at that size with the formula's 0, 0 in the middle of the box, and is not fitted - so a curve that grows from call to call is seen to grow. Left out: fitted into the box.", UnitType, kOptional,
 				p_KIDMCPPlotStretch, "kes stretch", "true: the curve fills the box both ways, wider or taller than the formula draws it. false (when left out): its proportions are kept.", BoolType, kOptional,
-				p_KIDMCPPlotBack, "kes back", "A curve in space's far part - the places behind its own upright axis - in another colour: false (when left out) off, the whole curve in the item; true on, drawn by a second path item just behind the item, in its stroke colour at 35%; a tint from 0 to 100; a Swatch of the document, or its name; or a gradient by depth in steps, [the farthest tint, steps] - [20, 8]: eight bands of depth, each farther one an item of its own a step lighter (InDesign has no gradient along a stroke). The back items are made by the first plot that asks for them, used again by the plots after (true keeps the look given them) and taken away when the back is off. Refused for an item with text on its path.", VariableType { BoolType, RealType, RealArrayType( kVariableLength ), ObjectType( kSwatchObjectScriptElement ), StringType }, kOptional,
+				p_KIDMCPPlotBack, "kes back", "A curve in space's far part - the places behind its own upright axis - in another colour: false (when left out) off, the whole curve in the item; true on, drawn by a second path item just behind the item, in its stroke colour at 35%; a tint from 0 to 100; a Swatch of the document, or its name; or a gradient by depth in steps, [the farthest tint, steps] - [20, 8]: eight bands of depth, each farther one an item of its own a step lighter (InDesign has no gradient along a stroke). The back items are made by the first plot that asks for them, used again by the plots after (true keeps the look given them) and taken away when the back is off. Refused for an item with text on its path, and for one anchored in text or inside a frame (a second item cannot be put behind it there); a back item that is locked is refused as a locked item is.", VariableType { BoolType, RealType, RealArrayType( kVariableLength ), ObjectType( kSwatchObjectScriptElement ), StringType }, kOptional,
 			}
 		}
 		Method
@@ -2012,7 +1951,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPPutEachMethodScriptElement,
 			e_KIDMCPPutEach,
 			"kes put each",				// name -> app.kesPutEach(letters, path.kesPointsAlong(letters.length));
-			"Puts each page item at its own place, turned: its middle at its row's x and y - as the rulers give them, in the script's units - and turned to its row's angle, as rotationAngle counts it. kesPointsAlong's answer goes in as it is: letters made into shapes, set along a path. Each item keeps its shape - its scale and its shear - and an item in a group is placed within its group. All of them move in ONE step of the undo history, however many there are. Refused in words, nothing moved: a row more or fewer than the items, an item locked or anchored in text, items of more than one document. Without this plug-in it is undefined.",
+			"Puts each page item at its own place, turned: its middle at its row's x and y - as the rulers give them, in the script's units - and turned to its row's angle, as rotationAngle counts it. kesPointsAlong's answer goes in as it is: letters made into shapes, set along a path. Each item keeps its shape - its scale and its shear - and an item in a group is placed within its group. All of them move in ONE step of the undo history, however many there are. Refused in words, nothing moved: a row more or fewer than the items, an item locked or anchored in text (itself, or a group or a frame it is in), items of more than one document, a place far beyond the pasteboard. Without this plug-in it is undefined.",
 			VoidType,
 			{
 				p_KIDMCPContentItems, "kes items", "The page items: one, or an array of them - all of one document, none locked or anchored in text.",
@@ -2025,7 +1964,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPFallMethodScriptElement,
 			e_KIDMCPFall,
 			"kes fall",					// name -> for (var t = 0; t <= 5; t += 0.04) { app.kesFall(letters, "rebound = 0.35", t); app.kesShowNow(40); }
-			"Puts every page item where it is that many seconds after it was let go: falling, bouncing on the foot and the sides of the page they stand on, turning, and heaping up on each other - each item a ball as wide as its narrower side. An item of several pieces - paths apart from each other, as a line of text made into outlines - falls apart into them: an outlined line falls letter by letter (a hole stays with its letter). The physics is worked out from 0 seconds every call (nothing is kept between calls), so the same time gives the same picture, and a script steps time forward for an animation (with app.kesShowNow) or back. Each item's home - where it stood before its first fall - is kept in its own label kesHome; 0 seconds puts every item home and takes the label away. An item moved between two calls goes back on its way from its home: let it go home (0) first. The rules are lines of name = formula, as text.kesStyleEach's are, worked out for each item from i (its number, from 1), n, u (0 to 1), x, y, w, h (where it stood - in points from the rulers' zero, y up - and its size): start (the second it is let go), vx, vy (its speed then, y up), spin (degrees a second, to the left), and for all of them gravity (980), wind, rebound (how much of a bounce's speed is kept, 0.3), friction (0.5), ground, left, right (the page's foot and sides, measured the same way), walls (1; 0: none), pile (1; 0: they pass through each other). All the items move in ONE step of the undo history. Refused in words, nothing moved: items of more than one page, more than 2000 items, a time past 60 seconds, a rule it does not know (bounce and floor are formula functions: rebound and ground are the rules). Without this plug-in it is undefined.",
+			"Puts every page item where it is that many seconds after it was let go: falling, bouncing on the foot and the sides of the page they stand on, turning, and heaping up on each other - each item a ball as wide as its narrower side. An item of several pieces - paths apart from each other, as a line of text made into outlines - falls apart into them: an outlined line falls letter by letter (a hole stays with its letter). The physics is worked out from 0 seconds every call (nothing is kept between calls), so the same time gives the same picture, and a script steps time forward for an animation (with app.kesShowNow) or back. Each item's home - where it stood before its first fall, and the page it stood on - is kept in its own label kesHome; 0 seconds puts every item home, wherever a fall has left it, and takes the label away. An item moved between two calls goes back on its way from its home: let it go home (0) first. The rules are lines of name = formula, as text.kesStyleEach's are, worked out for each item from i (its number, from 1), n, u (0 to 1), x, y, w, h (where it stood - in points from the rulers' zero, y up - and its size): start (the second it is let go), vx, vy (its speed then, y up), spin (degrees a second, to the left), and for all of them gravity (980), wind, rebound (how much of a bounce's speed is kept, 0.3), friction (0.5), ground, left, right (the page's foot and sides, measured the same way), walls (1; 0: none), pile (1; 0: they pass through each other). All the items move in ONE step of the undo history. Refused in words, nothing moved: items of more than one page, more than 2000 items, a time past 60 seconds, an item that would be far beyond the pasteboard by then, a rule it does not know (bounce and floor are formula functions: rebound and ground are the rules). Without this plug-in it is undefined.",
 			VoidType,
 			{
 				p_KIDMCPContentItems, "kes items", "The page items: one, or an array of them - all of one document, none locked or anchored in text.",
@@ -2090,7 +2029,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPTypeEachMethodScriptElement,
 			e_KIDMCPTypeEach,
 			"kes type each",				// name -> story.kesTypeEach(" .:-=+*#%@", "pick = dark", picture)
-			"Types every character of the text over with one chosen from the characters given, by a formula - a picture typed in characters (its dark places the dense ones, its light places the thin: ASCII art, in kana or kanji as well), figures that keep changing, a text that turns into another's letters. The formula is kesStyleEach's kind and reads the same names - i, n, u, code, word, para; line, lines, col, cols, v, x, y, w, h; with a picture given dark, cover, picred, picgreen, picblue - and count, how many characters there are to choose from. It gives pick - 0 to 1 along the characters given, 0 the first and 1 the last (\"pick = dark\") - or nth, the chosen one's number from 0, which goes round past the last (\"nth = i + 3\"). A negative pick or nth leaves that character as it is. Every character keeps its own formatting - size, colour, font - and what holds the text together is never typed over: the ends of lines and paragraphs, tabs, the marks of anchored items, notes and tables; a space is a character as any, and is typed over. The characters are taken in the order given; for a picture put them from the thinnest to the densest (text.kesInk measures that). One undo step, Type Each Character; nothing is changed, and no step made, when every character is the chosen one already. At the most 100000 characters a call. Refused in words: no characters to choose from, or one among them that cannot be typed (a line's end, a tab); a formula that gives neither pick nor nth, or both; a value that is no number. Without this plug-in it is undefined.",
+			"Types every character of the text over with one chosen from the characters given, by a formula - a picture typed in characters (its dark places the dense ones, its light places the thin: ASCII art, in kana or kanji as well), figures that keep changing, a text that turns into another's letters. The formula is kesStyleEach's kind and reads the same names - i, n, u, code, word, para; line, lines, col, cols, v, x, y, w, h; with a picture given dark, cover, picred, picgreen, picblue - and count, how many characters there are to choose from. It gives pick - 0 to 1 along the characters given, 0 the first and 1 the last (\"pick = dark\") - or nth, the chosen one's number from 0, which goes round past the last (\"nth = i + 3\"). A negative pick or nth leaves that character as it is. Every character keeps its own formatting - size, colour, font - and what holds the text together is never typed over: the ends of lines and paragraphs, tabs, the marks of anchored items, notes and tables; a space is a character as any, and is typed over. The characters are taken in the order given; for a picture put them from the thinnest to the densest (text.kesInk measures that). One undo step, Type Each Character; nothing is changed, and no step made, when every character is the chosen one already. At the most 100000 characters a call. Refused in words: no characters to choose from, or one among them that cannot be typed (a line's end, a tab); a formula that gives neither pick nor nth, or both; a value that is no number; a story locked against editing (story.kesLocked). Without this plug-in it is undefined.",
 			Int32Type, "the number of characters changed",
 			{
 				p_KIDMCPTypeCharacters, "kes characters", "The characters to choose from, as a string: \" .:-=+*#%@\", \"0123456789\".", StringType, kRequired,
@@ -2156,7 +2095,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPDotsMethodScriptElement,
 			e_KIDMCPDots,
 			"kes dots",					// name -> shape.kesDots([[100, 100, 6], [110, 100, 3]])
-			"Gives the item, as its paths, a round dot for every place given - [[x, y, diameter], ...]: each dot's middle as the rulers give it, and how wide it is, in the rulers' units. One item holds them all, however many - a halftone's dots, a scatter of points, beads, a starry sky - made in one call, where a script that adds ovals one by one takes most of a minute for two thousand. They are one compound path: one fill and one stroke for them all; a dot of no width is left out. The item stays what it is - a rectangle, an oval, a polygon - and its path is what changes; an item anchored in text is placed by its text all the same, and its dots keep their places to each other. One undo step, Dots. At the most 20000 dots a call. Refused in words: an item with no path, or locked; dots that are not arrays of three numbers, or a number over a million points; no dot with a width. Without this plug-in it is undefined.",
+			"Gives the item, as its paths, a round dot for every place given - [[x, y, diameter], ...]: each dot's middle as the rulers give it, and how wide it is, in the rulers' units. One item holds them all, however many - a halftone's dots, a scatter of points, beads, a starry sky - made in one call, where a script that adds ovals one by one takes most of a minute for two thousand. They are one compound path: one fill and one stroke for them all; a dot of no width is left out. The item stays what it is - a rectangle, an oval, a polygon - and its path is what changes; an item anchored in text is placed by its text all the same, and its dots keep their places to each other. One undo step, Dots. At the most 20000 dots a call. Refused in words: an item with no path, or locked; dots that are not arrays of three numbers, or a number over a million points; dots that would reach more than 15552 pt past the item's spread; no dot with a width. Without this plug-in it is undefined.",
 			Int32Type, "the number of dots",
 			{
 				p_KIDMCPColorsPlaces, "kes places", "The dots: an array of [x, y, diameter], as the rulers give them.", VariableArrayType( kVariableLength ){ VariableArrayType( kVariableLength ){ UnitType, RealType } }, kRequired,
@@ -2190,7 +2129,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPExportWebPMethodScriptElement,
 			e_KIDMCPExportWebP,
 			"kes export web p",				// name -> document.pages[0].kesExportWebP(File("~/Desktop/page.webp"), { exportResolution: 144 }, 85)
-			"Writes this page, spread or page item to a WebP file - exportFile has no WebP - and returns the File written; a file there already is replaced. What is drawn, and how, is kesExportTIFF's: a page's own box (or out to the bleed, or the part of it given as bounds), the box round a spread's pages, what a page item prints, drawn as InDesign's own PNG export draws. Encoded inside this plug-in by libwebp: lossy by default, at a quality, or lossless - then the file holds the pixels of InDesign's own PNG export of the same thing (but for an item with an effect, as kesExportTIFF says), and is smaller. Always RGB, the document's RGB, with no colour profile in the file; with transparentBackground it has an alpha. A WebP holds a side of 16383 pixels at the most: past that the call is refused with the resolution that fits. Nothing in the document changes: it is not marked modified and no undo step is made, and app.pngExportPreferences is neither read nor written. Refused in words, with nothing written: a folder that is not there, a file that cannot be written, a resolution or a quality out of range, bounds given to what is no page, an item that stands on no spread or is hidden, a picture too big to hold in memory. Without this plug-in it is undefined.",
+			"Writes this page, spread or page item to a WebP file - exportFile has no WebP - and returns the File written; a file there already is replaced. What is drawn, and how, is kesExportTIFF's: a page's own box (or out to the bleed, or the part of it given as bounds), the box round a spread's pages, what a page item prints, drawn as InDesign's own PNG export draws. Encoded inside this plug-in by libwebp: lossy by default, at a quality, or lossless - then the file holds the pixels of InDesign's own PNG export of the same thing (but for an item with an effect, as kesExportTIFF says), and is smaller. Always RGB, the document's RGB, with no colour profile in the file; with transparentBackground it has an alpha. A WebP holds a side of 16383 pixels at the most: past that the call is refused with the resolution that fits. Nothing in the document changes: it is not marked modified and no undo step is made, and app.pngExportPreferences is neither read nor written. Refused in words, with nothing written: a folder that is not there, a file that cannot be written, a resolution or a quality out of range, bounds given to what is no page, an item that stands on no spread, is hidden or prints more than 155520 points a side, a picture too big to hold in memory. Without this plug-in it is undefined.",
 			FileType, "the file written",
 			{
 				p_KIDMCPExportTo, "kes to", "The file to write: a File, or its full Windows path as a string - what File.fsName gives, not fullName's ~/ form. Its folder must be there.", VariableType { FileType, StringType }, kRequired,
@@ -2231,7 +2170,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPExportTIFFMethodScriptElement,
 			e_KIDMCPExportTIFF,
 			"kes export t i f f",				// name -> document.pages[0].kesExportTIFF(File("~/Desktop/page.tif"), { exportResolution: 300 }, "CMYK")
-			"Writes this page, spread or page item to a TIFF file - exportFile has no TIFF - and returns the File written; a file there already is replaced. A page is its own box (with useDocumentBleeds, out to the document's bleed) or the part of it given as bounds, a spread the box round its pages, a page item what the item prints, its stroke and effects with it, wherever it stands: on a page, on the pasteboard, in a group, anchored in text. Drawn as InDesign's own PNG export draws: composed first, images at full resolution, guides and frame edges left out, what does not print left out - non-printing items, hidden and non-printing layers (an item asked for by itself is drawn all the same) - and the paper not drawn: where nothing prints the picture is white, under a tinted [Paper] too. Its pixels are those of InDesign's own PNG export of the same thing, but for an item with an effect - a drop shadow, a glow, a feather - whose edge can stand a fraction of a pixel off and whose effect a few levels of 255 apart. The file is InDesign's own TIFF - LZW-compressed, its resolution written, the colour profile embedded. Nothing in the document changes: it is not marked modified and no undo step is made, and app.pngExportPreferences is neither read nor written. Refused in words, with nothing written: a folder that is not there, a file that cannot be written, a resolution out of range, bounds given to what is no page, an item that stands on no spread or is hidden, and with transparentBackground a picture too big to hold in memory. Without this plug-in it is undefined.",
+			"Writes this page, spread or page item to a TIFF file - exportFile has no TIFF - and returns the File written; a file there already is replaced. A page is its own box (with useDocumentBleeds, out to the document's bleed) or the part of it given as bounds, a spread the box round its pages, a page item what the item prints, its stroke and effects with it, wherever it stands: on a page, on the pasteboard, in a group, anchored in text. Drawn as InDesign's own PNG export draws: composed first, images at full resolution, guides and frame edges left out, what does not print left out - non-printing items, hidden and non-printing layers (an item asked for by itself is drawn all the same) - and the paper not drawn: where nothing prints the picture is white, under a tinted [Paper] too. Its pixels are those of InDesign's own PNG export of the same thing, but for an item with an effect - a drop shadow, a glow, a feather - whose edge can stand a fraction of a pixel off and whose effect a few levels of 255 apart. The file is InDesign's own TIFF - LZW-compressed, its resolution written, the colour profile embedded. Nothing in the document changes: it is not marked modified and no undo step is made, and app.pngExportPreferences is neither read nor written. Refused in words, with nothing written: a folder that is not there, a file that cannot be written, a resolution out of range, bounds given to what is no page, an item that stands on no spread, is hidden or prints more than 155520 points a side, and with transparentBackground a picture too big to hold in memory. Without this plug-in it is undefined.",
 			FileType, "the file written",
 			{
 				p_KIDMCPExportTo, "kes to", "The file to write: a File, or its full Windows path as a string - what File.fsName gives, not fullName's ~/ form. Its folder must be there.", VariableType { FileType, StringType }, kRequired,
@@ -2259,7 +2198,7 @@ resource VersionedScriptElementInfo(1)
 			"A hash of how this page - or an area of it - prints, as 16 hex digits: rendered as kesInksAt renders it (CMYK, overprints and transparency put together, what does not print and this plug-in's own marks left out) and its pixels hashed (FNV-1a, 64 bits). The same look gives the same hash: take one before a script and one after to know whether the page LOOKS different - a story composed again, a font put in for a missing one or a link brought up to date changes how it looks and no value a script reads. The document's modified state is kept. Not undoable: it changes nothing. Without this plug-in it is undefined.",
 			StringType, "the hash, 16 hex digits",
 			{
-				p_KIDMCPPixelBounds, "kes bounds", "The area: [y1, x1, y2, x2] where geometricBounds measures - an item's geometricBounds as it is, in the script's units (or strings with a unit, \"20mm\"). The page's own box when left out.", AnyType, kOptional,
+				p_KIDMCPPixelBounds, "kes bounds", "The area: [y1, x1, y2, x2] where geometricBounds measures - an item's geometricBounds as it is, in the script's units (or strings with a unit, \"20mm\"), 15552 points a side at the most. The page's own box when left out.", AnyType, kOptional,
 				p_KIDMCPPixelDpi, "kes dpi", "The resolution it is rendered at, 36 to 300 (72 when left out): finer finds smaller changes, and takes longer.", RealType, kOptional,
 			}
 		}
@@ -2639,7 +2578,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPAfterTextChangeEventScriptElement,
 			e_KIDMCPAfterTextChange,
 			"kes after text change",
-			"Dispatched after a story's text or formatting changed through InDesign's text commands - typing, a script, a paste, find/change, a style - and after an undo or a redo of any of them, once the change is complete, never in the middle of a command. A MutationEvent: event.target is the story, event.attributeName is kesLastChange and event.attributeValue is [how, start, end, removed] (see Story.kesLastChange). It bubbles to the document and the application, so one listener there hears every story. A listener that changes the text gets an event for that too: change only what needs it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.",
+			"Dispatched after a story's text or formatting changed through InDesign's text commands - typing, a script, a paste, find/change, a style - and after an undo or a redo of any of them, once the change is complete, never in the middle of a command. A MutationEvent: event.target is the story, event.attributeName is kesLastChange and event.attributeValue is [how, start, end, removed] (see Story.kesLastChange). It bubbles to the document and the application, so one listener there hears every story. A listener that changes the text gets an event for that too: change only what needs it. What a listener changes while it is told of an undo or a redo is no step of its own - InDesign makes it part of that undo or redo, and the redo or undo after it takes it back. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.",
 			kTrue,		// bubbles
 			kFalse,		// not cancelable
 			kMutationScriptEventBoss,
@@ -2669,7 +2608,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPAfterCommandEventScriptElement,
 			e_KIDMCPAfterCommand,
 			"kes after command",
-			"Dispatched after a command named with app.kesWatchCommand or app.kesOnCommand has run on this document - once it and every command inside it are done and InDesign is idle again, never in the middle of a command: after a person's action at once, a script's own commands when the script ends (never in the middle of a script), and while a dialog, a menu, a drag or a progress bar stands, once it is gone - in the order they finished (a command inside another before it). The undo and the redo of a step are told too while undo or redo is watched: one event a step, on the document undone, in its order among the commands (Edit > Undo, document.undo() and their like alike). A MutationEvent: event.target is the document, event.attributeName is kesLastCommand and event.attributeValue is [the command's class name (kNewPageItemCmdBoss) - undo or redo for those, InDesign's own name for it (Add New Item - English, as InDesign has it; the step's for an undo or a redo), [the objects it named that are still there], [those objects as they were when it began, [id, kind, name, label, page] each - what a Delete took away], [the objects made while it ran and still there], [the watched names it was told for]] - see Document.kesLastCommand. It bubbles to the application. Commands a listener runs are not told, nor its undo or redo. A document a listener closes is closed before the next event, and nothing more is told of it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.",
+			"Dispatched after a command named with app.kesWatchCommand (or app.kesOnCommand, in a build that has it) has run on this document - once it and every command inside it are done and InDesign is idle again, never in the middle of a command: after a person's action at once, a script's own commands when the script ends (never in the middle of a script), and while a dialog, a menu, a drag or a progress bar stands, once it is gone - in the order they finished (a command inside another before it). The undo and the redo of a step are told too while undo or redo is watched: one event a step, on the document undone, in its order among the commands (Edit > Undo, document.undo() and their like alike). A MutationEvent: event.target is the document, event.attributeName is kesLastCommand and event.attributeValue is [the command's class name (kNewPageItemCmdBoss) - undo or redo for those, InDesign's own name for it (Add New Item - English, as InDesign has it; the step's for an undo or a redo), [the objects it named that are still there], [those objects as they were when it began, [id, kind, name, label, page] each - what a Delete took away], [the objects made while it ran and still there], [the watched names it was told for]] - see Document.kesLastCommand. It bubbles to the application. Commands a listener runs are not told, nor its undo or redo. A document a listener closes is closed before the next event, and nothing more is told of it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.",
 			kTrue,		// bubbles
 			kFalse,		// not cancelable
 			kMutationScriptEventBoss,
@@ -2903,7 +2842,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPUnwatchCommandMethodScriptElement,
 			e_KIDMCPUnwatchCommand,
 			"kes unwatch command",				// name -> app.kesUnwatchCommand("kApplyObjectStyleCmdBoss")
-			"Takes back one kesWatchCommand of each name given - the calling script's own when it has one (the same engine and script file), else the newest - so a name watched twice is still watched once. A name not watched is let pass, and so is a name only kesOnCommand watches: that watch goes with its listener (listener.remove()). Without this plug-in it is undefined.",
+			"Takes back one kesWatchCommand of each name given - the calling script's own when it has one (the same engine and script file), else the newest - so a name watched twice is still watched once. A name not watched is let pass, and so is a name only kesOnCommand watches (in a build that has it): that watch goes with its listener (listener.remove()). Without this plug-in it is undefined.",
 			VoidType,
 			{
 				p_KIDMCPCommandNames, "kes names", "A name, or an array of names.", VariableType{ StringType, StringArrayType( kVariableLength ) }, kRequired,
@@ -2914,7 +2853,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPWatchedCommandsPropertyScriptElement,
 			p_KIDMCPWatchedCommands,
 			"kes watched commands",			// name -> app.kesWatchedCommands
-			"Every name watched and not taken back, with how many times and by whom: [[name, count, [[engine, script file, how], ...]], ...] - the engine's name (main, a #targetengine's), the full path of the script file that watched it (\"\" for a script with no file: a doScript of a string, a tool's script) and how: kesWatchCommand or kesOnCommand. A kesOnCommand whose listener has been removed is gone from it. Read-only. Without this plug-in it is undefined.",
+			"Every name watched and not taken back, with how many times and by whom: [[name, count, [[engine, script file, how], ...]], ...] - the engine's name (main, a #targetengine's), the full path of the script file that watched it (\"\" for a script with no file: a doScript of a string, a tool's script) and how: kesWatchCommand or kesOnCommand (the latter in a build that has it). A kesOnCommand whose listener has been removed is gone from it. Read-only. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ VariableArrayType( 3 ){ StringType, Int32Type, VariableArrayType( kVariableLength ){ StringArrayType( kVariableLength ) } } },
 			{}
 			kNoAttributeClass,
@@ -2924,7 +2863,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPLastChangePropertyScriptElement,
 			p_KIDMCPLastChange,
 			"kes last change",
-			"The change the last kesAfterTextChange event of this story told: [how, start, end, removed]. how is edit, undo or redo; start and end are the characters the change may have touched in the text as it is now (for an undo or a redo the whole story - an undo tells no more); removed is how many characters went, -1 when not known. [none, -1, -1, -1] before the first. Without this plug-in it is undefined.",
+			"The change the last kesAfterTextChange event of this story told: [how, start, end, removed]. how is edit, undo or redo - an edit InDesign took back as its step ended (a script's undo step that failed) is an undo too. start and end are the characters the change may have touched in the text as it is now, counted as story.characters is, from start up to but not including end: a change inside a table's cell or a footnote is told as the character that holds the table or the footnote, and an undo, a redo or a change no text command made (a column's width) as the whole story - they tell no more. (A story placed in no frame - document.xmlStories - is counted as its contents is: that holds InDesign's own markers before characters[0].) removed is how many characters went, -1 when not known. [none, -1, -1, -1] before the first. Without this plug-in it is undefined.",
 			VariableArrayType( 4 ){ StringType, Int32Type },
 			{}
 			kNoAttributeClass,
@@ -3392,32 +3331,16 @@ resource VersionedScriptElementInfo(1)
 		}
 
 		// THE CHARACTERS WHOSE GLYPH THE FONT LACKS (2026-11-04, UserVoice 33285634 "Expose missing glyphs to scripting" -
-		// "myStory.missingGlyphs"; KIDMCPMissingGlyphs.cpp). A story, a document, and every text object - the text, character, word,
-		// line, paragraph and insertion point through kTextObjectScriptElement, and a text style range - as basictextadornment's
-		// BscTA.fr declares its own property.
+		// "myStory.missingGlyphs"; KIDMCPMissingGlyphs.cpp). A story's, as the request has it (2026-12-13; a document and the text
+		// objects had it too until 0.1.2.5): what is read is the text set in a frame, and a story with text that does not fit is
+		// refused, so that an answer is the whole story's. (kesFindMissingGlyphs, the same characters in the scope of the preflight's Include, went the
+		// same day.)
 		Provider
 		{
 			kKIDMCPScriptProviderBoss,
 			{
 				Object{ kStoryObjectScriptElement },
-				Object{ kDocumentObjectScriptElement },
-				Object{ kTextObjectScriptElement },
-				Object{ kTextStyleRangeObjectScriptElement },
 				Property{ kKIDMCPMissingGlyphsPropertyScriptElement, kReadOnly },
-				Method{ kKIDMCPFindMissingGlyphsMethodScriptElement },
-			}
-		}
-		Method
-		{
-			kKIDMCPFindMissingGlyphsMethodScriptElement,
-			e_KIDMCPFindMissingGlyphs,
-			"kes find missing glyphs",		// name -> doc.kesFindMissingGlyphs(), doc.kesFindMissingGlyphs("all", true)
-			"The characters kesMissingGlyphs gives, in the scope the Missing Glyph preflight check takes (Preflight Options' Include): only frames on layers that are visible and printable, on a page, and not marked Nonprinting - by default, as the preflight's defaults. Text in no frame (overset, hidden conditional text, text deleted with Track Changes on) is always in it - the preflight does not look at it at all. kesMissingGlyphs is everything. Without this plug-in it is undefined.",
-			ObjectArrayType( kCharacterObjectScriptElement, kVariableLength ), "the characters",
-			{
-				p_KIDMCPGlyphLayers, "kes layers", "Which layers' frames: ExportLayerOptions.EXPORT_VISIBLE_PRINTABLE_LAYERS (default), EXPORT_VISIBLE_LAYERS or EXPORT_ALL_LAYERS, as a PDF export's exportWhichLayers - or the words \"visiblePrintable\", \"visible\" or \"all\".", VariableType{ EnumType( kExportLayersEnumScriptElement ), StringType }, kOptional,
-				p_KIDMCPGlyphPasteboard, "kes pasteboard", "true: frames on the pasteboard too. Default false.", BoolType, kOptional,
-				p_KIDMCPGlyphNonprinting, "kes nonprinting", "true: frames marked Nonprinting too. Default false.", BoolType, kOptional,
 			}
 		}
 		Property
@@ -3425,7 +3348,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPMissingGlyphsPropertyScriptElement,
 			p_KIDMCPMissingGlyphs,
 			"kes missing glyphs",
-			"The characters whose glyph the font lacks - the ones InDesign draws as a pink box and the Missing Glyph preflight check lists - as Character objects in text order: of this story, of every story of this document, or of this text. Composed text is read from what InDesign drew, as the pink box is; overset text - which the preflight check does not look at - is judged as InDesign would draw it (the glyphs it would be set in), leaving out what InDesign draws itself (tab, return, em space, zero width space and the like). Text that is not drawn is in it too - overset text, hidden conditional text (its parent a HiddenText) and text deleted with Track Changes on (its parent a Change): parentTextFrames is empty for all three. A story in no text frame (an XML story not placed yet) is refused; a document passes it over. An empty array when none is missing. Read-only. Without this plug-in it is undefined.",
+			"The characters whose glyph the font lacks - the ones InDesign draws as a pink box and the Missing Glyph preflight check lists - as Character objects in text order. They are read from what InDesign drew, as the pink box is. Every character of the story is judged, so an empty array says that no glyph is missing - and so a story with text that does not fit is refused with an error: overset text, a table cell with overset text (a nested table's too), a footnote that does not fit. Read it in try / catch, or see overflows first. A note's text, hidden conditional text and text deleted with Track Changes on are drawn nowhere and are not read. A glyph put in by its ID (the Glyphs panel, kesInsertGlyph) is judged by that glyph in the font applied now. Text whose font is not installed is judged in the font InDesign sets it in instead (the preflight check lists none of it: it lists the font). Not in it: the glyphs of a bullet or a paragraph number, of ruby and of kenten (the preflight check lists those). A story in no text frame (an XML story not placed yet) is refused. An empty array when none is missing. Read-only. Without this plug-in it is undefined.",
 			ObjectArrayType( kCharacterObjectScriptElement, kVariableLength ),
 			{}
 			kNoAttributeClass,
@@ -3455,7 +3378,7 @@ resource VersionedScriptElementInfo(1)
 		}
 
 		// THE WORDS INDESIGN'S SPELLING RECORD MARKS (2026-11-06, the words with the wavy line - KIDMCPSpelling.cpp):
-		// what Dynamic Spelling draws a line under, as [text, kind]. On the objects kesMissingGlyphs is on.
+		// what Dynamic Spelling draws a line under, as [text, kind]. On a story, a document and the text objects.
 		Provider
 		{
 			kKIDMCPScriptProviderBoss,
@@ -3673,7 +3596,7 @@ resource VersionedScriptElementInfo(1)
 		{
 			kKIDMCPHJViolationPropertyScriptElement,
 			p_KIDMCPHJViolation,
-			"kes hj violation",			// kesHjViolation - spelt as InDesign spells its own highlightHjViolations (2026-11-05; it was kmcpHJViolation for a night)
+			"kes hj violation",			// kesHjViolation - spelt as InDesign spells its own highlightHjViolations (2026-11-05)
 			"The composer's own rating of how far this line breaks its paragraph's justification settings, kept with the line when it was set (0 none up to 100 complete) - measured 0, 60 or 100 only: 60 on nearly every justified line of a narrow column whatever its spacing, 100 on the worst lines of the Adobe Single-line Composer, 0 on ragged and Japanese lines. It is NOT the shade of InDesign's H&J Violations highlight (measured 2026-11-08: in a very narrow column, highlighted and unhighlighted lines both read 60) - to see those, turn textPreferences.highlightHjViolations on and capture. A line that is not justified has none to break. The line is read as composed now; a story waiting to be composed is composed first. An overset line - in no frame - answers NothingEnum.NOTHING: InDesign judges no violation there (an overset line read 0 where the same line in the frame read 60), and neither does a line not composed again since its text changed. Read-only. Without this plug-in it is undefined.",
 			VariableType{ Int32Type, EnumType( kNothingEnumScriptElement ) },
 			{}
@@ -4411,16 +4334,13 @@ resource VersionedScriptElementInfo(2)
 				Property{ kKIDMCPStyleShortcutPropertyScriptElement, kReadWrite },
 			}
 		}
-		// Every story, the document and their text go into IDML; which characters lack a glyph is no document's data (2026-11-04,
+		// Every story goes into IDML; which characters lack a glyph is no document's data (2026-11-04,
 		// kesMissingGlyphs - the full run's idml-clean cases counted 7 "kmcp" in a page's IDML before this was here).
 		Provider
 		{
 			kNotSupported,
 			{
 				Object{ kStoryObjectScriptElement },
-				Object{ kDocumentObjectScriptElement },
-				Object{ kTextObjectScriptElement },
-				Object{ kTextStyleRangeObjectScriptElement },
 				Property{ kKIDMCPMissingGlyphsPropertyScriptElement, kReadOnly },
 			}
 		}
@@ -4667,8 +4587,7 @@ resource VersionedScriptElementInfo(2)
 				Property{ kKIDMCPSelectedLinksPropertyScriptElement, kReadWrite },
 			}
 		}
-		// ...and its change count is not a property of the document's to write either (the internal stories that stood here were
-		// taken out 2026-11-07).
+		// ...and its change count is not a property of the document's to write either.
 		Provider
 		{
 			kNotSupported,

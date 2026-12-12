@@ -1,7 +1,7 @@
 ﻿//========================================================================================
 //
-//  KIDMCPItemFacts.cpp - image.kesPixelWidth / kesPixelHeight, pageItem.kesPathLength and pdf.kesHasTransparency /
-//  kesSpotColors: see KIDMCPItemFacts.h.
+//  KIDMCPItemFacts.cpp - image.kesPixelWidth / kesPixelHeight / kesSpotChannels, pageItem.kesPathLength, pdf.kesHasTransparency /
+//  kesSpotColors and document.kesGraphicFonts: see KIDMCPItemFacts.h.
 //
 //========================================================================================
 

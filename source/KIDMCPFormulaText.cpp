@@ -30,6 +30,7 @@
 #include "CJKID.h"						// kTACharRotateAngleReportBoss - a character's rotation (the attribute, whatever its name)
 #include "CmdUtils.h"
 #include "ErrorUtils.h"
+#include "GenericID.h"					// kObjectIsLockedError - InDesign's own "Object is locked"
 #include "GraphicTypes.h"				// kPMCsCalRGB, kPMCsCalCMYK
 #include "K2SmartPtr.h"					// K2::scoped_ptr
 #include "PersistUtils.h"				// ::GetUIDRef
@@ -49,6 +50,7 @@
 #include "KIDMCPFormulaText.h"
 #include "KIDMCPPictureRaster.h"		// a picture drawn into a raster, and what it draws over a place
 #include "KIDMCPScriptingDefs.h"
+#include "KIDMCPStoryLock.h"			// Held - a story locked against editing is not typed over
 
 #include <algorithm>
 #include <cmath>
@@ -105,6 +107,27 @@ const char* const kHSB[3] = { "hue", "sat", "bri" };
 double Held(double value, double low, double high)
 {
 	return (value < low) ? low : (value > high) ? high : value;
+}
+
+/** One of this file's undo steps begun, named `name`. nil with `why`.
+	NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h). */
+IAbortableCmdSeq* Begin(const char* name, std::string& why)
+{
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return nil;
+	}
+	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaText");
+	if (sequence == nil)
+	{
+		why = "InDesign's command sequence could not be begun";
+		return nil;
+	}
+	PMString text(name);
+	text.SetTranslatable(kFalse);
+	sequence->SetName(text);
+	return sequence;
 }
 
 /** A colour of the document with these values - one it has already (named or not), or a new unnamed one: KIDMCPColours (shared
@@ -551,15 +574,9 @@ ErrorCode KIDMCPFormulaText::StyleEach(const ScriptID& methodID, IScriptRequestD
 	}
 
 	keepClean.reset();
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaText");
+	IAbortableCmdSeq* const sequence = Begin("Style Each Character", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	PMString name("Style Each Character");
-	name.SetTranslatable(kFalse);
-	sequence->SetName(name);
 
 	// A run of characters given the same goes in one command.
 	std::map<long long, UID> colours;
@@ -812,15 +829,9 @@ ErrorCode KIDMCPFormulaText::ColorFrom(const ScriptID& methodID, IScriptRequestD
 	}
 
 	keepClean.reset();
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaText");
+	IAbortableCmdSeq* const sequence = Begin("Colour Text from Picture", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	PMString name("Colour Text from Picture");
-	name.SetTranslatable(kFalse);
-	sequence->SetName(name);
 
 	// A run of characters of one colour goes in one command.
 	std::map<long long, UID> colours;
@@ -917,6 +928,14 @@ ErrorCode KIDMCPFormulaText::TypeEach(const ScriptID& methodID, IScriptRequestDa
 	{
 		why = "the text has no character to type over";
 		return kInvalidParameterError;
+	}
+	// A LOCKED STORY IS REFUSED IN WORDS, BEFORE ANYTHING IS WORKED OUT (2026-12-13): InDesign's replace command looks at the
+	//  lock itself, and all that came back was "its error 1" with nothing a person could act on. (kesStyleEach and kesColorFrom
+	//  give formatting, which the lock does not hold - a script's own pointSize goes through it too.)
+	if (KIDMCPStoryLock::Held(::GetUIDRef(model)))
+	{
+		why = std::string("nothing typed over: ") + KIDMCPStoryLock::HeldWords();
+		return kObjectIsLockedError;
 	}
 	if (count > kMostCharacters)
 	{
@@ -1019,15 +1038,9 @@ ErrorCode KIDMCPFormulaText::TypeEach(const ScriptID& methodID, IScriptRequestDa
 	}
 
 	keepClean.reset();
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPFormulaText");
+	IAbortableCmdSeq* const sequence = Begin("Type Each Character", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	PMString name("Type Each Character");
-	name.SetTranslatable(kFalse);
-	sequence->SetName(name);
 
 	// What takes a stretch's place takes the formatting of the stretch's first character: a stretch typed in one command
 	// ends where the formatting changes, so every character keeps its own. (As many characters go in as come out: the

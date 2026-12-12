@@ -76,6 +76,7 @@
 #include "KIDMCPID.h"
 #include "KIDMCPModals.h"			// DialogHoldsUser - AtTheTop
 #include "KIDMCPScriptingDefs.h"
+#include "KIDMCPTextEvents.h"		// HistoryIs - an undo or a redo under way, for kesAfterTextChange
 #include "KIDMCPTouchedPages.h"		// ShapeWord / NameOf / LabelOf / PageOfItem - what an object was (Before)
 
 namespace
@@ -177,7 +178,8 @@ std::map<std::string, std::vector<Registrant> >	gWatched;	// name -> who watches
 std::map<int32, Job>			gJobs;			// kesOnCommand's, by number
 int32							gNextJob = 0;	// the last number given
 const Told*						gTelling = nil;	// the command told now - set by Dispatch around each event (CallJob)
-bool							gFollowing = false;	// the history observer is on the command processor's subject
+bool							gFollowing = false;	// the history observer is on the command processor's subject (FollowHistory)
+bool							gShutDown = false;	// Shutdown came: the observer is not put on again by a document attached after it
 int32							gRedoLooks = 0;	// a redo told by its message, its step not back yet: the looks left (KIDMCPHistoryObserver)
 bool							gUndoing = false;	// an undo or a redo of the history in the middle of its operation (+27 / +28 until +30)
 bool							gFollowingSteps = false;	// undo or redo watched: the seals kept and each step told (FollowHistory)
@@ -443,23 +445,15 @@ void KeepSeals()
 	}
 }
 
-/* Any name watched at all - kesWatchCommand's or a job's. */
-bool AnyWatched()
-{
-	for (std::map<std::string, std::vector<Registrant> >::const_iterator it = gWatched.begin(); it != gWatched.end(); ++it)
-		if (!it->second.empty())
-			return true;
-	return false;
-}
-
-/* THE HISTORY OBSERVER ON THE COMMAND PROCESSOR'S SUBJECT WHILE ANY NAME IS WATCHED (2026-11-17 - until then while undo or redo
-   was): a step thrown away is heard there too (the header). The seals are kept, and each step undone or redone told, only while
-   undo or redo is watched (gFollowingSteps) - nothing is read for anybody else. Taken off when nothing is watched, and at
-   Shutdown (allowed false). */
+/* THE HISTORY OBSERVER ON THE COMMAND PROCESSOR'S SUBJECT FROM THE FIRST DOCUMENT TO SHUTDOWN (2026-12-13 - until then while a
+   name was watched, until 2026-11-17 while undo or redo was): kesAfterTextChange asks it of every change whether the history
+   is undoing or redoing (the observer's Update), and story.kesLastChange answers with nobody listening. A step thrown away is
+   heard there too (the header). The seals are kept, and each step undone or redone told, only while undo or redo is watched
+   (gFollowingSteps) - nothing is read for anybody else. Taken off at Shutdown (allowed false). */
 void FollowHistory(bool allowed = true)
 {
-	const bool steps = allowed && (IsWatched("undo") || IsWatched("redo"));
-	const bool want = allowed && AnyWatched();
+	const bool want = allowed && !gShutDown;
+	const bool steps = want && (IsWatched("undo") || IsWatched("redo"));
 	if (steps && !gFollowingSteps)
 	{
 		gRedoLooks = 0;
@@ -949,8 +943,8 @@ public:
 CREATE_PMINTERFACE(KIDMCPCommandEventsObserver, kKIDMCPCommandEventsObserverImpl)
 
 //========================================================================================
-// The undo history's observer (2026-11-16) - regular, on the command processor's subject, under IID_ICMDHISTORY, while any name is
-// watched (FollowHistory - until 2026-11-17 while undo or redo was). On kSessionBoss: the session lives as long as that subject.
+// The undo history's observer (2026-11-16) - regular, on the command processor's subject, under IID_ICMDHISTORY, from the first
+// document to Shutdown (FollowHistory). On kSessionBoss: the session lives as long as that subject.
 //========================================================================================
 class KIDMCPHistoryObserver : public CObserver
 {
@@ -964,6 +958,14 @@ public:
 		{
 			if (protocol != IID_ICMDHISTORY || !IDThreading::IsMainThreadDomain())
 				return;
+			// kesAfterTextChange ASKS WHICH (2026-12-13 - KIDMCPTextEvents.h has the order measured): the text's notification
+			//  comes after an undo's +27 and before its +35, after a redo's +28 and before its +36; an edit's passes neither.
+			if (theChange == kUndoCmdHistoryItemsMessage)
+				KIDMCPTextEvents::HistoryIs(KIDMCPTextEvents::kHistoryUndoing);
+			else if (theChange == kRedoCmdHistoryItemsMessage)
+				KIDMCPTextEvents::HistoryIs(KIDMCPTextEvents::kHistoryRedoing);
+			else if (theChange == kDisableCmdHistoryMessage || theChange == kUndoHistoryItemMessage || theChange == kRedoHistoryItemMessage)
+				KIDMCPTextEvents::HistoryIs(KIDMCPTextEvents::kHistoryIdle);
 			// THE ENDS OF THE HISTORY'S OPERATIONS (2026-11-17 - KIDMCPCommandEvents.h): one with nothing between its +30 and its
 			//  +31 is a step InDesign threw away as it ended - what was recorded since the last end is not told (a trial's abort
 			//  says its own: Aborting). An undo, a redo, a step pushed, a purge each put something between.
@@ -1043,29 +1045,6 @@ public:
 
 CREATE_PMINTERFACE(KIDMCPHistoryObserver, kKIDMCPHistoryObserverImpl)
 
-//========================================================================================
-// A kesOnCommand job's functor (2026-11-16) - on kKIDMCPCommandJobBoss, beside the job's number (IIntData). Two are the same
-// function when their numbers are.
-//========================================================================================
-class KIDMCPCommandJobFunctor : public CPMUnknown<IScriptCoreFunctor>
-{
-public:
-	KIDMCPCommandJobFunctor(IPMUnknown* boss) : CPMUnknown<IScriptCoreFunctor>(boss) {}
-
-	virtual void SetRequestContext(const EngineContext& context) { fContext = context; }
-	virtual const EngineContext& GetRequestContext() const { return fContext; }
-
-	virtual bool16 IsEqual(const IScriptCoreFunctor* other) const
-	{
-		int32 mine = 0, theirs = 0;
-		return (JobNumber(this, mine) && JobNumber(other, theirs) && mine == theirs) ? kTrue : kFalse;
-	}
-
-private:
-	EngineContext fContext;
-};
-
-CREATE_PMINTERFACE(KIDMCPCommandJobFunctor, kKIDMCPCommandJobFunctorImpl)
 
 //========================================================================================
 // The public half.
@@ -1074,6 +1053,7 @@ void KIDMCPCommandEvents::Attach(IDataBase* db)
 {
 	if (db == nil || !IDThreading::IsMainThreadDomain())
 		return;
+	FollowHistory();		// the history observer on, from the first document
 	InterfacePtr<ISubject> subject(db, db->GetRootUID(), IID_ISUBJECT);
 	InterfacePtr<IObserver> observer(db, db->GetRootUID(), IID_IKIDMCPCOMMANDEVENTSOBSERVER);
 	if (subject == nil || observer == nil)
@@ -1082,7 +1062,7 @@ void KIDMCPCommandEvents::Attach(IDataBase* db)
 		subject->AttachObserver(ISubject::kRegularAttachment, observer, IID_ICOMMANDMGR, IID_IKIDMCPCOMMANDEVENTSOBSERVER);
 	DocState fresh;
 	fresh.fSerial = ++gSerial;
-	if (gFollowing)
+	if (gFollowingSteps)
 	{
 		// Its undo history as it stands, held against the next undo or redo (2026-11-16).
 		InterfacePtr<IDocument> doc(db, db->GetRootUID(), UseDefaultIID());
@@ -1315,6 +1295,7 @@ void KIDMCPCommandEvents::Shutdown()
 		gTimer->Release();
 		gTimer = nil;
 	}
+	gShutDown = true;
 	FollowHistory(false);		// the history observer off the command processor's subject
 	std::vector<int32> jobs;
 	for (std::map<int32, Job>::const_iterator it = gJobs.begin(); it != gJobs.end(); ++it)

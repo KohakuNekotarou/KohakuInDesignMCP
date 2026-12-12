@@ -30,6 +30,7 @@
 #include "KIDMCPScriptingDefs.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <new>
 
@@ -42,6 +43,7 @@ const PMReal kLeastDpi(36.0);
 const PMReal kMostDpi(300.0);		// a page at 300 dpi is tens of megabytes of CMYK on this 8 GB machine: no finer
 const int32 kDefaultTiles = 8;
 const int32 kMostTiles = 64;
+const double kMostPartSide = 15552.0;	// points: a page's part (bounds) is no wider or taller than the largest page (216 inches)
 
 std::string Hex(uint64 h)
 {
@@ -113,9 +115,9 @@ bool Render(const UIDRef& page, const PMRect& clip, const PMReal& dpi, int32 col
 	}
 	const Int32Rect bounds = pixels->GetBounds();
 	const int32 width = bounds.right - bounds.left, height = bounds.bottom - bounds.top;
-	const int32 rowBytes = static_cast<int32>(pixels->GetRowBytes());
 	const int32 bytesPerPixel = static_cast<int32>(pixels->GetBitsPerPixel()) / 8;
-	if (width <= 0 || height <= 0 || rowBytes <= 0 || bytesPerPixel <= 0)
+	const size_t rowBytes = KIDMCPPixelHash::RowBytes(*pixels, width, bytesPerPixel);		// (not GetRowBytes as it is: a wide page's row is past its 16 bits)
+	if (width <= 0 || height <= 0 || rowBytes == 0 || bytesPerPixel <= 0)
 	{
 		why = "InDesign's raster was empty";
 		error = kFailure;
@@ -125,7 +127,7 @@ bool Render(const UIDRef& page, const PMRect& clip, const PMReal& dpi, int32 col
 	whole = kFnvOffset;
 	for (int32 y = 0; y < height; ++y)
 	{
-		const uint8* line = base + static_cast<size_t>(y) * static_cast<size_t>(rowBytes);
+		const uint8* line = base + static_cast<size_t>(y) * rowBytes;
 		const int32 r = static_cast<int32>((static_cast<int64>(y) * rows) / height);
 		for (int32 c = 0; c < cols; ++c)
 		{
@@ -161,7 +163,10 @@ bool BoundsInSpread(IScriptRequestData* data, IScript* script, const ScriptData&
 	PMReal v[4];
 	for (size_t i = 0; i < 4; ++i)
 	{
-		if (list[i].GetUnit(&v[i], (i % 2 == 0) ? ScriptData::kYCoordinate : ScriptData::kXCoordinate, script, data->GetRequestContext()) != kSuccess)
+		// GetUnit TAKES Infinity FOR A NUMBER (NaN it refuses): an area there took InDesign down inside the snapshot (measured
+		//  2026-12-13, page.kesInksAt([Infinity, 5]) - an access violation under SnapshotUtilsEx's drawing).
+		if (list[i].GetUnit(&v[i], (i % 2 == 0) ? ScriptData::kYCoordinate : ScriptData::kXCoordinate, script, data->GetRequestContext()) != kSuccess
+			|| !std::isfinite(::ToDouble(v[i])))
 		{
 			why = "bounds' four are numbers in the script's units (app.scriptPreferences.measurementUnit, or the rulers'), or strings "
 				  "with a unit (\"75mm\")";
@@ -185,9 +190,16 @@ bool BoundsInSpread(IScriptRequestData* data, IScript* script, const ScriptData&
 	::TransformPasteboardPointToInner(pageGeometry, &b);
 	::TransformInnerPointToSpread(pageGeometry, &b);
 	clip = PMRect(std::min(a.X(), b.X()), std::min(a.Y(), b.Y()), std::max(a.X(), b.X()), std::max(a.Y(), b.Y()));
-	if (clip.Width() <= 0 || clip.Height() <= 0)
+	if (!(clip.Width() > 0 && clip.Height() > 0))		// ("inside": what is no number is refused too)
 	{
 		why = "bounds has no area - [y1, x1, y2, x2] with y2 below y1 and x2 right of x1";
+		return false;
+	}
+	// (a part as large as the largest page there is, and no larger: bounds of a billion points would be drawn - a TIFF in tiles,
+	//  with no end)
+	if (!(::ToDouble(clip.Width()) <= kMostPartSide && ::ToDouble(clip.Height()) <= kMostPartSide))
+	{
+		why = "bounds is a part of a page: 15552 points a side at the most, the largest page InDesign has";
 		return false;
 	}
 	return true;
@@ -229,7 +241,7 @@ ErrorCode KIDMCPPixelHash::Hash(const ScriptID& methodID, IScriptRequestData* da
 		ScriptData given;
 		if (data->ExtractRequestData(p_KIDMCPPixelDpi, given) == kSuccess)
 		{
-			if (given.GetPMReal(&dpi) != kSuccess || dpi < kLeastDpi || dpi > kMostDpi)
+			if (given.GetPMReal(&dpi) != kSuccess || !(dpi >= kLeastDpi && dpi <= kMostDpi))		// ("inside": what is no number is neither under 36 nor over 300)
 			{
 				why = "dpi is a number from 36 to 300 (72 when it is left out)";
 				return kInvalidParameterError;
@@ -299,6 +311,18 @@ bool KIDMCPPixelHash::PageArea(IScriptRequestData* data, IScript* script, const 
 	if (given != nil && !BoundsInSpread(data, script, *given, page, pageGeometry, area, why))
 		return false;
 	return spread != kInvalidUID;
+}
+
+
+/* RowBytes
+*/
+size_t KIDMCPPixelHash::RowBytes(const AGMImageAccessor& pixels, int32 width, int32 bytes)
+{
+	size_t row = pixels.GetRowBytes();
+	const size_t least = (width > 0 && bytes > 0) ? static_cast<size_t>(width) * static_cast<size_t>(bytes) : 0;
+	while (row < least)
+		row += 65536;
+	return row;
 }
 
 // End, KIDMCPPixelHash.cpp.

@@ -23,7 +23,8 @@
 //     ENTIRE_SCRIPT step inside the abortable one is rolled back).
 //   - close: ALLOWED, at least of a document the trial had not touched.
 //  ANY DOCUMENT CLOSED DURING THE TRIAL: the step is ENDED, not aborted - an abort reaching into a database that is gone
-//   is not known to be safe - and the answer says the script's changes stand. The closes are TOLD by the document watch
+//   is not known to be safe - and the answer says the script's changes stand (app.kesTrial's says they are taken back: its
+//   method fails, and InDesign takes back what a method that fails changed - RunForScript). The closes are TOLD by the document watch
 //   (KIDMCPDocWatch at kBeforeCloseDoc - NoteClosing; a revert closes and opens again, measured): comparing database
 //   addresses cannot see them all, a freed address being handed to the next document opened (memory uidref-reuse-after-
 //   close - a revert or a close and open reopens at once). The address check stays as a second guard.
@@ -99,14 +100,17 @@ namespace KIDMCPTrial
 
 		/** The step thrown away (or ended, when a document closed during it - see the header), the modified flags put
 			back, the documents read again and compared with before: the answer's TRIAL block. An undo history that is only
-			SHORTER after a low-memory purge in between is said as the purge's, not counted against the rollback. */
-		std::string Finish(const Before& before, bool noCommandRan = false, bool* allBack = nil);
+			SHORTER after a low-memory purge in between is said as the purge's, not counted against the rollback. forScript: app.kesTrial's
+			call - for a document closed inside, the words say what a method that fails leaves (the .cpp). */
+		std::string Finish(const Before& before, bool noCommandRan = false, bool* allBack = nil, bool forScript = false);
 
 	private:
 		/** A document's kept states when the step began - the verify's cache and the settings' "before" (see the head). */
 		struct Kept
 		{
 			IDataBase*					fDb;
+			std::string					fName;
+			bool						fModified;	// as the step began - every open document's, the ones Take does not read too
 		};
 		/** After an abort: a kept state replaced during the step is let go (it describes what the abort threw away); how
 			many were. */
@@ -116,6 +120,15 @@ namespace KIDMCPTrial
 		void ThrownAway();
 		/** The abort itself, with the command events told it is the trial's own (KIDMCPCommandEvents::Aborting). */
 		static ErrorCode Abort(IAbortableCmdSeq* seq);
+		/** After an abort: a document that was not modified as the step began is not modified again - an abort leaves the flag
+			set. Every document open then, the ones past the twelve Take reads too (2026-12-12: with fourteen open, two clean
+			documents a trial had changed stayed modified, and the destructor's abort put no flag back at all). Before
+			LetGoStatesTakenInside, which forgets them. */
+		void PutModifiedBack() const;
+		/** Whether a document open as the step began is no longer open - then the step is ended, not aborted; its name into
+			`gone` when it is not there yet. The document watch tells a close (NoteClosing); this is the guard should it not
+			stand, for every document and not the twelve read alone. */
+		bool AnyGone(std::vector<std::string>* gone) const;
 
 		IAbortableCmdSeq*	fSeq;
 		std::vector<Kept>	fKept;
@@ -133,7 +146,8 @@ namespace KIDMCPTrial
 		references are let go BEFORE the abort (a reference held across the rollback of its object is not known to be
 		safe). kFailure with `why` when no step could be begun (one open already - a trial cannot hold another), when the
 		job threw (its changes thrown away all the same), or when the step could not be rolled back (a document closed in
-		it: the changes stand). */
+		it: the step is ended, and InDesign takes back what the failing method changed in the documents still open - their
+		modified flag left set, measured 2026-12-12). */
 	ErrorCode RunForScript(IScriptRequestData* data, const ScriptData& job, ScriptData& outValue, std::string& why);
 
 	/** (2026-11-28, app.kesWithViewsHeld) A job - a function of ExtendScript's or of a Python script's, or a script's text -

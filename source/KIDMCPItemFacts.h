@@ -15,6 +15,10 @@
 //        placed PDF holds transparency, and the spot colours it uses, as InDesign read them placing it (IPDFAttributes). The DOM's
 //        PDF and PDFAttribute have the page, the crop and the background alone. Its other facts (process plates, overprint) are
 //        not offered: InDesign does not record them (measured - KIDMCPItemFacts.cpp).
+//    image.kesSpotChannels (2026-11-08) - a placed image's spot channels: [name, space, values, solidity, swatch] each, as
+//        InDesign read them placing it (IGraphicChannelInfo).
+//    document.kesGraphicFonts (2026-11-18) - the fonts the document's placed graphics name and do not carry, as Find Font lists
+//        them: [name, graphic, embedded, missing] each (IDocumentFontUsage).
 //
 //========================================================================================
 
@@ -41,8 +45,8 @@ namespace KIDMCPItemFacts
 		items). */
 	bool PathLength(const UIDRef& item, PMReal& length, std::string& why);
 
-	/** kesPixelWidth / kesPixelHeight (whole numbers), kesPathLength (the script's units), kesHasTransparency (Boolean) or
-		kesSpotColors (the swatches) - read-only. */
+	/** kesPixelWidth / kesPixelHeight (whole numbers), kesPathLength (the script's units), kesHasTransparency (Boolean),
+		kesSpotColors (the swatches), kesSpotChannels or kesGraphicFonts (rows) - read-only. */
 	ErrorCode Get(IScriptRequestData* data, IScript* script, const ScriptID& propID, std::string& why);
 }
 

@@ -21,6 +21,10 @@
 //   - A PATH OF FEW POINTS COLLAPSED: a rectangle of four, given by its corners, came back as three points in a smaller box
 //     (100 x 60 -> 88 x 53). The line given to the fit has no stretch longer than 10 pt now (kLongestPiece).
 //   - A LOCKED ITEM'S PATH WAS FITTED ALL THE SAME: the command does not ask. Asked here first (KIDMCPItemSize::WhyLocked).
+//   - A PATH OF NO LENGTH COMES BACK AS NO PATH (measured 2026-12-13: three points on one spot - the item was left with none).
+//     What came back is counted, and fewer points than a path has takes everything back.
+//   - A LONG LINE TAKES LONG, AND NOTHING STOPS IT (measured 2026-12-13, a zigzag with sides of 700 pt): 42,000 points given
+//     to the fit 0.6 s, 210,000 points 30 s. More than 100,000 are refused (kMostFitted).
 //   - A CLOSED PATH COMES BACK OPEN. Given its first point once more at the end, the result is an open path whose last point
 //     lies on its first: here that last point is folded into the first (its incoming handle kept) and the path closed again.
 //
@@ -41,7 +45,8 @@ class IScriptRequestData;
 namespace KIDMCPSmoothPath
 {
 	/** pageItem.kesSmoothPath(...): the item's one path replaced with the fitted curve, one undo step ("Smooth Path"). The answer
-		is the number of points the path has afterwards. An item of several paths, or of fewer than three points, is refused. */
+		is the number of points the path has afterwards. An item of several paths, of fewer than three points, of no length or too long to
+		fit at once is refused. */
 	ErrorCode Smooth(const ScriptID& methodID, IScriptRequestData* data, IScript* script, std::string& why);
 }
 

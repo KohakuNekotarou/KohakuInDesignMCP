@@ -14,6 +14,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <new>		// std::bad_alloc - a picture whose pixels do not fit in memory (Decode)
 
 bool KIDMCPWebP::Encode(int width, int height, bool alpha, bool lossless, float quality,
 						const std::function<void(int y, uint32_t* row)>& fillRow, std::vector<unsigned char>& out, std::string& why)
@@ -227,7 +228,16 @@ bool KIDMCPWebP::Decode(const unsigned char* bytes, size_t count, int& width, in
 	bgra.clear();
 	if (bytes == nullptr || !::WebPGetInfo(bytes, count, &width, &height) || width <= 0 || height <= 0)
 		return false;
-	bgra.resize(static_cast<size_t>(width) * 4 * static_cast<size_t>(height));
+	// (the size is the file's own word - 16,383 a side is a gigabyte of pixels: one that does not fit is "could not be read")
+	try
+	{
+		bgra.resize(static_cast<size_t>(width) * 4 * static_cast<size_t>(height));
+	}
+	catch (const std::bad_alloc&)
+	{
+		width = height = 0;
+		return false;
+	}
 	if (::WebPDecodeBGRAInto(bytes, count, &bgra[0], bgra.size(), width * 4) == nullptr)
 	{
 		bgra.clear();

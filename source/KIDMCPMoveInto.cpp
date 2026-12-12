@@ -291,6 +291,12 @@ ErrorCode KIDMCPMoveInto::MoveInto(IScriptRequestData* data, IScript* script, st
 		return kFailure;
 	}
 
+	// NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return kFailure;
+	}
 	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPMoveInto");
 	if (sequence == nil)
 	{

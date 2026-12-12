@@ -9,6 +9,8 @@
 //   draws a character, a script works out from the composite font's own entries and character sets.
 //  WHAT C++ HAS: the composed lines (the wax) - each run's glyphs (IWaxGlyphs::MapCharsToGlyphs, GetGlyphAt) and the font it is
 //   drawn in (IWaxRenderData::QueryFont): KIDMCPMissingGlyphs' walk (the frame list's strand, recomposed where damaged).
+//   The line's leaf runs are walked (IWaxLine::QueryWaxRunIterator): warichu and tate-chu-yoko keep their text runs under a
+//   run of their own, which has no glyphs. The suite's gid-warichu-tcy.
 //  A character no composed line holds - overset, in hidden conditional text - has no glyph drawn: NothingEnum.NOTHING.
 //
 //========================================================================================

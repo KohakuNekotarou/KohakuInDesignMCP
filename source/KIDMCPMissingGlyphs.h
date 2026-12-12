@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  KIDMCPMissingGlyphs.h - story.kesMissingGlyphs, document.kesMissingGlyphs and text.kesMissingGlyphs (2026-11-04 -
+//  KIDMCPMissingGlyphs.h - story.kesMissingGlyphs (2026-11-04; a story's alone since 2026-12-13 -
 //  UserVoice 33285634 "Expose missing glyphs to scripting" - "myStory.missingGlyphs returns an array of glyphs missing in a story").
 //  The characters whose glyph the font lacks - the ones InDesign draws as a pink box - as Character objects.
 //
@@ -10,31 +10,57 @@
 //   (IPreflightWaxInfo) both look at the wax runs - is the composed glyphs against the run's font's notdef.
 //
 //  MEASURED FIRST (a probe, 2026-11-04, InDesign 21.0.2): Minion Pro with three kanji (one with VS17) and an
-//   emoji in a frame that overflows - the composed lines' runs held glyph 0 (the font's notdef) for each of them, the variation
-//   selector included; OVERSET TEXT HAS WAX LINES WITH NO RUNS (their parcel key invalid - IWaxLine.h: overset ==
-//   !ParcelKey.IsValid() - and run count 0), so it was read by the character map (IPMFont::GetGlyphID == GetNotDefinedGlyph), which
-//   gave the composed text's characters too; missing glyph protection's skip list (ITextUtils::SkipTextCharForFontLocking) left out
-//   the tab, the return, the em space, the zero width space, U+FEFF and the variation selector - InDesign draws those itself.
-//   Kozuka Mincho: the emoji missing, Omega and U+2603 there. INDESIGN'S OWN MISSING GLYPH PREFLIGHT CHECK LISTS THE COMPOSED ONES ONLY -
-//   the same five, the variation selector included, and none of the overset three (measured the same day): overset text is what
-//   only this answer has.
-//  TEXT NO LINE HOLDS IS READ AS DRAWN (2026-12-11, a probe): the character map
-//   is not what InDesign draws - Symbol's ASCII (the platform encoding) and BIZ UDPGothic's micro sign, notdef in the map, are
-//   drawn in a frame (Symbol's 193 overset letters of 200 were all answered missing) - so it is given the glyphs the composer makes
-//   for it (ITextUtils::GetGlyphsForOverrides, no overrides), which were the wax's glyph for glyph in three fonts.
-//  A DAMAGED LINE IS READ AS DRAWN TOO (2026-12-11): the overset text past its first lines can stand as one damaged line, its
-//   runs an older composition's. AND GetGlyphsForOverrides MAKES NOTHING FOR A RANGE
-//   THAT STARTS INSIDE A DAMAGED LINE (2026-12-12, a probe): after an edit, a
-//   range read in the overset answered nothing while the story's read found them all - so it is started at the last line before
-//   that is not damaged (GlyphStart). The suite "missingglyphs", overset-range and overset-range-paragraphs.
-//  THE COMPOSER IS GIVEN THE BODY'S TEXT ONLY (2026-12-12, a probe): the
-//   body, each table cell, each footnote, each note and each stretch of deleted or hidden conditional text is a story thread, and
-//   GetGlyphsForOverrides of text in a footnote that stands in no frame (its anchor overset) took InDesign down in the paragraph
-//   composer, four times - a range that ran into it from the body and a range inside it alike. The body's own text is safe
-//   with an anchor inside the overset (a footnote's, a table's, a note's, a deletion's, hidden conditional text's, an inline
-//   frame's, an endnote's - a glyph made for every character). So in the other threads text no line holds is read by its
-//   font's character map - which can name a character InDesign would draw. The suite's overset-footnote, overset-table,
-//   unlaid-threads and overset-body-anchors.
+//   emoji in a frame - the composed lines' runs held glyph 0 (the font's notdef) for each of them, the variation selector
+//   included. Kozuka Mincho: the emoji missing, Omega and U+2603 there. InDesign's own Missing Glyph preflight check listed the same five.
+//  ONLY TEXT THAT IS SET IN A FRAME IS READ (2026-12-13): the wax of a line a frame holds is what InDesign draws, and nothing else
+//   is. Overset text has wax lines with no runs (their parcel key invalid - IWaxLine.h: overset == !ParcelKey.IsValid() - and
+//   run count 0) or one damaged line with an older composition's runs, and the
+//   preflight lists none of it.
+//  A STORY WITH TEXT THAT DOES NOT FIT IS REFUSED (2026-12-13): overset text past the last frame (ITextUtils::IsOverset), a table
+//   cell's that does not fit its cell - a cell is a thread of its own, its own parcel list's GetIsOverset tells, and a
+//   nested table is in the story's table list too (KIDMCPPageWatch reads the red dot the same way) - or a footnote or other
+//   content that does not fit where it is placed (ITextParcelList::GetParcelContainsOversetContent). An answer is then the
+//   whole story's: an empty array says that no glyph is missing, and a script writes try / catch instead of walking every
+//   table, nested table and footnote for an overset cell. The answer for the part that was set (the preflight lists that
+//   part) is given up for it. Not refused and not read, as it is drawn nowhere: a note's text, text deleted with Track
+//   Changes on, hidden conditional text - and a table that stands in such text, an overset cell of it too (story.tables leaves
+//   such a table out - it stands in story.hiddenTexts; shown again, or the deletion rejected, the story is refused).
+//   Measured against the cells story.tables reaches, in 64 kinds of cell. The suite
+//   "missingglyphs": overset-refused, cell-and-footnote-refused, story-kinds, hidden-table-passed-by.
+//  A STORY'S, AND EVERY FRAME'S OF IT (2026-12-13): the property stood on a document and on the text objects too, and a method -
+//   kesFindMissingGlyphs(layers, pasteboard, nonprinting) - gave the characters in the scope of the preflight's Include; both
+//   went with 0.1.2.5. A story is what can say that all of its text is set, and a script that wants the preflight's scope
+//   asks each Character's frame (parentTextFrames: its itemLayer, parentPage, nonprinting, visible). So the answer counts a
+//   frame on a hidden or non-printing layer, on the pasteboard, marked Nonprinting or hidden, which the preflight lists
+//   under some or no setting of its Include.
+//  WHAT WAS TRIED FOR TEXT THAT IS NOT SET, AND TAKEN OUT (versions 0.1.2 to 0.1.2.5): the font's character map - not what InDesign
+//   draws (Symbol's ASCII and BIZ UDPGothic's micro sign are notdef in the map and drawn in a frame); the glyphs the composer
+//   makes for it (ITextUtils::GetGlyphsForOverrides) - the wax's glyph for glyph in plain text, but it took InDesign down on
+//   a story with no frame list, on a footnote that stands in no frame and on overset text with a section marker or a next /
+//   previous page number in it, and a tab's leader, an automatic page number, a running header and a reference number set as
+//   ruby came out other than drawn; and the story set in a copy of the document's database (IDataBase::Clone), which
+//   answered all of those at up to seconds a copy in a document changed much since it was opened.
+//   None is to be tried again unread.
+//  A SPECIAL GLYPH'S PLACE HOLDER IS JUDGED BY ITS GLYPH (2026-12-12): a glyph put in by its ID is U+FFFD, or U+001A in a non-Roman
+//   font, with the glyph in its drawing style - the run holds the notdef when a font applied since has no such glyph, and it
+//   is answered. The suite's special-glyph-place-holder.
+//  WARICHU AND TATE-CHU-YOKO ARE READ THROUGH THE LINE'S LEAF RUNS (2026-12-12): each stands in the line as one run with no glyphs
+//   of its own, its text runs under it. The line's own runs had been walked, and a missing glyph composed in either was in no
+//   answer (version 0.1.2) while the preflight lists it. IWaxLine::QueryWaxRunIterator (ReadWax). The suite's
+//   warichu-and-tate-chu-yoko.
+//  A TAB'S LEADER, A PAGE NUMBER, A SECTION MARKER AND A TEXT VARIABLE ARE JUDGED BY THE GLYPHS THEY DRAW (2026-12-12): the wax holds
+//   the leader's glyphs at the tab and the glyphs of the text a marker or a variable stands for at its character - the notdef
+//   where the font has none, and the character is answered (the preflight lists a row for each leader glyph).
+//  A FOOTNOTE'S AND AN ENDNOTE'S REFERENCE NUMBER (2026-12-12): at the positions superscript, subscript and normal its glyphs stand
+//   at the marker in the run. Set as ruby - the position a Japanese InDesign sets by default - the marker's run holds the
+//   space glyph and the number is the run's ruby adornment's: it is read for a marker (NumberAsRubyMissing; the preflight
+//   lists it, as ruby). A ruby put by hand on a marker whose number is not set as ruby is ruby on text and is not read
+//   (IFootnoteSettings and IEndnoteSettings tell). The suite's reference-numbers and ruby-on-a-marker.
+//  TEXT WHOSE FONT IS NOT INSTALLED IS JUDGED IN THE FONT INDESIGN SETS IT IN (measured 2026-12-12, a font name no font has, put in
+//   through an IDML): the wax's runs hold the substitute (Myriad Pro), so in a frame and in a table cell a kanji was missing
+//   and a Latin letter was not. The preflight lists none of it under Missing Glyph - it lists the font.
+//  NOT IN THE ANSWER, AND IN THE PREFLIGHT'S LIST (measured 2026-12-12): the glyphs of a bullet or a paragraph number, of ruby and
+//   of kenten - they are no character of the text.
 //
 //========================================================================================
 
@@ -51,16 +77,11 @@ class IScriptRequestData;
 
 namespace KIDMCPMissingGlyphs
 {
-	/** kesMissingGlyphs on a story, a document (every story a person can reach - IStoryList's user-accessible ones) or a text
-		object (its range): an array of Character, every frame's counted. Read-only. A story in no frame is passed over in a
-		document and refused when asked for alone (KIDMCPWordCount::IsInAFrame - GetGlyphsForOverrides took InDesign down on the
-		XML backing store, 2026-12-12). @return kFailure with why when the object is none of those. */
+	/** kesMissingGlyphs on a story: an array of Character, every frame's counted. Read-only. Refused, with why: a story in no
+		frame (KIDMCPWordCount::IsInAFrame), and a story with text that does not fit - overset text, an overset table cell, a
+		footnote that does not fit (the note above).
+		@return kFailure with why when the object is no story. */
 	ErrorCode Get(IScriptRequestData* data, IScript* script, std::string& why);
-
-	/** kesFindMissingGlyphs([layers][, pasteboard][, nonprinting]) on the same objects: the scope of Preflight Options' Include -
-		layers "visiblePrintable" (the default, as the preflight's), "visible" or "all"; pasteboard and nonprinting false by
-		default. @return kInvalidParameterError with why for a layers word it does not know. */
-	ErrorCode Call(IScriptRequestData* data, IScript* script, std::string& why);
 }
 
 #endif // __KIDMCPMissingGlyphs_h__

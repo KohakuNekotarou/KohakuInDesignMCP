@@ -3,10 +3,9 @@
 //  Kohaku InDesign MCP (model half): the implementation factory list.
 //
 //  A LINE ADDED HERE RE-RUNS THE RESOURCE COMPILER BY ITSELF: both copies of the vcxproj list this
-//  file in the .fr's AdditionalInputs (checked 2026-10-11). Until that was
-//  done the compiler looked at the .fr's timestamp only, a new REGISTER_PMINTERFACE alone left the
-//  built resource stale, and the symptom was ::CreateObject returning nil with a clean build and no
-//  warning at all - so this said "touch KIDMCP.fr" until 2026-10-12.
+//  file in the .fr's AdditionalInputs. (Without that the compiler looks at the .fr's timestamp only,
+//  a new REGISTER_PMINTERFACE alone leaves the built resource stale, and the symptom is
+//  ::CreateObject returning nil with a clean build and no warning at all.)
 //
 //========================================================================================
 REGISTER_PMINTERFACE(KIDMCPStartupShutdown, kKIDMCPStartupShutdownImpl)
@@ -35,5 +34,4 @@ REGISTER_PMINTERFACE(KIDMCPFontMetricsProvider, kKIDMCPFontMetricsProviderImpl)
 REGISTER_PMINTERFACE(KIDMCPTextEventsObserver, kKIDMCPTextEventsObserverImpl)
 REGISTER_PMINTERFACE(KIDMCPCommandEventsObserver, kKIDMCPCommandEventsObserverImpl)	// kesAfterCommand (2026-11-09)
 REGISTER_PMINTERFACE(KIDMCPHistoryObserver, kKIDMCPHistoryObserverImpl)	// ... its undo and redo (2026-11-16)
-REGISTER_PMINTERFACE(KIDMCPCommandJobFunctor, kKIDMCPCommandJobFunctorImpl)	// ... and kesOnCommand's jobs (2026-11-16)
 REGISTER_PMINTERFACE(KIDMCPTextEditRecorder, kKIDMCPTextEditRecorderImpl)

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - TEST-BUILD TRACING AND FAULT SWITCHES, BOTH HALVES (2026-11-08). The shape of KFC's
+//  Kohaku InDesign MCP (KIDMCP) - TEST-BUILD TRACING AND FAULT SWITCHES, BOTH HALVES. The shape of KFC's
 //  model/KFCDiag.h and KCM's KCMDiag.h.
 //
 //  OFF unless the build defines KIDMCP_DIAG, which the public source never does. In a build without it every KIDMCP_DIAG_LOG
@@ -24,16 +24,20 @@
 //    inx-export-fail  KIDMCPInxSnapshot::Take answers that the document could not be exported: every comparison that reads
 //                     a document's INX (verify's inventory, the kept states, the settings, task start and task_diff) says it
 //                     could not compare - never "nothing changed" (the suite "diag").
+//    outside          read ONCE as InDesign starts (KIDMCPOutside::Startup): a script that came through the door is not held
+//                     back in that run - the regression's own scripts call Windows through ctypes (the suites "python",
+//                     "pythonidle").
 //    plugcfg-path     (a value: a full path) KIDMCPPlugInManager reads that file in place of InDesign's PluginConfig.txt - the
-//                     suite "plugins-manage" reads a copy it wrote, never the person's file (2026-11-25).
+//                     suite "plugins-manage" reads a copy it wrote, never the person's file.
 //    task-start-take  KIDMCPTaskSource::Take fails after the task start before it was let go: a task start that cannot be taken
-//                     leaves none held (the suite "diag", 2026-12-11).
+//                     leaves none held (the suite "diag").
 //    write-replace-moved  KIDMCPWriteSafely's replacement fails as Windows' ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 does - the file
 //                     replaced moved aside, the new one not in - so the new one is moved in after it (the suite "imageexport").
-//    write-move-in-fails  ...and that move is refused too, so the file replaced is put back (the suite "imageexport", 2026-12-11).
+//    write-move-in-fails  ...and that move is refused too, so the file replaced is put back (the suite "imageexport").
 //    write-put-back-fails ...and putting it back is refused too: the file replaced is left beside it, and the answer names it
-//                     (.kes-old) - the suite "imageexport" (2026-12-11, the recheck).
-//  And the trace's lines: MAIN begin / end <method> <tool> - every request the main thread takes, how long and how big.
+//                     (.kes-old) - the suite "imageexport".
+//  And the trace's lines: MAIN begin / end <method> <tool> - every request the main thread takes, how long and how big;
+//  FAULT <name> where a switch was acted on; REPEAT ... - the UI half's Repeat windows (KIDMCPUIRepeat.cpp).
 //
 //========================================================================================
 

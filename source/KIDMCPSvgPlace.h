@@ -11,6 +11,9 @@
 //   opacities; groups by kGroupCmdBoss. ONE COMMAND SEQUENCE: one undo step, and a fault anywhere takes all of it back.
 //  COLOURS UNNAMED (KIDMCPColours): an SVG of a hundred colours leaves no swatch behind it.
 //  WHAT IT DID NOT DRAW IS SAID: the made item's label kesSvgReport (KIDMCPSvg::Report::Words).
+//  NOTHING OUT OF ALL MEASURE (2026-12-13): a drawing that would reach more than InDesign's largest page side past the spread
+//   is refused whole before the first command (KIDMCPItemSize::PathOutOfMeasure, as every path this plug-in writes); a stroke
+//   is no heavier than the Stroke panel's 800 pt, a miter limit within its 1 to 500.
 //
 //========================================================================================
 
@@ -48,7 +51,9 @@ namespace KIDMCPSvgPlace
 	/** svg.kesConvertToPaths(): a placed SVG (its file, through its link) drawn as InDesign's own paths where it stands - its
 		place, size and turn, on its layer and in its place among its siblings - and the SVG with its frame taken away. One undo
 		step, Convert SVG to Paths, which also brings the SVG back. The answer is the made item, its label kesSvgReport as
-		Place's. Refused in words: a link whose file is not there (an embedded SVG is not read), an SVG anchored in text. */
+		Place's. A hidden SVG's paths are hidden. Refused in words: a link whose file is not there (an embedded SVG is not read),
+		an SVG anchored in text, a frame that is locked (itself, its layer, a group it is in), a frame with text on its path -
+		the frame is taken away, and what hangs from it would go too. */
 	ErrorCode Convert(const ScriptID& methodID, IScriptRequestData* data, IScript* script, std::string& why);
 
 	/** The tree made page items in `parentLayer` (a spread layer), `toPasteboard` taking the tree's points onto the pasteboard -

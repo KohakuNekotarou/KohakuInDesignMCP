@@ -56,6 +56,11 @@ namespace KIDMCPItemSize
 		@return false, with why, when it is no page item or it stands nowhere (anchored in overset text). */
 	bool RulersZero(const UIDRef& item, PMPoint& zero, std::string& why);
 
+	/** RulersZero for a place the item does not stand at now (where it stood before a fall): the rulers' zero for `point`, a point
+		on the pasteboard of the item's spread. Nothing is composed.
+		@return false, with why, when the item stands on no spread. */
+	bool RulersZeroAt(const UIDRef& item, const PMPoint& point, PMPoint& zero, std::string& why);
+
 	/** (2026-11-12) The text an item hangs in composed as far as its anchor - before the item's place is read by its matrices.
 		WHY: an item anchored in text stands where its text was LAST COMPOSED, and text is composed when InDesign is idle or
 		something asks - not when a script changes it. Measured (InDesign 21.0.2, a script alone): an anchored frame just made
@@ -74,6 +79,28 @@ namespace KIDMCPItemSize
 		(ITransformFacade moves an item on a locked layer; kCurveFitCmdBoss fits a locked item's path - measured 2026-11-10), so
 		what writes asks here first. */
 	std::string WhyLocked(const UIDRef& item);
+
+	/** Whether the item hangs in text - itself, or a group or a frame it is in, anchored there. InDesign places such an item from
+		its anchor each time the text composes, so a place written for it does not stand (what kesX refuses); a member of an
+		anchored group put elsewhere made the group larger than its frame and the text overset (measured 2026-12-13). */
+	bool HangsInText(const UIDRef& item);
+
+	/** Whether `what` is the item itself or something the item stands in: a group or a frame it is in, the anchor it hangs from
+		(a kInlineBoss) and the frame that anchor stands in, and so on up. What is taken away takes with it all that stands in it. */
+	bool StandsIn(const UIDRef& item, const UID& what);
+
+	/** Whether a box at these corners - points on the pasteboard - is out of all measure for this item: a corner that is no
+		number, or one more than a pasteboard beyond its spread's (the spread's bounds grown by their own width and height on each
+		side - what kesWidth and kesX refuse). For the others that put a page item somewhere: kSetPMMatrixCmdBoss asks nothing
+		(measured 2026-12-13: it put a rectangle at 1e300 pt). An item on no spread: false. */
+	bool BeyondPasteboard(const UIDRef& item, const PMPoint* corners, int32 count);
+
+	/** Whether a PATH whose box has these corners - points on the pasteboard - is out of all measure: a corner that is no number,
+		or one more than InDesign's largest page side (15552 pt) past its spread's bounds. Wider than BeyondPasteboard on purpose:
+		a shape may be far larger than its page and show a part of itself on it (the arc of a circle thousands of points across),
+		and the DOM's own entirePath writes any number at all (measured 2026-12-13: 1e9 pt). An item on no spread (anchored in
+		overset text): a box more than twice that side across or down. */
+	bool PathOutOfMeasure(const UIDRef& item, const PMPoint* corners, int32 count);
 
 	// ---- WRITTEN (2026-11-10), as the Transform panel's four fields are typed in.
 

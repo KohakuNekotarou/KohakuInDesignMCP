@@ -12,7 +12,7 @@
 //   given as bounds ([y1, x1, y2, x2] where geometricBounds measures - KIDMCPPixelHash::PageArea). A spread: the box round
 //   its pages. A page item: what the item prints - its stroke and effects with it (IShape::GetPrintedBBox, as
 //   KIDMCPItemContext cuts a picture: GetPaintedBBox is what a screen repaints, far wider) - wherever it stands: on a page,
-//   on the pasteboard, in a group, anchored in text.
+//   on the pasteboard, in a group, anchored in text - and no wider or taller than the widest spread there is (155520 pt).
 //  DRAWN AS InDesign's OWN PNG EXPORT DRAWS (measured beside it, 2026-11-10): composed first; kPreviewMode (no guides, no
 //   frame edges) with the view port attribute kDoNotDrawPageFillAndStroke - NO PAPER and no page outline (kPreviewMode
 //   alone paints both: a grey hairline at the picture's left, top and bottom, a tinted [Paper] in the picture; and
@@ -66,6 +66,7 @@
 
 #include <string>
 
+class IDFile;
 class IScript;
 class IScriptRequestData;
 
@@ -101,6 +102,16 @@ namespace KIDMCPImageExport
 
 	/** At shutdown: a recording still going is let go of, and what it held given fresh values. */
 	void Shutdown();
+
+	/** The file a writer was given as its `to` (p_KIDMCPExportTo), for every writer of this plug-in (kesExportSVG and kesInflate
+		too): a File, or a full Windows path as a string - a path in ExtendScript's own form ("~/Desktop/x", "/c/x") is refused in
+		words, where "the folder is not there" sent a scripter looking for a folder. Its folder must be there (none is made), and
+		it is no folder itself. path: the file's path as UTF-8, for what is said. false with why. */
+	bool FileToWrite(IScriptRequestData* data, IDFile& file, std::string& path, std::string& why);
+
+	/** A file's path as Windows takes it; and a path Windows took, as InDesign's own writers take a file. */
+	std::wstring WideOf(const IDFile& file);
+	IDFile FileOf(const std::wstring& path);
 }
 
 #endif // __KIDMCPImageExport_h__

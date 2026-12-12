@@ -5,22 +5,14 @@
 //  This plug-in is the non-UI side of Kohaku InDesign MCP, and it is where nearly everything is:
 //  the HTTP door, every tool behind it, the scripting DOM (app.kes*) and the instruments. The UI
 //  half (KIDMCPUI) holds only what needs a person in front of it - the menu-bar column and its
-//  items, the blue pencil, and the few implementations that need WidgetBin.lib. (Its alert handler
-//  went on 2026-10-11.)
-//
-//  THIS PARAGRAPH DESCRIBED A DIFFERENT PLUG-IN UNTIL 2026-09-03 (found by the M1 audit): it said
-//   this half "owns the named pipe ... and the state that pipe carries", and that "the console
-//   window itself, its title bar and the alert handler live in the UI half". The pipe is still
-//   here but it has been the SECOND line, not the point, since the HTTP door arrived
-//   (KIDMCPPipe.h), and the console was deleted on 2026-09-02.
+//  items, the blue pencil, and the few implementations that need WidgetBin.lib.
 //
 //  WHY THERE ARE TWO PLUG-INS AT ALL: a UI plug-in's bosses are invisible - nil, with no
-//  warning - to work running on a background thread, and a model plug-in must not drive UI
-//  (six crashes taught it). This server's state is
+//  warning - to work running on a background thread, and a model plug-in must not drive UI.
+//  This server's state is
 //  written from threads that are not the main one - the listening thread, the worker, the pipe's
 //  thread, an asynchronous PDF export's - so it lives on the model side; menus, widgets and
-//  actions live in KIDMCPUI. (Until 2026-10-12 this paragraph gave the pipe's state as the reason,
-//  from the days when the pipe was the point.) Dependency runs one way: KIDMCPUI -> KIDMCP.
+//  actions live in KIDMCPUI. Dependency runs one way: KIDMCPUI -> KIDMCP.
 //
 //========================================================================================
 
@@ -37,28 +29,21 @@
 
 
 // ClassIDs:
-/** Retires whatever this plug-in started, on the main thread. It is here from the first build
-	because the thing it will retire - the pipe's listening thread - is the reason this half
-	exists, and because a startup/shutdown service in a MODEL plug-in is called on the startup
-	and shutdown of EVERY background thread unless it says otherwise. The saying-otherwise is
-	kCMainThreadStartupShutdownProviderImpl, in the resource, not a guard inside Shutdown().
+/** Starts and retires what this half runs, on the main thread only: a startup/shutdown service in
+	a MODEL plug-in is called on the startup and shutdown of EVERY background thread unless it says
+	otherwise, and the saying-otherwise is kCMainThreadStartupShutdownProviderImpl, in the resource,
+	not a guard inside Shutdown().
 */
 DECLARE_PMID(kClassIDSpace, kKIDMCPStartupShutdownBoss, kKIDMCPPrefix + 0)
-/** Serves EVERYTHING this half publishes to scripting - as of 2026-10-11 the four app.kes*
-	properties and app.kesTaskStart(), two read-only properties on Character, and
-	text.kesClearRuby(), in three Provider blocks in KIDMCP.fr (app, Character, every text object).
-	Count them again whenever one is added or retired: this sentence read "Serves app.kmcpPipe"
-	until the M1 audit, by which time there were ten, and "eight properties and two methods in one
-	Provider block" until 2026-10-12, a day after five of them were retired. Derives from kBaseScriptProviderBoss in KIDMCP.fr - a script provider gets its
+/** Serves what this half publishes to scripting, through the Provider blocks of KIDMCP.fr that name
+	it (Caption Setup and a font's measures have providers of their own). Derives from
+	kBaseScriptProviderBoss in KIDMCP.fr - a script provider gets its
 	dispatch machinery from that parent, the same way an action component gets its from
-	kBaseActionComponentBoss. Naming kInvalidClass instead is what cost a whole session on
-	2026-08-25: everything loads, the object can even be created, and no work is ever handed to it.
+	kBaseActionComponentBoss. With kInvalidClass instead everything loads, the object can even be
+	created, and no work is ever handed to it.
 */
 DECLARE_PMID(kClassIDSpace, kKIDMCPScriptProviderBoss, kKIDMCPPrefix + 1)
-// kKIDMCPPrefix + 2 WAS kKIDMCPAlertStateBoss (2026-08-25 to 2026-10-11) - the alert-interception state carried
-//  to KIDMCPUI's alert handler (app.kmcpAlertAnswer / app.kmcpLastAlert). RETIRED, NOT FREE, in the tidy-up of
-//  2026-10-11 (no use since 2026-09-11; list_modal_dialogs and
-//  answer_modal_dialog read and answer dialogs without the main thread).
+// kKIDMCPPrefix + 2 WAS kKIDMCPAlertStateBoss (2026-08-25 to 2026-10-11). RETIRED, NOT FREE.
 /** Lets KIDMCPUI open and close the HTTP door: the listener is model-side (it must keep working with no UI
 	at all), the menu item that toggles it is UI-side, and two DLLs cannot share a function. UI -> model only.
 	No parent class, and that is right here: this boss is asked for one interface of ours by
@@ -66,11 +51,8 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPScriptProviderBoss, kKIDMCPPrefix + 1)
 	(unlike an action component or a script provider - see kKIDMCPScriptProviderBoss above).
 */
 DECLARE_PMID(kClassIDSpace, kKIDMCPHttpControlBoss, kKIDMCPPrefix + 3)
-// kKIDMCPPrefix + 4 WAS kKIDMCPDeferIdleTaskBoss (2026-08-25 to 2026-10-11) - app.kmcpDefer's "idle:" forms.
-//  RETIRED, NOT FREE, with app.kmcpDefer. It had been KEPT AS AN INSTRUMENT after its answer came back negative
-//  (2026-08-26: an idle task runs BETWEEN THE STATEMENTS of an executing script, so it is the wrong shape for a
-//  thread crossing); to measure it
-//  again, KIDMCPDefer.{h,cpp} are in git at d7e1666.
+// kKIDMCPPrefix + 4 WAS kKIDMCPDeferIdleTaskBoss (2026-08-25 to 2026-10-11). RETIRED, NOT FREE. (What it measured: an
+//  idle task runs BETWEEN THE STATEMENTS of an executing script, so it is the wrong shape for a thread crossing.)
 
 /** The command watcher (KIDMCPCmdWatch.h). Holds Adobe's IID_ICOMMANDINTERCEPTOR and nothing of
     our own, because the command processor asks for that interface by name and never for a boss.
@@ -93,9 +75,8 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPDocWatchBoss, kKIDMCPPrefix + 6)
 	kInvalidClass, again because KIDMCPUI creates this BY NAME and asks for one interface of ours.
 */
 DECLARE_PMID(kClassIDSpace, kKIDMCPInputControlBoss, kKIDMCPPrefix + 7)
-/** The database dirty watcher (KIDMCPDirtyWatch.h). A MEASUREMENT PROBE, not a feature: it
-	answers whether a text reflow dirties anything on the pages it reflowed onto, and may be
-	removed once that answer is written down.
+/** The database dirty watcher (KIDMCPDirtyWatch.h): it names the pages a change recomposed, and is
+	the hand-driven probe behind app.kmcpDirty.
 	kInvalidClass, like the command watcher and for the same reason: we create it by name and hand
 	the interface straight to IDataBase::AttachDataObserver. Nothing looks it up, so it inherits
 	nothing.
@@ -104,10 +85,8 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPInputControlBoss, kKIDMCPPrefix + 7)
 	interface has no id and no usage example - so the boss needs a name of our own to be asked for.
 */
 DECLARE_PMID(kClassIDSpace, kKIDMCPDirtyWatchBoss, kKIDMCPPrefix + 8)
-// kKIDMCPPrefix + 9 WAS kKIDMCPDiffMethodBoss (2026-09-01 to 2026-09-02) - the switch between the
-//  database-copy and undo/redo routes of verify. The undo/redo route is gone and the copy is the
-//  only route, so the boss went with it. RETIRED, NOT FREE: a saved workspace or a script that
-//  still names the number must not find something else behind it.
+// kKIDMCPPrefix + 9 WAS kKIDMCPDiffMethodBoss (2026-09-01 to 2026-09-02). RETIRED, NOT FREE: a saved
+//  workspace or a script that still names the number must not find something else behind it.
 /** Lets KIDMCPUI move the task-start copy to now, from a menu item. Same arrangement as
 	kKIDMCPHttpControlBoss: the copy is model-side, the menu is UI. See IKIDMCPTaskControl.h. */
 DECLARE_PMID(kClassIDSpace, kKIDMCPTaskControlBoss, kKIDMCPPrefix + 10)
@@ -148,9 +127,6 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPSetCaptionPrefsCmdBoss, kKIDMCPPrefix + 23)
 DECLARE_PMID(kClassIDSpace, kKIDMCPFontMetricsProviderBoss, kKIDMCPPrefix + 24)
 // The text edits seen as they are made (2026-11-03, KIDMCPTextEvents.cpp) - a post-process service of the text commands.
 DECLARE_PMID(kClassIDSpace, kKIDMCPTextEditRecorderBoss, kKIDMCPPrefix + 25)
-// (kKIDMCPPrefix + 26 was kKIDMCPExportInCopyStoryCmdBoss for one build on 2026-11-03 - a command around IInCopyDocUtils::
-//  ExportStoryAndCreateLink, which InDesign does not have: that utility is InCopy's (measured, Utils<IInCopyDocUtils> absent).
-//  kesAddContent exports through the scripting DOM instead - KIDMCPDomGaps.cpp, ExportAsInCopy. The number is free again.)
 // A date text variable's Japanese era calendar set in a command of this plug-in's own (2026-11-03, dateVariablePreference.kesEmperorDate):
 // InDesign's own change command takes a ChangeVariableInfo, whose definition is not in the SDK.
 DECLARE_PMID(kClassIDSpace, kKIDMCPSetEmperorDateCmdBoss, kKIDMCPPrefix + 26)
@@ -208,20 +184,14 @@ DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPACTIONQUERY, kKIDMCPPrefix + 4)
 // like IID_IKIDMCPACTIONQUERY above whose implementation is the other plug-in's.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPDIRTYWATCH, kKIDMCPPrefix + 5)
 // The document windows and the palette tree for the model half - layout_windows, goto, a document
-// brought forward, the panel tool (IKIDMCPWindowQuery.h has the list). It began on 2026-08-31 to
-// hide verify's rewind flickering; the rewind went on 2026-09-02, and this said so until 2026-10-12.
+// brought forward, the panel tool (IKIDMCPWindowQuery.h has the list).
 // THE SAME ARRANGEMENT AS IID_IKIDMCPACTIONQUERY ABOVE, and for a reason of the same kind: the
 // predicates that pick out layout windows are WIDGET_DECL, so the work has to happen where
 // WidgetBin.lib is linked - the UI half - while the id belongs here because this half is the one
 // that has to name it in order to ask. See IKIDMCPWindowQuery.h for what was measured first.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPWINDOWQUERY, kKIDMCPPrefix + 6)
-// Saying how far a long job of OUR OWN has got (the note ping reads), and holding InDesign's own
-// progress bars down while it runs. (It drove a progress bar of ours, Cancel button and all, until
-// 2026-09-10.)
-// kKIDMCPPrefix + 7 WAS IID_IKIDMCPPROGRESS (2026-08-31 to 2026-10-13) - the model half's long jobs reported to the UI
-//  half. RETIRED in the tidy-up: its one caller, the page comparison, went on 2026-10-12. Not to be used again.
-// kKIDMCPPrefix + 8 WAS IID_IKIDMCPDIFFMETHOD (2026-09-01 to 2026-09-02). RETIRED with the boss
-//  above - see the note there.
+// kKIDMCPPrefix + 7 WAS IID_IKIDMCPPROGRESS (2026-08-31 to 2026-10-13) and + 8 IID_IKIDMCPDIFFMETHOD
+//  (2026-09-01 to 2026-09-02). RETIRED, NOT FREE.
 // "The task starts now", said by a person from the menu. See IKIDMCPTaskControl.h.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPTASKCONTROL, kKIDMCPPrefix + 9)
 /** Opening and closing the trees in a panel - implemented in the UI half (IKIDMCPTreeControl.h).
@@ -261,8 +231,8 @@ DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPTASKSTARTUNDO, kKIDMCPPrefix + 18)
 // The command event (2026-11-09 - KIDMCPCommandEvents.cpp): a regular observer on the document's subject under IID_ICOMMANDMGR,
 // where the CommandMgr tells each command's Before and After Do.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPCOMMANDEVENTSOBSERVER, kKIDMCPPrefix + 19)
-// ... and its undo and redo (2026-11-16): a regular observer on kSessionBoss, put on the command processor's subject under
-// IID_ICMDHISTORY while "undo" or "redo" is watched.
+// ... and its undo and redo (2026-11-16): a regular observer on kSessionBoss, on the command processor's subject under
+// IID_ICMDHISTORY from the first document to shutdown (kesAfterTextChange asks it too - 2026-12-13).
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPHISTORYOBSERVER, kKIDMCPPrefix + 20)
 // Repeat Last Action (2026-11-17): the interface the UI half asks - and the PROTOCOL of kKIDMCPRepeatChangedMessage on the
 // session, the same two roles in one id as IID_IKIDMCPMENUBARSTATE. IKIDMCPRepeatControl.h.
@@ -383,40 +353,22 @@ DECLARE_PMID(kImplementationIDSpace, kKIDMCPClickControlImpl, kKIDMCPPrefix + 49
 	Missing the fourth compiles and links cleanly and produces `undefined` in the DOM.
 */
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPipePropertyScriptElement, kKIDMCPPrefix + 0)
-// kKIDMCPPrefix + 1 / + 2 WERE app.kmcpAlertAnswer / app.kmcpLastAlert, + 3 WAS app.kmcpMcp(request), + 4 WAS
-//  app.kmcpThread - all RETIRED, NOT FREE, in the tidy-up of 2026-10-11 (
-//  no use since 2026-09-11). app.kmcpMcp had been the retired relay's door and the self-tests' way in without a
-//  client; app.kmcpThread the instrument for "does InDesign's script runner move work to the main thread" (measured,
-//  and answered). Their ScriptIDs are graves in KIDMCPScriptingDefs.h.
-/** app.kmcpHttp (read/write) - opens and closes the loopback HTTP door, and reports on it.
+// kKIDMCPPrefix + 1 / + 2 WERE app.kmcpAlertAnswer / app.kmcpLastAlert, + 3 app.kmcpMcp(request), + 4
+//  app.kmcpThread - all RETIRED, NOT FREE (2026-10-11). Their ScriptIDs are graves in KIDMCPScriptingDefs.h.
+/** app.kmcpHttp - reports on the loopback HTTP door, and closes it ("stop", for now only). A script
+	cannot open it: a person does, from the menu (IKIDMCPHttpControl.h), and InDesign keeps that
+	choice for the next start (Startup() opens it then - KIDMCPStartupShutdown.cpp).
 
-	WHY THE DOOR IS NOT OPENED AT STARTUP BY DEFAULT, unlike the pipe's. The pipe listens from
-	Startup() because its value is being reachable when the main thread is already stuck, and by
-	then no script can ask it to begin. This one is reached through DoScript, so it is blocked by
-	whatever blocks a script - and leaving a port open on every machine that installs this plug-in
-	needs a better reason than convenience (2026-08-25). A machine whose person
-	ticked "open at startup" gets it opened in Startup() (2026-09-04; KIDMCPStartupShutdown.cpp).
-
-	SINCE THE RELAY WAS RETIRED THE SAME DAY, THIS IS THE ONLY TRANSPORT, so "default OFF" has
-	 stopped meaning "you have not registered the relay" and started meaning "nobody has opened
-	 it". A client cannot open it for itself - connecting is what it needs the door for - so a
-	 person has to, through the menu items (IKIDMCPHttpControl.h). "It will not connect" therefore has
-	 a first suspect now, and it is not a bug.
+	WHY THE DOOR IS NOT OPEN BY DEFAULT, unlike the pipe: leaving a port open on every machine
+	that installs this plug-in needs a better reason than convenience. It is the only transport,
+	so "it will not connect" has a first suspect, and it is not a bug: nobody has opened the door.
 */
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPHttpPropertyScriptElement, kKIDMCPPrefix + 5)
-// kKIDMCPPrefix + 6 WAS app.kmcpDefer - RETIRED, NOT FREE, in the same tidy-up (2026-10-11). An instrument that
-//  booked a script to run on the main thread outside any DoScript; the crossing it foreshadowed is KIDMCPCrossing,
-//  and the code is in git at d7e1666 for whoever needs to measure that again.
-// kKIDMCPPrefix + 7 WAS app.kmcpUxpOut, AND IT IS RETIRED RATHER THAN REUSED (2026-08-29). It
-// existed because UXP has no completion value: a .idjs file is a CommonJS module, and measurement
-// settled that nothing written INSIDE the script could work around it - module.exports,
-// exports.default and a trailing expression all came back type=0 (empty) - so the value had to
-// leave through a side channel, and this plug-in's own DOM was the only one that was synchronous,
-// needed no escaping and no label. ExtendScript returns the value on the call, so the channel has
-// no traffic and the property is gone.
+// kKIDMCPPrefix + 6 WAS app.kmcpDefer (to 2026-10-11) and + 7 app.kmcpUxpOut (to 2026-08-29 - a side
+//  channel for a UXP script's value). RETIRED, NOT FREE.
 //
-// THE NUMBER IS NOT REUSED. A ScriptInfoID that once meant something else is how a document
-// saved by an older build gets read as something it is not, and 256 of these cost nothing.
+// A RETIRED NUMBER IS NOT REUSED. A ScriptInfoID that once meant something else is how a document
+// saved by an older build gets read as something it is not.
 
 /** app.kmcpBlame - whether a verify diff names the COMMAND behind each changed object.
 
@@ -575,10 +527,9 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPDeleteShortcutSetMethodScriptElement, kK
 // layoutWindow.kesSplit / document.kesLayoutWindow(n) (2026-11-03 - KIDMCPLayoutWindowsDom.cpp).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPSplitPropertyScriptElement, kKIDMCPPrefix + 89)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPLayoutWindowMethodScriptElement, kKIDMCPPrefix + 90)
-// story / document / text .kesMissingGlyphs (2026-11-04 - KIDMCPMissingGlyphs.cpp; UserVoice 33285634).
+// story.kesMissingGlyphs (2026-11-04 - KIDMCPMissingGlyphs.cpp; UserVoice 33285634).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPMissingGlyphsPropertyScriptElement, kKIDMCPPrefix + 91)
-// ...kesFindMissingGlyphs(layers, pasteboard, nonprinting) - the preflight check's scope (2026-11-04).
-DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPFindMissingGlyphsMethodScriptElement, kKIDMCPPrefix + 92)
+// (kKIDMCPPrefix + 92 was kKIDMCPFindMissingGlyphsMethodScriptElement, kesFindMissingGlyphs - 2026-11-04 to 2026-12-13. RETIRED, NOT FREE.)
 // pageItem.kesWidth / kesHeight - the Transform panel's W and H (2026-11-04 - KIDMCPItemSize.cpp; UserVoice 33940285).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPWidthPropertyScriptElement, kKIDMCPPrefix + 93)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPHeightPropertyScriptElement, kKIDMCPPrefix + 94)
@@ -728,7 +679,7 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPDoPythonMethodScriptElement, kKIDMCPPref
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPutEachMethodScriptElement, kKIDMCPPrefix + 213)	// app.kesPutEach (2026-11-15)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPFallMethodScriptElement, kKIDMCPPrefix + 214)	// app.kesFall (2026-11-15)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTurnMethodScriptElement, kKIDMCPPrefix + 215)	// pageItem.kesTurn (2026-11-16)
-// The fixed words as enumerations (2026-11-16, KIDMCPEnumWords.cpp): KIDMCP's own nine types.
+// The fixed words as enumerations (2026-11-16, KIDMCPEnumWords.cpp): KIDMCP's own types.
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPShapeNameEnumScriptElement, kKIDMCPPrefix + 216)	// KesShapeName (2026-11-16)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPMarkStyleEnumScriptElement, kKIDMCPPrefix + 217)	// KmcpMarkStyle (2026-11-16)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPItemPartEnumScriptElement, kKIDMCPPrefix + 218)	// KesItemPart (2026-11-16)
@@ -784,7 +735,8 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPAddRecentFilesMethodScriptElement, kKIDM
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRemoveRecentFilesMethodScriptElement, kKIDMCPBand2Prefix + 5)	// app.kesRemoveRecentFiles
 // + 6 to + 9: the app window's (kesWindowBounds, kesWindowState, KesWindowStateKind, kesRememberWindowPlace - branch feat/2026-12-11-app-window)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPageReferencesPropertyScriptElement, kKIDMCPBand2Prefix + 10)	// story / text .kesPageReferences (2026-12-11, KIDMCPPageReferences)
-// next free ScriptInfoID: kKIDMCPBand2Prefix + 11
+// + 11 was two properties' in turn (font.kesMissingCharacters, then kesMissingGlyphsUnsure - 2026-12-11 to 2026-12-12). RETIRED, NOT FREE.
+// next free ScriptInfoID: kKIDMCPBand2Prefix + 12
 
 // InvalHandlerIDs: none.
 // kKIDMCPPencilUndoInvalHandlerID (kKIDMCPPrefix + 0) was the Blue Pencil's modified-flag inval

@@ -28,6 +28,7 @@
 #include "KIDMCPInksAt.h"
 #include "KIDMCPScriptingDefs.h"
 
+#include <cmath>
 #include <new>
 
 namespace
@@ -85,8 +86,11 @@ ErrorCode KIDMCPInksAt::At(IScriptRequestData* data, IScript* script, std::strin
 		return kInvalidParameterError;
 	}
 	PMReal xy[2] = { 0, 0 };
+	// GetUnit TAKES Infinity FOR A NUMBER (NaN it refuses), and a point there took InDesign down: page.kesInksAt([Infinity, 5]) -
+	//  an access violation under SnapshotUtilsEx's drawing (measured 2026-12-13). A point far off the page, 1e300 too, draws nothing.
 	if (list[at].GetUnit(&xy[0], ScriptData::kXCoordinate, script, data->GetRequestContext()) != kSuccess
-		|| list[at + 1].GetUnit(&xy[1], ScriptData::kYCoordinate, script, data->GetRequestContext()) != kSuccess)
+		|| list[at + 1].GetUnit(&xy[1], ScriptData::kYCoordinate, script, data->GetRequestContext()) != kSuccess
+		|| !std::isfinite(::ToDouble(xy[0])) || !std::isfinite(::ToDouble(xy[1])))
 	{
 		why = "x and y are numbers in the document's units (app.scriptPreferences.measurementUnit, or the rulers'), or strings with a "
 			  "unit (\"75mm\")";

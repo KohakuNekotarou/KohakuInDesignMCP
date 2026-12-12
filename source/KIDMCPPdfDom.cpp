@@ -14,6 +14,7 @@
 #include "FileUtils.h"
 #include "ScriptData.h"
 
+#include "KIDMCPImageExport.h"			// FileToWrite - the file a writer is given
 #include "KIDMCPScriptingDefs.h"
 #include "KIDMCPPdfDom.h"
 #include "KIDMCPPdfRead.h"
@@ -40,8 +41,8 @@ std::wstring Wide(const std::string& utf8)
 	return wide;
 }
 
-/** A file argument: a File, or a full Windows path as a string (KIDMCPImageExport's ReadFile says why a path in
-	ExtendScript's own form is refused in words). what names it in the refusal - "the PDF", "the file to write". */
+/** A file to read: a File, or a full Windows path as a string (KIDMCPImageExport's FileToWrite says why a path in
+	ExtendScript's own form is refused in words). what names it in the refusal - "the PDF". */
 bool GivenFile(IScriptRequestData* data, const ScriptID& key, const std::string& what, IDFile& file, std::string& path, std::string& why)
 {
 	ScriptData given;
@@ -215,21 +216,17 @@ ErrorCode KIDMCPPdfDom::SourcePages(const ScriptID& methodID, IScriptRequestData
 */
 ErrorCode KIDMCPPdfDom::Inflate(const ScriptID& methodID, IScriptRequestData* data, IScript* script, std::string& why)
 {
-	IDFile from, to, folder;
+	IDFile from, to;
 	std::string fromPath, toPath;
 	if (!GivenFile(data, p_KIDMCPPDFFile, "the file that holds the zlib stream", from, fromPath, why)
 		|| !ThereAsAFile(from, fromPath, why)
-		|| !GivenFile(data, p_KIDMCPExportTo, "the file to write", to, toPath, why))
+		|| !KIDMCPImageExport::FileToWrite(data, to, toPath, why))
 		return kInvalidParameterError;
-	if (!FileUtils::GetParentDirectory(to, folder) || !FileUtils::DoesFileExist(folder) || !FileUtils::IsDirectory(folder))
-		why = "the folder of the file to write is not there (it is not made for you; a path given as a string is a full Windows path): "
-			  + toPath;
-	else if (FileUtils::DoesFileExist(to) && FileUtils::IsDirectory(to))
-		why = "the file to write is a folder: " + toPath;
-	else if (::lstrcmpiW(Wide(fromPath).c_str(), Wide(toPath).c_str()) == 0)
+	if (::lstrcmpiW(Wide(fromPath).c_str(), Wide(toPath).c_str()) == 0)
+	{
 		why = "the file to write is the file read - name another: " + toPath;
-	if (!why.empty())
 		return kInvalidParameterError;
+	}
 
 	int32 at = 0, length = 0;		// length 0: all that follows at
 	GivenInt32(data, p_KIDMCPInflateAt, at);

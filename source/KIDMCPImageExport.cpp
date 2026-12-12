@@ -44,7 +44,7 @@
 
 #include "KIDMCPEnumWords.h"				// AsWord - an export colour space's members as the colour space's words
 #include "KIDMCPImageExport.h"
-#include "KIDMCPPixelHash.h"			// PageArea - a page's own box in its spread's coordinates
+#include "KIDMCPPixelHash.h"			// PageArea - a page's own box in its spread's coordinates; RowBytes - a raster's row
 #include "KIDMCPScriptingDefs.h"
 #include "KIDMCPWebP.h"					// Encode - libwebp, in its one place
 #include "KIDMCPWriteSafely.h"			// MakeBeside / PutInPlace / WriteWhole - a file written beside, then put in place
@@ -71,7 +71,7 @@ const uint32 kPngColorSpaceRGB = en_RGBcolor;
 const uint32 kPngColorSpaceGray = en_UIGray;
 const int32 kWebPMostEdge = KIDMCPWebP::kMostSide;		// the format holds no wider or taller picture
 const int32 kDefaultQuality = 80;
-const double kMostPartSide = 15552.0;					// points: a page's part (bounds) is no wider or taller than the largest page (216 inches)
+const double kMostItemSide = 155520.0;					// points: a page item is drawn no wider or taller than the widest spread - ten of the largest page
 const double kMostFramePixels = 4096.0 * 4096.0;		// of a recording's frame: libwebp keeps several frames' pixels, four bytes each, while it encodes
 
 /** What an export is drawn with: the names of app.pngExportPreferences that apply, the colour space, and a WebP's own two. */
@@ -89,6 +89,9 @@ struct Options
 	Options() : fDpi(kDefaultDpi), fAntiAlias(true), fBleeds(false), fOverprint(false), fTransparent(false), fSpace(SnapshotUtilsEx::kCsRGB),
 				fQuality(kDefaultQuality), fLossless(false) {}
 };
+
+using KIDMCPImageExport::WideOf;
+using KIDMCPImageExport::FileOf;
 
 std::string U8(const PMString& s)
 {
@@ -237,49 +240,6 @@ bool ReadOptions(IScriptRequestData* data, bool webp, Options& o, std::string& w
 	return true;
 }
 
-/** The file to write: a File, or a full path as a string. Its folder must be there. */
-bool ReadFile(IScriptRequestData* data, IDFile& file, std::string& path, std::string& why)
-{
-	ScriptData given;
-	PMString text;
-	if (data->ExtractRequestData(p_KIDMCPExportTo, given) != kSuccess || given.IsEmpty())
-		why = "give the file to write - a File, or its full path as a string";
-	else if (given.GetType() == ScriptData::s_file)
-	{
-		if (given.GetFile(&file, data->GetRequestContext(), kFalse) != kSuccess)
-			why = "the File given could not be read as a path";
-	}
-	else if (given.GetPMString(text) == kSuccess && !text.IsEmpty())
-	{
-		// A string is a Windows path, as InDesign's own exportFile takes one (measured 2026-11-10: given File.fullName's
-		// "~/Desktop/x.png" it says the folder is not found). The form a scripter has in hand from fullName or absoluteURI is
-		// said to be that, where "the folder is not there" sent them looking for a folder.
-		const std::string asGiven = U8(text);
-		if (asGiven[0] == '~' || asGiven[0] == '/')
-			why = "a path given as a string is a Windows path - C:\\folder\\name.tif, as File.fsName gives it - and \"" + asGiven
-				  + "\" is in ExtendScript's own form (File.fullName, absoluteURI): give the File itself, or its fsName";
-		else
-			file = FileUtils::PMStringToSysFile(text);
-	}
-	else
-		why = "give the file to write - a File, or its full path as a string";
-	if (!why.empty())
-		return false;
-	path = U8(FileUtils::SysFileToPMString(file));
-	IDFile folder;
-	if (!FileUtils::GetParentDirectory(file, folder) || !FileUtils::DoesFileExist(folder) || !FileUtils::IsDirectory(folder))
-	{
-		why = "the folder of the file to write is not there (it is not made for you; a path given as a string is a full Windows path): " + path;
-		return false;
-	}
-	if (FileUtils::DoesFileExist(file) && FileUtils::IsDirectory(file))
-	{
-		why = "that is a folder, not a file to write: " + path;
-		return false;
-	}
-	return true;
-}
-
 /** A page's box with the document's bleed round it. The bleed keeps its inside in left and its outside in right
 	(IPageSetupPrefs.h): on a left-hand page the inside is the right edge. */
 PMRect WithBleed(IDataBase* db, const UID& page, const PMRect& box)
@@ -317,13 +277,6 @@ bool Subject(IScriptRequestData* data, IScript* script, const Options& o, UIDRef
 		UID spread = kInvalidUID;
 		if (!KIDMCPPixelHash::PageArea(data, script, part ? &bounds : nil, subject, spread, clip, why))
 			return false;
-		// (a part as large as the largest page there is, and no larger: bounds of a billion points would be drawn - a TIFF in
-		//  tiles, with no end)
-		if (part && !(::ToDouble(clip.Width()) <= kMostPartSide && ::ToDouble(clip.Height()) <= kMostPartSide))		// ("inside": what is no number is refused too)
-		{
-			why = "bounds is a part of a page: 15552 points a side at the most, the largest page InDesign has";
-			return false;
-		}
 		if (o.fBleeds && !part)		// (a part is the part given: the bleed is the whole page's)
 			clip = WithBleed(db, subject.GetUID(), clip);
 		return true;
@@ -376,9 +329,15 @@ bool Subject(IScriptRequestData* data, IScript* script, const Options& o, UIDRef
 		return false;
 	}
 	clip = shape->GetPrintedBBox(PMMatrix(), Transform::SpreadCoordinates(), kTrue);
-	if (clip.Width() <= 0 || clip.Height() <= 0)
+	if (!(clip.Width() > 0 && clip.Height() > 0))		// ("inside": a box that is no number is refused too)
 	{
 		why = "this item prints nothing - it has no area";
+		return false;
+	}
+	// (a script's geometricBounds makes an item a billion points across, and that would be drawn - a TIFF in tiles, with no end)
+	if (!(::ToDouble(clip.Width()) <= kMostItemSide && ::ToDouble(clip.Height()) <= kMostItemSide))
+	{
+		why = "this item prints an area of more than 155520 points a side - wider than the widest spread InDesign has - and is not drawn";
 		return false;
 	}
 	return true;
@@ -438,35 +397,6 @@ bool Draw(const UIDRef& subject, const PMRect& clip, const Options& o, VPAttrMap
 	return true;
 }
 
-/** The path of file as Windows takes it. */
-std::wstring WideOf(const IDFile& file)
-{
-	const WideString wide(FileUtils::SysFileToPMString(file));
-	return std::wstring(reinterpret_cast<const wchar_t*>(wide.GrabUTF16Buffer(nil)));
-}
-
-/** A path Windows took, as InDesign's own writers take a file. */
-IDFile FileOf(const std::wstring& path)
-{
-	PMString text;
-	if (!path.empty())
-		text.SetXString(reinterpret_cast<const UTF16TextChar*>(path.c_str()), static_cast<int32>(path.size()));
-	text.SetTranslatable(kFalse);
-	return FileUtils::PMStringToSysFile(text);
-}
-
-/** The bytes of one row of the raster. GetRowBytes answers in 16 bits: of a row of more than 65,535 bytes it gives the
-	rest after 65,536s (measured 2026-11-10: 13,333 pixels of 5 bytes said 1,129 for
-	66,665, and every pixel was where 66,665 put it). The least row that holds the pixels and agrees with what was said. */
-size_t RowBytesOf(const AGMImageAccessor& pixels, int32 width, int32 bytes)
-{
-	size_t row = pixels.GetRowBytes();
-	const size_t least = static_cast<size_t>(width) * static_cast<size_t>(bytes);
-	while (row < least)
-		row += 65536;
-	return row;
-}
-
 /** A snapshot drawn with an alpha has its colour multiplied by it, in its raster - what a TIFF with an alpha holds.
 	AS PHOTOSHOP SAVES TRANSPARENCY IN A TIFF (measured 2026-11-10 with Photoshop 26 and InDesign 21.0.2;
 	 probes in Photoshop, Python and InDesign):
@@ -504,7 +434,7 @@ bool MultiplyByAlpha(SnapshotUtilsEx& snapshot, const Options& o, ErrorCode& err
 		error = kFailure;
 		return false;
 	}
-	const size_t rowBytes = RowBytesOf(*pixels, width, bytes);
+	const size_t rowBytes = KIDMCPPixelHash::RowBytes(*pixels, width, bytes);
 	for (int32 y = 0; y < height; ++y)
 	{
 		uint8* p = base + static_cast<size_t>(y) * rowBytes;
@@ -620,7 +550,7 @@ ErrorCode WriteWebP(SnapshotUtilsEx& snapshot, const Options& o, const IDFile& f
 	const Int32Rect bounds = pixels->GetBounds();
 	const int32 width = bounds.right - bounds.left, height = bounds.bottom - bounds.top;
 	const int32 bytes = static_cast<int32>(pixels->GetBitsPerPixel()) / 8;		// 4: [A, R, G, B]; 3: [R, G, B]
-	const size_t rowBytes = RowBytesOf(*pixels, width, bytes);
+	const size_t rowBytes = KIDMCPPixelHash::RowBytes(*pixels, width, bytes);
 	if (width <= 0 || height <= 0 || bytes != (o.fTransparent ? 4 : 3))
 	{
 		why = "InDesign's raster is not the 24 or 32 bits a pixel this encodes from";
@@ -706,7 +636,7 @@ ErrorCode KIDMCPImageExport::Export(const ScriptID& methodID, IScriptRequestData
 	std::string path;
 	UIDRef subject;
 	PMRect clip;
-	if (!ReadOptions(data, webp, o, why) || !ReadFile(data, file, path, why) || !Subject(data, script, o, subject, clip, why)
+	if (!ReadOptions(data, webp, o, why) || !FileToWrite(data, file, path, why) || !Subject(data, script, o, subject, clip, why)
 		|| (webp && !FitsWebP(clip, o, why)))
 		return kInvalidParameterError;
 
@@ -740,7 +670,7 @@ ErrorCode KIDMCPImageExport::Record(const ScriptID& methodID, IScriptRequestData
 	std::string path;
 	UIDRef subject;
 	PMRect clip;
-	if (!ReadOptions(data, true, o, why) || !ReadFile(data, file, path, why) || !Subject(data, script, o, subject, clip, why) || !FitsWebP(clip, o, why))
+	if (!ReadOptions(data, true, o, why) || !FileToWrite(data, file, path, why) || !Subject(data, script, o, subject, clip, why) || !FitsWebP(clip, o, why))
 		return kInvalidParameterError;
 	int32 loops = 0;
 	ScriptData given;
@@ -829,7 +759,7 @@ void KIDMCPImageExport::RecordFrame(double milliseconds)
 	const Int32Rect bounds = pixels->GetBounds();
 	const int32 width = bounds.right - bounds.left, height = bounds.bottom - bounds.top;
 	const int32 bytes = static_cast<int32>(pixels->GetBitsPerPixel()) / 8;		// 3: [R, G, B] (drawn opaque); 4: [A, R, G, B]
-	const size_t rowBytes = RowBytesOf(*pixels, width, bytes);
+	const size_t rowBytes = KIDMCPPixelHash::RowBytes(*pixels, width, bytes);
 	if (width <= 0 || height <= 0 || (bytes != 3 && bytes != 4))
 	{
 		r.fTrouble = "InDesign's raster is not the 24 or 32 bits a pixel a frame is taken from";
@@ -946,6 +876,70 @@ void KIDMCPImageExport::Shutdown()
 	r.fFile = IDFile();
 	r.fPath = std::string();
 	r.fTrouble = std::string();
+}
+
+/* FileToWrite
+*/
+bool KIDMCPImageExport::FileToWrite(IScriptRequestData* data, IDFile& file, std::string& path, std::string& why)
+{
+	ScriptData given;
+	PMString text;
+	if (data->ExtractRequestData(p_KIDMCPExportTo, given) != kSuccess || given.IsEmpty())
+		why = "give the file to write - a File, or its full path as a string";
+	else if (given.GetType() == ScriptData::s_file)
+	{
+		if (given.GetFile(&file, data->GetRequestContext(), kFalse) != kSuccess)
+			why = "the File given could not be read as a path";
+	}
+	else if (given.GetPMString(text) == kSuccess && !text.IsEmpty())
+	{
+		// A string is a Windows path, as InDesign's own exportFile takes one (measured 2026-11-10: given File.fullName's
+		// "~/Desktop/x.png" it says the folder is not found). The form a scripter has in hand from fullName or absoluteURI is
+		// said to be that, where "the folder is not there" sent them looking for a folder.
+		const std::string asGiven = U8(text);
+		if (asGiven[0] == '~' || asGiven[0] == '/')
+			why = "a path given as a string is a Windows path - C:\\folder\\name, as File.fsName gives it - and \"" + asGiven
+				  + "\" is in ExtendScript's own form (File.fullName, absoluteURI): give the File itself, or its fsName";
+		else
+			file = FileUtils::PMStringToSysFile(text);
+	}
+	else
+		why = "give the file to write - a File, or its full path as a string";
+	if (!why.empty())
+		return false;
+	path = U8(FileUtils::SysFileToPMString(file));
+	IDFile folder;
+	if (!FileUtils::GetParentDirectory(file, folder) || !FileUtils::DoesFileExist(folder) || !FileUtils::IsDirectory(folder))
+	{
+		why = "the folder of the file to write is not there (it is not made for you; a path given as a string is a full Windows path): " + path;
+		return false;
+	}
+	if (FileUtils::DoesFileExist(file) && FileUtils::IsDirectory(file))
+	{
+		why = "that is a folder, not a file to write: " + path;
+		return false;
+	}
+	return true;
+}
+
+
+/* WideOf
+*/
+std::wstring KIDMCPImageExport::WideOf(const IDFile& file)
+{
+	const WideString wide(FileUtils::SysFileToPMString(file));
+	return std::wstring(reinterpret_cast<const wchar_t*>(wide.GrabUTF16Buffer(nil)));
+}
+
+/* FileOf
+*/
+IDFile KIDMCPImageExport::FileOf(const std::wstring& path)
+{
+	PMString text;
+	if (!path.empty())
+		text.SetXString(reinterpret_cast<const UTF16TextChar*>(path.c_str()), static_cast<int32>(path.size()));
+	text.SetTranslatable(kFalse);
+	return FileUtils::PMStringToSysFile(text);
 }
 
 // End, KIDMCPImageExport.cpp.

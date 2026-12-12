@@ -24,6 +24,7 @@
 #include "IWaxLine.h"
 #include "IWaxRenderData.h"
 #include "IWaxRun.h"
+#include "IWaxRunIterator.h"
 #include "IWaxStrand.h"
 #include "K2SmartPtr.h"					// K2::scoped_ptr - the wax iterator is the caller's to delete
 #include "RangeData.h"
@@ -62,7 +63,9 @@ namespace
 		// COMPOSING DIRTIES THE DOCUMENT: a read leaves a clean document clean (KIDMCPTableWhere's rule).
 		IDataBase::SaveRestoreModifiedState keepClean(db);
 		InterfacePtr<IFrameList> frames(strand, UseDefaultIID());
-		if (frames != nil && frames->GetFirstDamagedFrameIndex() != -1)
+		// Asked whatever the frame list says of its damage: inside an abortable step it says none after a frame was resized
+		// (KIDMCPMissingGlyphs.cpp, ReadWax).
+		if (frames != nil)
 		{
 			InterfacePtr<IFrameListComposer> composer(frames, UseDefaultIID());
 			if (composer != nil)
@@ -80,9 +83,12 @@ namespace
 		const int32 lineFrom = line->TextOrigin();
 		if (at < lineFrom || at >= lineFrom + line->GetTextSpan())
 			return false;
-		for (int32 r = 0; r < line->GetRunCount(); ++r)
+		// The leaf runs: warichu and tate-chu-yoko stand in the line as one run with no glyphs of its own, their text runs under it -
+		// the line's own runs passed them over, and a character composed in either read as not drawn (2026-12-12; KIDMCPMissingGlyphs'
+		// ReadWax). A run of the iterator's is not reference counted and stands until the next is asked for (IWaxRunIterator.h).
+		K2::scoped_ptr<IWaxRunIterator> leaves(line->QueryWaxRunIterator());
+		for (IWaxRun* run = (leaves != nil) ? leaves->GetFirstRun() : nil; run != nil; run = leaves->GetNextRun())
 		{
-			InterfacePtr<IWaxRun> run(line->QueryRun(r));
 			InterfacePtr<IWaxGlyphs> glyphs(run, UseDefaultIID());
 			InterfacePtr<IWaxRenderData> render(run, UseDefaultIID());
 			if (glyphs == nil)

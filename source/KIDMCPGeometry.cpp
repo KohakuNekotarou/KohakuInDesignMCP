@@ -28,6 +28,7 @@
 #include "KIDMCPDomGaps.h"				// PointArgument - a point as kesItemAt takes it
 #include "KIDMCPEnumWords.h"			// AsWord - KesItemPart's members as the part's words
 #include "KIDMCPGeometry.h"
+#include "KIDMCPItemSize.h"			// ComposeAnchor - an anchored item's place, before it is read
 
 #include <cmath>
 #include <limits>
@@ -383,6 +384,9 @@ ErrorCode KIDMCPGeometry::Contains(IScriptRequestData* data, IScript* script, st
 			return kInvalidParameterError;
 		}
 	}
+	// AN ITEM ANCHORED IN TEXT STANDS WHERE ITS TEXT WAS LAST COMPOSED (2026-12-13: asked right after a script put text in
+	//  before it, kesOverlaps answered for the place it had left) - composed first, as the DOM's geometricBounds does.
+	KIDMCPItemSize::ComposeAnchor(item);
 	std::vector<Shape> shapes;
 	ShapesOf(item.GetDataBase(), item.GetUID(), shapes, 0);
 	if (shapes.empty())
@@ -422,6 +426,8 @@ ErrorCode KIDMCPGeometry::Overlaps(IScriptRequestData* data, IScript* script, st
 		why = "the other page item is of another document";
 		return kInvalidParameterError;
 	}
+	KIDMCPItemSize::ComposeAnchor(item);			// (as kesContains)
+	KIDMCPItemSize::ComposeAnchor(otherRef);
 	std::vector<Shape> a, b;
 	ShapesOf(item.GetDataBase(), item.GetUID(), a, 0);
 	ShapesOf(otherRef.GetDataBase(), otherRef.GetUID(), b, 0);

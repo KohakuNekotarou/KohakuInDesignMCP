@@ -26,13 +26,13 @@
 #include "PersistUtils.h"			// GetUIDRef
 #include "ScriptData.h"
 #include "ScriptingID.h"			// kInvalidParameterError
-#include "TextID.h"					// kInlineBoss - an item anchored in text
+#include "SpreadID.h"				// kPageBoss - the page a label names
 #include "TransformUtils.h"			// InnerToPasteboardMatrix
 #include "UIDList.h"
 #include "Utils.h"
 
 #include "KIDMCPFormulaPath.h"		// ReadItemPaths / WriteItemPaths - an item falling in pieces
-#include "KIDMCPItemSize.h"			// RulersZero, WhyLocked
+#include "KIDMCPItemSize.h"			// RulersZero / RulersZeroAt, WhyLocked, HangsInText, BeyondPasteboard
 #include "KIDMCPParticles.h"
 #include "KIDMCPPlace.h"
 #include "KIDMCPScriptingDefs.h"
@@ -40,21 +40,26 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <set>
 #include <vector>
 
 namespace
 {
 
-/** An item's own label: the matrix it stood at before its first fall, and the item it was written for - "<matrix> / <uid>"
-	(KIDMCPPlace::Pack). A copy carries its original's label and is another item: where the copy stands is its home. */
+/** An item's own label: the matrix it stood at before its first fall (KIDMCPPlace::Pack - or "paths " and its paths there, for
+	one that falls in pieces), the page it stood on, and the item it was written for - "<home> / page <uid> / <uid>". A copy
+	carries its original's label and is another item: where the copy stands is its home. A label without the page (written
+	before 2026-12-13) is read too: the page is then the one the item stands on now. */
 const char* const kHomeLabel = "kesHome";
+const char* const kRoomMark = " / page ";
 
 /** How an item falls (Fall): whole - its matrix moves - or in pieces - its paths move, each piece its own way. */
 struct Faller
 {
 	bool						inPieces = false;
 	bool						labelled = false;		///< its label is its own already: nothing to write
+	UID							room = kInvalidUID;		///< the page it stood on at home - the room it falls in
 	PMMatrix					home;					///< falling whole: its matrix to its parent at home
 	KIDMCPCurveMath::Paths		homePaths;				///< in pieces: its paths at home, in its own frame
 	std::vector<size_t>			pieceOf;				///< in pieces: each path's piece (KIDMCPPlace::Pieces)
@@ -69,6 +74,7 @@ struct Held
 	PMMatrix				innerToParent;			///< as it stands now
 	PMMatrix				parentToPasteboard;		///< its parent's (a spread's, a group's) frame on the pasteboard
 	PMRect					innerBox;				///< its own box, with its stroke
+	PMPoint					pathCorner;				///< the top left of its path's box - where RulersZero takes the rulers' zero
 };
 
 KIDMCPPlace::Matrix Plain(const PMMatrix& m)
@@ -103,27 +109,11 @@ bool ReadItems(IScriptRequestData* data, std::vector<Held>& out, std::string& wh
 		why = "give the items - a page item, or an array of them";
 		return false;
 	}
+	// One page item, or an array of them - which the engine hands over as a list of objects or as a list of values:
+	// ScriptData::GetObjectList reads all three, a nil object in the array staying nil (refused below, by its number). An
+	// array holding what is no object does not come this far: InDesign refuses it by the parameter's type (measured 2026-12-13).
 	ScriptList scripts;
-	switch (given.GetType())
-	{
-		case ScriptData::s_object:
-			scripts.push_back(InterfacePtr<IScript>(given.QueryObject()));
-			break;
-		case ScriptData::s_objectlist:
-			given.GetObjectList(scripts);
-			break;
-		case ScriptData::s_list:
-		{
-			ScriptListData list;
-			if (given.GetList(list) == kSuccess)
-				for (size_t i = 0; i < list.size(); ++i)
-					scripts.push_back(InterfacePtr<IScript>(list[i].GetType() == ScriptData::s_object ? list[i].QueryObject() : nil));
-			break;
-		}
-		default:
-			break;
-	}
-	if (scripts.empty())
+	if (given.GetObjectList(scripts) != kSuccess || scripts.empty())
 	{
 		why = "give the items - a page item, or an array of them: none was given";
 		return false;
@@ -159,10 +149,11 @@ bool ReadItems(IScriptRequestData* data, std::vector<Held>& out, std::string& wh
 			why = which + " was given twice - each item once";
 			return false;
 		}
-		const UID parent = hierarchy->GetParentUID();
-		if (parent != kInvalidUID && db->GetClass(parent) == kInlineBoss)
+		// ANCHORED IN TEXT, ITSELF OR WHAT IT IS IN (2026-12-13): only the item's own anchor was asked, and a member of an
+		//  anchored group was put where its row said - the group grew past its frame and the text went overset.
+		if (KIDMCPItemSize::HangsInText(ref))
 		{
-			why = which + " stands in text (it is anchored): it goes where its text goes";
+			why = which + " stands in text (it is anchored there, or a group or a frame it is in is): it goes where its text goes";
 			return false;
 		}
 		const std::string locked = KIDMCPItemSize::WhyLocked(ref);
@@ -183,6 +174,7 @@ bool ReadItems(IScriptRequestData* data, std::vector<Held>& out, std::string& wh
 		// A point times the left matrix first: parent -> the item's own frame -> the pasteboard.
 		one.parentToPasteboard = one.innerToParent.Inverse() * ::InnerToPasteboardMatrix(geometry);
 		one.innerBox = geometry->GetStrokeBoundingBox();
+		one.pathCorner = geometry->GetPathBoundingBox().LeftTop();
 		out.push_back(one);
 	}
 	return true;
@@ -191,6 +183,49 @@ bool ReadItems(IScriptRequestData* data, std::vector<Held>& out, std::string& wh
 PMPoint Middle(const PMRect& box)
 {
 	return PMPoint((box.Left() + box.Right()) / 2, (box.Top() + box.Bottom()) / 2);
+}
+
+/** Whether a box of the item's own frame, put on the pasteboard by `innerToPasteboard`, stands where InDesign keeps things:
+	every corner a number, and none more than a pasteboard beyond its spread's (KIDMCPItemSize::BeyondPasteboard). The commands
+	used here ask nothing - measured 2026-12-13: kSetPMMatrixCmdBoss put a rectangle at 1e300 pt, and one thrown off its page
+	was left there. */
+bool BoxStands(const Held& item, const PMRect& innerBox, const PMMatrix& innerToPasteboard)
+{
+	PMPoint corners[4] = { innerBox.LeftTop(), innerBox.RightTop(), innerBox.RightBottom(), innerBox.LeftBottom() };
+	for (int32 i = 0; i < 4; ++i)
+		innerToPasteboard.Transform(&corners[i]);
+	return !KIDMCPItemSize::BeyondPasteboard(item.ref, corners, 4);
+}
+
+/** ... the item whole, at this matrix to its parent. */
+bool Stands(const Held& item, const PMMatrix& innerToParent)
+{
+	return Finite(Plain(innerToParent)) && BoxStands(item, item.innerBox, innerToParent * item.parentToPasteboard);
+}
+
+/** ... these paths as the item's, in its own frame as it stands. */
+bool PathsStand(const Held& item, const KIDMCPCurveMath::Paths& paths)
+{
+	double left = 0.0, top = 0.0, right = 0.0, bottom = 0.0;
+	return KIDMCPCurveMath::Bounds(paths, left, top, right, bottom)
+		   && BoxStands(item, PMRect(PMReal(left), PMReal(top), PMReal(right), PMReal(bottom)), item.innerToParent * item.parentToPasteboard);
+}
+
+/** The page a label names (the digits after kRoomMark): a page of the spread the item stands on - kInvalidUID for anything else. */
+UID RoomOf(const Held& item, const std::string& digits)
+{
+	if (digits.empty() || digits.size() > 10 || digits.find_first_not_of("0123456789") != std::string::npos)
+		return kInvalidUID;
+	uint64 number = 0;
+	for (size_t i = 0; i < digits.size(); ++i)
+		number = number * 10 + static_cast<uint64>(digits[i] - '0');
+	IDataBase* const db = item.ref.GetDataBase();
+	const UID page(static_cast<uint32>(number));
+	if (number > 0xFFFFFFFFull || !db->IsValidUID(page) || db->GetClass(page) != kPageBoss)
+		return kInvalidUID;
+	InterfacePtr<IHierarchy> pageHier(db, page, UseDefaultIID());
+	InterfacePtr<IHierarchy> itemHier(item.ref, UseDefaultIID());
+	return (pageHier != nil && itemHier != nil && pageHier->GetSpreadUID() == itemHier->GetSpreadUID()) ? page : kInvalidUID;
 }
 
 /** Every item's new matrix to its parent, set by ONE command: one undo step, however many items. */
@@ -246,6 +281,12 @@ ErrorCode WriteLabels(IScriptRequestData* data, const ScriptList& scripts, const
 template <typename Work>
 ErrorCode OneStep(const char* name, std::string& why, Work work)
 {
+	// NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return kFailure;
+	}
 	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPPutItems");
 	if (sequence == nil)
 	{
@@ -302,9 +343,9 @@ ErrorCode KIDMCPPutItems::PutEach(const ScriptID& methodID, IScriptRequestData* 
 		const PMMatrix now = items[i].innerToParent * items[i].parentToPasteboard;
 		const double turn = ::ToDouble(angle) - KIDMCPPlace::TurnOf(Plain(now));
 		matrices.push_back(Moved(items[i], now, PMPoint(x + zero.X(), y + zero.Y()), turn));
-		if (!Finite(Plain(matrices.back())))
+		if (!Stands(items[i], matrices.back()))
 		{
-			why = which + " puts its item nowhere a number can say";
+			why = which + " puts its item beyond the pasteboard, or nowhere a number can say - nothing moved";
 			return kInvalidParameterError;
 		}
 	}
@@ -335,29 +376,7 @@ ErrorCode KIDMCPPutItems::Fall(const ScriptID& methodID, IScriptRequestData* dat
 		return kInvalidParameterError;
 	}
 
-	// The room: the page the items stand on - its foot the floor, its sides the walls. All on one page.
-	IDataBase* db = items.front().ref.GetDataBase();
-	const UID page = KIDMCPTouchedPages::PageOfItem(db, items.front().ref.GetUID());
-	for (size_t i = 0; i < items.size(); ++i)
-		if (page == kInvalidUID || KIDMCPTouchedPages::PageOfItem(db, items[i].ref.GetUID()) != page)
-		{
-			why = (page == kInvalidUID) ? std::string("item 1 stands on no page - the page is the room the items fall in")
-										: "item " + std::to_string(i + 1) + " stands on another page than item 1: the items fall in one page";
-			return kInvalidParameterError;
-		}
-	InterfacePtr<IGeometry> pageShape(db, page, UseDefaultIID());
-	if (pageShape == nil)
-	{
-		why = "the items' page has no shape";
-		return kFailure;
-	}
-	const PMRect walls = pageShape->GetStrokeBoundingBox(::InnerToPasteboardMatrix(pageShape));
-	// THE RULES SEE THE RULERS' PLACES: x, y, ground, left and right are in points from the rulers' zero, y up - as a script
-	//  reads its items' places (kesPutEach's are the rulers' too), not the pasteboard's, which no script sees.
-	PMPoint zero;
-	if (!KIDMCPItemSize::RulersZero(items.front().ref, zero, why))
-		return kFailure;
-	const double zx = ::ToDouble(zero.X()), zy = ::ToDouble(zero.Y());
+	IDataBase* const db = items.front().ref.GetDataBase();
 
 	// EACH ITEM FALLS WHOLE OR IN PIECES. An item of several pieces - paths apart from each other, an outlined line of text -
 	//  falls apart into them: its paths move, its matrix stays (KIDMCPPlace::Pieces says what a piece is). Anything else falls
@@ -370,17 +389,26 @@ ErrorCode KIDMCPPutItems::Fall(const ScriptID& methodID, IScriptRequestData* dat
 		const std::string label = items[i].script->GetTag(PMString(kHomeLabel)).GetUTF8String();
 		const size_t bar = label.rfind(" / ");
 		const bool own = bar != std::string::npos && label.substr(bar + 3) == std::to_string(items[i].ref.GetUID().Get());
-		const std::string kept = own ? label.substr(0, bar) : std::string();
+		std::string kept = own ? label.substr(0, bar) : std::string();
+		UID room = kInvalidUID;
+		const size_t roomBar = kept.rfind(kRoomMark);
+		if (roomBar != std::string::npos)
+		{
+			room = RoomOf(items[i], kept.substr(roomBar + std::strlen(kRoomMark)));
+			kept.erase(roomBar);
+		}
+		// A HOME BEYOND THE PASTEBOARD IS NO HOME: a label is a script's to write, and one that says so is read as none.
 		KIDMCPPlace::Matrix home;
-		if (own && kept.compare(0, 6, "paths ") == 0 && KIDMCPCurveMath::Unpack(kept.substr(6), f.homePaths))
+		if (own && kept.compare(0, 6, "paths ") == 0 && KIDMCPCurveMath::Unpack(kept.substr(6), f.homePaths) && PathsStand(items[i], f.homePaths))
 			f.inPieces = f.labelled = true;
-		else if (own && KIDMCPPlace::Unpack(kept, home))
+		else if (own && KIDMCPPlace::Unpack(kept, home) && Stands(items[i], Sdk(home)))
 		{
 			f.home = Sdk(home);
 			f.labelled = true;
 		}
 		else
 		{
+			f.homePaths.clear();
 			InterfacePtr<IPathGeometry> path(items[i].ref, UseDefaultIID());
 			if (path != nil)
 				KIDMCPFormulaPath::ReadItemPaths(items[i].ref, f.homePaths);
@@ -397,6 +425,7 @@ ErrorCode KIDMCPPutItems::Fall(const ScriptID& methodID, IScriptRequestData* dat
 		}
 		if (!f.inPieces)
 			f.homePaths.clear();
+		f.room = (f.labelled && room != kInvalidUID) ? room : KIDMCPTouchedPages::PageOfItem(db, items[i].ref.GetUID());
 		pieces += f.inPieces ? f.roots.size() : 1;
 		fallers.push_back(f);
 	}
@@ -432,6 +461,41 @@ ErrorCode KIDMCPPutItems::Fall(const ScriptID& methodID, IScriptRequestData* dat
 			return (result == kSuccess) ? WriteLabels(data, all, "") : result;
 		});
 	}
+
+	// The room: the page the items stood on at home - its foot the floor, its sides the walls. All on one page.
+	// AT HOME, NOT WHERE A FALL LEFT THEM (2026-12-13): an item thrown above its page stands on none, and the next call was
+	//  refused - 0 seconds too, which is the way home. The page is kept in the label now, and going home asks for no room.
+	const UID page = fallers.front().room;
+	for (size_t i = 0; i < items.size(); ++i)
+		if (page == kInvalidUID || fallers[i].room != page)
+		{
+			why = (page == kInvalidUID) ? std::string("item 1 stands on no page - the page is the room the items fall in")
+										: "item " + std::to_string(i + 1) + " stands on another page than item 1: the items fall in one page";
+			return kInvalidParameterError;
+		}
+	InterfacePtr<IGeometry> pageShape(db, page, UseDefaultIID());
+	if (pageShape == nil)
+	{
+		why = "the items' page has no shape";
+		return kFailure;
+	}
+	const PMRect walls = pageShape->GetStrokeBoundingBox(::InnerToPasteboardMatrix(pageShape));
+	// THE RULES SEE THE RULERS' PLACES: x, y, ground, left and right are in points from the rulers' zero, y up - as a script
+	//  reads its items' places (kesPutEach's are the rulers' too), not the pasteboard's, which no script sees. The zero is
+	//  the one of item 1's home (RulersZero's point, taken there), so the same time gives the same places whatever fell before.
+	PMPoint zero;
+	{
+		// (An item in pieces is at home by its paths, not by its matrix: the corner is its home paths' own.)
+		const Faller& first = fallers.front();
+		PMPoint corner = items.front().pathCorner;
+		double left = 0.0, top = 0.0, right = 0.0, bottom = 0.0;
+		if (first.inPieces && KIDMCPCurveMath::Bounds(first.homePaths, left, top, right, bottom))
+			corner = PMPoint(PMReal(left), PMReal(top));
+		((first.inPieces ? items.front().innerToParent : first.home) * items.front().parentToPasteboard).Transform(&corner);
+		if (!KIDMCPItemSize::RulersZeroAt(items.front().ref, corner, zero, why))
+			return kFailure;
+	}
+	const double zx = ::ToDouble(zero.X()), zy = ::ToDouble(zero.Y());
 
 	// The bodies: an item falling whole is one, an item in pieces one a piece - each by its box, from the rulers' zero, y up.
 	std::vector<KIDMCPParticles::Body> bodies;
@@ -493,6 +557,11 @@ ErrorCode KIDMCPPutItems::Fall(const ScriptID& methodID, IScriptRequestData* dat
 		{
 			whole.push_back(items[i]);
 			wholeMatrices.push_back(Moved(items[i], f.home * items[i].parentToPasteboard, PMPoint(poses[b].x + zx, zy - poses[b].y), poses[b].angle));
+			if (!Stands(items[i], wholeMatrices.back()))
+			{
+				why = "item " + std::to_string(i + 1) + " would be beyond the pasteboard at this time - nothing moved";
+				return kInvalidParameterError;
+			}
 			continue;
 		}
 		if (moved[i].empty())
@@ -504,6 +573,12 @@ ErrorCode KIDMCPPutItems::Fall(const ScriptID& methodID, IScriptRequestData* dat
 			return kInvalidParameterError;
 		}
 	}
+	for (size_t i = 0; i < fallers.size(); ++i)
+		if (fallers[i].inPieces && !PathsStand(items[i], moved[i]))
+		{
+			why = "item " + std::to_string(i + 1) + "'s pieces would be beyond the pasteboard at this time - nothing moved";
+			return kInvalidParameterError;
+		}
 
 	return OneStep("Fall", why, [&]() -> ErrorCode
 	{
@@ -514,7 +589,7 @@ ErrorCode KIDMCPPutItems::Fall(const ScriptID& methodID, IScriptRequestData* dat
 				ScriptList one;
 				one.push_back(items[i].script);
 				const std::string home = fallers[i].inPieces ? "paths " + KIDMCPCurveMath::Pack(fallers[i].homePaths) : KIDMCPPlace::Pack(Plain(fallers[i].home));
-				const ErrorCode labelled = WriteLabels(data, one, home + " / " + std::to_string(items[i].ref.GetUID().Get()));
+				const ErrorCode labelled = WriteLabels(data, one, home + kRoomMark + std::to_string(page.Get()) + " / " + std::to_string(items[i].ref.GetUID().Get()));
 				if (labelled != kSuccess)
 				{
 					why = "item " + std::to_string(i + 1) + "'s home could not be written to its label";

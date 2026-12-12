@@ -11,9 +11,9 @@
 #include "IHierarchy.h"
 #include "ILayerUtils.h"				// GetLayerUID - the layer whose lock the transform facade does not ask (written)
 #include "ILockPosition.h"			// IsPageItemLocked - Object > Lock (written)
-#include "IFrameList.h"				// GetFirstDamagedFrameIndex - whether a story's frames are composed as they stand
+#include "IFrameList.h"				// a story's frames, composed before an anchor's place is read
 #include "IFrameListComposer.h"		// RecomposeThruLastFrame - a story's frames, for an anchor in a cell or a footnote (ComposeAnchor)
-#include "ITextParcelList.h"		// GetFirstDamagedParcel - whether the parcels an anchor is displayed by are composed
+#include "ITextParcelList.h"		// the parcels an anchor is displayed by
 #include "ITextParcelListComposer.h"	// RecomposeThruTextIndex - those parcels composed as far as the anchor (ComposeAnchor)
 #include "ParcelKey.h"				// ParcelKey::IsValid
 #include "IOwnedItem.h"				// GetFrameRef - the frame an anchor in text is composed into; GetTextIndex, QueryTextModel
@@ -185,14 +185,18 @@ std::string LockedWhy(const UIDRef& item)
 /* BEYOND THE PASTEBOARD (KFC's BeyondPasteboard, KFCObjectSpecial.cpp): would one of these points stand more than a pasteboard
    beyond its spread's - the spread's bounds grown by their own width and height on each side? InDesign refuses a move that far
    only inside its command (TranslateBy 20000 pt refused), and its Scale dialog's
-   warning, let past, took it down: asked here first. Not finite = beyond. No spread to measure by: not beyond. */
-bool Beyond(IDataBase* db, UID spread, const PMPoint* points, int32 count)
+   warning, let past, took it down: asked here first. Not finite = beyond. No spread to measure by: not beyond.
+   THE SPREAD'S BOUNDS TAKE IN WHAT STANDS ON IT (measured 2026-12-13: an empty A4 spread's are its pasteboard, -602 to 1792 across
+    and -78 to 920 down; with an item 40000 pt wide on it they reached that far, and so did this limit): the limit is by the
+    spread as it is now.
+   @param margin how far past the spread's bounds, each way - below 0: the bounds' own width and height. */
+bool Beyond(IDataBase* db, UID spread, const PMPoint* points, int32 count, double margin = -1.0)
 {
 	Utils<Facade::IGeometryFacade> geometry;
 	if (db == nil || spread == kInvalidUID || !geometry.Exists())
 		return false;
 	const PMRect board = geometry->GetItemBounds(UIDRef(db, spread), Transform::PasteboardCoordinates(), Geometry::OuterStrokeBounds());
-	const double w = ::ToDouble(board.Width()), h = ::ToDouble(board.Height());
+	const double w = (margin < 0.0) ? ::ToDouble(board.Width()) : margin, h = (margin < 0.0) ? ::ToDouble(board.Height()) : margin;
 	for (int32 i = 0; i < count; ++i)
 	{
 		const double x = ::ToDouble(points[i].X()), y = ::ToDouble(points[i].Y());
@@ -223,13 +227,10 @@ bool OffPasteboard(IDataBase* db, UID spread, const PMPoint* points, int32 count
 	return right < board.Left() || left > board.Right() || bottom < board.Top() || top > board.Bottom();
 }
 
-/* A facade's answer: its error, or a global one it left - one that stood before the call is not its own. */
-ErrorCode Outcome(ErrorCode err, ErrorCode globalBefore)
+/* A facade's answer: its error, or a global one it left (none stood before - the callers ask first). */
+ErrorCode Outcome(ErrorCode err)
 {
-	const ErrorCode global = ErrorUtils::PMGetGlobalErrorCode();
-	if (err == kSuccess && global != kSuccess && global != globalBefore)
-		err = global;
-	return err;
+	return (err == kSuccess) ? ErrorUtils::PMGetGlobalErrorCode() : err;
 }
 
 /* InDesign's transform errors in words (docs/references/error_codes.html) - 0x2C01, 0x2C02 and 0x2C05 answered when measured
@@ -247,10 +248,15 @@ std::string ErrorWords(ErrorCode err)
 	}
 }
 
+/* A length for a refusal's words: three decimals - and a number out of all measure as 1e+300, not as its three hundred digits. */
 std::string Points(const PMReal& v)
 {
+	const double points = ::ToDouble(v);
 	std::ostringstream o;
-	o << std::fixed << std::setprecision(3) << ::ToDouble(v) << " pt";
+	if (std::fabs(points) >= 1.0e7)
+		o << std::setprecision(6) << points << " pt";
+	else
+		o << std::fixed << std::setprecision(3) << points << " pt";
 	return o.str();
 }
 }	// anonymous namespace
@@ -283,7 +289,7 @@ bool KIDMCPItemSize::Measure(const UIDRef& item, PMReal& width, PMReal& height, 
 	}
 	// In overset text (or nothing from the facade): the same rule from the item's own box - the stroke's or the path's, as the
 	// setting says - and its matrices up to what it hangs from: what resolve() measures for it (the oracle of suite itemsize).
-	const PMRect box = StrokeIncluded() ? shape->GetStrokeBoundingBox() : shape->GetPathBoundingBox();
+	const PMRect box = PanelBox(shape);
 	const PMMatrix toPasteboard = ::InnerToPasteboardMatrix(shape);
 	PMPoint topLeft(box.Left(), box.Top());
 	PMPoint topRight(box.Right(), box.Top());
@@ -359,12 +365,14 @@ void KIDMCPItemSize::ComposeAnchor(const UIDRef& item)
 			{
 				InterfacePtr<IFrameList> frames(model->QueryFrameList());
 				InterfacePtr<IFrameListComposer> all(frames, UseDefaultIID());
-				if (frames != nil && all != nil && frames->GetFirstDamagedFrameIndex() != -1)
+				// Both composers are asked whatever their lists say of their damage: inside an abortable step neither says any
+				// after a frame was resized (KIDMCPMissingGlyphs.cpp, ReadWax).
+				if (frames != nil && all != nil)
 					all->RecomposeThruLastFrame();
 			}
 			InterfacePtr<ITextParcelList> parcels(model->QueryTextParcelList(at));
-			if (parcels == nil || !parcels->GetFirstDamagedParcel().IsValid())
-				continue;		// displayed by no parcels (a note, deleted text) - or composed as it stands
+			if (parcels == nil)
+				continue;		// displayed by no parcels (a note, deleted text)
 			InterfacePtr<ITextParcelListComposer> composer(parcels, UseDefaultIID());
 			if (composer != nil)
 				composer->RecomposeThruTextIndex(at);
@@ -391,10 +399,10 @@ bool KIDMCPItemSize::Locate(const UIDRef& item, int32 referencePosition, PMPoint
 		why = "this item stands nowhere - anchored in overset text, it has no place for the Transform panel's X and Y (its kesWidth and kesHeight answer)";
 		return false;
 	}
-	// The reference point on the box W and H measure: the nine squares are thirds of nothing - halves of the box.
-	const PMRect box = StrokeIncluded() ? shape->GetStrokeBoundingBox() : shape->GetPathBoundingBox();
-	const int32 at = (referencePosition >= 0 && referencePosition <= 8) ? referencePosition : 0;
-	PMPoint point(box.Left() + (box.Right() - box.Left()) * PMReal((at % 3) * 0.5), box.Top() + (box.Bottom() - box.Top()) * PMReal((at / 3) * 0.5));
+	// The reference point on the box W and H measure.
+	const PMRect box = PanelBox(shape);
+	const PMPoint at = ReferenceFraction((referencePosition >= 0 && referencePosition <= 8) ? referencePosition : 0);
+	PMPoint point(box.Left() + box.Width() * at.X(), box.Top() + box.Height() * at.Y());
 	::InnerToPasteboardMatrix(shape).Transform(&point);
 	const PBPMPoint zero = rulers->PasteboardZeroPoint(spread, PBPMPoint(point.X(), point.Y()));
 	rulerPoint = PMPoint(point.X() - zero.X(), point.Y() - zero.Y());
@@ -406,17 +414,27 @@ bool KIDMCPItemSize::RulersZero(const UIDRef& item, PMPoint& zero, std::string& 
 {
 	ComposeAnchor(item);
 	InterfacePtr<IGeometry> shape(item, UseDefaultIID());
-	IDataBase* const db = item.GetDataBase();
-	InterfacePtr<ISpread> spread(db, SpreadOf(item), UseDefaultIID());
-	Utils<ITransformUpdateUtils> rulers;
-	if (shape == nil || spread == nil || !rulers.Exists())
+	if (shape == nil)
 	{
-		why = "this item stands nowhere - anchored in overset text, it has no place for the rulers to measure";
+		why = "this is no page item - it has no place for the rulers to measure";
 		return false;
 	}
 	const PMRect box = shape->GetPathBoundingBox();
 	PMPoint point(box.Left(), box.Top());
 	::InnerToPasteboardMatrix(shape).Transform(&point);
+	return RulersZeroAt(item, point, zero, why);
+}
+
+
+bool KIDMCPItemSize::RulersZeroAt(const UIDRef& item, const PMPoint& point, PMPoint& zero, std::string& why)
+{
+	InterfacePtr<ISpread> spread(item.GetDataBase(), SpreadOf(item), UseDefaultIID());
+	Utils<ITransformUpdateUtils> rulers;
+	if (spread == nil || !rulers.Exists())
+	{
+		why = "this item stands nowhere - anchored in overset text, it has no place for the rulers to measure";
+		return false;
+	}
 	const PBPMPoint at = rulers->PasteboardZeroPoint(spread, PBPMPoint(point.X(), point.Y()));
 	zero = PMPoint(at.X(), at.Y());
 	return true;
@@ -516,13 +534,18 @@ ErrorCode KIDMCPItemSize::Set(IScriptRequestData* data, IScript* script, bool he
 	// The panel's own way: the item's own bounds (InnerCoordinates - a turned item along its own sides), the box the panel
 	// measures, about its reference point there, to the length given AS MEASURED ON THE PASTEBOARD (ResizeTo's coordinate space -
 	// the same space GetItemsDimensions measures in above), the other side kept.
+	// NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return kFailure;
+	}
 	const Geometry::BoundsKind kind = StrokeIncluded() ? Geometry::OuterStrokeBounds() : Geometry::PathBounds();
 	const Transform::TransformOrigin origin = Transform::BoundsLocation(Transform::InnerCoordinates(), kind, at);
 	const Geometry::ResizeValue size = height
 		? Geometry::ResizeTo(Geometry::KeepCurrentValue(), want, Transform::PasteboardCoordinates())
 		: Geometry::ResizeTo(want, Geometry::KeepCurrentValue(), Transform::PasteboardCoordinates());
-	const ErrorCode globalBefore = ErrorUtils::PMGetGlobalErrorCode();
-	const ErrorCode err = Outcome(geometry->ResizeItems(items, Transform::InnerCoordinates(), kind, origin, size), globalBefore);
+	const ErrorCode err = Outcome(geometry->ResizeItems(items, Transform::InnerCoordinates(), kind, origin, size));
 	if (err != kSuccess)
 	{
 		why = "InDesign did not resize it - " + ErrorWords(err);
@@ -597,9 +620,14 @@ ErrorCode KIDMCPItemSize::SetXY(IScriptRequestData* data, IScript* script, bool 
 		why = std::string(y ? "a Y" : "an X") + " of " + Points(want) + " would take it off the pasteboard - left as it is";
 		return kFailure;
 	}
-	const ErrorCode globalBefore = ErrorUtils::PMGetGlobalErrorCode();
+	// NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return kFailure;
+	}
 	const ErrorCode err = Outcome(transform->TransformItems(items, Transform::PasteboardCoordinates(), Transform::CurrentOrigin(),
-		y ? Transform::TranslateBy(PMReal(0), delta) : Transform::TranslateBy(delta, PMReal(0))), globalBefore);
+		y ? Transform::TranslateBy(PMReal(0), delta) : Transform::TranslateBy(delta, PMReal(0))));
 	if (err != kSuccess)
 	{
 		why = "InDesign did not move it - " + ErrorWords(err);
@@ -614,4 +642,66 @@ ErrorCode KIDMCPItemSize::SetXY(IScriptRequestData* data, IScript* script, bool 
 std::string KIDMCPItemSize::WhyLocked(const UIDRef& item)
 {
 	return LockedWhy(item);
+}
+
+/* HangsInText
+   The anchor test of this file's own writers (AnchoredInText above), for the others that put a page item somewhere.
+*/
+bool KIDMCPItemSize::HangsInText(const UIDRef& item)
+{
+	return AnchoredInText(item);
+}
+
+/* StandsIn
+   ComposeAnchor's walk: up through the parents, and from an anchor on through the frame it stands in.
+*/
+bool KIDMCPItemSize::StandsIn(const UIDRef& item, const UID& what)
+{
+	IDataBase* const db = item.GetDataBase();
+	UID up = item.GetUID();
+	for (int32 steps = 0; db != nil && what != kInvalidUID && up != kInvalidUID && db->IsValidUID(up) && steps < 64; ++steps)
+	{
+		if (up == what)
+			return true;
+		if (db->GetClass(up) == kInlineBoss)
+		{
+			InterfacePtr<IOwnedItem> owned(db, up, UseDefaultIID());
+			const UIDRef anchorFrame = (owned != nil) ? owned->GetFrameRef() : UIDRef::gNull;
+			up = (anchorFrame.GetDataBase() == db) ? anchorFrame.GetUID() : kInvalidUID;
+			continue;
+		}
+		InterfacePtr<IHierarchy> hier(db, up, UseDefaultIID());
+		up = (hier != nil) ? hier->GetParentUID() : kInvalidUID;
+	}
+	return false;
+}
+
+/* BeyondPasteboard
+   The limit of this file's own writers (Beyond above), for the others that put a page item somewhere.
+*/
+bool KIDMCPItemSize::BeyondPasteboard(const UIDRef& item, const PMPoint* corners, int32 count)
+{
+	return Beyond(item.GetDataBase(), SpreadOf(item), corners, count);
+}
+
+/* PathOutOfMeasure
+   The wider limit, for a path's own reach: InDesign's largest page side past the spread's bounds.
+*/
+bool KIDMCPItemSize::PathOutOfMeasure(const UIDRef& item, const PMPoint* corners, int32 count)
+{
+	double low[2] = { 0.0, 0.0 }, high[2] = { 0.0, 0.0 };
+	for (int32 i = 0; i < count; ++i)
+	{
+		const double x = ::ToDouble(corners[i].X()), y = ::ToDouble(corners[i].Y());
+		if (!std::isfinite(x) || !std::isfinite(y))
+			return true;
+		low[0] = (i == 0) ? x : std::min(low[0], x);
+		low[1] = (i == 0) ? y : std::min(low[1], y);
+		high[0] = (i == 0) ? x : std::max(high[0], x);
+		high[1] = (i == 0) ? y : std::max(high[1], y);
+	}
+	const UID spread = SpreadOf(item);
+	if (spread == kInvalidUID)
+		return high[0] - low[0] > 2.0 * kLargestSide || high[1] - low[1] > 2.0 * kLargestSide;		// on no spread (in overset text): by its size
+	return Beyond(item.GetDataBase(), spread, corners, count, kLargestSide);
 }

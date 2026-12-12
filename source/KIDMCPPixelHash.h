@@ -16,7 +16,8 @@
 //   page in this plug-in, so the hashes and the inks of one place agree on what is there.
 //  THE AREA IS GIVEN AS geometricBounds IS: [y1, x1, y2, x2] where the rulers measure, in the script's units - an item's
 //   geometricBounds as it is (the rulers' zero point on the pasteboard is InDesign's own, ITransformUpdateUtils::
-//   PasteboardZeroPoint, as kesInksAt takes its point). The page's own box when none is given.
+//   PasteboardZeroPoint, as kesInksAt takes its point). The page's own box when none is given. Four numbers, and an area no
+//   wider or taller than the largest page (15552 pt): what is no number, Infinity too, is refused in words.
 //  The hash: FNV-1a, 64 bits, over every pixel's bytes row by row (the rows' padding left out), as 16 lowercase hex digits -
 //   KESHR's own choice, kept.
 //
@@ -33,6 +34,7 @@
 #include <string>
 #include <vector>
 
+class AGMImageAccessor;
 class IScript;
 class IScriptRequestData;
 class ScriptData;
@@ -53,6 +55,13 @@ namespace KIDMCPPixelHash
 		given nil: the whole page. false with why when page is no page or given cannot be read. */
 	bool PageArea(IScriptRequestData* data, IScript* script, const ScriptData* given, const UIDRef& page, UID& spread, PMRect& area,
 				  std::string& why);
+
+	/** The bytes of one row of a raster InDesign drew - for every reader of one. AGMImageAccessor::GetRowBytes answers in 16
+		bits: of a row of more than 65,535 bytes it gives what is left after the 65,536s (measured 2026-11-10,
+		13,333 pixels of 5 bytes said 1,129 for 66,665, and every pixel was where 66,665 put
+		it; 2026-12-13: a page 6000 pt wide hashed at 197 dpi and finer by what GetRowBytes said read its top rows over and over
+		and never saw its lower part change). The least row that holds width pixels of bytes bytes and agrees with what was said. */
+	size_t RowBytes(const AGMImageAccessor& pixels, int32 width, int32 bytes);
 }
 
 #endif // __KIDMCPPixelHash_h__

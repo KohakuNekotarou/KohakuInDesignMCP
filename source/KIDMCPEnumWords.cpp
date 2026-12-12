@@ -27,11 +27,6 @@ const Word kLocationWords[] = {
 	{ en_Before, "before" },
 	{ en_After, "after" },
 };
-const Word kExportLayersWords[] = {
-	{ en_ExportAllLayers, "all" },
-	{ en_ExportVisibleLayers, "visible" },
-	{ en_ExportVisiblePrintableLayers, "visiblePrintable" },
-};
 const Word kColorSpaceWords[] = {
 	{ en_RGBcolor, "rgb" },
 	{ en_CMYKcolor, "cmyk" },
@@ -173,7 +168,6 @@ ScriptData Text(const std::string& utf8)
 #define KIDMCP_ENUM_TABLE(words) { words, sizeof(words) / sizeof(words[0]) }
 const KIDMCPEnumWords::Table KIDMCPEnumWords::kEndJoin = KIDMCP_ENUM_TABLE(kEndJoinWords);
 const KIDMCPEnumWords::Table KIDMCPEnumWords::kLocation = KIDMCP_ENUM_TABLE(kLocationWords);
-const KIDMCPEnumWords::Table KIDMCPEnumWords::kExportLayers = KIDMCP_ENUM_TABLE(kExportLayersWords);
 const KIDMCPEnumWords::Table KIDMCPEnumWords::kColorSpace = KIDMCP_ENUM_TABLE(kColorSpaceWords);
 const KIDMCPEnumWords::Table KIDMCPEnumWords::kShapeName = KIDMCP_ENUM_TABLE(kShapeNameWords);
 const KIDMCPEnumWords::Table KIDMCPEnumWords::kMarkStyle = KIDMCP_ENUM_TABLE(kMarkStyleWords);

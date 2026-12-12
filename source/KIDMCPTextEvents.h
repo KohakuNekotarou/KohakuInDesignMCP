@@ -9,8 +9,9 @@
 //  WHAT A SCRIPT GETS: after a story's text or formatting changed - typing, a script, a paste, find/change, and an
 //   undo or a redo of any of them - a MutationEvent named kesAfterTextChange on the story, bubbling to its document and
 //   the application. event.attributeName is "kesLastChange" and event.attributeValue is [how, start, end, removed]:
-//   how is edit, undo or redo; start and end, the characters the change may have touched in the text as it is now;
-//   removed, how many characters went (-1 when not known). The event object is InDesign's own MutationEvent
+//   how is edit, undo or redo; start and end, the characters of the story's body (story.characters) the change may have
+//   touched in the text as it is now - a cell's or a footnote's change is the character that holds its table or its
+//   reference; removed, how many characters went (-1 when not known). The event object is InDesign's own MutationEvent
 //   (IScriptMutationData's callback - IScriptMutationData.h), so no event class of ours stands in the DOM.
 //
 //  THREE PARTS, AND WHY EACH:
@@ -24,7 +25,10 @@
 //      every story on every keystroke.
 //   3. THE DISPATCH - from that LazyUpdate, never from inside a command (a document read in the middle of a command can
 //      kill InDesign). How it changed is the recorder's (edit) or the
-//      undo history's (a step moved to the redo side = undo; back = redo - KIDMCPHistorySeal).
+//      undo history's own word (HistoryIs): measured 2026-12-13 with every message of the history and every notification
+//      written to a file, an undo is +30 Disable, +27 Undo, +31 Enable, THE NOTIFICATION, +35; a redo +30, +28, +31, the
+//      notification, +36; an edit +30, the notification, +32 AddUndo, +31 - from a script, from Edit > Undo, with another
+//      document in front, one step at a time.
 //  A LISTENER THAT CHANGES THE TEXT gets an event for that too (looked at once the dispatch is over, eight rounds at
 //   most - a listener that always writes cannot spin InDesign for ever).
 //  MAIN THREAD ONLY: the recorder ignores a background thread (an export's copy), the observer is attached at run time.
@@ -41,8 +45,8 @@ class IScript;
 
 namespace KIDMCPTextEvents
 {
-	/** A document made or opened (KIDMCPDocWatch, kAfterNewDoc / kAfterOpenDoc): the observer attached, its stories'
-		counters and its undo history read, so the first change is known as one. */
+	/** A document made or opened (KIDMCPDocWatch, kAfterNewDoc / kAfterOpenDoc): the observer attached and what is kept of the
+		document begun anew. Nothing is read of it - its stories are counted as they are edited. */
 	void Attach(IDataBase* db);
 
 	/** A document closing (KIDMCPDocWatch, kBeforeCloseDoc): the observer detached while the document stands, and what is
@@ -52,6 +56,17 @@ namespace KIDMCPTextEvents
 	/** story.kesLastChange: [how, start, end, removed] of the last change told for this story; ["none", -1, -1, -1]
 		before the first. */
 	void LastChange(IScript* story, ScriptData& out);
+
+	/** What the undo history is in the middle of, as its observer hears it (KIDMCPCommandEvents.cpp, KIDMCPHistoryObserver):
+		undoing from kUndoCmdHistoryItemsMessage, redoing from kRedoCmdHistoryItemsMessage, idle again at the step's own
+		kUndoHistoryItemMessage / kRedoHistoryItemMessage and at the next operation's kDisableCmdHistoryMessage. A change InDesign
+		tells of meanwhile, and the recorder did not see, is that undo's or that redo's. MAIN THREAD. */
+	// A LISTENER'S CHANGE INSIDE AN UNDO OR A REDO (2026-12-13, measured): the listeners of an undo are called before the undo
+	//  ends, and what they change then is no step - InDesign's history takes it for a part of that undo, and the redo after it
+	//  takes it back (typed "L" into another story while told of an undo: the undo side kept its four steps, and the redo
+	//  left that story as it was before). Told in the event's description; nothing here stops it.
+	enum History { kHistoryIdle, kHistoryUndoing, kHistoryRedoing };
+	void HistoryIs(History now);
 
 	/** story.kesChangeCount (2026-11-06, the dogfood): a number that only goes up and moves whenever the story's text or
 		formatting changed - a do, an undo or a redo - since a reading. InDesign's own counters (kesChangeCounts) go back with an
@@ -69,8 +84,12 @@ namespace KIDMCPTextEvents
 
 	/** A TRIAL'S STEP (KIDMCPTrial::Step - 2026-11-17): what the recorder holds as it begins (TrialBegan) is put back when the
 		step is thrown away (TrialThrownAway), and let be when it stands (TrialKept). What a trial typed is rolled back with no
-		notification of its own, and the next one - the undo after it - read the trial's edit as its own ("edit 7-7 removed 0"). */
+		notification of its own, and the next one - the undo after it - read the trial's edit as its own ("edit 7-7 removed 0").
+		TrialAborting, before the step is rolled back (2026-12-13): what InDesign tells of while it goes - it does when the
+		function read what is composed after typing - is looked at only at TrialThrownAway or TrialKept, when the recorder no
+		longer holds the trial's edits. */
 	void TrialBegan();
+	void TrialAborting();
 	void TrialThrownAway();
 	void TrialKept();
 }

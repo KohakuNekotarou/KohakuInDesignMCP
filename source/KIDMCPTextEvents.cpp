@@ -13,10 +13,12 @@
 #include "IScript.h"
 #include "IScriptEventTarget.h"
 #include "IScriptMutationData.h"	// InitMutationEventCallback - the event is InDesign's own MutationEvent
-#include "IStoryList.h"
 #include "ISubject.h"
+#include "ITableModelList.h"		// where a table's characters stand in the body
 #include "ITextCommandPostProcess.h"
 #include "ITextModel.h"
+#include "ITextStoryThread.h"
+#include "ITextStoryThreadDict.h"	// GetAnchorTextRange - where in the body a cell's or a footnote's text hangs
 
 // General includes:
 #include "CObserver.h"
@@ -35,7 +37,7 @@
 // Project includes:
 #include "KIDMCPID.h"
 #include "KIDMCPScriptingDefs.h"
-#include "KIDMCPHistorySeal.h"		// Read - how many steps are on each side of the undo history
+#include "KIDMCPHistorySeal.h"		// Read - document.kesChangeCount's undo and redo
 #include "KIDMCPCmdWatch.h"			// Generation - document.kesChangeCount's commands
 #include "KIDMCPTextEvents.h"
 #include "KIDMCPCrossing.h"			// DispatchScope - a dispatch counted as a call is (2026-11-09)
@@ -70,8 +72,9 @@ struct DocState
 	std::map<UID, uint32>	fCounts;	// only the stories edited since the document opened - see Collect - and their counters
 	std::map<UID, Edits>	fEdits;		// the recorder's since the last look
 	std::map<UID, Told>		fTold;		// the last event of each story
-	int						fUndo;		// the undo history's steps, both sides, when last looked at
-	int						fRedo;
+	KIDMCPTextEvents::History	fHistory;	// what the undo history was in the middle of when InDesign last told of a change
+	uint32						fHistoryOp;		// ...and which undo or redo that was (gHistoryOp)
+	uint32						fToldOp;		// the undo or redo this document's stories were last told of
 	bool					fListenerEdit;	// an edit made while a listener ran...
 	bool					fOtherEdit;		// ...and one made otherwise, since the last look
 	int						fChain;			// looks in a row that only listeners' edits brought about
@@ -104,8 +107,8 @@ struct DocState
 	KIDMCPHistorySeal::Seal		fDocSeal;
 	uint32						fDocVersion;
 
-	DocState() : fUndo(0), fRedo(0), fListenerEdit(false), fOtherEdit(false), fChain(0), fSerial(0), fDocKnown(false), fDocGeneration(0),
-				 fDocVersion(0) {}
+	DocState() : fHistory(KIDMCPTextEvents::kHistoryIdle), fHistoryOp(0), fToldOp(0), fListenerEdit(false), fOtherEdit(false), fChain(0), fSerial(0),
+				 fDocKnown(false), fDocGeneration(0), fDocVersion(0) {}
 };
 
 /* A story's counter accounted (DocState::Version): the first sight is kept as it is, a different counter moves the version. */
@@ -130,6 +133,9 @@ std::map<IDataBase*, DocState>	gDocs;			// main thread only, keyed by the databa
 bool							gDispatching = false;
 std::vector<IDataBase*>			gPending;		// documents whose change came while a listener ran
 uint64							gSerial = 0;	// the last DocState::fSerial given
+KIDMCPTextEvents::History		gHistory = KIDMCPTextEvents::kHistoryIdle;	// HistoryIs
+uint32							gHistoryOp = 0;	// counts the undos and redos HistoryIs was told of
+bool							gTrialAborting = false;	// from TrialAborting until the recorder holds again what it held before the trial
 
 /* The document's state, or nil when it is not attached (the clipboard's own text, a background copy). */
 DocState* StateOf(IDataBase* db)
@@ -215,43 +221,76 @@ void Touch(ITextModel* model, int32 p, int32 len)
 		e.fHi = p + len;
 }
 
-/* The length a script sees: the story's last character, the end-of-story mark, is not one of its characters. */
-int32 ScriptLength(ITextModel* model)
-{
-	const int32 total = model->TotalLength();
-	return total > 0 ? total - 1 : 0;
-}
-
 int32 Clamp(int32 v, int32 lo, int32 hi)
 {
 	return v < lo ? lo : (v > hi ? hi : v);
 }
 
-/* The stories that changed since the last look, each told how (story.kesLastChange), and the counters, the undo
-   history and the recorder's ranges taken afresh. */
+/* Two positions of the body as story.characters counts them: a table stands in the body as its anchor AND one more character
+   for every row after the first (kTextChar_TableContinued), and a script is shown only the anchor (KIDMCPTextRead.cpp -
+   measured 2026-08-31, a two-row table: every position after it one character late). The story's table list has where each
+   table's characters stand in a thread (ITableModelList.h, CollectAnchorSpansInThread - the ranges longer than one): nothing
+   of the text is read, however long the story. */
+void Shown(ITextModel* model, int32& first, int32& second)
+{
+	InterfacePtr<ITableModelList> tables(model, UseDefaultIID());
+	if (tables == nil || tables->GetModelCount() == 0)
+		return;
+	Text::StoryRangeList spans;
+	tables->CollectAnchorSpansInThread(0, &spans);
+	int32 hiddenFirst = 0, hiddenSecond = 0;
+	for (Text::StoryRangeList::const_iterator span = spans.begin(); span != spans.end(); ++span)
+	{
+		const int32 anchor = span->Start(nil);
+		const int32 more = span->End() - anchor - 1;		// the characters after the anchor: not shown
+		hiddenFirst += Clamp(first - anchor - 1, 0, more);
+		hiddenSecond += Clamp(second - anchor - 1, 0, more);
+	}
+	first -= hiddenFirst;
+	second -= hiddenSecond;
+}
+
+/* The body's characters: the primary story thread (every cell, footnote and note is a thread of its own after it -
+   ITableTextContent.h) less its last character, the end-of-story mark, which is not one of a story's characters. */
+int32 BodyLength(ITextModel* model)
+{
+	const int32 body = model->GetPrimaryStoryThreadSpan();
+	return body > 0 ? body - 1 : 0;
+}
+
+/* The character of the body a position of the story stands under: itself in the body; past it the character that holds the
+   thread it is in - a table's anchor, a footnote's reference - climbed until the body is reached (a table in a cell). -1 when
+   its thread hangs nowhere in the text (what a hidden condition or Track Changes took out of the layout). */
+int32 BodyIndex(ITextModel* model, int32 at)
+{
+	IDataBase* const db = ::GetDataBase(model);
+	const int32 body = model->GetPrimaryStoryThreadSpan();
+	const int32 total = model->TotalLength();
+	for (int climbed = 0; at >= body; ++climbed)
+	{
+		if (climbed == 32 || at >= total)
+			return -1;
+		InterfacePtr<ITextStoryThread> thread(model->QueryStoryThread(at, nil, nil));
+		if (thread == nil || thread->GetDictUID() == kInvalidUID)
+			return -1;
+		InterfacePtr<ITextStoryThreadDict> owner(db, thread->GetDictUID(), UseDefaultIID());
+		bool16 anchored = kFalse;
+		const int32 anchor = (owner != nil) ? owner->GetAnchorTextRange(&anchored).Start(nil) : -1;
+		if (anchored == kFalse || anchor < 0 || anchor == at)
+			return -1;
+		at = anchor;
+	}
+	return at;
+}
+
+/* The stories that changed since the last look, each told how (story.kesLastChange), and the counters and the recorder's
+   ranges taken afresh. */
 void Collect(IDataBase* db, DocState& st, std::vector<UIDRef>& changed)
 {
-	InterfacePtr<IDocument> doc(db, db->GetRootUID(), UseDefaultIID());
-	if (doc == nil)
-		return;
-
-	// HOW: an edit the recorder saw is an edit. Otherwise the undo history says - an undo moves a step to the redo side,
-	//  a redo moves it back. (A low-memory purge takes only the OLDEST undo steps, never a redo -
-	//  so it does not read as either.)
-	const KIDMCPHistorySeal::Seal seal = KIDMCPHistorySeal::Read(doc);
-	std::string how = "edit";
-	if (st.fEdits.empty() && seal.fRead)
-	{
-		if (seal.fRedo > st.fRedo)
-			how = "undo";
-		else if (seal.fRedo < st.fRedo && seal.fUndo > st.fUndo)
-			how = "redo";
-	}
-	if (seal.fRead)
-	{
-		st.fUndo = seal.fUndo;
-		st.fRedo = seal.fRedo;
-	}
+	const KIDMCPTextEvents::History history = st.fHistory;
+	st.fHistory = KIDMCPTextEvents::kHistoryIdle;
+	if (history != KIDMCPTextEvents::kHistoryIdle)
+		st.fToldOp = st.fHistoryOp;		// what comes of this document before the undo or the redo ends is a listener's (Changed)
 
 	// THE STORIES LOOKED AT: the ones the recorder saw now, and every one it saw since the document opened - an undo or a
 	//  redo can move nothing older (the history holds only this session's steps). Not every story of the document: that
@@ -282,26 +321,49 @@ void Collect(IDataBase* db, DocState& st, std::vector<UIDRef>& changed)
 		std::map<UID, Edits>::const_iterator e = st.fEdits.find(uid);
 		const bool edited = (e != st.fEdits.end() && e->second.fAny);
 		std::map<UID, uint32>::const_iterator was = st.fCounts.find(uid);
-		if (!edited && was != st.fCounts.end() && was->second == count)
+		const bool known = (was != st.fCounts.end());
+		if (!edited && known && was->second == count)
 			continue;
+		const bool wentBack = known && count < was->second;
 		st.fCounts[uid] = count;
 
-		const int32 length = ScriptLength(model);
+		// HOW, STORY BY STORY (2026-12-13 - until then one answer a document, from how many steps stood on each side of its
+		//  undo history at the last look: a rectangle drawn since had emptied the redo side unseen, and the undo after it was
+		//  told as an edit, a cell's fill after an undo as a redo). An edit the recorder saw is an edit. One it did not see is
+		//  the undo history's while it is in the middle of an undo or a redo (HistoryIs). Otherwise the counter says: gone
+		//  back, the step was thrown away as it ended (a script's ENTIRE_SCRIPT step that threw) and the text is as it was
+		//  before the edit told - an undo; gone on, a change no text command made (a table's column width, the story's
+		//  direction, its style redefined) - an edit of the whole story.
 		Told t;
-		t.fHow = how;
-		if (how == "edit" && edited)
+		t.fHow = edited ? "edit"
+			: (history == KIDMCPTextEvents::kHistoryUndoing || (history == KIDMCPTextEvents::kHistoryIdle && wentBack)) ? "undo"
+			: (history == KIDMCPTextEvents::kHistoryRedoing) ? "redo" : "edit";
+		// Anything but an edit the recorder placed says no more than the story: all of it may have changed.
+		const int32 body = BodyLength(model);
+		int32 start = 0, end = body;
+		if (edited)
 		{
-			t.fStart = Clamp(e->second.fLo, 0, length);
-			t.fEnd = e->second.fToEnd ? length : Clamp(e->second.fHi, t.fStart, length);
+			// IN THE BODY'S CHARACTERS (2026-12-13 - until then the story's own positions, which run on past the body through
+			//  every cell and footnote: a cell's edit read 18-22 in a story of 13 characters). What changed in a cell or a
+			//  footnote is told as the character that holds its table or its reference - one a script can take from
+			//  story.characters.
+			const int32 last = model->TotalLength() - 1;
+			const int32 lo = Clamp(e->second.fLo, 0, last);
+			const int32 hi = Clamp(e->second.fHi, lo, last);
+			const int32 head = BodyIndex(model, lo);
+			const int32 tail = (hi > lo) ? BodyIndex(model, hi - 1) : head;
+			if (head >= 0 && tail >= 0)
+			{
+				const bool holds = (hi > lo) || lo >= model->GetPrimaryStoryThreadSpan();		// a character, not a point between two
+				start = Clamp((std::min)(head, tail), 0, body);
+				if (!e->second.fToEnd)
+					end = Clamp((std::max)(head, tail) + (holds ? 1 : 0), start, body);
+			}
 			t.fRemoved = e->second.fRemoved;
 		}
-		else
-		{
-			// An undo or a redo says no more than the story: all of it may have changed.
-			t.fStart = 0;
-			t.fEnd = length;
-			t.fRemoved = -1;
-		}
+		Shown(model, start, end);
+		t.fStart = start;
+		t.fEnd = end;
 		st.fTold[uid] = t;
 		changed.push_back(UIDRef(db, uid));
 	}
@@ -360,15 +422,13 @@ void PendListenersEdits()
 			gPending.push_back(it->first);
 }
 
-/* A document's text changed (the observer): looked at now, and again for what its listeners changed. */
-void Changed(IDataBase* db)
+/* The documents on the pending list looked at now, and again for what their listeners changed. */
+void LookAtPending()
 {
-	if (db == nil || StateOf(db) == nil)
-		return;
-	if (std::find(gPending.begin(), gPending.end(), db) == gPending.end())
-		gPending.push_back(db);
 	if (gDispatching)
 		return;		// a listener's own change: looked at once the dispatch is over
+	if (gTrialAborting)
+		return;		// a trial's step going: looked at once the recorder no longer holds the trial's edits (TrialThrownAway)
 	// A LISTENER'S EDIT IS LOOKED AT IN THIS SAME PASS, ON THE RECORDER'S WORD (2026-11-03, the DOM dogfood). InDesign tells
 	//  this lazy observer of a listener's first edit inside the dispatch, but not of the one after: measured, a listener that
 	//  wrote until its story ended "..." had written two dots when the script's edit returned, and the third came only with
@@ -400,7 +460,32 @@ void Changed(IDataBase* db)
 			}
 		}
 	}
+	// Twenty rounds over: what is left is not looked at, nor is the history it came in kept for a later look.
+	for (size_t i = 0; i < gPending.size(); ++i)
+		if (DocState* const left = StateOf(gPending[i]))
+			left->fHistory = KIDMCPTextEvents::kHistoryIdle;
 	gPending.clear();
+}
+
+/* A document's text changed (the observer). */
+void Changed(IDataBase* db)
+{
+	DocState* const told = StateOf(db);
+	if (db == nil || told == nil)
+		return;
+	// Kept with the document: the look can come later than the notification (a listener running, a trial's step going), and
+	// the history has gone on by then. ONCE AN UNDO OR A REDO (2026-12-13, measured): the listeners of an undo are called
+	// inside the undo, and InDesign tells of what they change themselves before the undo ends - another story's column width
+	// was told as undone. So an undo or a redo is the history's word for a document's first look only; what comes after it is
+	// read by its counter, as any change no text command made.
+	if (gHistory != KIDMCPTextEvents::kHistoryIdle && told->fToldOp != gHistoryOp)
+	{
+		told->fHistory = gHistory;
+		told->fHistoryOp = gHistoryOp;
+	}
+	if (std::find(gPending.begin(), gPending.end(), db) == gPending.end())
+		gPending.push_back(db);
+	LookAtPending();
 }
 }	// anonymous namespace
 
@@ -504,17 +589,17 @@ void KIDMCPTextEvents::Attach(IDataBase* db)
 		return;
 	if (!subject->IsAttached(ISubject::kLazyAttachment, observer, IID_ITEXTMODELCHANGED, IID_IKIDMCPTEXTEVENTSOBSERVER))
 		subject->AttachObserver(ISubject::kLazyAttachment, observer, IID_ITEXTMODELCHANGED, IID_IKIDMCPTEXTEVENTSOBSERVER);
-	// The history now, so the first undo or redo is told as one (the stories are counted as they are edited - Collect).
+	// Nothing is read of it: its stories are counted as they are edited (Collect).
 	DocState& st = gDocs[db];
 	st = DocState();
 	st.fSerial = ++gSerial;
-	InterfacePtr<IDocument> doc(db, db->GetRootUID(), UseDefaultIID());
-	const KIDMCPHistorySeal::Seal seal = KIDMCPHistorySeal::Read(doc);
-	if (seal.fRead)
-	{
-		st.fUndo = seal.fUndo;
-		st.fRedo = seal.fRedo;
-	}
+}
+
+void KIDMCPTextEvents::HistoryIs(History now)
+{
+	if (now != kHistoryIdle)
+		++gHistoryOp;
+	gHistory = now;
 }
 
 void KIDMCPTextEvents::Forget(IDataBase* db)
@@ -603,6 +688,23 @@ struct TrialHeld
 };
 std::map<IDataBase*, TrialHeld>	gTrialHeld;		// while a trial's step is open (a trial cannot hold another)
 bool							gTrialOn = false;
+
+/* WHAT INDESIGN TOLD OF WHILE THE STEP WENT, LOOKED AT NOW (2026-12-13). A trial that reads what is composed after typing
+   (measured: story.lines.length) is told of as its step is rolled back - while the recorder still held the trial's edit, so
+   the story was told "edit 0-1" of a text that stood as before, and stayed so. Changed keeps such a document pending
+   (gTrialAborting); here the recorder holds what it held before the trial, and a story whose counter is as it was is told
+   nothing. Nothing may leave this: a trial's step is ended from its destructor too (KIDMCPTrial::Step). */
+void LookAtPendingFromATrial()
+{
+	try
+	{
+		LookAtPending();
+	}
+	catch (...)
+	{
+		gDispatching = false;
+	}
+}
 }
 
 void KIDMCPTextEvents::TrialBegan()
@@ -617,10 +719,17 @@ void KIDMCPTextEvents::TrialBegan()
 		h.fOtherEdit = it->second.fOtherEdit;
 	}
 	gTrialOn = true;
+	gTrialAborting = false;		// a step before this one that never came to its end does not hold the looks back
+}
+
+void KIDMCPTextEvents::TrialAborting()
+{
+	gTrialAborting = gTrialOn;
 }
 
 void KIDMCPTextEvents::TrialThrownAway()
 {
+	gTrialAborting = false;
 	if (!gTrialOn)
 		return;
 	for (std::map<IDataBase*, DocState>::iterator it = gDocs.begin(); it != gDocs.end(); ++it)
@@ -643,12 +752,15 @@ void KIDMCPTextEvents::TrialThrownAway()
 	}
 	gTrialHeld.clear();
 	gTrialOn = false;
+	LookAtPendingFromATrial();
 }
 
 void KIDMCPTextEvents::TrialKept()
 {
+	gTrialAborting = false;
 	gTrialHeld.clear();
 	gTrialOn = false;
+	LookAtPendingFromATrial();
 }
 
 // End, KIDMCPTextEvents.cpp.

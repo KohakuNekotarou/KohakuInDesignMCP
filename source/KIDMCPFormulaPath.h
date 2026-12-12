@@ -42,7 +42,8 @@
 //   path's own sequence has ended (SettleText in the .cpp says why), in a command undone and redone with that step.
 //
 //  Every change is one undo step (Plot Formula / Draw Part of Path / Morph Path / Round Path / Warp Path / Turn Path / Solid /
-//  Taper Line / Dots). A locked item is refused (the path command does not ask).
+//  Taper Line / Dots). A locked item is refused (the path command does not ask), and so is a path that would reach more than
+//  InDesign's largest page side past the item's spread, or to what is no number (the command does not ask that either).
 //
 //========================================================================================
 

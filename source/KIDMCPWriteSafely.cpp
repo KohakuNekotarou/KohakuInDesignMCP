@@ -1,4 +1,4 @@
-//========================================================================================
+﻿//========================================================================================
 //
 //  KIDMCPWriteSafely.cpp - see KIDMCPWriteSafely.h.
 //
@@ -42,6 +42,46 @@ const DWORD kKept = FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBU
 bool Exists(const std::wstring& path)
 {
 	return ::GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+}
+
+/** Where a path's own name begins: after its last \ or /. */
+size_t NameAt(const std::wstring& path)
+{
+	const size_t at = path.find_last_of(L"\\/");
+	return (at == std::wstring::npos) ? 0 : at + 1;
+}
+
+/** Whether Windows keeps a file of its own under this path's name.
+	Not one with a colon in it: that names a stream of another file, and the file made beside "x.tif:s" was a stream of x.tif -
+	taken away again, with x.tif left behind empty (measured 2026-12-13).
+	Not a device's - NUL, CON, COM1 ...: Windows itself is asked which names those are (GetFullPathNameW answers "\\.\NUL" for
+	one; on Windows 10 "NUL.tif" is the device too, on Windows 11 a file). */
+bool NamesAFile(const std::wstring& path)
+{
+	if (path.find(L':', NameAt(path)) != std::wstring::npos)
+		return false;
+	const DWORD length = ::GetFullPathNameW(path.c_str(), 0, nullptr, nullptr);
+	if (length == 0)
+		return true;		// (not a path Windows reads: making the file says so)
+	std::wstring full(length, L'\0');
+	const DWORD got = ::GetFullPathNameW(path.c_str(), length, &full[0], nullptr);
+	return !(got > 0 && got < length && full.compare(0, 4, L"\\\\.\\") == 0);
+}
+
+/** A name of this call's own beside real: "<real>.<tag><ending>", real's own name cut to 200 characters first - a name of 255
+	is as long as Windows takes, and nothing could be added to one that long (measured 2026-12-13: a TIFF under a name of 254
+	characters was refused). */
+std::wstring Beside(const std::wstring& real, const std::wstring& tag, const wchar_t* ending)
+{
+	const size_t name = NameAt(real);
+	size_t kept = real.size() - name;
+	if (kept > 200)
+	{
+		kept = 200;
+		if (real[name + kept - 1] >= 0xD800 && real[name + kept - 1] <= 0xDBFF)
+			--kept;			// (not between the two halves of a character)
+	}
+	return real.substr(0, name + kept) + L"." + tag + ending;
 }
 
 /** real replaced by fresh, the file replaced moved to old (ReplaceFileW's backup). The test build's switch write-replace-moved
@@ -88,9 +128,15 @@ std::wstring KIDMCPWriteSafely::RealPath(const std::wstring& target)
 bool KIDMCPWriteSafely::MakeBeside(const std::wstring& target, std::wstring& fresh, std::string& why)
 {
 	const std::wstring real = RealPath(target);
+	if (!NamesAFile(real))
+	{
+		fresh.clear();
+		why = "its name is not one Windows keeps a file under - a colon in it, or a device's name (NUL, CON, COM1 ...):";
+		return false;
+	}
 	for (unsigned attempt = 0; attempt < 16; ++attempt)
 	{
-		fresh = real + L"." + Tag(attempt) + L".kes-new";
+		fresh = Beside(real, Tag(attempt), L".kes-new");
 		const HANDLE file = ::CreateFileW(fresh.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
 		if (file != INVALID_HANDLE_VALUE)
 		{
@@ -119,7 +165,7 @@ bool KIDMCPWriteSafely::PutInPlace(const std::wstring& fresh, const std::wstring
 		// THE FILE REPLACED GOES ASIDE UNDER A NAME OF THIS CALL'S OWN (ReplaceFileW's backup). Without one, ReplaceFileW can fail
 		//  with that file gone (ERROR_UNABLE_TO_MOVE_REPLACEMENT: "the replaced file no longer exists") or under a name of Windows'
 		//  choosing (ERROR_UNABLE_TO_MOVE_REPLACEMENT_2) - nothing left at target. With one, it is where it can be put back.
-		const std::wstring old = real + L"." + Tag(0) + L".kes-old";
+		const std::wstring old = Beside(real, Tag(0), L".kes-old");
 		put = Replace(real, fresh, old);
 		if (!put && !Exists(real) && Exists(old))
 		{

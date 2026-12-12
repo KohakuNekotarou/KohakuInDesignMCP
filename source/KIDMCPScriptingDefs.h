@@ -8,12 +8,9 @@
 //  header, and the registry's RETIRED lines. Skipping the fourth is how a code that was
 //  deliberately withdrawn gets handed out again.
 //
-//  The scheme is [kind][K][plug-in letter][member], and Kohaku InDesign MCP's letter is 'M' -
-//  MCP. It was 'N' (coNsole) until 2026-08-26, when the plug-in was renamed from Kohaku Console
-//  and took 'M' over from KESML (KohakuExtendScriptMouseLocation), which had reserved the letter
-//  but never shipped a code under it. None of the seven 'pKN*' codes had been registered with
-//  Adobe, so the reallocation cost nothing - they are listed as RETIRED in the registry, because
-//  a code that was deliberately withdrawn must never be handed out again.
+//  The scheme is [kind][K][tag][member], and Kohaku InDesign MCP's first tag is 'M' - MCP (the
+//  later ones are noted where each begins). The seven 'pKN*' codes it had under its first name
+//  are RETIRED in the registry: a code that was deliberately withdrawn must never be handed out again.
 //
 //========================================================================================
 
@@ -40,7 +37,7 @@ enum KIDMCPScriptClasses
 enum KIDMCPScriptEnumerators
 {
 	en_KIDMCPPython				= 'nKMy',	// n=enumerator  K=Kohaku  M=MCP  y=pYthon: the language, as IScriptManager::GetLanguageEnumerator names it (2026-11-13)
-	// THE FIXED WORDS AS ENUMERATIONS (2026-11-16): the nine types
+	// THE FIXED WORDS AS ENUMERATIONS (2026-11-16): the types
 	//  of KIDMCP's own, where InDesign has none that fits, and their members (KIDMCPEnumWords.cpp maps each to its word).
 	//  n=enumeration  K=Kohaku  then KIDMCP's tag (W the shapes, M the rest)  then the member.
 	en_KIDMCPShapeName                      = 'nKWS',	// KesShapeName - the type
@@ -154,21 +151,14 @@ enum KIDMCPScriptEnumerators
 };
 
 // Method IDs
-//
-// (The first method, app.kmcpMcp - 'eKMm', a JSON-RPC request in and the response out - was retired on 2026-10-11;
-//  see the graves at the end of this file. Methods stay the exception: everything else here is a property, because
-//  "assign to arm, read to report" needs no verb.)
 enum KIDMCPScriptMethods
 {
-	// THE SECOND METHOD (2026-09-02): the task-start copy is taken by a PERSON -
-	//  Start Task Now on the menu - or by a script calling this. It is no longer taken by the MCP
-	//  server on its own, and verify action="task-start" is gone with that. A method, not a
-	//  property: "take it now" is a verb with an answer (the stamp), not a state to assign.
+	// The task-start copy is taken by a PERSON - Start Task Now on the menu - or by a script calling
+	//  this; the MCP server takes none on its own. A method, not a property: "take it now" is a verb
+	//  with an answer (the stamp), not a state to assign.
 	e_KIDMCPTaskStart	= 'eKMs',	// e=method  K=Kohaku  M=MCP       s=task Start
-	// THE THIRD METHOD (2026-09-03): take ruby off the text it is called on, all thirty attributes of it (on
-	//  every text object since 2026-10-05 - it was declared on app and never handled until then).
-	//  A method rather than a property for the same reason as the two above - it is a verb with an
-	//  answer, not a state. It is published because a SCRIPT CANNOT DO IT: the DOM can write an
+	// Takes ruby off the text it is called on, all thirty attributes of it (on every text object).
+	//  Published because a SCRIPT CANNOT DO IT: the DOM can write an
 	//  override but never remove one, so rubyFlag=false leaves rubyType behind (measured).
 	e_KIDMCPClearRuby	= 'eKMr',	// e=method  K=Kohaku  M=MCP       r=Ruby (clear it)
 	// Caption Setup (2026-11-01, KIDMCPCaptionPrefs.cpp).
@@ -197,10 +187,8 @@ enum KIDMCPScriptMethods
 	e_KIDMCPPDFSourcePages						= 'eKFo'	// o=Origin
 };
 
-// Property IDs
-//
-// (A method ARGUMENT, p_KIDMCPMcpRequest, was declared here in 'p' form - the AppleEvent model's and Adobe's own
-//  (BscME.fr's p_BscMEPara) - until app.kmcpMcp was retired with it on 2026-10-11.)
+// Property IDs - and the methods' arguments, which are declared in 'p' form too (the AppleEvent model's and
+// Adobe's own - BscME.fr's p_BscMEPara).
 enum KIDMCPScriptProperties
 {
 	p_KIDMCPPipe		= 'pKMb',	// p=property  K=Kohaku  M=MCP       b=Bridge (the named pipe out of this process)
@@ -246,7 +234,7 @@ enum KIDMCPScriptProperties
 	p_KIDMCPClosed					= 'pKMZ',	// Z=shut by its close box
 	p_KIDMCPContentItems			= 'pKMT',	// T=the Things kesAddContent puts in (its argument)
 	p_KIDMCPQRCodes					= 'pKMR',	// R=every qR code of a document, as its frame
-	// 'pKMJ' - kmcpTrial's argument until 2026-12-10 - is retired: kesTrial takes p_KIDMCPJob, not a second code under one name
+	// 'pKMJ' - kesTrial's argument until 2026-12-10 - is retired: kesTrial takes p_KIDMCPJob, not a second code under one name
 	p_KIDMCPLastChange				= 'pKMW',	// W=What changed last in a story (kesAfterTextChange's value)
 	p_KIDMCPMarkLabel				= 'pKMm',	// m=the Mark's words (kmcpMark's argument)
 	p_KIDMCPMarkStyle				= 'pKMY',	// Y=its stYle
@@ -323,14 +311,11 @@ enum KIDMCPScriptProperties
 	p_KIDMCPSplit					= 'pKDv',	// v=split View
 	e_KIDMCPLayoutWindow			= 'eKDo',	// o=in the Order opened
 	p_KIDMCPOpenOrderIndex			= 'pKDi',	// i=the Index in that order (an argument)
-	// The characters whose glyph the font lacks - InDesign's pink boxes - of a story, a document or text (2026-11-04, UserVoice
+	// The characters whose glyph the font lacks - InDesign's pink boxes - of a story (2026-11-04, UserVoice
 	// 33285634 "Expose missing glyphs to scripting" - KIDMCPMissingGlyphs.cpp).
 	p_KIDMCPMissingGlyphs			= 'pKDg',	// g=missing Glyphs
-	// ...and found in the preflight check's scope (2026-11-04 - Preflight Options' Include as its arguments).
-	e_KIDMCPFindMissingGlyphs		= 'eKDg',	// g=missing Glyphs, found
-	p_KIDMCPGlyphLayers				= 'pKDj',	// j=which layers (an argument)
-	p_KIDMCPGlyphPasteboard			= 'pKDq',	// q=the pasteboard (an argument)
-	p_KIDMCPGlyphNonprinting		= 'pKDu',	// u=nonprinting, Unprinted (an argument)
+	// ('eKDg', 'pKDj', 'pKDq' and 'pKDu' were kesFindMissingGlyphs and its arguments layers, pasteboard and nonprinting - 2026-11-04
+	// to 2026-12-13. RETIRED, NOT FREE: they are in the list registered with Adobe.)
 	// A page item's W and H as the Transform panel shows them - answered for an item anchored in overset text too (2026-11-04,
 	// UserVoice 33940285 "Expose a page item's height and width to scripting" - KIDMCPItemSize.cpp).
 	p_KIDMCPWidth					= 'pKDW',	// W=Width
@@ -347,11 +332,10 @@ enum KIDMCPScriptProperties
 	p_KIDMCPLabels					= 'pKDb',	// b=laBels
 	// the pages selected in the Pages panel (37102387 "More Scripting Control over Panels, MenuItems, MouseEvents/Selections").
 	p_KIDMCPSelectedPages			= 'pKDP',	// P=Pages selected
-	// (Two asked for there needed nothing new, both caught the same morning: 45381406 "LayoutWindow to get and set view bounds" -
+	// (Two asked for there needed nothing new: 45381406 "LayoutWindow to get and set view bounds" -
 	//  kesViewOrigin and kesViewCenter are the rectangle's corner and centre, zoomPercentage with kesViewCenter sets it;
 	//  41013220 "...also need a displayedPage field" - activePage follows the view in 21.0.2, measured: a scroll by
-	//  kesViewCenter and three PageDown keys both took it to page 3. kmcpViewBounds and kmcpVisiblePages were written and taken
-	//  out; 'pKDD' was in one build on this machine only and is free again.)
+	//  kesViewCenter and three PageDown keys both took it to page 3.)
 	// ...and one a script can do but badly (2026-11-05 - like W and H, complicated in a script, not impossible): whether
 	// a line ends in a hyphen - the composer's own above all, which is no character of the text: a script
 	// can only guess it from the words either side of the break; Find cannot find it.
@@ -457,10 +441,10 @@ enum KIDMCPScriptProperties
 	// 2026-11-08 - the character styles a paragraph's nested, nested line and GREP styles give its characters (KIDMCPRunInStyles)
 	p_KIDMCPRunInStyles				= 'pKIe',	// e=nEsted - text / story.kesRunInStyles, [[text, [characterStyle, ...]], ...]
 	// 2026-11-08 - a character's glyph as composed and the font it is drawn in (KIDMCPCharacterGlyph). Not 'pKMG': that code is
-	// kesInsertGlyph's argument, named "kmcp glyph" - one code, one name.
+	// kesInsertGlyph's argument, named "kes glyph" - one code, one name.
 	p_KIDMCPCharGlyphID				= 'pKIG',	// G=Glyph - character.kesGlyphID
 	p_KIDMCPActualFont				= 'pKIA',	// A=Actual font - character.kesActualFont
-	// 2026-11-08 - where a text stands, line by line (KIDMCPCaret::LineBoxes). Not "kmcp bounds": that name is kesPixelHash's
+	// 2026-11-08 - where a text stands, line by line (KIDMCPCaret::LineBoxes). Not "kes bounds": that name is kesPixelHash's
 	// argument ('pKIb') - one name, one code.
 	p_KIDMCPLineBoxes				= 'pKIB',	// B=Boxes - text.kesLineBoxes, [[page, [y1, x1, y2, x2]], ...]
 	// 2026-11-08 - whether what prints uses transparency (KIDMCPTransparency): a name of its own - pdf.kesHasTransparency ('pKIx')
@@ -480,7 +464,7 @@ enum KIDMCPScriptProperties
 	p_KIDMCPSelectedPathPoints		= 'pKIS',	// S=Selected - app.kesSelectedPathPoints (KIDMCPPathPoints)
 	p_KIDMCPPathPointSelected		= 'pKIk',	// k=picKed - pathPoint.kesSelected (KIDMCPPathPoints)
 	// 2026-11-09 - what an IDML carries and scripting has no name for (the second net):
-	// a value by its IDML name (KIDMCPIdmlValue; the name argument is p_KIDMCPToolName's "kmcp name" - one name, one code) and the
+	// a value by its IDML name (KIDMCPIdmlValue; the name argument is p_KIDMCPToolName's "kes name" - one name, one code) and the
 	// page's layout grid (KIDMCPLayoutGrid). Taken after each code counted 0 in source/ (the SDK's ScriptingDefs.h included).
 	e_KIDMCPIdmlValue				= 'eKIV',	// V=Value - app.kesIdmlValue(object, name)
 	e_KIDMCPSetIdmlValue			= 'eKIW',	// W=Write - app.kesSetIdmlValue(object, name, value)
@@ -547,7 +531,7 @@ enum KIDMCPScriptProperties
 	// the retired codes).
 	e_KIDMCPUnicodeName				= 'eKFu',	// u=unicode - app.kesUnicodeName(character)
 	p_KIDMCPCharacter				= 'pKFc',	// c=character - its argument: a string, or a code point
-	e_KIDMCPGuessEncoding			= 'eKFe',	// e=encoding - app.kesGuessEncoding(file) (the argument is p_KIDMCPPDFFile's "kmcp file")
+	e_KIDMCPGuessEncoding			= 'eKFe',	// e=encoding - app.kesGuessEncoding(file) (the argument is p_KIDMCPPDFFile's "kes file")
 	p_KIDMCPFontVendor				= 'pKFv',	// v=vendor - font.kesVendor
 	p_KIDMCPFontCopyright			= 'pKFr',	// r=rights - font.kesCopyright
 	p_KIDMCPFontLicenseURL			= 'pKFl',	// l=licence - font.kesLicenseURL
@@ -561,7 +545,7 @@ enum KIDMCPScriptProperties
 	p_KIDMCPPlugIns					= 'pKFp',	// p=plug-ins - app.kesPlugIns
 	p_KIDMCPPlugInsWithData			= 'pKFd',	// d=data - document.kesPlugInsWithData
 	// (the same night) page items as an SVG file, and a path smoothed (KIDMCPSvgExport, KIDMCPSmoothPath).
-	e_KIDMCPExportSVG				= 'eKFs',	// s=SVG - pageItem.kesExportSVG(to[, with][, flatten]) (to is p_KIDMCPExportTo's "kmcp to")
+	e_KIDMCPExportSVG				= 'eKFs',	// s=SVG - pageItem.kesExportSVG(to[, with][, flatten]) (to is p_KIDMCPExportTo's "kes to")
 	p_KIDMCPSvgWith					= 'pKFw',	// w=with - the other page items written into the same file (an argument)
 	p_KIDMCPSvgFlatten				= 'pKFf',	// f=flatten - true: the SVG exporter's own flattened output (an argument)
 	e_KIDMCPSmoothPath				= 'eKFm',	// m=sMooth - pageItem.kesSmoothPath([fidelity][, cornerAngle][, smoothing][, noiseLevel])
@@ -611,7 +595,7 @@ enum KIDMCPScriptProperties
 	p_KIDMCPAlongCount				= 'pKVk',	// k=how many (an argument)
 	e_KIDMCPShowNow					= 'eKVw',	// w=shoW - app.kesShowNow([milliseconds])
 	p_KIDMCPShowMilliseconds		= 'pKVm',	// m=milliseconds (an argument)
-	e_KIDMCPStyleEach				= 'eKVe',	// e=each - text.kesStyleEach(formula) (its argument is p_KIDMCPPlotFormula's "kmcp formula")
+	e_KIDMCPStyleEach				= 'eKVe',	// e=each - text.kesStyleEach(formula) (its argument is p_KIDMCPPlotFormula's "kes formula")
 	e_KIDMCPMorph					= 'eKVm',	// m=morph - pageItem.kesMorph(from, to, amount)
 	p_KIDMCPMorphFrom				= 'pKVa',	// a=the first shape (an argument)
 	p_KIDMCPMorphTo					= 'pKVb',	// b=the second shape (an argument)
@@ -634,10 +618,10 @@ enum KIDMCPScriptProperties
 	e_KIDMCPRecordWebP				= 'eKVo',	// o=recOrd - x.kesRecordWebP(to[, options][, quality][, lossless][, loops][, bounds]) (the first four are kesExportWebP's)
 	p_KIDMCPRecordLoops				= 'pKVw',	// w=hoW many times round (an argument)
 	e_KIDMCPRecordEnd				= 'eKVf',	// f=finish - app.kesRecordEnd()
-	e_KIDMCPDots					= 'eKVb',	// b=beads - pageItem.kesDots(places) (places is kesColorsAt's "kmcp places")
+	e_KIDMCPDots					= 'eKVb',	// b=beads - pageItem.kesDots(places) (places is kesColorsAt's "kes places")
 	// 2026-11-15 - app.kesPutEach / app.kesFall (KIDMCPPutItems): page items put somewhere, and let fall. Every argument is an
-	// earlier one: kesAddContent's "kmcp items", kesColorsAt's "kmcp places", kesStyleEach's "kmcp formula", kmcpMark's
-	// "kmcp seconds".
+	// earlier one: kesAddContent's "kes items", kesColorsAt's "kes places", kesStyleEach's "kes formula", kmcpMark's
+	// "kes seconds".
 	e_KIDMCPPutEach					= 'eKVi',	// i=items - app.kesPutEach(items, places)
 	e_KIDMCPFall					= 'eKVg',	// g=gravity - app.kesFall(items, formula, seconds)
 	// 2026-11-15 - app.kmcpDoPython: a Python script run from a script of another language (KIDMCPPythonLang::RunForScript).
@@ -646,15 +630,15 @@ enum KIDMCPScriptProperties
 	e_KIDMCPDoPython				= 'eKMy',	// y=pYthon - app.kmcpDoPython(script[, withArguments][, undoMode][, undoName])
 	p_KIDMCPDoPythonScript			= 'pKIy',	// y=pYthon - its first argument: the script's text, or its file
 	// 2026-12-08 - a panel's own box on screen, read and written (KIDMCPDomGaps - IKIDMCPWindowQuery::PanelBox / SetPanelBox). Not
-	// "kmcp bounds": that name is kesPixelHash's argument, an area of a page in the rulers' units.
+	// "kes bounds": that name is kesPixelHash's argument, an area of a page in the rulers' units.
 	p_KIDMCPScreenBounds			= 'pKIU',	// U=boUnds on screen - [top, left, bottom, right] in screen pixels
 	// 2026-11-16 - a flat shape turned in space, and a solid made of it (KIDMCPFormulaPath: kesTurn, kesSolid). The tag W, the
 	// sixth of this plug-in's: no '?KW?' stood in source/ (the SDK's headers with it) or in the registry - measured the same day,
 	// the same way finding the existing 'eKVr'. kesTurn's "of" is kesRoundPath's (p_KIDMCPRoundOf).
 	e_KIDMCPTurn					= 'eKWt',	// t=turn - pageItem.kesTurn(angles[, scale[, of[, distance]]])
 	p_KIDMCPTurnAngles				= 'pKWa',	// a=angles - [spin, tip, roll] in degrees, or the spin alone (an argument; kesSolid's too)
-	p_KIDMCPTurnScale				= 'pKWs',	// s=scale - how many times as large, "kmcp zoom" (an argument; kesSolid's too - not
-												//  kesPlot's "kmcp scale", 'pKVc', which is a length)
+	p_KIDMCPTurnScale				= 'pKWs',	// s=scale - how many times as large, "kes zoom" (an argument; kesSolid's too - not
+												//  kesPlot's "kes scale", 'pKVc', which is a length)
 	p_KIDMCPTurnDistance			= 'pKWd',	// d=distance - how far the eye is (an argument; kesSolid's too)
 	e_KIDMCPSolid					= 'eKWs',	// s=solid - group.kesSolid(of, thickness, angles[, zoom[, distance[, sides[, light[, tints]]]]])
 	p_KIDMCPSolidThickness			= 'pKWt',	// t=thickness - how deep the solid is (an argument)
@@ -664,9 +648,9 @@ enum KIDMCPScriptProperties
 	p_KIDMCPSolidTints				= 'pKWn',	// n=tiNts - the walls' tints: [with no light, facing it] (an argument; 't' is the thickness's)
 	// 2026-11-16 evening - SVG made InDesign's own paths (KIDMCPSvgPlace), the same tag W.
 	e_KIDMCPPlaceSvg				= 'eKWp',	// p=place - page.kesPlaceSVG(source[, origin])
-	p_KIDMCPSvgSource				= 'pKWg',	// g=svG - the SVG: its text, or its File (an argument, "kmcp source")
-	p_KIDMCPSvgOrigin				= 'pKWo',	// o=origin - where its top-left goes, [x, y] as the rulers give it (an argument, "kmcp origin"
-												//  - "kmcp at" is kesInflate's, another code)
+	p_KIDMCPSvgSource				= 'pKWg',	// g=svG - the SVG: its text, or its File (an argument, "kes source")
+	p_KIDMCPSvgOrigin				= 'pKWo',	// o=origin - where its top-left goes, [x, y] as the rulers give it (an argument, "kes origin"
+												//  - "kes at" is kesInflate's, another code)
 	e_KIDMCPConvertSvg				= 'eKWv',	// v=vector - svg.kesConvertToPaths(): a placed SVG replaced by its paths where it stands
 	// 2026-12-11 - an existing page item moved into a group, onto a layer or into an empty frame (KIDMCPMoveInto), tag I.
 	e_KIDMCPMoveInto				= 'eKIi',	// i=into - pageItem.kesMoveInto(into)
@@ -676,18 +660,15 @@ enum KIDMCPScriptProperties
 	e_KIDMCPAddRecentFiles			= 'eKEa',	// a=add - app.kesAddRecentFiles(files)
 	e_KIDMCPRemoveRecentFiles		= 'eKEr',	// r=remove - app.kesRemoveRecentFiles(files)
 	p_KIDMCPRecentFilesFiles		= 'pKEF',	// F=Files - the files (an argument of both, "kes files"; the list itself is p_KIDMCPRecentFiles)
-	p_KIDMCPPageReferences			= 'pKER'	// R=References - story / text .kesPageReferences (2026-12-11)
+	p_KIDMCPPageReferences			= 'pKER' 	// R=References - story / text .kesPageReferences (2026-12-11)
 };
 
 // RETIRED, AND STILL SPELLED OUT SO THAT NOBODY TAKES IT BACK (see the registry,
 // which is what a new code is checked against):
 //
-//   'pKMu'  p_KIDMCPUxpOut  - app.kmcpUxpOut, retired 2026-08-29 with the move back to
-//                             ExtendScript. It was how a UXP script published a return value,
-//                             because that engine hands the runner nothing.
+//   'pKMu'  p_KIDMCPUxpOut       - app.kmcpUxpOut (to 2026-08-29): how a UXP script published a return value
 //
-//   RETIRED 2026-10-11 in the tidy-up (no use in any
-//    session since 2026-09-11, the August self-tests the only callers). None was registered with Adobe:
+//   To 2026-10-11 (none was registered with Adobe):
 //   'eKMm'  e_KIDMCPMcp          - app.kmcpMcp(request), the retired relay's door (JSON-RPC in, response out)
 //   'pKMr'  p_KIDMCPMcpRequest   - its argument
 //   'pKMa'  p_KIDMCPAlertAnswer  - app.kmcpAlertAnswer, armed alert interception and the interaction level

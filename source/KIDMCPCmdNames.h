@@ -3,8 +3,9 @@
 //  KIDMCPCmdNames.h - the name of an InDesign command boss by its ClassID (2026-11-08, the command log).
 //  A Release build cannot give it at run time - IObjectModel::GetIDName answers empty
 //  for every id (KIDMCPDirtyWatch.h) - so the names are a table generated from the Debug build's object model dump
-//  (> rust/kid-tables/src/cmd_names.rs, where the table and its search are since 2026-11-24: the 1,963 bosses of InDesign 20 that carry IID_ICOMMAND). A command
-//  new since then, or a plug-in's own, is not in it: the caller says its number.
+//  (> rust/kid-tables/src/cmd_names.rs, which holds the table and its search: the 1,963
+//  bosses of InDesign 20 that carry IID_ICOMMAND). A command new since then, or a plug-in's own, is not in it: the caller
+//  says its number.
 //
 //========================================================================================
 

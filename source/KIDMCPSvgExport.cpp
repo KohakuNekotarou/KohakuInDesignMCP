@@ -35,7 +35,6 @@
 #include "CmdUtils.h"
 #include "CreateObject.h"				// CreateObject2 - how an attribute boss is made
 #include "ErrorUtils.h"
-#include "FileUtils.h"
 #include "GenericID.h"					// kTransformPageItemsCmdBoss
 #include "OwnedItemDataList.h"
 #include "PersistUtils.h"				// ::GetUIDRef
@@ -48,53 +47,22 @@
 #include "UIDList.h"
 #include "Utils.h"
 
+#include "KIDMCPImageExport.h"			// FileToWrite, WideOf, FileOf - the file a writer is given
 #include "KIDMCPScriptingDefs.h"
 #include "KIDMCPSvgExport.h"
 #include "KIDMCPTableWhere.h"			// TextFrameAt - the frame an anchored frame's anchor is laid out in
 #include "KIDMCPTrial.h"				// StepOpen - the outlined export is refused inside a trial's step
+#include "KIDMCPWriteSafely.h"			// MakeBeside / PutInPlace - the file written beside, then put in place
 
 #include <algorithm>
 #include <cctype>
 #include <string>
 #include <vector>
 
+#include <windows.h>					// DeleteFileW, GetFileAttributesExW - the file beside
+
 namespace
 {
-
-/** The file to write: a File, or a full Windows path as a string (KIDMCPImageExport's ReadFile says why a path in ExtendScript's
-	own form is refused in words). Its folder must be there. */
-bool ReadFileToWrite(IScriptRequestData* data, IDFile& file, std::string& path, std::string& why)
-{
-	ScriptData given;
-	PMString text;
-	if (data->ExtractRequestData(p_KIDMCPExportTo, given) != kSuccess || given.IsEmpty())
-		why = "give the file to write - a File, or its full path as a string";
-	else if (given.GetType() == ScriptData::s_file)
-	{
-		if (given.GetFile(&file, data->GetRequestContext(), kFalse) != kSuccess)
-			why = "the File given could not be read as a path";
-	}
-	else if (given.GetPMString(text) == kSuccess && !text.IsEmpty())
-	{
-		const std::string asGiven = text.GetUTF8String();
-		if (asGiven[0] == '~' || asGiven[0] == '/')
-			why = "a path given as a string is a Windows path - C:\\folder\\name.svg, as File.fsName gives it - and \"" + asGiven
-				  + "\" is in ExtendScript's own form (File.fullName, absoluteURI): give the File itself, or its fsName";
-		else
-			file = FileUtils::PMStringToSysFile(text);
-	}
-	else
-		why = "give the file to write - a File, or its full path as a string";
-	if (!why.empty())
-		return false;
-	path = FileUtils::SysFileToPMString(file).GetUTF8String();
-	IDFile folder;
-	if (!FileUtils::GetParentDirectory(file, folder) || !FileUtils::DoesFileExist(folder) || !FileUtils::IsDirectory(folder))
-		why = "the folder of the file to write is not there (it is not made for you; a path given as a string is a full Windows path): " + path;
-	else if (FileUtils::DoesFileExist(file) && FileUtils::IsDirectory(file))
-		why = "that is a folder, not a file to write: " + path;
-	return why.empty();
-}
 
 /** One more page item of the same document into the list - once. False when it is not one, or - `spread` not kInvalidUID -
 	when it stands on another spread than that one: the exporter writes the items of ONE spread and leaves the others out
@@ -314,6 +282,18 @@ private:
 	ThrownAway& operator=(const ThrownAway&);
 };
 
+/** The file made beside the one asked for, taken away when this goes while it is still this call's (fPath not empty): on every
+	way out before it is put in place. */
+struct Beside
+{
+	std::wstring fPath;
+	~Beside()
+	{
+		if (!fPath.empty())
+			::DeleteFileW(fPath.c_str());
+	}
+};
+
 /** Inside the step: every text frame among the items and under them outlined beside itself, its story's text made to paint
 	nothing; the outlines that stand under none of the items are added to them. `outlined` is how many frames were. */
 ErrorCode OutlineTheText(IDataBase* db, std::vector<UID>& items, int32& outlined, std::string& why)
@@ -465,7 +445,7 @@ ErrorCode KIDMCPSvgExport::Export(const ScriptID& methodID, IScriptRequestData* 
 
 	IDFile file;
 	std::string path;
-	if (!ReadFileToWrite(data, file, path, why))
+	if (!KIDMCPImageExport::FileToWrite(data, file, path, why))
 		return kInvalidParameterError;
 
 	// with: one more page item, or an array of them - as the engine hands an array over, a list of objects or a list of values.
@@ -514,6 +494,25 @@ ErrorCode KIDMCPSvgExport::Export(const ScriptID& methodID, IScriptRequestData* 
 	if (data->ExtractRequestData(p_KIDMCPSvgOutlineText, outlineData) == kSuccess && !outlineData.IsEmpty())
 		outlineData.GetBoolean(&outlineText);
 
+	// COMMANDS UNDER A SET GLOBAL ERROR END IN PROTECTIVE SHUTDOWN (CmdUtils.h) - so none is run under one: the export is a
+	//  command too, with the text outlined or not.
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return kFailure;
+	}
+
+	// WRITTEN BESIDE THE FILE ASKED FOR, THEN PUT IN ITS PLACE (KIDMCPWriteSafely, as kesExportTIFF's file): a file that was
+	//  there is replaced in one step or left as it was. And InDesign's exporter is handed a name of this plug-in's own - the one
+	//  asked for it rewrites where Windows would not take it and says nothing ("a<b.svg" written as a_b.svg, "x.svg:s" as
+	//  x.svg_s - measured 2026-12-13: the call then said no file was written, and one stood there under another name).
+	Beside beside;
+	if (!KIDMCPWriteSafely::MakeBeside(KIDMCPImageExport::WideOf(file), beside.fPath, why))
+	{
+		why = "the SVG was not written - " + why + " " + path;
+		return kFailure;
+	}
+
 	// TEXT AS OUTLINES: made inside a step that is thrown away when `step` goes out of scope - after the file is written,
 	//  and on every way out before that. No text frame among the items: no step, the plain export.
 	ThrownAway step(db);
@@ -523,12 +522,6 @@ ErrorCode KIDMCPSvgExport::Export(const ScriptID& methodID, IScriptRequestData* 
 		if (KIDMCPTrial::StepOpen())
 		{
 			why = "inside app.kesTrial the text is not outlined for you: outline it there yourself (textFrame.createOutlines()) and write that - the trial throws it away";
-			return kFailure;
-		}
-		// COMMANDS UNDER A SET GLOBAL ERROR END IN PROTECTIVE SHUTDOWN (CmdUtils.h) - so nothing is begun under one.
-		if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
-		{
-			why = "InDesign has an error pending from something before this";
 			return kFailure;
 		}
 		if (!step.Begin())
@@ -557,7 +550,7 @@ ErrorCode KIDMCPSvgExport::Export(const ScriptID& methodID, IScriptRequestData* 
 	std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 	const bool compressed = lower.size() >= 5 && lower.compare(lower.size() - 5, 5, ".svgz") == 0;
 
-	fileData->Set(file);
+	fileData->Set(KIDMCPImageExport::FileOf(beside.fPath));
 	exportData->SetUIFlags(kSuppressUI);
 	exportData->SetCompressSVGOutput(compressed ? kTrue : kFalse);
 	prefs->SetPageItemExport(kTrue);
@@ -579,9 +572,17 @@ ErrorCode KIDMCPSvgExport::Export(const ScriptID& methodID, IScriptRequestData* 
 		why = "InDesign's SVG export did not write the file (its error " + std::to_string(static_cast<int>(result)) + "): " + path;
 		return result;
 	}
-	if (!FileUtils::DoesFileExist(file))
+	WIN32_FILE_ATTRIBUTE_DATA written;
+	if (!::GetFileAttributesExW(beside.fPath.c_str(), GetFileExInfoStandard, &written) || (written.nFileSizeLow == 0 && written.nFileSizeHigh == 0))
 	{
 		why = "InDesign's SVG export reported success and wrote no file: " + path;
+		return kFailure;
+	}
+	const std::wstring fresh = beside.fPath;
+	beside.fPath.clear();				// PutInPlace's from here: moved in, or taken away by it
+	if (!KIDMCPWriteSafely::PutInPlace(fresh, KIDMCPImageExport::WideOf(file), why))
+	{
+		why = "the SVG was not written - " + why + " " + path;
 		return kFailure;
 	}
 

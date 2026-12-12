@@ -7,7 +7,7 @@
 #include "VCPlugInHeaders.h"
 
 // Interface includes:
-#include "IFrameList.h"				// GetFirstDamagedFrameIndex - is the story's frame list composed
+#include "IFrameList.h"				// the story's frame list, composed before a position in it is read
 #include "IFrameListComposer.h"		// RecomposeThruLastFrame - where the rows go is decided here
 #include "IHierarchy.h"				// column -> multi-column item -> the spline a script calls TextFrame
 #include "IPageItemTypeUtils.h"		// IsTextFrame - which ancestor is the TextFrame
@@ -17,7 +17,7 @@
 #include "ITableModel.h"			// FindCellAnchor / GetGridID
 #include "ITableTextContainer.h"	// QueryTextModel - the story the cells' text lives in
 #include "ITextModel.h"
-#include "ITextParcelList.h"		// GetParcelContaining / GetFirstDamagedParcel
+#include "ITextParcelList.h"		// GetParcelContaining
 #include "ITextParcelListComposer.h"// RecomposeThruTextIndex - the cell's own parcels
 #include "ITextStoryThread.h"		// GetTextStart - where the cell's text begins
 #include "ITextStoryThreadDict.h"	// the table model's: a cell's thread by its GridID
@@ -104,11 +104,13 @@ void KIDMCPTableWhere::ComposeThrough(ITextModel* model, TextIndex at)
 	{
 		InterfacePtr<IFrameList> frameList(model->QueryFrameList());
 		InterfacePtr<IFrameListComposer> frames(frameList, UseDefaultIID());
-		if (frames != nil && frameList->GetFirstDamagedFrameIndex() != -1)
+		// Both composers are asked whatever their lists say of their damage: inside an abortable step neither says any after a
+		// frame was resized (KIDMCPMissingGlyphs.cpp, ReadWax); with nothing to compose either returns in microseconds.
+		if (frames != nil)
 			frames->RecomposeThruLastFrame();
 	}
 	InterfacePtr<ITextParcelList> tpl(model->QueryTextParcelList(at));
-	if (tpl != nil && tpl->GetFirstDamagedParcel().IsValid())
+	if (tpl != nil)
 	{
 		InterfacePtr<ITextParcelListComposer> composer(tpl, UseDefaultIID());
 		if (composer != nil)

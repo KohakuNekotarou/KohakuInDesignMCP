@@ -24,7 +24,9 @@
 #include "ILink.h"						// GetResource - a placed SVG's link
 #include "ILinkManager.h"				// QueryLinksByObjectUID
 #include "ILinkResource.h"				// GetLongName - the file the link names
+#include "IMainItemTOPData.h"			// GetTOPSplineItemUID - text on the frame's path, which a frame taken away takes with it
 #include "INewPageItemCmdData.h"
+#include "IPageItemVisibilityFacade.h"	// GetVisibleState, Hide - a hidden SVG's paths are hidden as it was
 #include "IPathUtils.h"					// CreateSpline
 #include "IScript.h"
 #include "IScriptRequestData.h"
@@ -51,7 +53,7 @@
 
 #include "KIDMCPColours.h"				// Unnamed - a colour by its values, made once
 #include "KIDMCPFormulaPath.h"			// Points, PointsPerUnit, WriteItemPaths
-#include "KIDMCPItemSize.h"				// RulersZero - where the rulers' zero stands for a page
+#include "KIDMCPItemSize.h"				// RulersZero - where the rulers' zero stands for a page; WhyLocked, PathOutOfMeasure
 #include "KIDMCPScriptingDefs.h"
 #include "KIDMCPSvgPlace.h"
 
@@ -201,6 +203,52 @@ UIDRef ActiveSpreadLayer(IDataBase* db, UID spreadUID, std::string& why)
 	return ::GetUIDRef(spreadLayer);
 }
 
+/** How far a tree's shapes reach on the pasteboard: the box round every point of every knot (its handles too), and the shape
+	that stands farthest from where the SVG's own corner goes - the one named when the reach is out of all measure. */
+struct Reach
+{
+	bool		any, finite;
+	double		low[2], high[2], farthest;
+	std::string	farId;
+	Reach() : any(false), finite(true), farthest(-1.0) { low[0] = low[1] = high[0] = high[1] = 0.0; }
+};
+
+void Measure(const KIDMCPSvg::Node& node, const PMMatrix& toPasteboard, const PMPoint& corner, Reach& reach)
+{
+	for (size_t i = 0; i < node.paths.size(); ++i)
+		for (size_t k = 0; k < node.paths[i].knots.size(); ++k)
+		{
+			const Knot& knot = node.paths[i].knots[k];
+			const Pt* const points[3] = { &knot.in, &knot.at, &knot.out };
+			for (int j = 0; j < 3; ++j)
+			{
+				PMPoint p(points[j]->x, points[j]->y);
+				toPasteboard.Transform(&p);
+				const double x = ::ToDouble(p.X()), y = ::ToDouble(p.Y());
+				if (!std::isfinite(x) || !std::isfinite(y))
+				{
+					if (reach.finite)
+						reach.farId = node.id;
+					reach.finite = false;
+					continue;
+				}
+				reach.low[0] = reach.any ? std::min(reach.low[0], x) : x;
+				reach.low[1] = reach.any ? std::min(reach.low[1], y) : y;
+				reach.high[0] = reach.any ? std::max(reach.high[0], x) : x;
+				reach.high[1] = reach.any ? std::max(reach.high[1], y) : y;
+				reach.any = true;
+				const double away = std::max(std::fabs(x - ::ToDouble(corner.X())), std::fabs(y - ::ToDouble(corner.Y())));
+				if (reach.finite && away > reach.farthest)
+				{
+					reach.farthest = away;
+					reach.farId = node.id;
+				}
+			}
+		}
+	for (size_t i = 0; i < node.children.size(); ++i)		// (a tree KIDMCPSvg::Read gives is never deeper than 256)
+		Measure(node.children[i], toPasteboard, corner, reach);
+}
+
 /** Makes the tree's items: each shape a path item, each group a group - then paints them all as the SVG says (PaintAll).
 	THE PAINT IS GIVEN BY VALUE, NOT BY SHAPE: one command for each value of each setting, to every shape that takes it (an
 	 icon set of 2,000 shapes in three colours is three fill commands, not 2,000 of each setting - every command costs InDesign
@@ -348,23 +396,6 @@ private:
 		const UIDRef none(nil, kInvalidUID);
 		Paths onPasteboard = node.paths;
 		Carry(fToPasteboard, onPasteboard);
-		// A POINT PAST 1e15 pt, OR NO NUMBER AT ALL (2026-12-11): an SVG may stand a shape 1e14 of its units away, and laid onto
-		//  its frame that is farther than InDesign's path commands keep a point - the SVG was taken away and the item made in its
-		//  place could not be measured. Refused here, so the sequence is aborted and the SVG stays as it was.
-		const double kFarthest = 1e15;
-		for (size_t i = 0; i < onPasteboard.size(); ++i)
-			for (size_t k = 0; k < onPasteboard[i].knots.size(); ++k)
-			{
-				const auto& knot = onPasteboard[i].knots[k];
-				const double v[6] = { knot.in.x, knot.in.y, knot.at.x, knot.at.y, knot.out.x, knot.out.y };
-				for (int j = 0; j < 6; ++j)
-					if (!std::isfinite(v[j]) || std::fabs(v[j]) > kFarthest)
-					{
-						why = "the SVG's shape" + (node.id.empty() ? std::string() : " \"" + node.id + "\"")
-							  + " stands past 1e15 pt on the pasteboard - farther than InDesign keeps a point - so the SVG was not converted";
-						return none;
-					}
-			}
 		if (onPasteboard.empty() || onPasteboard[0].knots.size() < 2)
 		{
 			why = "a shape of the SVG has no path";
@@ -443,7 +474,9 @@ private:
 		}
 		wanted.stroked = !style.stroke.none;
 		wanted.evenOdd = style.evenOdd;
-		wanted.weight = style.strokeWidth;
+		// (0 to 800 pt, the Stroke panel's own range: the command takes any number - a stroke-width of 1e9 made a stroke of 1e9 pt,
+		//  measured 2026-12-13 - as the miter limit below is kept to its 1 to 500)
+		wanted.weight = (style.strokeWidth > 800.0) ? 800.0 : ((style.strokeWidth >= 0.0) ? style.strokeWidth : 0.0);
 		wanted.miter = std::max(1.0, std::min(500.0, style.miterLimit));
 		wanted.cap = (style.cap == 1) ? kPMRoundCap : ((style.cap == 2) ? kPMSquareCap : kPMButtCap);
 		wanted.join = (style.join == 1) ? kPMRoundJoin : ((style.join == 2) ? kPMBevelJoin : kPMMiterJoin);
@@ -579,11 +612,50 @@ bool LinkedFile(const UIDRef& item, IDFile& file, std::string& why)
 	return true;
 }
 
+/** The one undo step the items are made in, named - nil with why when it is not begun.
+	Commands under a set global error end in protective shutdown (CmdUtils.h), so no step is begun under one. */
+IAbortableCmdSeq* Begin(const char* name, std::string& why)
+{
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return nil;
+	}
+	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPSvgPlace");
+	if (sequence == nil)
+	{
+		why = "InDesign's command sequence could not be begun";
+		return nil;
+	}
+	PMString shown(name);
+	shown.SetTranslatable(kFalse);
+	sequence->SetName(shown);
+	return sequence;
+}
+
 }	// namespace
 
 
 UIDRef KIDMCPSvgPlace::Make(const KIDMCPSvg::Node& root, const PMMatrix& toPasteboard, const UIDRef& parentLayer, std::string& why)
 {
+	// NOTHING IS MADE OUT OF ALL MEASURE - the limit of every path this plug-in writes (KIDMCPItemSize::PathOutOfMeasure:
+	//  InDesign's largest page side past the spread, or a point that is no number). An SVG may stand a shape 1e14 of its units
+	//  away, and an origin may be given a million points off: the path commands ask nothing and put the item there (measured
+	//  2026-12-11 and 12-13). Asked of the whole tree before the first command, so nothing is made and then taken back.
+	{
+		Reach reach;
+		PMPoint corner(0.0, 0.0);
+		toPasteboard.Transform(&corner);
+		Measure(root, toPasteboard, corner, reach);
+		const PMPoint corners[4] = { PMPoint(reach.low[0], reach.low[1]), PMPoint(reach.high[0], reach.low[1]),
+									 PMPoint(reach.high[0], reach.high[1]), PMPoint(reach.low[0], reach.high[1]) };
+		if (!reach.finite || (reach.any && KIDMCPItemSize::PathOutOfMeasure(parentLayer, corners, 4)))
+		{
+			why = "the SVG's shape" + (reach.farId.empty() ? std::string() : " \"" + reach.farId + "\"")
+				  + " would stand more than 15552 pt (InDesign's largest page side) past the spread, or where no number says - nothing is made";
+			return UIDRef(nil, kInvalidUID);
+		}
+	}
 	Maker maker(parentLayer.GetDataBase(), toPasteboard, parentLayer);
 	const UIDRef made = maker.Make(root, why);
 	if (made.GetDataBase() == nil || maker.PaintAll(why) != kSuccess)
@@ -661,15 +733,9 @@ ErrorCode KIDMCPSvgPlace::Place(const ScriptID& methodID, IScriptRequestData* da
 		return kInvalidParameterError;
 	}
 
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPSvgPlace");
+	IAbortableCmdSeq* const sequence = Begin("Place SVG as Paths", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	PMString name("Place SVG as Paths");
-	name.SetTranslatable(kFalse);
-	sequence->SetName(name);
 	const UIDRef made = Make(root, PMMatrix(1.0, 0.0, 0.0, 1.0, at.X(), at.Y()), layer, why);
 	ErrorCode result = (made.GetDataBase() != nil) ? kSuccess : kFailure;
 	InterfacePtr<IScript> madeScript(made, UseDefaultIID());
@@ -733,14 +799,26 @@ ErrorCode KIDMCPSvgPlace::Convert(const ScriptID& methodID, IScriptRequestData* 
 		why = "the SVG's frame could not be found among its siblings";
 		return kFailure;
 	}
+	// ASKED BEFORE ANYTHING IS MADE: kDeleteCmdBoss takes a locked frame away without a word - one locked itself, one in a
+	//  locked group, one in a group on a locked layer - and with a frame the text on its path (measured 2026-12-13).
 	{
-		InterfacePtr<ISpreadLayer> layer(db, (parentClass == kSpreadLayerBoss) ? parentUID : kInvalidUID, UseDefaultIID());
-		if (layer != nil && layer->IsLocked())
+		const std::string locked = KIDMCPItemSize::WhyLocked(frame);
+		if (!locked.empty())
 		{
-			why = "the SVG's layer is locked - unlock it first";
+			why = "the SVG's frame is not taken away: " + locked;
+			return kInvalidParameterError;
+		}
+		InterfacePtr<IMainItemTOPData> onPath(frame, UseDefaultIID());
+		if (onPath != nil && onPath->GetTOPSplineItemUID() != kInvalidUID)
+		{
+			why = "the SVG's frame carries text on its path, which would be taken away with the frame - it is not converted";
 			return kInvalidParameterError;
 		}
 	}
+	// A hidden SVG's paths are hidden as it was - by its own flag or its frame's (a group's, or the layer's, hides what is made
+	// in it already).
+	Utils<Facade::IPageItemVisibilityFacade> visibility;
+	const bool hidden = visibility.Exists() && (visibility->GetVisibleState(frame) == kFalse || visibility->GetVisibleState(svg) == kFalse);
 
 	IDFile file;
 	std::string text;
@@ -762,19 +840,15 @@ ErrorCode KIDMCPSvgPlace::Convert(const ScriptID& methodID, IScriptRequestData* 
 	const PMMatrix onBox(box.Width() / width, 0.0, 0.0, box.Height() / height, box.Left(), box.Top());
 	const PMMatrix toPasteboard = onBox * ::InnerToPasteboardMatrix(svgGeometry);
 
-	IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPSvgPlace");
+	IAbortableCmdSeq* const sequence = Begin("Convert SVG to Paths", why);
 	if (sequence == nil)
-	{
-		why = "InDesign's command sequence could not be begun";
 		return kFailure;
-	}
-	PMString name("Convert SVG to Paths");
-	name.SetTranslatable(kFalse);
-	sequence->SetName(name);
 	const UIDRef made = Make(root, toPasteboard, parent, why);
 	ErrorCode result = (made.GetDataBase() != nil) ? kSuccess : kFailure;
 	if (result == kSuccess && (result = PutAt(made, parent, index)) != kSuccess)
 		why = "InDesign did not put the paths where the SVG stood";
+	if (result == kSuccess && hidden && (result = visibility->Hide(UIDList(made))) != kSuccess)
+		why = "InDesign did not hide the paths as the SVG was hidden";
 	if (result == kSuccess)
 	{
 		InterfacePtr<ICommand> remove(CmdUtils::CreateCommand(kDeleteCmdBoss));
