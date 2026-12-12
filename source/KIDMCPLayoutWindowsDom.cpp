@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  KIDMCPLayoutWindowsDom.cpp - layoutWindow.kesSplit, document.kesLayoutWindow(n) / kesSelectedPages: see
+//  KIDMCPLayoutWindowsDom.cpp - layoutWindow.kesSplit, document.kesLayoutWindow(n) / kesSelectedPages / kesSelectedLinks: see
 //  KIDMCPLayoutWindowsDom.h.
 //
 //========================================================================================
@@ -36,8 +36,7 @@ IKIDMCPUiReader* QueryUi(std::string& why)
 		why = "a window is InDesign's user interface's, and KIDMCP's user-interface half (KohakuInDesignMCPUI) is not here";
 		return nil;
 	}
-	ui->AddRef();
-	return ui.get();
+	return ui.forget();
 }
 
 /* Pages as the scripting Page objects, in the order given. */
@@ -138,7 +137,8 @@ ErrorCode KIDMCPLayoutWindowsDom::SelectedLinks(IScriptRequestData* data, IScrip
 				why = "each one a link of this document (document.links) - the one at " + std::to_string(i) + " (from 0) is not";
 				return kInvalidParameterError;
 			}
-			uids.push_back(ref.GetUID());
+			if (std::find(uids.begin(), uids.end(), ref.GetUID()) == uids.end())		// given twice: one row
+				uids.push_back(ref.GetUID());
 		}
 		InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());
 		if (ui == nil)

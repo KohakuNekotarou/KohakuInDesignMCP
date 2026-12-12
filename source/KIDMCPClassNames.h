@@ -22,6 +22,9 @@ namespace KIDMCPClassNames
 
 	/** 0x6201 for "kSplineItemBoss" (the exact spelling); 0 for a name the table does not hold. A walk of the table. */
 	uint32 FindByName(const std::string& name);
+
+	/** A class as the entries say it: its name, or "0x" and its number in hex for one the table does not hold. */
+	std::string Word(uint32 classID);
 }
 
 #endif

@@ -1,7 +1,7 @@
 ﻿//========================================================================================
 //
-//  KIDMCPLanguageWords.cpp - language.kesIsWordCorrect / kesSpellingSuggestions / kesSynonyms / kesAntonyms: see
-//  KIDMCPLanguageWords.h for why and what was measured.
+//  KIDMCPLanguageWords.cpp - language.kesIsWordCorrect / kesSpellingSuggestions / kesSynonyms / kesAntonyms / kesHyphenate:
+//  see KIDMCPLanguageWords.h for why and what was measured.
 //
 //========================================================================================
 

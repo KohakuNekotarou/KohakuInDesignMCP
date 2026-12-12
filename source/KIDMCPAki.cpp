@@ -40,7 +40,6 @@
 #include "FontMgrID.h"				// kDefaultPairKerningBoss - Metrics
 #include "TextAttrID.h"				// kTextAttrTrackKernBoss / kTextAttrPairKernBoss
 #include "TextID.h"					// kFrameListBoss / kPairKerningOffBoss
-#include "Utils.h"
 
 #include "KIDMCPAki.h"
 #include "KIDMCPFormulaText.h"		// QueryOwnText - the text a script object stands for, as kesInk reads it

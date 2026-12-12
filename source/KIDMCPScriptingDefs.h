@@ -675,7 +675,8 @@ enum KIDMCPScriptProperties
 	p_KIDMCPRecentFiles				= 'pKEf',	// f=files - app.kesRecentFiles
 	e_KIDMCPAddRecentFiles			= 'eKEa',	// a=add - app.kesAddRecentFiles(files)
 	e_KIDMCPRemoveRecentFiles		= 'eKEr',	// r=remove - app.kesRemoveRecentFiles(files)
-	p_KIDMCPRecentFilesFiles		= 'pKEF'	// F=Files - the files (an argument of both, "kes files"; the list itself is p_KIDMCPRecentFiles)
+	p_KIDMCPRecentFilesFiles		= 'pKEF',	// F=Files - the files (an argument of both, "kes files"; the list itself is p_KIDMCPRecentFiles)
+	p_KIDMCPPageReferences			= 'pKER'	// R=References - story / text .kesPageReferences (2026-12-11)
 };
 
 // RETIRED, AND STILL SPELLED OUT SO THAT NOBODY TAKES IT BACK (see the registry,

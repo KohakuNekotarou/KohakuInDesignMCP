@@ -32,7 +32,8 @@ namespace KIDMCPWriteSafely
 	/** fresh, written whole, put where target (RealPath's) is - in one step. When it cannot be, fresh is taken away and why says so. */
 	bool PutInPlace(const std::wstring& fresh, const std::wstring& target, std::string& why);
 
-	/** bytes written whole to target: MakeBeside, written, PutInPlace. false with why; target is as it was then. */
+	/** bytes written whole to target: MakeBeside, written, PutInPlace. false with why; target is as it was then - unless why says
+		the file that was there is left beside it (its name ending .kes-old: PutInPlace could neither replace it nor put it back). */
 	bool WriteWhole(const std::wstring& target, const unsigned char* bytes, size_t size, std::string& why);
 }
 

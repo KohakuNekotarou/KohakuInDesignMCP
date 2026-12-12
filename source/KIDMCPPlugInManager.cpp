@@ -397,16 +397,6 @@ struct Roles
 	std::vector<uint32> fNeeds;
 };
 
-std::string ClassWord(ClassID cls)
-{
-	const char* const name = KIDMCPClassNames::Find(cls.Get());
-	if (name != nil)
-		return name;
-	char hex[16];
-	std::snprintf(hex, sizeof(hex), "0x%x", cls.Get());
-	return hex;
-}
-
 /** What every plug-in does, read once: the object model's classes and what each plug-in adds to another's, the services, the
 	scripting DOM, the dependencies - and the UI half's menu items and panels. */
 std::map<uint32, Roles> ReadRoles(bool withNames, uint32 only, bool& uiRead)
@@ -444,11 +434,16 @@ std::map<uint32, Roles> ReadRoles(bool withNames, uint32 only, bool& uiRead)
 				continue;
 			Roles& r = roles[implOwner];
 			++r.fAddIns;
+			// Kept in documents or not = whether a ReadWrite function is registered for the implementation; the function is never
+			// called. ReadWriteObject is marked "Obsolete" in IObjectModel.h, and nothing else there or on IClassInfo answers this:
+			// QueryReadWrite stands outside that header's internal-use part, so it stays for this one question (the 2026-12-12 audit).
+			// It would load a plug-in not loaded yet (its own comment): InDesign 21.0.2 has every usable plug-in loaded once it is up,
+			// and the list loaded none (measured that day right after a start - 251 loaded before and after).
 			const ReadWriteObject rw = model->QueryReadWrite(impl);
 			if (rw.GetReadWrite() != nil)
 			{
 				model->ReleaseReadWrite(rw);
-				++r.fKept[ClassWord(cls)];
+				++r.fKept[KIDMCPClassNames::Word(cls.Get())];
 			}
 		}
 	}
@@ -460,18 +455,16 @@ std::map<uint32, Roles> ReadRoles(bool withNames, uint32 only, bool& uiRead)
 		// THE SERVICES ARE ASKED ONE BY ONE (2026-12-02): IK2ServiceRegistry::GetRegisteredServiceIDs is for internal use only,
 		//  so the IDs come from the table of those InDesign 20.5 registered (kid_service_id_at - its Debug build's dump); a
 		//  service only a newer InDesign, or a plug-in of its own, registers is not counted.
-		K2Vector<ServiceID> ids;
 		const int known = ::kid_service_id_count();
 		for (int n = 0; n < known; ++n)
-			ids.push_back(ServiceID(::kid_service_id_at(n)));
-		for (size_t s = 0; s < ids.size(); ++s)
 		{
-			const int32 n = registry->GetServiceProviderCount(ids[s]);
-			for (int32 k = 0; k < n; ++k)
+			const ServiceID service(::kid_service_id_at(n));
+			const int32 providers = registry->GetServiceProviderCount(service);
+			for (int32 k = 0; k < providers; ++k)
 			{
-				const uint32 owner = OwnerOf(registry->GetNthServiceProviderID(ids[s], k));
+				const uint32 owner = OwnerOf(registry->GetNthServiceProviderID(service, k));
 				if (Wanted(owner))
-					roles[owner].fServices.push_back(ids[s].Get());
+					roles[owner].fServices.push_back(service.Get());
 			}
 		}
 	}
@@ -537,6 +530,8 @@ std::map<uint32, Roles> ReadRoles(bool withNames, uint32 only, bool& uiRead)
 	for (int32 i = 0; i < count; ++i)
 	{
 		const PluginID id = list->GetNthPlugin(i);
+		if (!Wanted(id.Get()))
+			continue;
 		const DependencyList* deps = list->GetDependentInfo(id);
 		for (int32 k = 0; deps != nil; ++k)
 		{
@@ -701,19 +696,20 @@ ErrorCode KIDMCPPlugInManager::Details(const ScriptID& methodID, IScriptRequestD
 	const Roles none;
 	const Roles& r = (found != roles.end()) ? found->second : none;
 	const size_t kMost = 400;		// rows of one kind: what is cut is said
+	auto Rows = [&](const char* what, const std::vector<std::string>& words) {
+		for (size_t i = 0; i < words.size() && i < kMost; ++i)
+			Row(what, words[i]);
+		if (words.size() > kMost)
+			Row(what, std::to_string(words.size() - kMost) + " more not listed");
+	};
 	Row("classes", std::to_string(r.fClasses) + " kind(s) of object of its own");
 	if (!uiRead)
 		Row("menu", "not read: there is no UI half here to read the menu items and panels");
-	for (size_t i = 0; i < r.fMenus.size() && i < kMost; ++i)
-		Row("menu", r.fMenus[i]);
-	for (size_t i = 0; i < r.fPanels.size() && i < kMost; ++i)
-		Row("panel", r.fPanels[i]);
+	Rows("menu", r.fMenus);
+	Rows("panel", r.fPanels);
 	std::vector<std::string> scriptRows(r.fScript);
 	std::sort(scriptRows.begin(), scriptRows.end());
-	for (size_t i = 0; i < scriptRows.size() && i < kMost; ++i)
-		Row("script", scriptRows[i]);
-	if (scriptRows.size() > kMost)
-		Row("script", std::to_string(scriptRows.size() - kMost) + " more not listed");
+	Rows("script", scriptRows);
 	for (std::map<std::string, int32>::const_iterator k = r.fKept.begin(); k != r.fKept.end(); ++k)
 		Row("document data", "kept on " + k->first + " (" + std::to_string(k->second) + " interface(s))");
 	std::map<uint32, int32> services;

@@ -137,7 +137,7 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPPencilAliveCmdBoss, kKIDMCPPrefix + 16)
 	persisted: a focus lives in memory only. */
 DECLARE_PMID(kClassIDSpace, kKIDMCPTextFocusBoss, kKIDMCPPrefix + 18)
 /** A keep store (KIDMCPKeep.cpp, 2026-10-28): a data exchange controller of our own whose scrap database holds one kept
-	copy - kKIDMCPTaskStoreBoss's shape, a number in each store's scrap file name. Created by name with CreateObject2,
+	copy - kKIDMCPTaskStoreBoss's shape, one store a copy. Created by name with CreateObject2,
 	never registered with the clipboard or a drag. */
 DECLARE_PMID(kClassIDSpace, kKIDMCPKeepStoreBoss, kKIDMCPPrefix + 19)
 /** Caption Setup in the DOM (2026-11-01, KIDMCPCaptionPrefs.cpp): the preferences object's provider, the lines' provider, and a line's proxy object. */
@@ -782,7 +782,9 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPMoveIntoMethodScriptElement, kKIDMCPBand
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRecentFilesPropertyScriptElement, kKIDMCPBand2Prefix + 3)		// app.kesRecentFiles (2026-12-11, KIDMCPRecentFiles)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPAddRecentFilesMethodScriptElement, kKIDMCPBand2Prefix + 4)		// app.kesAddRecentFiles
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRemoveRecentFilesMethodScriptElement, kKIDMCPBand2Prefix + 5)	// app.kesRemoveRecentFiles
-// next free ScriptInfoID: kKIDMCPBand2Prefix + 6
+// + 6 to + 9: the app window's (kesWindowBounds, kesWindowState, KesWindowStateKind, kesRememberWindowPlace - branch feat/2026-12-11-app-window)
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPageReferencesPropertyScriptElement, kKIDMCPBand2Prefix + 10)	// story / text .kesPageReferences (2026-12-11, KIDMCPPageReferences)
+// next free ScriptInfoID: kKIDMCPBand2Prefix + 11
 
 // InvalHandlerIDs: none.
 // kKIDMCPPencilUndoInvalHandlerID (kKIDMCPPrefix + 0) was the Blue Pencil's modified-flag inval

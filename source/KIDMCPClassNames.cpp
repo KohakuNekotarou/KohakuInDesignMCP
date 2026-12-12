@@ -15,6 +15,8 @@
 #include "KIDMCPRust.h"
 #include "kid/kid_tables.h"
 
+#include <cstdio>
+
 
 /* Find
 */
@@ -28,6 +30,18 @@ const char* KIDMCPClassNames::Find(uint32 classID)
 uint32 KIDMCPClassNames::FindByName(const std::string& name)
 {
 	return ::kid_class_by_name(KIDMCPRust::Bytes(name), name.size());
+}
+
+/* Word
+*/
+std::string KIDMCPClassNames::Word(uint32 classID)
+{
+	const char* const name = Find(classID);
+	if (name != nil)
+		return name;
+	char hex[16];
+	std::snprintf(hex, sizeof(hex), "0x%x", classID);
+	return hex;
 }
 
 // End, KIDMCPClassNames.cpp.

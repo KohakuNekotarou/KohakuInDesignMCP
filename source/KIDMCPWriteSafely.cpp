@@ -6,7 +6,8 @@
 
 #include "VCPlugInHeaders.h"
 #include "KIDMCPWriteSafely.h"
-#include "KIDMCPDiag.h"				// KIDMCP_DIAG_FAULT - the test build's switches write-replace-moved, write-move-in-fails
+#include "KIDMCPDiag.h"				// KIDMCP_DIAG_FAULT - the test build's switches write-replace-moved, write-move-in-fails,
+									//  write-put-back-fails
 #include <windows.h>
 #include <cstdio>
 
@@ -54,6 +55,13 @@ bool Replace(const std::wstring& real, const std::wstring& fresh, const std::wst
 bool MoveIn(const std::wstring& fresh, const std::wstring& real)
 {
 	return ::MoveFileExW(fresh.c_str(), real.c_str(), MOVEFILE_WRITE_THROUGH) != 0;
+}
+
+/** old moved back to real, where fresh could not go. The test build's switch write-put-back-fails refuses it too, as a file held
+	open would - the one way to the answer that names the file left beside (.kes-old). */
+bool PutBack(const std::wstring& old, const std::wstring& real)
+{
+	return ::MoveFileExW(old.c_str(), real.c_str(), MOVEFILE_WRITE_THROUGH) != 0;
 }
 }	// namespace
 
@@ -118,7 +126,7 @@ bool KIDMCPWriteSafely::PutInPlace(const std::wstring& fresh, const std::wstring
 			// Moved aside, fresh not moved in (ERROR_UNABLE_TO_MOVE_REPLACEMENT_2): move it in now - or the old one back.
 			put = MoveIn(fresh, real);
 			if (!put)
-				::MoveFileExW(old.c_str(), real.c_str(), MOVEFILE_WRITE_THROUGH);
+				PutBack(old, real);
 		}
 		if (put || Exists(real))
 			::DeleteFileW(old.c_str());		// (none there when nothing was moved aside)

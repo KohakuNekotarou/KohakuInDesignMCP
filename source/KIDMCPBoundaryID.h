@@ -45,7 +45,7 @@
 //  and nothing has read either since. With it went the only Cancel a PERSON could press while a
 //  script holds the main thread; cancel_script remains for Claude.
 
-#define kKIDMCPVersion		"0.1.1.5"		// The PRODUCT's version - the same number in both halves. It shows up in the About box, in both .rc FileVersion fields and in both PluginVersion resources. Not kSDKDefPluginVersionString: that is the SDK's own version (21.0.0.192), it says nothing about this plug-in, and rc.exe renders it as 21".0".0".192 because the macro carries quoting of its own. Measured on the first build, 2026-08-24. 0.1.0 = the first scripts-only prototype (2026-12-10); 0.1.1 = that edition after its bug and security review; 0.1.1.5 = the edition whose source was published (2026-12-11).
+#define kKIDMCPVersion		"0.1.2"		// The PRODUCT's version - the same number in both halves. It shows up in the About box, in both .rc FileVersion fields and in both PluginVersion resources. Not kSDKDefPluginVersionString: that is the SDK's own version (21.0.0.192), it says nothing about this plug-in, and rc.exe renders it as 21".0".0".192 because the macro carries quoting of its own. Measured on the first build, 2026-08-24. 0.1.0 = the first scripts-only prototype (2026-12-10); 0.1.1 = that edition after its bug and security review; 0.1.1.5 = the edition whose source was published (2026-12-11); 0.1.2 = text.kesPageReferences, missing glyphs judged as InDesign draws them, scraps that leave no file behind (2026-12-12).
 #define kKIDMCPAuthor		"KohakuNekotarou"	// Author, for the About box.
 
 // The model half's internal name and PluginID.

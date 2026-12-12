@@ -98,7 +98,7 @@ int32 IndexInList(const Facade::IRecentFileListFacade* recent, const IDFile& fil
 	return -1;
 }
 
-/** The list itself, for a change: nil, with why, when there is none to change. */
+/** Whether the list can be changed: false, with why said, when there is none to change. */
 bool ListToChange(const Facade::IRecentFileListFacade* recent, std::string& why)
 {
 	if (recent == nil)
@@ -200,8 +200,11 @@ ErrorCode KIDMCPRecentFiles::Remove(IScriptRequestData* data, std::string& why)
 	// Checked first: InDesign's RemoveFile says nothing of a file it does not hold (measured 2026-12-11).
 	std::string absent;
 	for (size_t k = 0; k < files.size(); ++k)
-		if (IndexInList(recent, FileUtils::PMStringToSysFile(files[k])) < 0)
-			AddTo(absent, PathOf(FileUtils::PMStringToSysFile(files[k])));
+	{
+		const IDFile f = FileUtils::PMStringToSysFile(files[k]);
+		if (IndexInList(recent, f) < 0)
+			AddTo(absent, PathOf(f));
+	}
 	if (!absent.empty())
 	{
 		why = "nothing taken out - not in the list: " + absent;

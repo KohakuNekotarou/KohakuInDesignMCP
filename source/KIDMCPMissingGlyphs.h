@@ -12,12 +12,29 @@
 //  MEASURED FIRST (a probe, 2026-11-04, InDesign 21.0.2): Minion Pro with three kanji (one with VS17) and an
 //   emoji in a frame that overflows - the composed lines' runs held glyph 0 (the font's notdef) for each of them, the variation
 //   selector included; OVERSET TEXT HAS WAX LINES WITH NO RUNS (their parcel key invalid - IWaxLine.h: overset ==
-//   !ParcelKey.IsValid() - and run count 0), so it is read by the character map (IPMFont::GetGlyphID == GetNotDefinedGlyph), which
+//   !ParcelKey.IsValid() - and run count 0), so it was read by the character map (IPMFont::GetGlyphID == GetNotDefinedGlyph), which
 //   gave the composed text's characters too; missing glyph protection's skip list (ITextUtils::SkipTextCharForFontLocking) left out
 //   the tab, the return, the em space, the zero width space, U+FEFF and the variation selector - InDesign draws those itself.
 //   Kozuka Mincho: the emoji missing, Omega and U+2603 there. INDESIGN'S OWN MISSING GLYPH PREFLIGHT CHECK LISTS THE COMPOSED ONES ONLY -
 //   the same five, the variation selector included, and none of the overset three (measured the same day): overset text is what
 //   only this answer has.
+//  TEXT NO LINE HOLDS IS READ AS DRAWN (2026-12-11, a probe): the character map
+//   is not what InDesign draws - Symbol's ASCII (the platform encoding) and BIZ UDPGothic's micro sign, notdef in the map, are
+//   drawn in a frame (Symbol's 193 overset letters of 200 were all answered missing) - so it is given the glyphs the composer makes
+//   for it (ITextUtils::GetGlyphsForOverrides, no overrides), which were the wax's glyph for glyph in three fonts.
+//  A DAMAGED LINE IS READ AS DRAWN TOO (2026-12-11): the overset text past its first lines can stand as one damaged line, its
+//   runs an older composition's. AND GetGlyphsForOverrides MAKES NOTHING FOR A RANGE
+//   THAT STARTS INSIDE A DAMAGED LINE (2026-12-12, a probe): after an edit, a
+//   range read in the overset answered nothing while the story's read found them all - so it is started at the last line before
+//   that is not damaged (GlyphStart). The suite "missingglyphs", overset-range and overset-range-paragraphs.
+//  THE COMPOSER IS GIVEN THE BODY'S TEXT ONLY (2026-12-12, a probe): the
+//   body, each table cell, each footnote, each note and each stretch of deleted or hidden conditional text is a story thread, and
+//   GetGlyphsForOverrides of text in a footnote that stands in no frame (its anchor overset) took InDesign down in the paragraph
+//   composer, four times - a range that ran into it from the body and a range inside it alike. The body's own text is safe
+//   with an anchor inside the overset (a footnote's, a table's, a note's, a deletion's, hidden conditional text's, an inline
+//   frame's, an endnote's - a glyph made for every character). So in the other threads text no line holds is read by its
+//   font's character map - which can name a character InDesign would draw. The suite's overset-footnote, overset-table,
+//   unlaid-threads and overset-body-anchors.
 //
 //========================================================================================
 
@@ -28,35 +45,16 @@
 #include "IPMUnknown.h"
 
 #include <string>
-#include <vector>
 
 class IScript;
 class IScriptRequestData;
-class ITextModel;
 
 namespace KIDMCPMissingGlyphs
 {
-	/** Which frames' characters count (2026-11-04 - hidden layers and the pasteboard as options: the
-		preflight check's own three, Preflight Options' Include). Everything by default: kesMissingGlyphs. A character in no
-		frame (overset, hidden conditional text, text deleted with Track Changes on) always counts - no frame to ask. */
-	struct Scope
-	{
-		enum Layers { kAllLayers = 0, kVisibleLayers, kVisiblePrintableLayers };
-		Layers layers;
-		bool pasteboard;		// a frame on no page (the pasteboard) counts
-		bool nonprinting;		// a frame marked Nonprinting (Attributes panel) counts
-		Scope() : layers(kAllLayers), pasteboard(true), nonprinting(true) {}
-	};
-
-	/** The characters of [from, to) of a story whose glyph is missing, as text indices in order: in a line composed in a frame each
-		run's glyphs against its font's notdef - what InDesign draws; in overset text and text no line holds, by the font the
-		compose scanner gives it (its character map), leaving out what missing glyph protection leaves out and the C0 controls
-		InDesign uses as markers. A damaged frame list is recomposed first (the wax is the composer's last answer). Then the
-		scope: the frame a character is composed in, by its layer, its page and its Nonprinting. Main thread. */
-	void Find(ITextModel* model, int32 from, int32 to, std::vector<int32>& out, const Scope& scope = Scope());
-
 	/** kesMissingGlyphs on a story, a document (every story a person can reach - IStoryList's user-accessible ones) or a text
-		object (its range): an array of Character. Read-only. @return kFailure with why when the object is none of those. */
+		object (its range): an array of Character, every frame's counted. Read-only. A story in no frame is passed over in a
+		document and refused when asked for alone (KIDMCPWordCount::IsInAFrame - GetGlyphsForOverrides took InDesign down on the
+		XML backing store, 2026-12-12). @return kFailure with why when the object is none of those. */
 	ErrorCode Get(IScriptRequestData* data, IScript* script, std::string& why);
 
 	/** kesFindMissingGlyphs([layers][, pasteboard][, nonprinting]) on the same objects: the scope of Preflight Options' Include -

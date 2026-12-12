@@ -23,7 +23,7 @@ https://github.com/sponsors/KohakuNekotarou
 https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions
 
 ## Source code
-The source of **Kohaku InDesign MCP (Scripts only)** 0.1.1.5 is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
+The source of **Kohaku InDesign MCP (Scripts only)** 0.1.2 is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
 
 With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
 

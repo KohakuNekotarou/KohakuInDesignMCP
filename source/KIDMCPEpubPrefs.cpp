@@ -132,6 +132,12 @@ ErrorCode KIDMCPEpubPrefs::Access(const ScriptID& propID, IScriptRequestData* da
 		return kInvalidParameterError;
 	}
 
+	// Nothing is begun under a set global error - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return kFailure;
+	}
 	// The command's own settings: the workspace's, with the one value changed. IID_IEPUBEXPORTPREFS ALONE - its _2, _3 and _4
 	// are of types nobody outside InDesign knows, and are left as the command makes them (KIDMCPEpubPrefs.h: measured harmless).
 	InterfacePtr<ICommand> cmd(CmdUtils::CreateCommand(kSetEBookExportPrefsCmdBoss));

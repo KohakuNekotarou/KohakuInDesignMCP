@@ -1,7 +1,7 @@
 ﻿//========================================================================================
 //
-//  KIDMCPLineViolations.cpp - what the composer said of a line: see KIDMCPLineViolations.h. The wax walk is KIDMCPRubyWhere's and
-//  KIDMCPMissingGlyphs': the strand of kFrameListBoss, a damaged frame list recomposed first, GetFirstWaxLine. The kinsoku reading
+//  KIDMCPLineViolations.cpp - what the composer said of a line: see KIDMCPLineViolations.h. The wax walk is KIDMCPMissingGlyphs':
+//  the strand of kFrameListBoss, a damaged frame list recomposed first, GetFirstWaxLine. The kinsoku reading
 //  (2026-12-10) is the one measured with a probe.
 //
 //========================================================================================
@@ -41,6 +41,29 @@
 
 namespace
 {
+/* What the composer said of a line. */
+struct Facts
+{
+	int32 justification = 0;		// 0 no violation .. 100 complete violation
+	bool hyphenation = false;		// an unwanted hyphen had to be used
+	bool keeps = false;				// a keeps violation
+	int32 tightness = 0;			// IWaxLine::LineTightness
+	bool overset = false;			// the line is in no frame (its parcel key invalid, or its text past the story's first overset index)
+	bool endsWithHyphen = false;	// the composer broke the line with a hyphen of its own (IWaxLine::LineEndsWithHyphen)
+	bool composed = true;			// false: the line is damaged - not composed again since its text changed (seen past the first
+									//  overset line) - and the values above say nothing of it (Get answers NOTHING / UNKNOWN)
+};
+
+/* What kinsoku did to a line - KesKinsoku's members. */
+enum Kinsoku
+{
+	kKinsokuNone = 0,		// nothing: a natural break, or no kinsoku table
+	kKinsokuPushedIn,		// set tighter than its natural width, ending in a unit that may not be parted at its end
+	kKinsokuPushedOut,		// set looser: the next line opens with a kinsoku unit whose first character would have fitted here
+	kKinsokuHanging,		// its last character, one the table lets hang, set past the measure
+	kKinsokuUnknown			// not judged: ReadKinsoku said why not (the script property answers this, not an error - 2026-12-10)
+};
+
 /* IWaxLine::LineTightness as a script reads it. */
 const char* TightnessWord(int32 tightness)
 {
@@ -57,16 +80,16 @@ const char* TightnessWord(int32 tightness)
 	}
 }
 
-/* KIDMCPLineViolations::Kinsoku as a script reads it. */
-const char* KinsokuWord(KIDMCPLineViolations::Kinsoku kinsoku)
+/* Kinsoku as a script reads it. */
+const char* KinsokuWord(Kinsoku kinsoku)
 {
 	switch (kinsoku)
 	{
-		case KIDMCPLineViolations::kKinsokuPushedIn:	return "pushedIn";
-		case KIDMCPLineViolations::kKinsokuPushedOut:	return "pushedOut";
-		case KIDMCPLineViolations::kKinsokuHanging:		return "hanging";
-		case KIDMCPLineViolations::kKinsokuUnknown:		return "unknown";
-		default:										return "none";
+		case kKinsokuPushedIn:	return "pushedIn";
+		case kKinsokuPushedOut:	return "pushedOut";
+		case kKinsokuHanging:	return "hanging";
+		case kKinsokuUnknown:	return "unknown";
+		default:				return "none";
 	}
 }
 
@@ -110,6 +133,27 @@ IWaxStrand* QueryComposedStrand(ITextModel* model, std::string& why)
 	}
 	return strand;
 }
+
+/* The composed line holding one text index: the story's wax strand (QueryComposedStrand), an iterator of it, and the line the
+   iterator stands on - the iterator's, alive as long as this is. line nil, with why: the story has no wax strand, or no line of it
+   holds the index. */
+struct LineAt
+{
+	InterfacePtr<IWaxStrand>		strand;
+	K2::scoped_ptr<IWaxIterator>	iterator;
+	IWaxLine*						line = nil;
+
+	LineAt(ITextModel* model, TextIndex index, std::string& why) : strand(QueryComposedStrand(model, why))
+	{
+		if (strand == nil)
+			return;
+		iterator.reset(strand->NewWaxIterator());
+		if (iterator != nil)
+			line = iterator->GetFirstWaxLine(index);
+		if (line == nil)
+			why = "no composed line holds this text";
+	}
+};
 
 /* The character at 'at', 0 outside the story. */
 UTF32TextChar CharAt(ITextModel* model, TextIndex at)
@@ -175,22 +219,15 @@ void FirstRun(IWaxLine* line, PMReal& firstX, bool& vertical)
 		vertical = (run->IsVerticalWritingMode() != kFalse);
 	}
 }
-}	// anonymous namespace
 
-
-bool KIDMCPLineViolations::Read(ITextModel* model, int32 index, Facts& out, std::string& why)
+/* The facts of the wax line holding text index `index` of the story `model`. @return false, with why, when no line holds it (the
+   story was never composed). */
+bool Read(ITextModel* model, TextIndex index, Facts& out, std::string& why)
 {
-	InterfacePtr<IWaxStrand> strand(QueryComposedStrand(model, why));
-	if (strand == nil)
-		return false;
-	K2::scoped_ptr<IWaxIterator> it(strand->NewWaxIterator());
-	int32 offset = 0;
-	IWaxLine* const line = (it != nil) ? it->GetFirstWaxLine(index, &offset) : nil;
+	LineAt found(model, index, why);
+	IWaxLine* const line = found.line;
 	if (line == nil)
-	{
-		why = "no composed line holds this text";
 		return false;
-	}
 	// A damaged line keeps the values of a composition before its text changed - seen in overset text past the first overset line,
 	// read in the script that changed it (the measures above kNotComposed).
 	if (line->IsDamaged())
@@ -208,20 +245,17 @@ bool KIDMCPLineViolations::Read(ITextModel* model, int32 index, Facts& out, std:
 }
 
 
-bool KIDMCPLineViolations::ReadKinsoku(ITextModel* model, int32 index, Kinsoku& out, std::string& why)
+/* What kinsoku did to the line holding text index `index` of the story `model`. @return false, with why, when it is not known: no
+   line holds it, the line is set in more than one tile (a drop cap beside it, a text wrap splitting it), the line is damaged (not
+   composed again since its text changed), the paragraph's settings cannot be read, the next line has no runs (the first overset line
+   keeps its widths but none) - Get answers kKinsokuUnknown for all of these. */
+bool ReadKinsoku(ITextModel* model, TextIndex index, Kinsoku& out, std::string& why)
 {
 	out = kKinsokuNone;
-	InterfacePtr<IWaxStrand> strand(QueryComposedStrand(model, why));
-	if (strand == nil)
-		return false;
-	K2::scoped_ptr<IWaxIterator> it(strand->NewWaxIterator());
-	int32 offset = 0;
-	IWaxLine* const line = (it != nil) ? it->GetFirstWaxLine(index, &offset) : nil;
+	LineAt found(model, index, why);
+	IWaxLine* const line = found.line;
 	if (line == nil)
-	{
-		why = "no composed line holds this text";
 		return false;
-	}
 	if (line->IsDamaged())
 	{
 		why = kNotComposed;
@@ -285,20 +319,21 @@ bool KIDMCPLineViolations::ReadKinsoku(ITextModel* model, int32 index, Kinsoku& 
 		measureLeft = x + firstX;
 	const PMReal available = measureRight - measureLeft;
 	// The natural width: the line as its characters were set before justification - a character that may hang is not in it.
-	const UTF32TextChar endChar = CharAt(model, last), beforeEnd = CharAt(model, last - 1);
+	const UTF32TextChar endChar = CharAt(model, last);
 	const bool hangs = (mojikumi->GetKinsokuHangType() != IMojikumiStyle::kKinsokuHang_None);
 	const bool endMayHang = hangs && table->IsHangingCharacter(endChar);
 	PMReal natural = line->GetUnjustifiedTextWidthInTile(0);
 	PMReal endWidth = 0;
-	if (endMayHang && CharWidth(strand, last, endWidth))
+	if (endMayHang && CharWidth(found.strand, last, endWidth))
 		natural += endWidth;
 	if (endMayHang && endX > measureRight + kSlack)
 	{
 		out = kKinsokuHanging;
 		return true;
 	}
-	// Pushed in: more than fits, ending where the line could not have been broken before its last character.
-	if (natural > available + kSlack && Unparted(table, beforeEnd, endChar))
+	// Pushed in: more than fits, ending where the line could not have been broken before its last character - a character of this
+	// line too (a line of one character was broken before it: nothing was pushed in, and the character before is another line's).
+	if (last > from && natural > available + kSlack && Unparted(table, CharAt(model, last - 1), endChar))
 	{
 		out = kKinsokuPushedIn;
 		return true;
@@ -314,7 +349,7 @@ bool KIDMCPLineViolations::ReadKinsoku(ITextModel* model, int32 index, Kinsoku& 
 	// The first overset line keeps its widths but no runs (measured 2026-12-10: target 138.189, natural 132, runs 0 - the line in a
 	//  frame before it had one run of 11 characters): its first character's width is not known there.
 	PMReal nextWidth = 0;
-	if (!CharWidth(strand, next, nextWidth))
+	if (!CharWidth(found.strand, next, nextWidth))
 	{
 		why = "the next line has no character widths (the first overset line keeps none), so whether its first character would have fitted here is not known";
 		return false;
@@ -325,23 +360,20 @@ bool KIDMCPLineViolations::ReadKinsoku(ITextModel* model, int32 index, Kinsoku& 
 }
 
 
-bool KIDMCPLineViolations::ReadOverhang(ITextModel* model, int32 index, PMReal& start, PMReal& end, bool& vertical, bool& unset, std::string& why)
+/* How far the characters of the line holding `index` stand outside its column, at its start and at its end, in points along the
+   line (0 where they do not) - optical margin alignment, a hanging character. vertical says the line runs down the page. unset: the
+   line is overset (in no column) or not composed - there is nothing to measure, and Get answers NOTHING. @return false, with why,
+   when no line holds it or its column cannot be read; true with unset for an overset line. */
+bool ReadOverhang(ITextModel* model, TextIndex index, PMReal& start, PMReal& end, bool& vertical, bool& unset, std::string& why)
 {
 	start = 0;
 	end = 0;
 	vertical = false;
 	unset = false;
-	InterfacePtr<IWaxStrand> strand(QueryComposedStrand(model, why));
-	if (strand == nil)
-		return false;
-	K2::scoped_ptr<IWaxIterator> it(strand->NewWaxIterator());
-	int32 offset = 0;
-	IWaxLine* const line = (it != nil) ? it->GetFirstWaxLine(index, &offset) : nil;
+	LineAt found(model, index, why);
+	IWaxLine* const line = found.line;
 	if (line == nil)
-	{
-		why = "no composed line holds this text";
 		return false;
-	}
 	// An overset line has no column to stand outside of, and a damaged one was not composed: nothing to measure (NOTHING, not an
 	// error - a refusal stopped a whole lines.everyItem().kesOverhang at the first overset line).
 	if (!line->GetParcelKey().IsValid() || OversetFrom(model, line->TextOrigin()) || line->IsDamaged())
@@ -368,6 +400,7 @@ bool KIDMCPLineViolations::ReadOverhang(ITextModel* model, int32 index, PMReal& 
 		end = endX - column.Right();
 	return true;
 }
+}	// anonymous namespace
 
 
 ErrorCode KIDMCPLineViolations::Get(IScriptRequestData* data, IScript* script, const ScriptID& propID, std::string& why)

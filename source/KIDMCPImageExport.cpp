@@ -532,9 +532,11 @@ ErrorCode WriteTiff(SnapshotUtilsEx& snapshot, const Options& o, const IDFile& f
 		return error;
 	// Written into a file of this call's own beside the one asked for, and put in its place once whole (KIDMCPWriteSafely).
 	std::wstring freshPath;
+	// KIDMCPWriteSafely's own words are kept in the answer, as the WebP's are (2026-12-11, the recheck): when the file that was there
+	// could not be put back, they name where it is (beside it, .kes-old) - in words of this call's own, nobody would find it.
 	if (!KIDMCPWriteSafely::MakeBeside(WideOf(file), freshPath, why))
 	{
-		why = "the file could not be opened for writing - a name Windows does not allow, or a folder that cannot be written? " + path;
+		why = "the TIFF was not written - " + why + " " + path;
 		return kFailure;
 	}
 	const IDFile fresh = FileOf(freshPath);
@@ -558,7 +560,7 @@ ErrorCode WriteTiff(SnapshotUtilsEx& snapshot, const Options& o, const IDFile& f
 	}
 	if (!KIDMCPWriteSafely::PutInPlace(freshPath, WideOf(file), why))
 	{
-		why = "the file could not be replaced - read-only, or open in another program? " + path;
+		why = "the TIFF was not written - " + why + " " + path;
 		return kFailure;
 	}
 	return kSuccess;

@@ -50,8 +50,7 @@ IKIDMCPUiReader* QueryUi(std::string& why)
 		why = "the shortcuts are InDesign's user interface's, and KIDMCP's user-interface half (KohakuInDesignMCPUI) is not here";
 		return nil;
 	}
-	ui->AddRef();
-	return ui.get();
+	return ui.forget();
 }
 
 /* The ActionID a scripting MenuAction (or ScriptMenuAction) stands for: its own specifier is by unique ID - the DOM's

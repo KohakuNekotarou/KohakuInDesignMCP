@@ -29,10 +29,9 @@
 #include "IPMUnknown.h"
 #include "UIDRef.h"
 
-class IDataBase;
-
 #include <string>
 
+class IDataBase;
 class IScript;
 class IScriptRequestData;
 
@@ -46,7 +45,7 @@ namespace KIDMCPStoryLock
 
 	/** Whether this story's text is locked against editing - by story.kesLocked or by InCopy (its insert lock).
 		THIS PLUG-IN'S OWN WAYS OF CHANGING A STORY'S TEXT ASK IT FIRST (2026-11-07 - can a locked story be edited from a
-		script?): rows and columns moved or copied, a glyph put in, kept text put back, an internal story removed (that one left with the internal stories the same night) - all six went
+		script?): rows and columns moved or copied, a glyph put in, kept text put back - they went
 		through the lock, as InDesign's own remove(), changecase() and others do (measured by
 		two scripts). They refuse with kObjectIsLockedError - InDesign's own "Object is locked" - and HeldWords(). */
 	bool Held(const UIDRef& story);

@@ -32,9 +32,10 @@ class IScriptRequestData;
 
 namespace KIDMCPLanguageWords
 {
-	/** One of the four on the Language or LanguageWithVendors script is called on: kesIsWordCorrect - Boolean;
-		kesSpellingSuggestions / kesSynonyms / kesAntonyms - an array of strings (empty when there are none). A language with no
-		spelling dictionary (or thesaurus) is refused in words. */
+	/** One of the five on the Language or LanguageWithVendors script is called on: kesIsWordCorrect - Boolean;
+		kesSpellingSuggestions / kesSynonyms / kesAntonyms - an array of strings (empty when there are none); kesHyphenate - the
+		word with a hyphen at each break. A language with no spelling dictionary (or thesaurus, or hyphenation) is refused in
+		words. */
 	ErrorCode Ask(const ScriptID& methodID, IScriptRequestData* data, IScript* script, std::string& why);
 }
 

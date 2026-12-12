@@ -2,8 +2,8 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  KIDMCPCaret.cpp - where a text's caret stands: see KIDMCPCaret.h. The wax walk is KIDMCPRubyWhere's and KIDMCPLineViolations':
-//  the strand of kFrameListBoss, GetFirstWaxLine, the line's parcel key telling overset (IWaxLine.h: "overset == !ParcelKey.IsValid()").
+//  KIDMCPCaret.cpp - where a text's caret stands: see KIDMCPCaret.h. The wax walk is KIDMCPLineViolations': the strand of
+//  kFrameListBoss, GetFirstWaxLine, the line's parcel key telling overset (IWaxLine.h: "overset == !ParcelKey.IsValid()").
 //
 //========================================================================================
 
@@ -47,6 +47,7 @@
 #include "KIDMCPTableWhere.h"		// ComposeThrough - a cell's own parcels composed too
 
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -73,11 +74,16 @@ ITextModel* QueryTextOf(IScript* script, TextIndex& index)
 }
 
 /* Where a text is laid out: the composed line holding its start, the offset in that line, the line's parcel and the column the
-   parcel is in. ok false and overset false: never composed; overset true: laid out nowhere. */
+   parcel is in. */
 struct Where
 {
-	bool						ok = false;
-	bool						overset = false;
+	enum Laid
+	{
+		kNotKnown,		///< never composed, or its column could not be had - why says which
+		kNowhere,		///< overset
+		kInColumn		///< on a line, in a parcel of a column: everything below is there
+	};
+	Laid						laid = kNotKnown;
 	InterfacePtr<IWaxStrand>	strand;
 	K2::scoped_ptr<IWaxIterator> iterator;
 	IWaxLine*					line = nil;		///< the iterator's - lives as long as it
@@ -87,10 +93,22 @@ struct Where
 	InterfacePtr<IGeometry>		column;
 };
 
+/* The parcel of w's line and the column that parcel is in, into w: a story's lines stand in its frames' columns, a cell's in the
+   cell. `at` is a text index the line holds. @return the column's UID - kInvalidUID, w.column nil, when it cannot be had. */
+UID PlaceLine(ITextModel* model, TextIndex at, Where& w)
+{
+	w.key = w.line->GetParcelKey();
+	InterfacePtr<ITextParcelList> textParcels(model->QueryTextParcelList(at));
+	w.parcels.reset(textParcels != nil ? InterfacePtr<IParcelList>(textParcels, UseDefaultIID()).forget() : nil);
+	const UID columnUID = (w.parcels != nil) ? w.parcels->GetParcelFrameUID(w.key) : kInvalidUID;
+	w.column.reset(columnUID != kInvalidUID ? InterfacePtr<IGeometry>(::GetDataBase(model), columnUID, UseDefaultIID()).forget() : nil);
+	return columnUID;
+}
+
 void Find(ITextModel* model, TextIndex index, Where& w, std::string& why)
 {
-	// COMPOSED FIRST - the wax is the composer's last answer, not the text as it stands (KIDMCPRubyWhere's RecomposeIfDamaged) - and a
-	//  cell's text in its own parcels, which the frame list's composer does not reach (KIDMCPTableWhere::ComposeThrough).
+	// COMPOSED FIRST - the wax is the composer's last answer, not the text as it stands - and a cell's text in its own parcels,
+	//  which the frame list's composer does not reach (KIDMCPTableWhere::ComposeThrough).
 	KIDMCPTableWhere::ComposeThrough(model, index);
 	w.strand.reset(static_cast<IWaxStrand*>(model->QueryStrand(kFrameListBoss, IID_IWAXSTRAND)));
 	if (w.strand == nil)
@@ -104,21 +122,16 @@ void Find(ITextModel* model, TextIndex index, Where& w, std::string& why)
 	// (an older composition's: InDesign composes overset text no further than its first line).
 	if (w.line == nil || !w.line->GetParcelKey().IsValid() || w.line->IsDamaged())
 	{
-		w.overset = true;
+		w.laid = Where::kNowhere;
 		return;
 	}
-	w.key = w.line->GetParcelKey();
-	InterfacePtr<ITextParcelList> tpl(model->QueryTextParcelList(index));
-	w.parcels.reset(tpl != nil ? InterfacePtr<IParcelList>(tpl, UseDefaultIID()).forget() : nil);
-	IDataBase* const db = ::GetDataBase(model);
-	const UID columnUID = (w.parcels != nil) ? w.parcels->GetParcelFrameUID(w.key) : kInvalidUID;
-	w.column.reset(columnUID != kInvalidUID ? InterfacePtr<IGeometry>(db, columnUID, UseDefaultIID()).forget() : nil);
+	PlaceLine(model, index, w);
 	if (w.column == nil)
 	{
 		why = "the column this text is laid out in could not be had";
 		return;
 	}
-	w.ok = true;
+	w.laid = Where::kInColumn;
 }
 
 /* The parcel's coordinates to the pasteboard: the parcel's matrix into its column, then the column's. */
@@ -164,7 +177,9 @@ ISpread* QuerySpreadOf(IGeometry* column)
 }
 
 /* The page under the point; off every page, the nearest page of the spread - app.kesPointer's rule (KIDMCPUIUiReader's
-   PointOnLayout). Its box on the pasteboard in outBox. */
+   PointOnLayout). Its box on the pasteboard in outBox. NOT ISpread::QueryNearestPage: whatever ISpread.h says, it takes its point
+   in the SPREAD's coordinates (measured 2026-12-12 - given a pasteboard point it named the page beside the one the point was in, on
+   a later spread whose pages differ in height), and on the edge two pages share it names the later page, this the earlier. */
 UID PageAt(ISpread* spread, const PMPoint& point, PMRect& outBox)
 {
 	IDataBase* const db = ::GetDataBase(spread);
@@ -239,6 +254,17 @@ PMPoint Into(const PMMatrix& toPasteboard, const PMPoint& onPasteboard, const PM
 	return PMPoint(p.X() - topLeft.X(), p.Y() - topLeft.Y());
 }
 
+/* A caret's two ends on the pasteboard (x, y), and what the place of a character between two carets is made of. */
+struct CaretOnPasteboard
+{
+	double top[2] = { 0.0, 0.0 };
+	double bottom[2] = { 0.0, 0.0 };
+
+	double Middle(int32 axis) const		{ return top[axis] / 2.0 + bottom[axis] / 2.0; }
+	double Least(int32 axis) const		{ return std::min(top[axis], bottom[axis]); }
+	double Greatest(int32 axis) const	{ return std::max(top[axis], bottom[axis]); }
+};
+
 }	// anonymous namespace
 
 
@@ -256,10 +282,10 @@ ErrorCode KIDMCPCaret::Line(IScriptRequestData* data, IScript* script, std::stri
 	IDataBase::SaveRestoreModifiedState keepClean(db);
 	Where w;
 	Find(model, index, w, why);
-	if (!w.ok && !w.overset)
+	if (w.laid == Where::kNotKnown)
 		return kFailure;
 	ScriptData out((IScript*) nil);
-	if (w.ok)
+	if (w.laid == Where::kInColumn)
 	{
 		PMPoint a, b;
 		CaretEnds(w, a, b);
@@ -320,11 +346,7 @@ ErrorCode KIDMCPCaret::LineBoxes(IScriptRequestData* data, IScript* script, std:
 		// The line's own parcel and column: a story's lines stand in its frames' columns, a cell's in the cell.
 		Where w;
 		w.line = line;
-		w.key = line->GetParcelKey();
-		InterfacePtr<ITextParcelList> tpl(model->QueryTextParcelList(lineFrom));
-		w.parcels.reset(tpl != nil ? InterfacePtr<IParcelList>(tpl, UseDefaultIID()).forget() : nil);
-		const UID columnUID = (w.parcels != nil) ? w.parcels->GetParcelFrameUID(w.key) : kInvalidUID;
-		w.column.reset(columnUID != kInvalidUID ? InterfacePtr<IGeometry>(db, columnUID, UseDefaultIID()).forget() : nil);
+		PlaceLine(model, lineFrom, w);
 		if (w.column == nil)
 			continue;
 		// THE BOX SELECTING THE TEXT HIGHLIGHTS ON THIS LINE: the carets at its two ends in the line (CaretEnds' road - the line's
@@ -411,11 +433,7 @@ bool KIDMCPCaret::Standings(ITextModel* model, int32 start, int32 count, std::ve
 			continue;
 		Where w;
 		w.line = line;
-		w.key = line->GetParcelKey();
-		InterfacePtr<ITextParcelList> tpl(model->QueryTextParcelList(lineFrom));
-		w.parcels.reset(tpl != nil ? InterfacePtr<IParcelList>(tpl, UseDefaultIID()).forget() : nil);
-		const UID columnUID = (w.parcels != nil) ? w.parcels->GetParcelFrameUID(w.key) : kInvalidUID;
-		w.column.reset(columnUID != kInvalidUID ? InterfacePtr<IGeometry>(db, columnUID, UseDefaultIID()).forget() : nil);
+		const UID columnUID = PlaceLine(model, lineFrom, w);
 		InterfacePtr<IWaxLineShape> shape(line, UseDefaultIID());
 		if (w.column == nil || shape == nil)
 			continue;
@@ -429,30 +447,23 @@ bool KIDMCPCaret::Standings(ITextModel* model, int32 start, int32 count, std::ve
 		PMLineSeg selection;
 		shape->GetSelectionLine(&selection);
 		const PMMatrix toPasteboard = ParcelToPasteboard(w);
-		double lastX = 0.0, lastY = 0.0;
-		double lastLow[2] = { 0.0, 0.0 }, lastHigh[2] = { 0.0, 0.0 };		// the box of the caret before: its least x and y, its greatest
-		double lastEnds[4] = { 0.0, 0.0, 0.0, 0.0 };						// the caret before itself: its top (x, y), its bottom (x, y)
+		CaretOnPasteboard before;		// the caret before the character
 		for (TextIndex at = from; at <= to; ++at)
 		{
-			PMLineSeg caret;
-			shape->GetCaretLineAt(at - lineFrom, &caret, selection);
-			PMPoint ends[2] = { caret.TopPoint(), caret.BottomPoint() };
-			double x = 0.0, y = 0.0;
-			double low[2] = { 0.0, 0.0 }, high[2] = { 0.0, 0.0 };
+			PMLineSeg segment;
+			shape->GetCaretLineAt(at - lineFrom, &segment, selection);
+			PMPoint ends[2] = { segment.TopPoint(), segment.BottomPoint() };
+			CaretOnPasteboard caret;
 			for (int32 e = 0; e < 2; ++e)
 			{
 				toPasteboard.Transform(&ends[e]);
-				const double ex = ::ToDouble(ends[e].X()), ey = ::ToDouble(ends[e].Y());
-				x += ex / 2.0;
-				y += ey / 2.0;
-				low[0] = (e == 0) ? ex : std::min(low[0], ex);
-				low[1] = (e == 0) ? ey : std::min(low[1], ey);
-				high[0] = (e == 0) ? ex : std::max(high[0], ex);
-				high[1] = (e == 0) ? ey : std::max(high[1], ey);
-				box[0] = any ? std::min(box[0], ex) : ex;
-				box[1] = any ? std::min(box[1], ey) : ey;
-				box[2] = any ? std::max(box[2], ex) : ex;
-				box[3] = any ? std::max(box[3], ey) : ey;
+				double* const xy = (e == 0) ? caret.top : caret.bottom;
+				xy[0] = ::ToDouble(ends[e].X());
+				xy[1] = ::ToDouble(ends[e].Y());
+				box[0] = any ? std::min(box[0], xy[0]) : xy[0];
+				box[1] = any ? std::min(box[1], xy[1]) : xy[1];
+				box[2] = any ? std::max(box[2], xy[0]) : xy[0];
+				box[3] = any ? std::max(box[3], xy[1]) : xy[1];
 				any = true;
 			}
 			if (at > from)
@@ -461,31 +472,21 @@ bool KIDMCPCaret::Standings(ITextModel* model, int32 start, int32 count, std::ve
 				one.fLine = lines;
 				one.fColumn = at - 1 - from;
 				one.fInLine = to - from;
-				one.fX = (lastX + x) / 2.0;
-				one.fY = (lastY + y) / 2.0;
-				one.fAcross = std::max(lastHigh[0], high[0]) - std::min(lastLow[0], low[0]);
-				one.fDown = std::max(lastHigh[1], high[1]) - std::min(lastLow[1], low[1]);
+				one.fX = (before.Middle(0) + caret.Middle(0)) / 2.0;
+				one.fY = (before.Middle(1) + caret.Middle(1)) / 2.0;
+				one.fAcross = std::max(before.Greatest(0), caret.Greatest(0)) - std::min(before.Least(0), caret.Least(0));
+				one.fDown = std::max(before.Greatest(1), caret.Greatest(1)) - std::min(before.Least(1), caret.Least(1));
 				one.fIn = inColumn;
 				// The place itself, corner by corner - and whether it stands slanted: a caret that runs neither straight down
 				// nor straight across the pasteboard (a hundredth of its length aside is still straight).
-				const double now[4] = { ::ToDouble(ends[0].X()), ::ToDouble(ends[0].Y()), ::ToDouble(ends[1].X()), ::ToDouble(ends[1].Y()) };
-				const double corners[8] = { lastEnds[0], lastEnds[1], lastEnds[2], lastEnds[3], now[2], now[3], now[0], now[1] };
+				const double corners[8] = { before.top[0], before.top[1], before.bottom[0], before.bottom[1],
+											caret.bottom[0], caret.bottom[1], caret.top[0], caret.top[1] };
 				for (int32 c = 0; c < 8; ++c)
 					one.fCorners[c] = corners[c];
-				const double alongX = std::fabs(now[2] - now[0]), alongY = std::fabs(now[3] - now[1]);
+				const double alongX = std::fabs(caret.bottom[0] - caret.top[0]), alongY = std::fabs(caret.bottom[1] - caret.top[1]);
 				one.fSlanted = std::min(alongX, alongY) > 0.01 * std::max(alongX, alongY);
 			}
-			lastEnds[0] = ::ToDouble(ends[0].X());
-			lastEnds[1] = ::ToDouble(ends[0].Y());
-			lastEnds[2] = ::ToDouble(ends[1].X());
-			lastEnds[3] = ::ToDouble(ends[1].Y());
-			lastX = x;
-			lastY = y;
-			for (int32 k = 0; k < 2; ++k)
-			{
-				lastLow[k] = low[k];
-				lastHigh[k] = high[k];
-			}
+			before = caret;
 		}
 		++lines;
 		if (lineTo >= end)
@@ -509,7 +510,7 @@ ErrorCode KIDMCPCaret::InfoPosition(IScriptRequestData* data, IScript* script, s
 	IDataBase::SaveRestoreModifiedState keepClean(db);
 	Where w;
 	Find(model, index, w, why);
-	if (!w.ok && !w.overset)
+	if (w.laid == Where::kNotKnown)
 		return kFailure;
 	ScriptData out((IScript*) nil);
 	ScriptData hoData, blData;
@@ -517,7 +518,7 @@ ErrorCode KIDMCPCaret::InfoPosition(IScriptRequestData* data, IScript* script, s
 	// THE DOM'S OWN POINT, NOT ONE MADE HERE: the Info panel shows exactly what horizontalOffset and baseline say - in vertical text
 	//  too, where that point stands 8.73pt down the line from the caret drawn (2026-11-04: X = baseline - the frame's top, Y = the
 	//  frame's right - horizontalOffset). Made here from the wax, vertical text would answer something the panel never shows.
-	if (w.ok && ReadDom(data, script, ScriptID(p_HorizOffset), hoData) && ReadDom(data, script, ScriptID(p_Baseline), blData)
+	if (w.laid == Where::kInColumn && ReadDom(data, script, ScriptID(p_HorizOffset), hoData) && ReadDom(data, script, ScriptID(p_Baseline), blData)
 		&& hoData.GetUnit(&ho, ScriptData::kXCoordinate, storyScript, data->GetRequestContext()) == kSuccess
 		&& blData.GetUnit(&bl, ScriptData::kYCoordinate, storyScript, data->GetRequestContext()) == kSuccess)
 	{

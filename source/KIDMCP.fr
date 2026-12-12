@@ -47,6 +47,7 @@
 #include "SplineID.h"			// kPathPointObjectScriptElement - pathPoint.kesSelected
 #include "PNGFilterID.h"		// kPNGExportPreferenceObjectScriptElement - the names kesExportTIFF's options carry; kPNGExportColorSpaceEnumScriptElement
 #include "PrintID.h"			// kEPSExColorSpaceEnumScriptElement - the colour space kesExportTIFF takes (2026-11-16)
+#include "IndexingID.h"		// kPageReferenceObjectScriptElement - text.kesPageReferences (2026-12-11)
 #include "EPSID.h"				// kSVGObjectScriptElement - a placed SVG, what kesConvertToPaths is on (2026-11-16)
 #include "IconPNGDefs.h"		// kHIDPIIconOffset / kHIDPIIconOffset150 - the sizes of the .py icon
 
@@ -692,7 +693,7 @@ resource VersionedScriptElementInfo(1)
 			{
 				p_KIDMCPGlyphID,
 				"kes glyph",
-				"The glyph's ID (GID/CID) in the font applied there.",
+				"The glyph's ID (GID/CID) in the font applied there. Where that is a composite font: the index of its entry that draws the glyph (compositeFontEntries: 0 the first) x 65536 + the glyph's ID in that entry's font (character.kesGlyphID).",
 				Int32Type,
 				kRequired,
 			}
@@ -1033,7 +1034,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPGlyphIDPropertyScriptElement,
 			p_KIDMCPCharGlyphID,
 			"kes glyph ID",				// name -> character.kesGlyphID
-			"The glyph InDesign draws for this character as composed - its GID, the number the Glyphs panel shows (GID, or CID for a CID font) and findGlyph's glyphID and kesInsertGlyph take: an alternate the Glyphs panel put in, an OpenType feature's substitute, a vertical form are read as drawn. Two characters drawn as one ligature both read its GID. NothingEnum.NOTHING for a character no composed line holds (overset, hidden conditional text). Read from the composed lines - the story is composed first where an edit left it. Read-only. Without this plug-in it is undefined.",
+			"The glyph InDesign draws for this character as composed - its GID, the number the Glyphs panel shows (GID, or CID for a CID font) and findGlyph's glyphID and kesInsertGlyph take: an alternate the Glyphs panel put in, an OpenType feature's substitute, a vertical form are read as drawn. Two characters drawn as one ligature both read its GID. In a composite font: the ID in the font that draws it (kesActualFont). NothingEnum.NOTHING for a character no composed line holds (overset, hidden conditional text). Read from the composed lines - the story is composed first where an edit left it. Read-only. Without this plug-in it is undefined.",
 			VariableType{ Int32Type, EnumType( kNothingEnumScriptElement ) },
 			{}
 			kNoAttributeClass,
@@ -3255,7 +3256,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPAddContentMethodScriptElement,
 			e_KIDMCPAddContent,
 			"kes add content",
-			"Puts page items into this assignment, as Add to Assignment in the Assignments panel does: a text frame whose story is not InCopy content yet is exported first, the way the panel does it - as ICML into the content folder beside the assignment's file, named after the document and the story's first characters, and linked - and an item in another assignment moves here. Returns what was exported and how many were taken, by what the assignment holds afterwards, and what was left out. Save the document afterwards for InCopy users to see the stories linked.",
+			"Puts page items into this assignment, as Add to Assignment in the Assignments panel does: a text frame whose story is not InCopy content yet is exported first, the way the panel does it - as ICML into the content folder beside the assignment's file, named after the document and the story's first characters, and linked - a frame anchored in text going out as the story it stands in - and an item in another assignment moves here. A graphic frame with content, or a group, is taken once it is InCopy content (its own exportFile as InCopy markup makes it that): this does not export those. Returns what was exported and how many were taken, by what the assignment holds afterwards, and what was left out. Save the document afterwards for InCopy users to see the stories linked.",
 			StringType,
 			"What was done.",
 			{
@@ -3424,8 +3425,31 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPMissingGlyphsPropertyScriptElement,
 			p_KIDMCPMissingGlyphs,
 			"kes missing glyphs",
-			"The characters whose glyph the font lacks - the ones InDesign draws as a pink box and the Missing Glyph preflight check lists - as Character objects in text order: of this story, of every story of this document, or of this text. Composed text is read from what InDesign drew, as the pink box is; overset text - which the preflight check does not look at - is checked against its font's characters, leaving out what InDesign draws itself (tab, return, em space, zero width space and the like). Text that is not drawn is in it too - overset text, hidden conditional text (its parent a HiddenText) and text deleted with Track Changes on (its parent a Change): parentTextFrames is empty for all three. An empty array when none is missing. Read-only. Without this plug-in it is undefined.",
+			"The characters whose glyph the font lacks - the ones InDesign draws as a pink box and the Missing Glyph preflight check lists - as Character objects in text order: of this story, of every story of this document, or of this text. Composed text is read from what InDesign drew, as the pink box is; overset text - which the preflight check does not look at - is judged as InDesign would draw it (the glyphs it would be set in), leaving out what InDesign draws itself (tab, return, em space, zero width space and the like). Text that is not drawn is in it too - overset text, hidden conditional text (its parent a HiddenText) and text deleted with Track Changes on (its parent a Change): parentTextFrames is empty for all three. A story in no text frame (an XML story not placed yet) is refused; a document passes it over. An empty array when none is missing. Read-only. Without this plug-in it is undefined.",
 			ObjectArrayType( kCharacterObjectScriptElement, kVariableLength ),
+			{}
+			kNoAttributeClass,
+		}
+
+		// THE INDEX'S PAGE REFERENCES WHOSE MARKERS STAND IN A TEXT (2026-12-11, KIDMCPPageReferences.cpp): the DOM leads from a page
+		// reference to its marker (sourceText) and to its topic (parent), and not back from the marker.
+		Provider
+		{
+			kKIDMCPScriptProviderBoss,
+			{
+				Object{ kStoryObjectScriptElement },
+				Object{ kTextObjectScriptElement },
+				Object{ kTextStyleRangeObjectScriptElement },
+				Property{ kKIDMCPPageReferencesPropertyScriptElement, kReadOnly },
+			}
+		}
+		Property
+		{
+			kKIDMCPPageReferencesPropertyScriptElement,
+			p_KIDMCPPageReferences,
+			"kes page references",
+			"The index's page references whose markers stand in this story or text, as PageReference objects in text order - each one's parent is its topic. An insertion point gives the one whose marker stands at it (pageReference.sourceText is that insertion point); a selected marker gives its own, so app.selection[0].kesPageReferences[0].parent is the topic it marks. A story gives every one of its text, its tables and footnotes included. An empty array when there is none. Read-only. Without this plug-in it is undefined.",
+			ObjectArrayType( kPageReferenceObjectScriptElement, kVariableLength ),
 			{}
 			kNoAttributeClass,
 		}
@@ -4398,6 +4422,17 @@ resource VersionedScriptElementInfo(2)
 				Object{ kTextObjectScriptElement },
 				Object{ kTextStyleRangeObjectScriptElement },
 				Property{ kKIDMCPMissingGlyphsPropertyScriptElement, kReadOnly },
+			}
+		}
+		// ...and which page references' markers stand in a text (2026-12-11, kesPageReferences): IDML holds the markers themselves.
+		Provider
+		{
+			kNotSupported,
+			{
+				Object{ kStoryObjectScriptElement },
+				Object{ kTextObjectScriptElement },
+				Object{ kTextStyleRangeObjectScriptElement },
+				Property{ kKIDMCPPageReferencesPropertyScriptElement, kReadOnly },
 			}
 		}
 		// ...and what InDesign's spelling record marks (2026-11-06, kesSpellingErrors): IDML has no place for it - the record is

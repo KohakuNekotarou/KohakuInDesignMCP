@@ -9,8 +9,8 @@
 //    of Unicode 15 and an ideograph of extension H among them).
 //
 //  kesGuessEncoding: ExtendScript reads a text file in the encoding File.encoding names, and has nothing that says which
-//    one a file is in. InDesign carries ICU, whose charset detector guesses it: [[name, confidence 0-100, language], ...],
-//    the likeliest first.
+//    one a file is in. InDesign carries ICU, whose charset detector guesses it: [[name as File.encoding takes it, confidence
+//    0-100, language, ICU's own name], ...], the likeliest first.
 //    THE ICU InDesign HAS LOADED IS ASKED BY NAME, NOT LINKED (icuin<NN>.dll among the process's modules, its functions by
 //     their versioned exports - ucsdet_open_<NN>): linking icuin.lib would bind this plug-in to icuin77.dll, and an update
 //     of InDesign that carried another ICU would then not load the plug-in at all. SDK sample pdfvt (PDFVTUtils.cpp) is the

@@ -127,14 +127,18 @@ void Walk(IScriptRequestData* data, ITextModel* model, TextIndex from, TextIndex
 		int32 count = 0;
 		TextIndex runBegin = at;
 		const SpellingState state = strand->GetSpellingDataRun(at, &count, &runBegin);
+		// A POSITION WITH NO RUN IS ONE CHARACTER PASSED, as InDesign's own walk of the strand passes it - the one that draws the
+		//  wavy lines (open/components/spellpanel/DynamicSpellCheckAdornment.cpp's CoreDraw): the runs after it are still listed.
 		if (count <= 0)
-			break;
+		{
+			++at;
+			continue;
+		}
 		// COUNT IS WHAT IS LEFT FROM THE POSITION ASKED (measured: asked one character into a run, the same begin and count less
 		//  one) - the run ends at at + count, not runBegin + count.
 		const TextIndex runEnd = at + count;
 		const TextIndex begin = (runBegin >= 0 && runBegin <= at) ? runBegin : at;
-		const char* const kind = KindWord(state);
-		if (kind == kUnchecked)
+		if (state == kSpellingUnchecked)
 		{
 			const TextIndex a = std::max<TextIndex>(begin, from);
 			const TextIndex b = std::min<TextIndex>(runEnd, to);
@@ -154,6 +158,7 @@ void Walk(IScriptRequestData* data, ITextModel* model, TextIndex from, TextIndex
 			if (pending)
 				AppendUnchecked(data, model, pendingFrom, pendingTo, wholeStory, list);
 			pending = false;
+			const char* const kind = KindWord(state);
 			if (kind != nil)
 			{
 				InterfacePtr<ITextStoryThread> thread(wholeStory ? model->QueryStoryThread(begin, nil, nil) : nil);

@@ -31,6 +31,8 @@
 //    write-replace-moved  KIDMCPWriteSafely's replacement fails as Windows' ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 does - the file
 //                     replaced moved aside, the new one not in - so the new one is moved in after it (the suite "imageexport").
 //    write-move-in-fails  ...and that move is refused too, so the file replaced is put back (the suite "imageexport", 2026-12-11).
+//    write-put-back-fails ...and putting it back is refused too: the file replaced is left beside it, and the answer names it
+//                     (.kes-old) - the suite "imageexport" (2026-12-11, the recheck).
 //  And the trace's lines: MAIN begin / end <method> <tool> - every request the main thread takes, how long and how big.
 //
 //========================================================================================

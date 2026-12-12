@@ -26,34 +26,13 @@
 #include "Utils.h"
 
 #include "KIDMCPRunInStyles.h"
+#include "KIDMCPScriptText.h"		// StoryAndRange - the story and the range a script object stands for
 #include "KIDMCPScriptingDefs.h"
 
 #include <algorithm>
 
 namespace
 {
-	/** The story a scripting object is - a Story itself, or the story of a text object - and the range it covers. */
-	bool StoryAndRange(IScript* script, InterfacePtr<ITextModel>& model, int32& from, int32& to)
-	{
-		model.reset(static_cast<ITextModel*>(script->QueryInterface(IID_ITEXTMODEL)));
-		if (model != nil)
-		{
-			from = 0;
-			to = model->TotalLength();
-			return true;
-		}
-		Utils<ITextScriptUtils> textScripts;
-		if (!textScripts)
-			return false;
-		model.reset(textScripts->QueryTextModel(script));
-		if (model == nil)
-			return false;
-		const RangeData range = textScripts->GetScriptTextRange(script);
-		from = range.Start(nil);
-		to = range.End();
-		return true;
-	}
-
 	/** The story composed where an edit left it damaged: a nested line style's runs are counted in composed lines. */
 	void ComposeIfDamaged(ITextModel* model)
 	{
@@ -104,7 +83,7 @@ ErrorCode KIDMCPRunInStyles::Get(IScriptRequestData* data, IScript* script, std:
 {
 	InterfacePtr<ITextModel> model;
 	int32 from = 0, to = 0;
-	if (!StoryAndRange(script, model, from, to))
+	if (!KIDMCPScriptText::StoryAndRange(script, model, from, to))
 	{
 		why = "kesRunInStyles is read of a story or of text (a paragraph, a word, a character, app.selection[0])";
 		return kFailure;

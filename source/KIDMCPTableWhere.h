@@ -42,9 +42,9 @@ namespace KIDMCPTableWhere
 	bool Locate(IScript* cellOrRow, UIDRef& outFrame, UIDRef& outPage);
 
 	/** The story composed through `at`, as KCM's ComposeThrough (KCMOversetPoint.cpp) does it: outside the body the frame list as
-		a whole first, then the place's own parcel list through the place - each only while damaged. (Locate's first half until
-		2026-11-03; a footnote's number reads it too - KIDMCPDomGaps::NoteNumber: a reference pushed to another page is
-		numbered again only once composed, measured.) The caller keeps a clean document clean (SaveRestoreModifiedState). */
+		a whole first, then the place's own parcel list through the place - each only while damaged. (A footnote's number
+		reads it too - KIDMCPDomGaps::NoteNumber: a reference pushed to another page is numbered again only once composed,
+		measured.) The caller keeps a clean document clean (SaveRestoreModifiedState). */
 	void ComposeThrough(ITextModel* model, TextIndex at);
 
 	/** The text frame (the spline item) the character at `at` is laid out in - body, cell or footnote alike - composed through

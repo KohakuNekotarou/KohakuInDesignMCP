@@ -6,43 +6,21 @@
 //
 //  Scripting: everything this half publishes, served from ONE provider boss.
 //
-//      app.kmcpPipe          - read the named-pipe listener's report; assign "start" / "stop"
-//      app.kmcpHttp          - read the HTTP door's report; assign "start" / "start 9999" / "stop"
-//      app.kmcpBlame         - whether a verify diff names the command behind each changed object
-//      app.kmcpDirty         - arm/disarm the IDatabaseObserver probe; read what was dirtied
-//      app.kesTaskStart()   - mark now as the task's starting point; returns the stamp
-//      text.kesClearRuby()  - every ruby attribute off this text (any text object)
-//      character.kesRubyOn / character.kesRubyBase - visible ruby here, and the text it sits on (read-only)
-//
-//  FIVE WENT ON 2026-10-11 (the tidy-up: not one use in any
-//   session's calls since 2026-09-11, the August self-test scripts the only callers): app.kmcpAlertAnswer and
-//   app.kmcpLastAlert with the whole alert interception (list_modal_dialogs / answer_modal_dialog read and answer
-//   dialogs without the main thread), app.kmcpThread, app.kmcpDefer, and app.kmcpMcp (the door of the retired
-//   relay - the HTTP door is the only one). Their ScriptIDs are graves (KIDMCPScriptingDefs.h).
-//   app.kmcpBlame was unused too and STAYED: it is the user's setting (2026-08-30) for asking which command a
-//   change took, beside each line of the diff - verify action=touched lists the stream apart from it.
-//
-//  THIS LIST IS THE INDEX SOMEBODY READS INSTEAD OF THE SWITCH BELOW, so a member missing from
-//  it is a member nobody finds. It was short by four for a while: kmcpHttp, kmcpThread, kmcpMcp
-//  and then kmcpUxpOut were all added without the list following them. AND ONE LEFT AGAIN ON
-//  2026-08-29: kmcpUxpOut went with the move back to ExtendScript, which returns its value on the
-//  call and needs no property to publish it through. A list that keeps a name nobody serves is the
-//  same failure in the other direction.
-//  AND IT WAS SHORT BY TWO AGAIN when the M3 audit read it on 2026-09-03: kmcpBlame
-//   (2026-08-30) and kesTaskStart (2026-09-02) had both been added without this list following.
-//   => The warning above did not prevent its own failure twice, so here is the step that would
-//   have: THE LIST IS THE Provider BLOCKS IN KIDMCP.fr. Read those blocks, not this comment, and
-//   make the two match - one entry here per Property/Method line there, eight of them since 2026-10-11.
+//  WHAT IS PUBLISHED IS THE Provider BLOCKS OF KIDMCP.fr: one Property / Method line there for each name a script sees.
+//   The names are not listed here - a list kept in this comment fell behind the .fr three times.
+//  THIS FILE IS THE RECEPTION. AccessProperty and HandleMethod find the module that answers a name - the include list
+//   below says which module holds what - hand it the request, and throw its refusal to the script in its own words
+//   (Throw / Thrown). A write to a read-only property is refused as InDesign refuses its own (RefuseWrite). What is
+//   answered in this file itself is small, and private to the class: the task start's three, text.kesClearRuby and
+//   kesInsertGlyph, the ruby and table-place reads, and a few of the application's properties.
+//   A name retired leaves its ScriptID a grave in KIDMCPScriptingDefs.h; its code goes.
 //
 //  WHY THE DOM LIVES ON THE MODEL SIDE. The menu-bar column and the menu items are in the UI
-//  half, and it would be shorter to publish their state from there. (This sentence named "the
-//  console window, its title bar and (from stage 4) the alert handler" until the M3 audit on
-//  2026-09-03 - the console was deleted on 2026-09-02 - and the alert handler until 2026-10-12, a
-//  day after it was retired.) It would also be wrong: a UI plug-in's bosses are nil - silently, with no warning - to
+//  half, and it would be shorter to publish their state from there. It would also be wrong: a UI
+//  plug-in's bosses are nil - silently, with no warning - to
 //  anything running on a background thread, so a property served from KIDMCPUI is a property that
 //  disappears exactly when background work is what you are trying to observe. The model half is
-//  reachable from everywhere, so this is where the DOM belongs (2026-08-24:
-//  the UI half is to be UI and nothing else).
+//  reachable from everywhere, so this is where the DOM belongs.
 //
 //  ONE BOSS IS ENOUGH FOR MORE THAN ONE OBJECT, should this ever publish something that hangs
 //  off a document or a story. A property lands on whatever Object stands BEFORE it in the .fr's
@@ -95,6 +73,7 @@
 #include "KIDMCPOverrides.h"			// text / story.kesOverrides - what of a text's formatting is its own
 #include "KIDMCPCaret.h"			// text.kesCaret / kesCaretLine - where a text's caret stands
 #include "KIDMCPMissingGlyphs.h"	// story / document / text .kesMissingGlyphs
+#include "KIDMCPPageReferences.h"	// story / text .kesPageReferences
 #include "KIDMCPSpelling.h"		// story / document / text .kesSpellingErrors
 #include "KIDMCPItemSize.h"		// pageItem.kesWidth / kesHeight
 #include "KIDMCPLineViolations.h"	// line.kesHjViolation and its three siblings
@@ -130,7 +109,6 @@
 #include "KIDMCPPictureRaster.h"
 #include "KIDMCPEpubPrefs.h"		// document.kesEpubCoverAltText and its two (2026-11-10)
 #include "KIDMCPInksAt.h"			// page.kesInksAt(point) - the CMYK a point prints (2026-11-07)
-#include "FileUtils.h"				// PMStringToSysFile - a path given as a string
 #include "ScriptingID.h"			// kInvalidParameterError - a PDF that cannot be counted
 #include "ITextModel.h"
 #include "ITextScriptUtils.h"		// QueryTextModel / GetScriptTextRange - the text a script object stands for (basicme)
@@ -157,22 +135,53 @@
 #include "WideString.h"
 #include <boost/shared_ptr.hpp>
 
+#include <algorithm>				// std::replace - a font's name in a refusal
 #include <sstream>					// ClearRuby's answer
 #include <string>
 #include <cctype>					// tolower - "Start" is refused as "start" is
 
 
-/** Extends the scripting DOM with everything the model half publishes - since 2026-10-11 four
-	properties and one method on the application, a method on every text object and two properties
-	on a character, all listed at the top of this file.
+namespace
+{
+	/** A refusal in words: thrown to the script as "kes: <why>" under `code`, which is handed back to return.
+		(Built with SetUTF8String, never the constructor from a literal: a literal is taken for a string KEY, looked up in the
+		tables, and a key may come back as something else.) */
+	ErrorCode Throw(ErrorCode code, const std::string& why)
+	{
+		PMString text;
+		text.SetUTF8String(std::string("kes: ") + why);
+		text.SetTranslatable(kFalse);
+		ErrorUtils::PMSetGlobalErrorCode(code, &text);
+		return code;
+	}
+
+	/** A module's answer handed on: a failure it gave words for is thrown in them; one without words goes as its code alone. */
+	ErrorCode Thrown(ErrorCode result, const std::string& why)
+	{
+		return (result != kSuccess && !why.empty()) ? Throw(result, why) : result;
+	}
+
+	/** A write to a read-only property, refused. The .fr says kReadOnly, so the engine refuses an assignment before it
+		reaches this provider; this is the backstop, and it refuses the way the base class refuses writes to the read-only
+		properties IT owns (CScriptProvider.cpp) rather than with a bare kFailure, which says nothing and raises an assert
+		(guide vol1-11).
+		GUARDED: THE ARROW, NOT THE RESULT. Utils<T>::operator-> hands its interface back unchecked; Exists() is the SDK's
+		 test. Without the facade there is no way to set the message at all, and the bare kFailure then still beats crashing
+		 on the arrow. */
+	ErrorCode RefuseWrite(IScriptRequestData* data, ScriptID propID)
+	{
+		Utils<IScriptErrorUtils> scriptErrorUtils;
+		return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
+	}
+}	// anonymous namespace
+
+
+/** Extends the scripting DOM with everything the model half publishes - the Provider blocks of KIDMCP.fr.
 
 	PROPERTIES WHEREVER A PROPERTY WILL DO, like every other Kohaku plug-in's scripting surface:
 	assigning arms or disarms, reading reports. One name is easier to remember than a verb/noun
 	pair, and both directions of a property cover everything a test or a person needs.
-	THE TWO METHODS ARE THE EXCEPTIONS AND EACH EARNED IT: kesTaskStart and kesClearRuby are
-	 verbs with an answer rather than states to hold. See KIDMCPScriptingDefs.h.
-	 (This comment read "the model half's one property" until the M3 audit on 2026-09-03, and
-	 named kmcpMcp as the other method until it was retired on 2026-10-11.)
+	A method is a verb with an answer rather than a state to hold (KIDMCPScriptingDefs.h).
 
 	In the debug build, you can set a breakpoint in AccessProperty() to step through the
 	interaction between the script and this plug-in.
@@ -214,8 +223,7 @@ private:
 
 	/** text.kesClearRuby() - every ruby attribute off the text this object stands for (any text object: text,
 		character, word, line, paragraph - the provider names kTextObjectScriptElement, as basictextadornment's
-		does). Returns what was cleared, or why nothing was. (2026-10-05 - proposal P: it had been declared on
-		app since 2026-09-03 and never handled.) */
+		does). Returns what was cleared, or why nothing was. */
 	ErrorCode ClearRuby(IScriptRequestData* data, IScript* script);
 
 	/** text.kesInsertGlyph(glyph) - a glyph of the font applied there put in before this text, a glyph with no character of its
@@ -288,10 +296,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// cell.kesGeometricBounds (2026-11-05 - KIDMCPTableWhere::RulerBox): the cell's box as geometricBounds gives a
 			// rectangle's, in the script's units; [] for a cell laid out nowhere. Read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			ScriptListData sides;
 			PMRect box;
 			if (KIDMCPTableWhere::RulerBox(script, box))
@@ -312,10 +317,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// story.kesLastChange - what kesAfterTextChange told last (KIDMCPTextEvents.cpp). Read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			ScriptData out;
 			KIDMCPTextEvents::LastChange(script, out);
 			data->AppendReturnData(script, propID, out);
@@ -348,20 +350,10 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// footnote/endnote.kesNumber / kesNumberText / kesNoteNumberText (2026-11-03, UserVoice 45296303) - read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPDomGaps::NoteNumber(propID, data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 
@@ -370,10 +362,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// app.kesPins / app.kesKept (2026-11-03) - the names of the pins and of the copies; read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			return KIDMCPDomGaps::ToolInDom(propID, data, script, why);
 		}
@@ -387,14 +376,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			std::string why;
 			const ErrorCode result = (propID.Get() == p_KIDMCPAltText) ? KIDMCPDomGaps::AccessHyperlinkAltText(data, script, why)
 																	   : KIDMCPDomGaps::AccessStyleShortcut(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPCommentText:
@@ -403,20 +385,10 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// pdfComment.kesText / kesTarget (2026-11-03, UserVoice 36016951) - read-only; KIDMCPDomGaps appends what the comment
 			// is on, or null.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPDomGaps::CommentTarget(data, script, propID.Get() == p_KIDMCPCommentText, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPEmperorDate:
@@ -427,54 +399,37 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			std::string why;
 			const ErrorCode result = (propID.Get() == p_KIDMCPEmperorDate) ? KIDMCPDomGaps::AccessEmperorDate(data, script, why)
 																		   : KIDMCPDomGaps::AccessDefaultComposer(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPMissingGlyphs:
 		{
 			// story / document / text .kesMissingGlyphs (2026-11-04, UserVoice 33285634 - KIDMCPMissingGlyphs); read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPMissingGlyphs::Get(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
+		}
+
+		case p_KIDMCPPageReferences:
+		{
+			// story / text .kesPageReferences (2026-12-11 - KIDMCPPageReferences: from an index marker to its page reference); read-only.
+			if (data->IsPropertyPut())
+				return RefuseWrite(data, propID);
+			std::string why;
+			const ErrorCode result = KIDMCPPageReferences::Get(data, script, why);
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPSpellingErrors:
 		{
 			// story / document / text .kesSpellingErrors (2026-11-06 - KIDMCPSpelling: the words InDesign's spelling record marks); read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPSpelling::Get(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPWidth:
@@ -491,14 +446,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			const bool put = data->IsPropertyPut() ? true : false;
 			const ErrorCode result = location ? (put ? KIDMCPItemSize::SetXY(data, script, second, why) : KIDMCPItemSize::GetXY(data, script, second, why))
 											  : (put ? KIDMCPItemSize::Set(data, script, second, why) : KIDMCPItemSize::Get(data, script, second, why));
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPHJViolation:
@@ -513,20 +461,10 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// kesEndsWithHyphen (2026-11-05): what the composer said of the line; kesKinsoku and kesOverhang (2026-12-10): what kinsoku
 			// did to it and how far it stands outside its column; read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPLineViolations::Get(data, script, propID, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPCaret:
@@ -537,22 +475,12 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// panel's X and Y there, and the caret as InDesign draws it; text.kesLineBoxes (2026-11-08): the boxes selecting the
 			// text highlights, line by line; read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = (propID.Get() == p_KIDMCPCaret) ? KIDMCPCaret::InfoPosition(data, script, why)
 									 : (propID.Get() == p_KIDMCPLineBoxes) ? KIDMCPCaret::LineBoxes(data, script, why)
 									 : KIDMCPCaret::Line(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPPixelWidth:
@@ -567,20 +495,10 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// kesHasTransparency / kesSpotColors (2026-11-07, capability catalogue B-217) and a placed image's kesSpotChannels
 			// (2026-11-08); read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPItemFacts::Get(data, script, propID, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPDocName:
@@ -625,13 +543,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 						why = "InDesign did not name the document";
 				}
 			}
-			if (why.empty())
-				return kSuccess;
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(kInvalidParameterError, &text);
-			return kInvalidParameterError;
+			return why.empty() ? kSuccess : Throw(kInvalidParameterError, why);
 		}
 
 		case p_KIDMCPUseCount:
@@ -642,21 +554,11 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// characters of the document's text have the style; and document / story.kesWordCount / kesTextCounts (2026-11-07,
 			// UserVoice 20357026 - KIDMCPWordCount): the Info panel's counts. Read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = (propID.Get() == p_KIDMCPUseCount) ? KIDMCPStyleUse::Get(data, script, propID, why)
 																		 : KIDMCPWordCount::Get(data, script, propID, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPLayerComps:
@@ -669,23 +571,13 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			if (propID.Get() == p_KIDMCPLayerComps)
 			{
 				if (data->IsPropertyPut())
-				{
-					Utils<IScriptErrorUtils> scriptErrorUtils;
-					return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-				}
+					return RefuseWrite(data, propID);
 				result = KIDMCPLayerComps::GetComps(data, script, why);
 			}
 			else
 				result = data->IsPropertyPut() ? KIDMCPLayerComps::SetApplied(data, script, why)
 											   : KIDMCPLayerComps::GetApplied(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPMiniSaveInterval:
@@ -699,34 +591,17 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			const ErrorCode result = (propID.Get() == p_KIDMCPMiniSaveInterval) ? KIDMCPMiniSave::Access(data, script, why)
 								   : (propID.Get() == p_KIDMCPSelectedPathPoints) ? KIDMCPPathPoints::AccessSelectedPoints(data, script, why)
 																					: KIDMCPPathPoints::AccessPointSelected(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPUsesTransparency:
 		{
 			// spread / page / pageItem.kesUsesTransparency (2026-11-08 - KIDMCPTransparency), read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPTransparency::Get(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPPlugIns:
@@ -734,10 +609,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// app.kesPlugIns / document.kesPlugInsWithData (2026-11-10 - KIDMCPPlugIns), read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			ScriptData out;
 			if (propID.Get() == p_KIDMCPPlugIns)
 				KIDMCPPlugIns::All(out);
@@ -745,13 +617,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			{
 				std::string why;
 				if (!KIDMCPPlugIns::WithData(script, out, why))
-				{
-					PMString text;
-					text.SetUTF8String(std::string("kes: ") + why);
-					text.SetTranslatable(kFalse);
-					ErrorUtils::PMSetGlobalErrorCode(kFailure, &text);
-					return kFailure;
-				}
+					return Throw(kFailure, why);
 			}
 			data->AppendReturnData(script, propID, out);
 			return kSuccess;
@@ -761,10 +627,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// app.kesPlugInList (2026-11-25 - KIDMCPPlugInManager: every plug-in, those left out at the next start too), read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			ScriptData out;
 			KIDMCPPlugInManager::List(out);
 			data->AppendReturnData(script, propID, out);
@@ -775,10 +638,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// app.kesRecentFiles (2026-12-11 - KIDMCPRecentFiles: the list behind File > Open Recent), read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			ScriptData out;
 			KIDMCPRecentFiles::List(out);
 			data->AppendReturnData(script, propID, out);
@@ -789,20 +649,11 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// document.kesObjectCounts (2026-11-21 - KIDMCPPlugIns: every object of its database, by class and owner), read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			ScriptData out;
 			std::string why;
 			if (!KIDMCPPlugIns::ObjectCounts(script, out, why))
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(kFailure, &text);
-				return kFailure;
-			}
+				return Throw(kFailure, why);
 			data->AppendReturnData(script, propID, out);
 			return kSuccess;
 		}
@@ -811,10 +662,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// app.kesShapes (2026-11-12 - KIDMCPFormulaPath), read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			ScriptData out;
 			KIDMCPFormulaPath::Shapes(out);
 			data->AppendReturnData(script, propID, out);
@@ -826,10 +674,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// app.kesWatchedCommands / document.kesLastCommand (2026-11-09 - KIDMCPCommandEvents), read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			ScriptData out;
 			if (propID.Get() == p_KIDMCPWatchedCommands)
 				KIDMCPCommandEvents::Watched(out);
@@ -847,14 +692,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// and written; what is refused is thrown in words.
 			std::string why;
 			const ErrorCode result = KIDMCPEpubPrefs::Access(propID, data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPUseMasterGrid:
@@ -864,14 +702,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// thrown in words.
 			std::string why;
 			const ErrorCode result = KIDMCPLayoutGrid::Access(propID, data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPCharGlyphID:
@@ -879,21 +710,11 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// character.kesGlyphID / kesActualFont (2026-11-08 - KIDMCPCharacterGlyph), read-only: the glyph drawn and its font.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = (propID.Get() == p_KIDMCPCharGlyphID) ? KIDMCPCharacterGlyph::GetGlyphID(data, script, why)
 																	   : KIDMCPCharacterGlyph::GetActualFont(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPRunInStyles:
@@ -903,21 +724,11 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// and GREP styles format; kesOverrides (KIDMCPOverrides): what of its formatting is its own. What cannot be read is
 			// thrown in words.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = (propID.Get() == p_KIDMCPRunInStyles) ? KIDMCPRunInStyles::Get(data, script, why)
 																		   : KIDMCPOverrides::Get(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPLabels:
@@ -928,22 +739,12 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// document.kesSelectedPages (KIDMCPLayoutWindowsDom). What cannot be read is thrown in words. document.kesSelectedLinks
 			// (2026-11-06) and kesSelectedPages (2026-11-10) are written too: links and pages selected in their panels.
 			if (data->IsPropertyPut() && propID.Get() != p_KIDMCPSelectedLinks && propID.Get() != p_KIDMCPSelectedPages)
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = (propID.Get() == p_KIDMCPLabels) ? KIDMCPLabels::Get(data, script, why)
 								   : (propID.Get() == p_KIDMCPSelectedLinks) ? KIDMCPLayoutWindowsDom::SelectedLinks(data, script, why)
 																		   : KIDMCPLayoutWindowsDom::SelectedPages(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPActionShortcuts:
@@ -956,21 +757,11 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// written - KIDMCPLayoutWindowsDom); what cannot be read or done is thrown in words.
 			const bool split = (propID.Get() == p_KIDMCPSplit);
 			if (!split && data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = split ? KIDMCPLayoutWindowsDom::AccessSplit(data, script, why)
 										   : KIDMCPShortcutsDom::Get(propID, data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPLocked:
@@ -979,54 +770,27 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// thrown in words.
 			std::string why;
 			const ErrorCode result = KIDMCPStoryLock::Access(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPInk:
 		{
 			// text.kesInk (2026-11-12 - KIDMCPFormulaText): read-only; what cannot be read is thrown in words.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPFormulaText::Ink(propID, data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPAki:
 		{
 			// text.kesAki (2026-12-11 - KIDMCPAki): read-only; what cannot be read is thrown in words.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPAki::Read(propID, data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPVertical:
@@ -1034,14 +798,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// story.kesVertical (2026-11-12 - KIDMCPStoryVertical): read and written; what cannot be done is thrown in words.
 			std::string why;
 			const ErrorCode result = KIDMCPStoryVertical::Access(data, script, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		case p_KIDMCPOutOfDate:
@@ -1051,20 +808,10 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			// crossReferenceSource.kesOutOfDate / kesDestinationState / kesUpdatedContents (2026-11-07, capability catalogue
 			// B-208 - KIDMCPXRefState); read-only.
 			if (data->IsPropertyPut())
-			{
-				Utils<IScriptErrorUtils> scriptErrorUtils;
-				return scriptErrorUtils.Exists() ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID) : kFailure;
-			}
+				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPXRefState::Get(data, script, propID, why);
-			if (result != kSuccess && !why.empty())
-			{
-				PMString text;
-				text.SetUTF8String(std::string("kes: ") + why);
-				text.SetTranslatable(kFalse);
-				ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			}
-			return result;
+			return Thrown(result, why);
 		}
 
 		default:
@@ -1083,15 +830,7 @@ ErrorCode KIDMCPScriptProvider::AccessDefaultsSize(ScriptID propID, IScriptReque
 		return CScriptProvider::AccessProperty(propID, data, script);
 	long long bytes = 0;
 	if (!KIDMCPDefaultsSize::Bytes(bytes))
-	{
-		// (Built as every error text of this file is - SetUTF8String, never the constructor from a literal: a literal is taken
-		//  for a string KEY, looked up in the tables, and a key may come back as something else.)
-		PMString text;
-		text.SetUTF8String(std::string("kes: the folder InDesign keeps its Defaults in was not found when InDesign started, so the file cannot be measured"));
-		text.SetTranslatable(kFalse);
-		ErrorUtils::PMSetGlobalErrorCode(kFailure, &text);
-		return kFailure;
-	}
+		return Throw(kFailure, "the folder InDesign keeps its Defaults in was not found when InDesign started, so the file cannot be measured");
 	ScriptData outputData;
 	outputData.SetPMReal(static_cast<PMReal>(static_cast<double>(bytes)));
 	data->AppendReturnData(script, propID, outputData);
@@ -1141,28 +880,11 @@ ErrorCode KIDMCPScriptProvider::AccessClipboardText(ScriptID propID, IScriptRequ
 	else
 		return CScriptProvider::AccessProperty(propID, data, script);
 	if (result != kSuccess)
-	{
-		PMString text;
-		text.SetUTF8String(std::string("kes: ") + why);
-		text.SetTranslatable(kFalse);
-		ErrorUtils::PMSetGlobalErrorCode(result, &text);
-	}
+		return Throw(result, why);
 	return result;
 }
 
 
-
-/* AccessUxpOut WAS HERE, AND WHAT IT SOLVED IS WORTH ONE PARAGRAPH BECAUSE THE PROBLEM CAN
-   COME BACK. A UXP module has no completion value, so the runner handed back nothing and the only
-   way out for a script's answer was to ASSIGN it to a DOM property of ours - which meant a slot,
-   and then, once async existed, a token per run stamped into the assignment so that two runs in
-   flight could not collect each other's answer. All of it - property, slot, token, and the second
-   tool that drained the slot - was the cost of an engine that does not return values.
-
-   ExtendScript does return them, on the call, so the whole apparatus came out on 2026-08-29. IF
-   AN ENGINE THAT CANNOT RETURN A VALUE IS EVER CHOSEN AGAIN, this is the shape the answer took,
-   and KIDMCPRunUxp.cpp at commit f35a9b6 has the working version of it.
-*/
 
 /* HandleMethod
 */
@@ -1190,14 +912,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// pageItem.kesOverride(page) (2026-11-07, UserVoice 38904757 - KIDMCPMasterOverride); what is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPMasterOverride::Override(data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPMoveInto)
@@ -1205,14 +920,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// pageItem.kesMoveInto(into) (2026-12-11 - KIDMCPMoveInto); what is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPMoveInto::MoveInto(data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPAddRecentFiles || methodID.Get() == e_KIDMCPRemoveRecentFiles)
@@ -1220,14 +928,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// app.kesAddRecentFiles(files) / kesRemoveRecentFiles(files) (2026-12-11 - KIDMCPRecentFiles); what is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPAddRecentFiles) ? KIDMCPRecentFiles::Add(data, why) : KIDMCPRecentFiles::Remove(data, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPOffsetPath || methodID.Get() == e_KIDMCPOutlineStroke)
@@ -1237,14 +938,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPOffsetPath) ? KIDMCPOffsetPath::Offset(data, script, why)
 																		: KIDMCPOffsetPath::Outline(data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPExportTIFF || methodID.Get() == e_KIDMCPExportWebP)
@@ -1253,14 +947,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// [lossless]) (2026-11-10 - KIDMCPImageExport). What is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPImageExport::Export(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPResetWarningDialogs || methodID.Get() == e_KIDMCPIsWordCorrect || methodID.Get() == e_KIDMCPSpellingSuggestions
@@ -1279,14 +966,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 			result = KIDMCPPixelHash::Hash(methodID, data, script, why);
 		else
 			result = KIDMCPLanguageWords::Ask(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPExportSVG || methodID.Get() == e_KIDMCPSmoothPath)
@@ -1296,14 +976,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPExportSVG) ? KIDMCPSvgExport::Export(methodID, data, script, why)
 																		: KIDMCPSmoothPath::Smooth(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPTypeEach || methodID.Get() == e_KIDMCPColorsAt)
@@ -1313,14 +986,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPTypeEach) ? KIDMCPFormulaText::TypeEach(methodID, data, script, why)
 																	  : KIDMCPPictureRaster::ColorsAt(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPStyleEach || methodID.Get() == e_KIDMCPColorFrom)
@@ -1330,14 +996,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPStyleEach) ? KIDMCPFormulaText::StyleEach(methodID, data, script, why)
 																		 : KIDMCPFormulaText::ColorFrom(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPRecordWebP || methodID.Get() == e_KIDMCPRecordEnd)
@@ -1347,14 +1006,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPRecordWebP) ? KIDMCPImageExport::Record(methodID, data, script, why)
 																		 : KIDMCPImageExport::RecordEnd(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPDots)
@@ -1362,14 +1014,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// pageItem.kesDots(places) (2026-11-12 - KIDMCPFormulaPath); what is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPFormulaPath::Dots(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPTaper)
@@ -1377,14 +1022,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// pageItem.kesTaper(formula[, of]) (2026-11-12 - KIDMCPFormulaPath); what is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPFormulaPath::Taper(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPWarp)
@@ -1392,14 +1030,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// pageItem.kesWarp(formula[, of]) (2026-11-12 - KIDMCPFormulaPath); what is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPFormulaPath::Warp(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPMorph || methodID.Get() == e_KIDMCPWorkOut || methodID.Get() == e_KIDMCPRoundPath || methodID.Get() == e_KIDMCPTurn
@@ -1414,14 +1045,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 								 : (methodID.Get() == e_KIDMCPTurn) ? KIDMCPFormulaPath::Turn(methodID, data, script, why)
 								 : (methodID.Get() == e_KIDMCPSolid) ? KIDMCPFormulaPath::Solid(methodID, data, script, why)
 																	  : KIDMCPFormulaPath::WorkOut(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPPlaceSvg || methodID.Get() == e_KIDMCPConvertSvg)
@@ -1431,14 +1055,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPPlaceSvg) ? KIDMCPSvgPlace::Place(methodID, data, script, why)
 																	  : KIDMCPSvgPlace::Convert(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPPlot || methodID.Get() == e_KIDMCPShape || methodID.Get() == e_KIDMCPDrawPart
@@ -1456,14 +1073,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 			result = KIDMCPFormulaPath::ShowNow(methodID, data, script, why);
 		else
 			result = KIDMCPFormulaPath::Plot(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPPutEach || methodID.Get() == e_KIDMCPFall)
@@ -1473,14 +1083,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPPutEach) ? KIDMCPPutItems::PutEach(methodID, data, script, why)
 								 : KIDMCPPutItems::Fall(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPUnicodeName || methodID.Get() == e_KIDMCPGuessEncoding)
@@ -1489,14 +1092,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPUnicodeName) ? KIDMCPUnicode::Name(methodID, data, script, why)
 																		  : KIDMCPUnicode::GuessEncoding(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPListObjects)
@@ -1505,14 +1101,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// only); what is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPPlugIns::ListObjects(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPPlugInDetails)
@@ -1520,14 +1109,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// app.kesPlugInDetails(name) (2026-11-25 - KIDMCPPlugInManager): a name no plug-in has is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPPlugInManager::Details(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPQuery || methodID.Get() == e_KIDMCPIndexTable || methodID.Get() == e_KIDMCPXPath)
@@ -1539,14 +1121,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		const ErrorCode result = (methodID.Get() == e_KIDMCPQuery)		? KIDMCPIndexDom::Query(methodID, data, script, why)
 							   : (methodID.Get() == e_KIDMCPIndexTable) ? KIDMCPIndexDom::IndexTable(methodID, data, script, why)
 																		: KIDMCPIndexDom::XPath(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPWatchCommand || methodID.Get() == e_KIDMCPUnwatchCommand)
@@ -1554,14 +1129,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// app.kesWatchCommand(names) / kesUnwatchCommand(names) (2026-11-09 - KIDMCPCommandEvents); what is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPCommandEvents::Watch(data, methodID.Get() == e_KIDMCPWatchCommand, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPIdmlValue || methodID.Get() == e_KIDMCPSetIdmlValue)
@@ -1571,14 +1139,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPIdmlValue) ? KIDMCPIdmlValue::Get(data, script, why)
 																		 : KIDMCPIdmlValue::Set(data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPContains || methodID.Get() == e_KIDMCPOverlaps)
@@ -1588,14 +1149,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPContains) ? KIDMCPGeometry::Contains(data, script, why)
 																	  : KIDMCPGeometry::Overlaps(data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 
@@ -1618,14 +1172,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPItemAt) ? KIDMCPDomGaps::ItemAt(data, script, why)
 																	: KIDMCPDomGaps::StyleForShortcut(data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPPin || methodID.Get() == e_KIDMCPPinned || methodID.Get() == e_KIDMCPUnpin
@@ -1634,14 +1181,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// The tools' pins and copies as the DOM (2026-11-03 - KIDMCPDomGaps::ToolInDom); what it cannot take is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPDomGaps::ToolInDom(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPFindMissingGlyphs)
@@ -1649,14 +1189,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		// story / document / text .kesFindMissingGlyphs([layers][, pasteboard][, nonprinting]) (2026-11-04 - KIDMCPMissingGlyphs::Call).
 		std::string why;
 		const ErrorCode result = KIDMCPMissingGlyphs::Call(data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPAddShortcut || methodID.Get() == e_KIDMCPRemoveShortcut || methodID.Get() == e_KIDMCPActionIDForShortcut
@@ -1667,14 +1200,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = (methodID.Get() == e_KIDMCPLayoutWindow) ? KIDMCPLayoutWindowsDom::LayoutWindowInOrder(data, script, why)
 																		 : KIDMCPShortcutsDom::Call(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPKeyDown)
@@ -1684,13 +1210,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		const ErrorCode result = KIDMCPDomGaps::KeyDown(data, down, why);
 		if (result != kSuccess)
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			return result;
-		}
+			return Throw(result, why);
 		ScriptData out;
 		out.SetBoolean(down ? kTrue : kFalse);
 		data->AppendReturnData(script, methodID, out);
@@ -1703,17 +1223,11 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		//  follows the selection it made (the Links panel did not till the call ended - suite linkspanel). The UI half does it
 		//  (IKIDMCPUiReader::SendSelection): it is the panels' side, and the model half must not drive the UI.
 		InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());
+		if (ui == nil)
+			return Throw(kFailure, "the UI half (KohakuInDesignMCPUI) is not loaded - there are no panels to send the selection to");
 		std::string why;
-		if (ui == nil || !ui->SendSelection(why))
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + (ui == nil
-				? std::string("the UI half (KohakuInDesignMCPUI) is not loaded - there are no panels to send the selection to")
-				: why));
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(kFailure, &text);
-			return kFailure;
-		}
+		if (!ui->SendSelection(why))
+			return Throw(kFailure, why);
 		return kSuccess;
 	}
 
@@ -1732,14 +1246,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 			result = KIDMCPPdfDom::SourcePages(methodID, data, script, why);
 		else
 			result = KIDMCPPdfDom::Inflate(methodID, data, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		return Thrown(result, why);
 	}
 
 	if (methodID.Get() == e_KIDMCPOverlappingItems || methodID.Get() == e_KIDMCPNearestItems || methodID.Get() == e_KIDMCPItemsLeaving
@@ -1757,12 +1264,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		else
 			result = KIDMCPSpatial::DuplicateItems(methodID, data, script, why);
 		if (result != kSuccess)
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + (why.empty() ? std::string("it could not be asked") : why));
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
+			return Throw(result, why.empty() ? std::string("it could not be asked") : why);
 		return result;
 	}
 
@@ -1810,13 +1312,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 			result = KIDMCPTrial::RunPlain(data, job, undoName, value, why);
 		}
 		if (result != kSuccess)
-		{
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + (why.empty() ? std::string("the function could not be run") : why));
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-			return result;
-		}
+			return Throw(result, why.empty() ? std::string("the function could not be run") : why);
 		data->AppendReturnData(script, methodID, value);
 		return kSuccess;
 	}
@@ -1844,13 +1340,7 @@ ErrorCode KIDMCPScriptProvider::Trial(IScriptRequestData* data, IScript* script)
 	std::string why;
 	result = KIDMCPTrial::RunForScript(data, job, value, why);
 	if (result != kSuccess)
-	{
-		PMString text;
-		text.SetUTF8String(std::string("kes: ") + (why.empty() ? std::string("the trial failed") : why));
-		text.SetTranslatable(kFalse);
-		ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		return result;
-	}
+		return Throw(result, why.empty() ? std::string("the trial failed") : why);
 	data->AppendReturnData(script, e_KIDMCPTrial, value);
 	return kSuccess;
 }
@@ -1913,6 +1403,7 @@ ErrorCode KIDMCPScriptProvider::ClearRuby(IScriptRequestData* data, IScript* scr
 ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* script)
 {
 	std::string out;
+	ErrorCode refused = kSuccess;		// the code a refusal is thrown under, in `out`'s words
 	do
 	{
 		ScriptData argument;
@@ -1920,6 +1411,7 @@ ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* s
 		if (data->ExtractRequestData(p_KIDMCPGlyphID, argument) != kSuccess || argument.GetInt32(&glyph) != kSuccess || glyph < 0)
 		{
 			out = "nothing put in: give the glyph's ID, a whole number from 0";
+			refused = kInvalidParameterError;
 			break;
 		}
 		Utils<ITextScriptUtils> textScripts;
@@ -1927,12 +1419,14 @@ ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* s
 		if (model == nil)
 		{
 			out = "nothing put in: this object is not text (an insertion point, a character, a word, a paragraph ...)";
+			refused = kInvalidParameterError;
 			break;
 		}
 		// LOCKED TEXT IS REFUSED (2026-11-07): the glyph's insert went through story.kesLocked (measured).
 		if (KIDMCPStoryLock::Held(::GetUIDRef(model)))
 		{
 			out = std::string("nothing put in: ") + KIDMCPStoryLock::HeldWords();
+			refused = kObjectIsLockedError;
 			break;
 		}
 		const RangeData range = textScripts->GetScriptTextRange(script);
@@ -1956,6 +1450,7 @@ ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* s
 		if (font == nil)
 		{
 			out = "nothing put in: the font applied there could not be read";
+			refused = kFailure;
 			break;
 		}
 		PMString fontName;
@@ -1967,6 +1462,29 @@ ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* s
 			std::ostringstream o;
 			o << "nothing put in: " << fontName.GetUTF8String() << " has glyphs 0 to " << (glyphs - 1) << ", and " << glyph << " is past them";
 			out = o.str();
+			refused = kInvalidParameterError;
+			break;
+		}
+		// A COMPOSITE FONT'S GLYPH IS ONE OF AN ENTRY'S FONT (measured 2026-12-12): a composite font numbers a glyph by the
+		//  entry that draws it - the entry's index (0 the kanji) times 65536, plus the glyph's ID in that entry's font - and its
+		//  GetNumGlyphs() is the last entry's end, so a number between two entries' glyphs passed the check above. A glyph put
+		//  in by such a number is drawn by that entry's font (34 by the kanji font, 4 x 65536 + 34 by the roman one - the
+		//  widths in the composed line said so). Asked where the entry's font is on this computer.
+		KIDMCPCharacterGlyph::ComponentGlyph component;
+		if (KIDMCPCharacterGlyph::ComponentOf(::GetDataBase(model), font, glyph, component, true)
+			&& component.glyphs >= 0 && component.glyph >= component.glyphs)
+		{
+			std::string entryFont = component.font.GetUTF8String();
+			std::replace(entryFont.begin(), entryFont.end(), '\t', ' ');
+			std::ostringstream o;
+			o << "nothing put in: " << fontName.GetUTF8String() << " is a composite font - a glyph of it is its entry's index x 65536 + the glyph's ID "
+			  << "in that entry's font. Entry " << component.setting << " draws with " << entryFont << ", which has glyphs 0 to "
+			  << (component.glyphs - 1) << ", and " << component.glyph;
+			if (component.glyph != glyph)
+				o << " (of " << glyph << ")";
+			o << " is past them";
+			out = o.str();
+			refused = kInvalidParameterError;
 			break;
 		}
 
@@ -1978,12 +1496,17 @@ ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* s
 		if (attr == nil)
 		{
 			out = "nothing put in: the special glyph attribute could not be made";
+			refused = kFailure;
 			break;
 		}
 		attr->Set(nil);
 		attr->SetGlyphID(static_cast<Text::GlyphID>(glyph));
+		// A NAME ONLY WHERE THE FONT HAS ONE FOR THIS GLYPH. IPMFont::GetGlyphName reads the name it is handed without looking
+		//  whether one came - it killed InDesign 21.0.2 on a font with no glyph names (2026-11-10). A CID-keyed font has none
+		//  (Kozuka Mincho and Gothic Pr6N: 0 names of 23,060 glyphs), nor has a composite font; the ten fonts with names
+		//  measured 2026-12-12 had as many as glyphs. The snippet asks GetNumGlyphNames() > 0; this asks for the glyph itself.
 		std::string glyphName;
-		if (font->GetNumGlyphNames() > 0)
+		if (glyph < font->GetNumGlyphNames())
 		{
 			glyphName = font->GetGlyphName(static_cast<Text::GlyphID>(glyph));
 			if (!glyphName.empty())
@@ -2040,6 +1563,7 @@ ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* s
 		if (status != kSuccess)
 		{
 			ErrorUtils::PMSetGlobalErrorCode(kSuccess);		// rolled back; the script hears it as the answer
+			refused = kFailure;
 			if (readBack != kNotRead)
 			{
 				std::ostringstream o;
@@ -2064,19 +1588,8 @@ ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* s
 	// NOTHING PUT IN IS THROWN (2026-11-03, the DOM dogfood): a glyph ID past the font's last came back as the value "nothing put
 	//  in: ...", and a script putting glyphs in a loop went on as if it had been - kmcpMark, kesTrial and the QR setters refuse
 	//  by throwing, and that is how a script hears a refusal. What was put in is still the answer.
-	const std::string refused = "nothing put in";
-	if (out.compare(0, refused.size(), refused) == 0)
-	{
-		const bool asked = (out.find("give the glyph's ID") != std::string::npos || out.find("is past them") != std::string::npos
-							|| out.find("is not text") != std::string::npos);
-		PMString why;
-		why.SetUTF8String("kes: " + out);
-		why.SetTranslatable(kFalse);
-		const bool locked = (out.find(KIDMCPStoryLock::HeldWords()) != std::string::npos);
-		const ErrorCode code = locked ? kObjectIsLockedError : (asked ? kInvalidParameterError : kFailure);
-		ErrorUtils::PMSetGlobalErrorCode(code, &why);
-		return code;
-	}
+	if (refused != kSuccess)
+		return Throw(refused, out);
 
 	PMString text;
 	text.SetUTF8String(out);
@@ -2095,23 +1608,8 @@ ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* s
 */
 ErrorCode KIDMCPScriptProvider::AccessRuby(ScriptID propID, IScriptRequestData* data, IScript* script)
 {
-	// Read-only. The .fr says kReadOnly, so the engine refuses an assignment before it ever
-	// reaches here; this is the backstop, and it refuses the way the base class refuses writes to
-	// the read-only properties IT owns (CScriptProvider.cpp:369 and four more) rather than with a
-	// bare kFailure, which says nothing and raises an assert (vol1-11:456).
-	// GUARDED: THE ARROW, NOT THE RESULT. Utils<T>::operator-> hands fFace back unchecked
-	//  (Utils.h:95); Exists() is the SDK's test (Utils.h:107). Full reasoning in KIDMCPVerify.cpp.
-	//  HERE THE FALLBACK IS THE BARE kFailure THE COMMENT ABOVE ARGUES AGAINST, and that is the
-	//   right trade for this one case: without the facade there is no way to set a message at all,
-	//   and refusing the write badly still beats crashing on the arrow.
-	//  (This reasoning stood on app.kmcpLastAlert until that property was retired on 2026-10-11.)
 	if (data->IsPropertyPut())
-	{
-		Utils<IScriptErrorUtils> scriptErrorUtils;
-		return scriptErrorUtils.Exists()
-			   ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID)
-			   : kFailure;
-	}
+		return RefuseWrite(data, propID);
 	if (!data->IsPropertyGet())
 		return CScriptProvider::AccessProperty(propID, data, script);
 
@@ -2147,14 +1645,8 @@ ErrorCode KIDMCPScriptProvider::AccessRuby(ScriptID propID, IScriptRequestData* 
 */
 ErrorCode KIDMCPScriptProvider::AccessTableWhere(ScriptID propID, IScriptRequestData* data, IScript* script)
 {
-	// Read-only: refused as AccessRuby refuses (its comment says why not a bare kFailure).
 	if (data->IsPropertyPut())
-	{
-		Utils<IScriptErrorUtils> scriptErrorUtils;
-		return scriptErrorUtils.Exists()
-			   ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID)
-			   : kFailure;
-	}
+		return RefuseWrite(data, propID);
 	if (!data->IsPropertyGet())
 		return CScriptProvider::AccessProperty(propID, data, script);
 
@@ -2197,25 +1689,13 @@ ErrorCode KIDMCPScriptProvider::AccessDomGap(ScriptID propID, IScriptRequestData
 		result = viewPut ? KIDMCPDomGaps::PutView(propID, value, script, why)
 			   : panelPut ? KIDMCPDomGaps::PutPanels(propID, value, data, script, why)
 						  : KIDMCPDomGaps::PutQR(propID, value, script, why);
-		if (result != kSuccess && !why.empty())
-		{
-			// THE REASON IN WORDS (2026-11-02, measured): IScriptErrorUtils' invalid-value message named the value - "expected
-			//  Swatch or String, received 'Black'" for a frame with no QR code, "expected Array of Strings" for one string too
-			//  many - which sends a reader to the wrong place. The global error with its string is tried instead.
-			PMString text;
-			text.SetUTF8String(std::string("kes: ") + why);
-			text.SetTranslatable(kFalse);
-			ErrorUtils::PMSetGlobalErrorCode(result, &text);
-		}
-		return result;
+		// THE REASON IN WORDS (2026-11-02, measured): IScriptErrorUtils' invalid-value message named the value - "expected
+		//  Swatch or String, received 'Black'" for a frame with no QR code, "expected Array of Strings" for one string too
+		//  many - which sends a reader to the wrong place. The global error with its string is thrown instead.
+		return Thrown(result, why);
 	}
 	if (data->IsPropertyPut())
-	{
-		Utils<IScriptErrorUtils> scriptErrorUtils;
-		return scriptErrorUtils.Exists()
-			   ? scriptErrorUtils->SetReadOnlyPropertyErrorData(data, propID)
-			   : kFailure;
-	}
+		return RefuseWrite(data, propID);
 	ScriptData out;
 	if (!data->IsPropertyGet() || !KIDMCPDomGaps::Get(propID, script, out, data))
 		return CScriptProvider::AccessProperty(propID, data, script);
@@ -2240,10 +1720,5 @@ ErrorCode KIDMCPScriptProvider::AddContent(IScriptRequestData* data, IScript* sc
 	return result;
 }
 
-
-// Mcp (app.kmcpMcp) STOOD HERE until 2026-10-11 - the retired relay's door: a JSON-RPC request handed in as a method
-//  argument so the relay never had to escape it. The HTTP door has been the only way in since; the method went with the
-//  tidy-up. Its preferences and context argument went with it: the
-//  alert interception that needed the preferences was retired the same day.
 
 // End, KIDMCPScriptProvider.cpp.

@@ -133,47 +133,60 @@ namespace
 		return out;
 	}
 
-	/** For a character drawn in one of the document's composite fonts, the font of the composite's setting that takes it - in
-		Font.name's form, "family<tab>style"; empty when `drawn` is none of them. The run's own font is the composite font itself
-		(measured 2026-11-08: "GL-Comp" and an empty style, for an A and a U+3042 alike). The setting is the last whose range holds the
-		character (ICompositeFont.h: the later ones take precedence), else the first - the composite font's base, its kanji. How a
-		composite font is listed and its settings read: SnpPerformCompFont.cpp. */
-	PMString ComponentFontName(IDataBase* db, IPMFont* drawn, UTF32TextChar ch)
-	{
-		const PMString none;
-		InterfacePtr<IDocument> doc(db, db->GetRootUID(), UseDefaultIID());
-		InterfacePtr<IStyleNameTable> composites(doc != nil ? doc->GetDocWorkSpace() : UIDRef(nil, kInvalidUID), IID_ICOMPOSITEFONTLIST);
-		if (composites == nil)
-			return none;
-		PMString family;
-		drawn->AppendFamilyNameNative(family);
-		for (int32 i = 0; i < composites->GetNumStyles(); ++i)
-		{
-			InterfacePtr<ICompositeFont> composite(db, composites->GetNthStyle(i), IID_ICOMPOSITEFONT);
-			if (composite == nil || (composite->GetNativeFontFamilyName() != family && composite->GetFontFamilyName() != family))
-				continue;
-			// The character it is remapped to is written whether it is asked for or not: a nil place for it crashed InDesign (measured
-			// 2026-11-08 - CompFontMgr.rpln writes through the pointer it is given, the header's default nil notwithstanding).
-			// The setting comes with a reference of its own (the implementation releases each one it passes over).
-			UTF32TextChar remap = ch;
-			InterfacePtr<ICompFontDataSettings> setting(composite->GetCharClass(ch, &remap));
-			if (setting == nil && composite->GetCharClassLength() > 0)
-				setting.reset(composite->GetCharClass(static_cast<int32>(0)));
-			const UID fontUID = (setting != nil) ? setting->GetFontUID() : kInvalidUID;
-			if (fontUID == kInvalidUID || !db->IsValidUID(fontUID))
-				return none;
-			// The font of a setting is in the composite font's own database (SnpPerformCompFont.cpp ReportCompFontData).
-			InterfacePtr<IFontFamily> font(db, fontUID, UseDefaultIID());
-			if (font == nil)
-				return none;
-			PMString name(font->GetFamilyNameNative());
-			name.Append(PMString("\t"));
-			name.Append(setting->GetFontStyle());
-			return name;
-		}
-		return none;
-	}
 }	// anonymous namespace
+
+
+/* ComponentOf
+   The composite font is found among the document's by the run's font's family name - the run's own font is the composite font
+   itself (measured 2026-11-08: "GL-Comp" and an empty style, for an A and a U+3042 alike). The setting is the one the glyph's
+   number names: what the composer drew with, whatever the character - a special glyph's character is a place holder, of no
+   setting's range. How a composite font is listed and its settings read: SnpPerformCompFont.cpp.
+*/
+bool KIDMCPCharacterGlyph::ComponentOf(IDataBase* db, IPMFont* drawn, int32 glyph, ComponentGlyph& out, bool askGlyphs)
+{
+	if (db == nil || drawn == nil)
+		return false;
+	InterfacePtr<IDocument> doc(db, db->GetRootUID(), UseDefaultIID());
+	InterfacePtr<IStyleNameTable> composites(doc != nil ? doc->GetDocWorkSpace() : UIDRef(nil, kInvalidUID), IID_ICOMPOSITEFONTLIST);
+	if (composites == nil)
+		return false;
+	PMString family;
+	drawn->AppendFamilyNameNative(family);
+	for (int32 i = 0; i < composites->GetNumStyles(); ++i)
+	{
+		InterfacePtr<ICompositeFont> composite(db, composites->GetNthStyle(i), IID_ICOMPOSITEFONT);
+		if (composite == nil || (composite->GetNativeFontFamilyName() != family && composite->GetFontFamilyName() != family))
+			continue;
+		const int32 index = (glyph > 0) ? (glyph >> 16) : 0;
+		if (index >= composite->GetCharClassLength())
+			return false;
+		// The setting comes with a reference of its own (SnpPerformCompFont.cpp takes each into an InterfacePtr).
+		InterfacePtr<ICompFontDataSettings> setting(composite->GetCharClass(index));
+		const UID fontUID = (setting != nil) ? setting->GetFontUID() : kInvalidUID;
+		if (fontUID == kInvalidUID || !db->IsValidUID(fontUID))
+			return false;
+		// The font of a setting is in the composite font's own database (SnpPerformCompFont.cpp ReportCompFontData).
+		InterfacePtr<IFontFamily> font(db, fontUID, UseDefaultIID());
+		if (font == nil)
+			return false;
+		const PMString style = setting->GetFontStyle();
+		out.setting = index;
+		out.glyph = (glyph > 0) ? (glyph & 0xFFFF) : glyph;
+		out.font = font->GetFamilyNameNative();
+		out.font.Append(PMString("\t"));
+		out.font.Append(style);
+		out.glyphs = -1;
+		if (askGlyphs)
+		{
+			// (IFontFamily::QueryFace: "check for nil and FontStatus() == IPMFont::kFontInstalled to see if the font is installed".)
+			InterfacePtr<IPMFont> face(font->QueryFace(style));
+			if (face != nil && face->GetFontStatus() == IPMFont::kFontInstalled)
+				out.glyphs = face->GetNumGlyphs();
+		}
+		return true;
+	}
+	return false;
+}
 
 
 ErrorCode KIDMCPCharacterGlyph::GetGlyphID(IScriptRequestData* data, IScript* script, std::string& why)
@@ -190,16 +203,10 @@ ErrorCode KIDMCPCharacterGlyph::GetGlyphID(IScriptRequestData* data, IScript* sc
 	ScriptData out;
 	if (Drawn(model, at, glyph, font))
 	{
-		// A composite font's run holds each glyph as the index of the composite's setting that draws it, times 65536, plus the glyph's
-		// ID in that setting's font (measured 2026-11-08: A, U+3042 and 1 through a composite font 0x40022, 0x1034B and 0x50012 - its
-		// roman, kana and figure settings, 4, 1 and 5; Minion Pro's own A and 1 are 34 and 18, Kozuka Mincho's U+3042 843). The ID in
-		// the font that draws it - kesActualFont's - is the low half.
-		if (font != nil && glyph > 0xFFFF)
-		{
-			TextIterator character(model, at);
-			if (!ComponentFontName(::GetDataBase(model), font, *character).empty())
-				glyph &= 0xFFFF;
-		}
+		// In a composite font: the ID in the font that draws it - kesActualFont's (ComponentGlyph).
+		ComponentGlyph component;
+		if (font != nil && glyph > 0xFFFF && ComponentOf(::GetDataBase(model), font, glyph, component))
+			glyph = component.glyph;
 		out.SetInt32(static_cast<int32>(glyph));
 	}
 	else
@@ -223,8 +230,12 @@ ErrorCode KIDMCPCharacterGlyph::GetActualFont(IScriptRequestData* data, IScript*
 	ScriptData out;
 	if (Drawn(model, at, glyph, font) && font != nil)
 	{
-		TextIterator character(model, at);
-		PMString name = ComponentFontName(::GetDataBase(model), font, *character);
+		// BY THE GLYPH, NOT BY THE CHARACTER (2026-12-12): read from the character's class, a special glyph put in by the roman
+		//  setting's number named the kanji font - its character is a place holder (U+001A), of no setting's range.
+		ComponentGlyph component;
+		PMString name;
+		if (ComponentOf(::GetDataBase(model), font, glyph, component))
+			name = component.font;
 		if (name.empty())
 		{
 			// Font.name's form: the family, a tab, the style - the native names, as appliedFont.name gives them (measured 2026-11-08 on

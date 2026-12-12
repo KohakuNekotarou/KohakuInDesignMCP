@@ -9,7 +9,7 @@
 //    app.kesActionIDForShortcut(keys[, context])      - Currently Assigned to (no context: as the keys would run now)
 //    app.kesShortcutContexts                          - the Context list: [[name, as the dialog shows it], ...]
 //    app.kesAllShortcuts                              - Show Set: [[actionID, area, name, context, keys], ...]
-//    app.kesShortcutSets                              - the Set list: [[name, editable], ...]
+//    app.kesShortcutSets                              - the Set list: [[name, editable, inUse], ...]
 //    app.kesNewShortcutSet(name[, basedOn])           - New Set (made the set in use by the DOM's applyShortcutSet)
 //    app.kesDeleteShortcutSet(name)                   - Delete Set
 //  The work is the UI half's (IKIDMCPUiReader - the shortcut manager and the shortcut sets are the user interface's plug-ins'); this

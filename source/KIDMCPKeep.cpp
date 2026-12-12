@@ -68,17 +68,12 @@
 #include "KIDMCPTextRead.h"			// WholeCodePoints
 #include "KIDMCPTouchedPages.h"		// NameOf / LabelOf - items given by their name or label
 
-namespace
-{
-	int32 gNextStoreNumber = 0;		// each store's scrap file gets a number of its own (KIDMCPKeep.h)
-}
-
-/** A keep store's controller - KIDMCPTaskStoreController's shape (itself KT's spike) with a number in its scrap's file
-	name. Nothing registers it with the clipboard or a drag, so the person's clipboard is never touched. */
+/** A keep store's controller - KIDMCPTaskStoreController's shape (itself KT's spike). Nothing registers it with the
+	clipboard or a drag, so the person's clipboard is never touched. */
 class KIDMCPKeepStoreController : public CDataExchangeController
 {
 public:
-	KIDMCPKeepStoreController(IPMUnknown* boss) : CDataExchangeController(boss), fNumber(++gNextStoreNumber) {}
+	KIDMCPKeepStoreController(IPMUnknown* boss) : CDataExchangeController(boss) {}
 	virtual ~KIDMCPKeepStoreController() {}
 
 	virtual IDataExchangeHandler* QueryHandlerForInternalize(DataExchangeResponse& /*response*/,
@@ -96,12 +91,23 @@ public:
 	}
 	/** NEVER PURGED (KIDMCPTaskStoreController's addition): it holds the only copy there is, let go by drop and nothing else. */
 	virtual void Purge(int32 /*level*/) {}
+	/** ONCE: after its Cleanup() of a "temp" scrap the base still answers IsValid() and holds no database, and its
+		Cleanup() then reads that database (a second one took InDesign down, measured 2026-12-12). With no database there
+		is nothing to let go, so nothing is done - as a second Cleanup() did nothing under a name of this plug-in's own. */
+	virtual void Cleanup()
+	{
+		if (fScrapDB != nil)
+			CDataExchangeController::Cleanup();
+	}
 
 protected:
+	/** "temp", exactly: InDesign then makes the scrap's file itself - a temporary one, of a name no file has, held open
+		unshared while the store lives - and Cleanup() deletes it. Under any other name the file is made in InDesign's
+		Caches folder and stays there after InDesign quits (measured 2026-12-12: one file a store, 122,880 bytes each).
+		ONE USE: a store is made, Initialize()d once, Cleanup()ed once and Release()d - MakeStore and LetGo. */
 	virtual PMString GetScrapDBFileName() const
 	{
-		PMString name("KohakuInDesignMCPKeep");
-		name.AppendNumber(fNumber);
+		PMString name("temp");
 		name.SetTranslatable(kFalse);
 		return name;
 	}
@@ -119,9 +125,6 @@ protected:
 		static const DBUtils::MagicBytes kDocumentBytes = { 'D', 'O', 'C', 'U', 'M', 'E', 'N', 'T' };
 		DBUtils::SetMagicBytes(kDocumentBytes);
 	}
-
-private:
-	int32 fNumber;
 };
 
 CREATE_PMINTERFACE(KIDMCPKeepStoreController, kKIDMCPKeepStoreImpl)

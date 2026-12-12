@@ -26,6 +26,7 @@
 #include "Utils.h"
 
 #include "KIDMCPOverrides.h"
+#include "KIDMCPScriptText.h"		// StoryAndRange - the story and the range a script object stands for
 #include "KIDMCPScriptingDefs.h"
 
 #include <algorithm>
@@ -34,28 +35,6 @@
 
 namespace
 {
-	/** The story a scripting object is - a Story itself, or the story of a text object - and the range it covers. */
-	bool StoryAndRange(IScript* script, InterfacePtr<ITextModel>& model, int32& from, int32& to)
-	{
-		model.reset(static_cast<ITextModel*>(script->QueryInterface(IID_ITEXTMODEL)));
-		if (model != nil)
-		{
-			from = 0;
-			to = model->TotalLength();
-			return true;
-		}
-		Utils<ITextScriptUtils> textScripts;
-		if (!textScripts)
-			return false;
-		model.reset(textScripts->QueryTextModel(script));
-		if (model == nil)
-			return false;
-		const RangeData range = textScripts->GetScriptTextRange(script);
-		from = range.Start(nil);
-		to = range.End();
-		return true;
-	}
-
 	/** One strand's local overrides at a position - their attributes' classes added to `out` - and how far its run goes from there. */
 	int32 OverridesAt(ITextModel* model, ClassID strandClass, TextIndex at, std::vector<ClassID>& out)
 	{
@@ -99,7 +78,7 @@ ErrorCode KIDMCPOverrides::Get(IScriptRequestData* data, IScript* script, std::s
 	InterfacePtr<ITextModel> model;
 	int32 from = 0, to = 0;
 	Utils<ITextScriptUtils> textScripts;
-	if (!StoryAndRange(script, model, from, to) || !textScripts.Exists())
+	if (!KIDMCPScriptText::StoryAndRange(script, model, from, to) || !textScripts.Exists())
 	{
 		why = "kesOverrides is read of a story or of text (a paragraph, a word, a character, app.selection[0])";
 		return kFailure;

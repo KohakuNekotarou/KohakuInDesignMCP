@@ -31,7 +31,6 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
-#include <cstdio>
 #include <cstdlib>
 #include <map>
 #include <string>
@@ -109,17 +108,6 @@ bool SameName(const std::string& a, const std::string& b)
 			return false;
 	}
 	return true;
-}
-
-/** A class as kesObjectCounts names it: the boss's name (KIDMCPClassNames), or "0x" and its number in hex. */
-std::string ClassWord(uint32 cls)
-{
-	const char* const name = KIDMCPClassNames::Find(cls);
-	if (name != nil)
-		return name;
-	char hex[16];
-	std::snprintf(hex, sizeof(hex), "0x%x", cls);
-	return hex;
 }
 
 /** A whole number however it came - an int32, an int64 (Python's), a real with nothing after the point (ExtendScript's). */
@@ -375,7 +363,7 @@ bool KIDMCPPlugIns::ObjectCounts(IScript* document, ScriptData& out, std::string
 	for (std::map<uint32, int32>::const_iterator c = counts.begin(); c != counts.end(); ++c)
 	{
 		Row row;
-		row.fClass = ClassWord(c->first);
+		row.fClass = KIDMCPClassNames::Word(c->first);
 		row.fId = c->first;
 		row.fCount = c->second;
 		row.fOwner = owners.Of(ClassID(c->first));
@@ -523,7 +511,7 @@ ErrorCode KIDMCPPlugIns::ListObjects(const ScriptID& methodID, IScriptRequestDat
 	{
 		ScriptListData one;
 		one.push_back(Int(static_cast<int32>(rows[i].fId)));
-		one.push_back(Str(rows[i].fDeleted ? std::string() : ClassWord(rows[i].fClass)));
+		one.push_back(Str(rows[i].fDeleted ? std::string() : KIDMCPClassNames::Word(rows[i].fClass)));
 		one.push_back(Str(rows[i].fDeleted ? std::string() : owners.Of(ClassID(rows[i].fClass)).fName));
 		all.push_back(ScriptData(one));
 	}

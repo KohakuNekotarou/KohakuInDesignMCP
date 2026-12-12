@@ -146,6 +146,7 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPImageExport.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPWebP.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMissingGlyphs.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPageReferences.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSpelling.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPItemSize.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLineViolations.cpp" />
@@ -282,6 +283,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPImageExport.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPWebP.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMissingGlyphs.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPageReferences.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSpelling.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPItemSize.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLineViolations.h" />
@@ -294,6 +296,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPOffsetPath.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRunInStyles.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCharacterGlyph.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPScriptText.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTransparency.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIdmlValue.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLayoutGrid.h" />

@@ -14,8 +14,9 @@
 //   spread), text by QueryCopyStoryCommand into a story at an index - one command, one undo step of the person's.
 //   kDuplicateCmdBoss INTO a store crashed InDesign (KIDMCPTaskStore.h) - never used that way. A text range must lie in
 //   one story thread (a copy across threads crashed - copy-mechanism-research rule 2): checked before the copy.
-//  ONE STORE A COPY, its scrap file named by a number of its own (the name "must be unique to each controller" -
-//   CDataExchangeController.h; InDesign's own clipboard scraps are ClipboardScrap1..N). A copy outlives the document it
+//  ONE STORE A COPY, its scrap named "temp": InDesign makes that scrap's file as a temporary one of a unique name and
+//   deletes it when the store is let go (any other name's file stays in InDesign's Caches folder after InDesign quits -
+//   KIDMCPKeep.cpp, GetScrapDBFileName). A copy outlives the document it
 //   came from (measured, copy-mechanism-research) - a closing document takes nothing here.
 //  In memory only (kNoUndoSupport scraps): a restart drops them. MAIN THREAD ONLY.
 //

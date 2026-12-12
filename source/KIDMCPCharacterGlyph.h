@@ -18,21 +18,43 @@
 #define __KIDMCPCharacterGlyph_h__
 
 #include "IPMUnknown.h"
+#include "PMString.h"
 
 #include <string>
 
+class IDataBase;
+class IPMFont;
 class IScript;
 class IScriptRequestData;
 
 namespace KIDMCPCharacterGlyph
 {
 	/** character.kesGlyphID, read-only: the GID of the glyph drawn for the character - the number the Glyphs panel shows (GID, or
-		CID for a CID font), findGlyph's glyphID and kesInsertGlyph take. Two characters drawn as one ligature give its GID both. */
+		CID for a CID font), findGlyph's glyphID and kesInsertGlyph take. Two characters drawn as one ligature give its GID both.
+		In a composite font: the ID in the font that draws it (kesActualFont) - ComponentGlyph::glyph. */
 	ErrorCode GetGlyphID(IScriptRequestData* data, IScript* script, std::string& why);
 
 	/** character.kesActualFont, read-only: the font the character is drawn in as Font.name gives one - "family<tab>style" - which
 		app.fonts.itemByName takes; for a composite font, the font of its that draws this character. */
 	ErrorCode GetActualFont(IScriptRequestData* data, IScript* script, std::string& why);
+
+	/** What a glyph number of one of the document's composite fonts stands for. A composite font's run holds each glyph as the
+		index of the composite font's setting that draws it (its entry in the DOM's compositeFontEntries: 0 the kanji) times
+		65536, plus the glyph's ID in that setting's font (measured 2026-11-08: A, U+3042 and 1 through a composite font 0x40022,
+		0x1034B and 0x50012 - its roman, kana and figure settings, 4, 1 and 5; Minion Pro's own A and 1 are 34 and 18, Kozuka
+		Mincho's U+3042 843). A special glyph put in by such a number is drawn the same way (2026-12-12, its width in the line). */
+	struct ComponentGlyph
+	{
+		int32		setting;	// the index of the setting that draws it
+		int32		glyph;		// the glyph's ID in that setting's font
+		PMString	font;		// that font as Font.name gives one: "family<tab>style"
+		int32		glyphs;		// how many glyphs that font has, where asked and the font is on this computer; else -1
+	};
+
+	/** False when `drawn` is none of the document's composite fonts, or the setting or its font cannot be read; `out` is then
+		left as it was. A place with no glyph of its own (-1: a paragraph's end) reads the first setting, the composite font's
+		base. `askGlyphs` asks the setting's font how many glyphs it has. */
+	bool ComponentOf(IDataBase* db, IPMFont* drawn, int32 glyph, ComponentGlyph& out, bool askGlyphs = false);
 }
 
 #endif // __KIDMCPCharacterGlyph_h__

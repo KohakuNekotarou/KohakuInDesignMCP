@@ -72,7 +72,6 @@
 #include "IScriptUtils.h"			// the INX export client's DOM - a PDF comment's destination (CommentTarget)
 #include "IScriptManager.h"
 #include "IShowAlertRegistryUtils.h"	// Reset All Warning Dialogs (app.kesResetWarningDialogs)
-#include "IScriptEngine.h"
 #include "IScriptRequestHandler.h"
 #include "IScriptVersionInfo.h"
 #include "IApplication.h"
@@ -83,11 +82,12 @@
 #include "RangeData.h"
 #include "IPageList.h"
 #include "IDocumentLayer.h"
-#include "IGeometry.h"
 #include "KIDMCPTextFoci.h"			// text_focus's pins (ToolInDom)
 #include "KIDMCPKeep.h"				// keep's copies (ToolInDom)
 #include "IFootnoteNumber.h"		// a footnote's or an endnote's number (NoteNumber)
 #include "IOwnedItem.h"				// where its reference is in the text
+#include "IFrameList.h"				// a story's first frame, on the way up to what holds it in text (OutermostStory)
+#include "ITextFrameColumn.h"
 #include "KIDMCPTableWhere.h"		// ComposeThrough - the story composed through the reference first
 #include "IStringData.h"			// the name a TextVariable proxy carries; a hyperlink's alt text
 #include "IHyperlink.h"				// a hyperlink - hyperlink.kesAltText
@@ -1471,29 +1471,19 @@ ErrorCode KIDMCPDomGaps::ToolInDom(const ScriptID& id, IScriptRequestData* data,
 			KIDMCPKeep::Request request;
 			request.action = "take";
 			request.name = name;
-			// One object (a page item, or text), or an array of page items - as the engine hands an array over, a list of objects or
-			// a list of values (assignment.kesAddContent reads both the same way).
+			// One object (a page item, or text), or an array of page items - which the engine hands over as a list of objects or as a
+			// list of values: ScriptData::GetObjectList reads both, a nil object in the array staying nil (measured 2026-12-12).
 			std::vector<UIDRef> items;
 			InterfacePtr<IScript> one(what.GetType() == ScriptData::s_object ? what.QueryObject() : nil);
 			InterfacePtr<ITextModel> model(one != nil && textScripts.Exists() ? textScripts->QueryTextModel(one) : nil);
 			if (one != nil && model == nil)
 				items.push_back(::GetUIDRef(one));
-			else if (what.GetType() == ScriptData::s_objectlist)
+			else if (what.GetType() != ScriptData::s_object)
 			{
 				ScriptList list;
 				if (what.GetObjectList(list) == kSuccess)
 					for (size_t i = 0; i < list.size(); ++i)
 						items.push_back(list[i] != nil ? ::GetUIDRef(list[i]) : UIDRef(nil, kInvalidUID));
-			}
-			else if (what.GetType() == ScriptData::s_list)
-			{
-				ScriptListData list;
-				if (what.GetList(list) == kSuccess)
-					for (size_t i = 0; i < list.size(); ++i)
-					{
-						InterfacePtr<IScript> element(list[i].GetType() == ScriptData::s_object ? list[i].QueryObject() : nil);
-						items.push_back(element != nil ? ::GetUIDRef(element) : UIDRef(nil, kInvalidUID));
-					}
 			}
 			if (model != nil)
 			{
@@ -1677,8 +1667,8 @@ ErrorCode KIDMCPDomGaps::ToolInDom(const ScriptID& id, IScriptRequestData* data,
 			std::vector<std::string> names;
 			KIDMCPKeep::Names(names);
 			KIDMCPKeep::Request drop;
-			drop.action = given && !name.empty() ? "drop" : "drop_all";
-			drop.name = given ? name : std::string();
+			drop.action = given ? "drop" : "drop_all";
+			drop.name = name;
 			std::string said;
 			const bool dropped = KIDMCPKeep::Run(drop, said);
 			ScriptData out;
@@ -2105,6 +2095,12 @@ ErrorCode KIDMCPDomGaps::PutQR(ScriptID propID, const ScriptData& value, IScript
 		why = "InDesign's QR code maker could not be reached";
 		return kFailure;
 	}
+	// Nothing is begun under a set global error - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return kFailure;
+	}
 	UID made = kInvalidUID;
 	if (kind == "Web")
 		made = barcode->CreateQRCodeHyperLink(frame, fields[0], level, swatch);
@@ -2363,6 +2359,73 @@ IDFile ContentFileFor(IAssignment* assignment, IDocument* doc, ITextModel* model
 	return IDFile();
 }
 
+/* The story InDesign exports for this one. A story whose frame is anchored in another story's text is part of that story, and its
+   own export writes the outermost one: Add to Assignment says so before it does ("the selected item is nested within one or more
+   container frames ... the outermost frame and its content will be exported" - IAssignmentSelectionSuite::Assign), and a script's
+   exportFile of the anchored frame's story wrote and linked the story it stands in (both measured 2026-12-12). Until that day
+   the file was named after the anchored frame's words and said to be not exported, the story it stands in linked to it all the
+   same; and with that story InCopy content already, the anchored one's export failed aloud. Found going up from the story's
+   first frame to what holds it in text (kInlineBoss), and from there to the story the holder is in - again, for an anchor
+   within an anchor. */
+UIDRef OutermostStory(UIDRef story)
+{
+	IDataBase* const db = story.GetDataBase();
+	for (int32 depth = 0; db != nil && depth < 32; ++depth)
+	{
+		InterfacePtr<ITextModel> model(story, UseDefaultIID());
+		InterfacePtr<IFrameList> frames(model != nil ? model->QueryFrameList() : nil);
+		InterfacePtr<ITextFrameColumn> first(frames != nil && frames->GetFrameCount() > 0 ? frames->QueryNthFrame(0) : nil);
+		UID host = kInvalidUID;
+		UID up = (first != nil) ? ::GetUID(first) : kInvalidUID;
+		for (int32 steps = 0; up != kInvalidUID && db->IsValidUID(up) && steps < 64; ++steps)
+		{
+			if (db->GetClass(up) == kInlineBoss)
+			{
+				InterfacePtr<IOwnedItem> owned(db, up, UseDefaultIID());
+				host = (owned != nil) ? owned->GetTextModelUID() : kInvalidUID;
+				break;
+			}
+			InterfacePtr<IHierarchy> hierarchy(db, up, UseDefaultIID());
+			up = (hierarchy != nil) ? hierarchy->GetParentUID() : kInvalidUID;
+		}
+		if (host == kInvalidUID || host == story.GetUID())
+			break;
+		story = UIDRef(db, host);
+	}
+	return story;
+}
+
+/* The page items AddToAssignmentCmd is given for these. A frame anchored in text is taken as the story it stands in: the command
+   finds that story itself from a frame anchored one level deep, and not from an anchor within an anchor, from an anchor in overset
+   text or from a frame in an anchored group - there the story was exported and linked and nothing was taken (all measured
+   2026-12-12). So such a frame is handed over as the first frame of its outermost story, the frame InDesign names in its own
+   warning (OutermostStory). */
+UIDList ItemsToAdd(IDataBase* db, const UIDList& items)
+{
+	UIDList adding(db);
+	Utils<IAssignmentUtils> assignmentUtils;
+	for (int32 i = 0; i < items.Length(); ++i)
+	{
+		UID item = items[i];
+		UIDRef story = items.GetRef(i);
+		if (assignmentUtils.Exists())
+			assignmentUtils->NormalizeTextModelRef(story);
+		if (assignmentUtils.Exists() && story.GetDataBase() == db && story.GetUID() != kInvalidUID && db->GetClass(story.GetUID()) == kTextStoryBoss)
+		{
+			const UIDRef outer = OutermostStory(story);
+			InterfacePtr<ITextModel> model(outer.GetUID() != story.GetUID() ? outer : UIDRef(), UseDefaultIID());
+			InterfacePtr<IFrameList> frames(model != nil ? model->QueryFrameList() : nil);
+			InterfacePtr<ITextFrameColumn> first(frames != nil && frames->GetFrameCount() > 0 ? frames->QueryNthFrame(0) : nil);
+			const UID frame = (first != nil) ? assignmentUtils->TextFrameToGraphicFrame(first) : kInvalidUID;
+			if (frame != kInvalidUID && db->IsValidUID(frame))
+				item = frame;
+		}
+		if (adding.Location(item) < 0)
+			adding.Append(item);
+	}
+	return adding;
+}
+
 /* Each given page item's story that has no link yet - not InCopy content - exported as InCopy content where the Assignments
    panel's Add to Assignment writes it (ContentFileFor) and linked (ExportAsInCopy), as the panel does before it adds (2026-11-03 -
    until then such a story was not taken, and the script was told to export it itself). A story
@@ -2383,6 +2446,7 @@ void ExportNotYetContent(IScriptRequestData* data, IAssignment* assignment, IDat
 		assignmentUtils->NormalizeTextModelRef(ref);
 		if (ref.GetDataBase() != db || ref.GetUID() == kInvalidUID || db->GetClass(ref.GetUID()) != kTextStoryBoss)
 			continue;		// a graphic frame, or what is no text frame: AddToAssignmentCmd answers for it
+		ref = OutermostStory(ref);		// a frame anchored in text goes out as the story it stands in
 		if (std::find(seen.begin(), seen.end(), ref.GetUID()) != seen.end())
 			continue;		// two frames of one story
 		seen.push_back(ref.GetUID());
@@ -2451,37 +2515,14 @@ ErrorCode KIDMCPDomGaps::AddContent(IScriptRequestData* data, IScript* script, s
 		else
 			++refused;
 	};
-	switch (items.GetType())
-	{
-		case ScriptData::s_object:
-		{
-			InterfacePtr<IScript> one(items.QueryObject());
-			take(one);
-			break;
-		}
-		case ScriptData::s_objectlist:
-		{
-			ScriptList list;
-			if (items.GetObjectList(list) == kSuccess)
-				for (size_t i = 0; i < list.size(); ++i)
-					take(list[i]);
-			break;
-		}
-		case ScriptData::s_list:
-		{
-			ScriptListData list;
-			if (items.GetList(list) == kSuccess)
-				for (size_t i = 0; i < list.size(); ++i)
-				{
-					InterfacePtr<IScript> element(list[i].GetType() == ScriptData::s_object ? list[i].QueryObject() : nil);
-					take(element);
-				}
-			break;
-		}
-		default:
-			++refused;
-			break;
-	}
+	// ScriptData::GetObjectList reads the one object and the engine's two shapes of an array (a list of objects, a list of values)
+	// alike (measured 2026-12-12).
+	ScriptList objects;
+	if (items.GetObjectList(objects) == kSuccess)
+		for (size_t i = 0; i < objects.size(); ++i)
+			take(objects[i]);
+	else
+		++refused;
 	if (pageItems.Length() == 0)
 	{
 		said = "nothing added: give a page item of this assignment's document - a text frame, a graphic frame - or an array of them";
@@ -2503,7 +2544,8 @@ ErrorCode KIDMCPDomGaps::AddContent(IScriptRequestData* data, IScript* script, s
 	// NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h). The
 	//  export above stopped on one and the add after it did not (2026-11-03, the re-check); one pending is left for the script.
 	const bool pending = (ErrorUtils::PMGetGlobalErrorCode() != kSuccess);
-	const ErrorCode added = pending ? kFailure : manager->AddToAssignmentCmd(assignment, pageItems);
+	UIDList adding = ItemsToAdd(db, pageItems);		// a frame anchored in text: the frame of the story it stands in
+	const ErrorCode added = pending ? kFailure : manager->AddToAssignmentCmd(assignment, adding);
 	const int32 after = assignment->GetStories().Length();
 	// SAID BY WHAT THE ASSIGNMENT HOLDS AFTERWARDS, NOT BY THE COMMAND'S ANSWER (measured 2026-11-02): a text frame whose story
 	//  is not InCopy content came back kSuccess and nothing was taken.
@@ -2529,14 +2571,16 @@ ErrorCode KIDMCPDomGaps::AddContent(IScriptRequestData* data, IScript* script, s
 	}
 	else if (taken <= 0)
 		o << "nothing taken into \"" << name << "\": none of the " << given << " page item(s) given became part of it - an empty "
-			 "graphic frame has no content to assign, a story linked to another kind of file is no InCopy content, and an item "
-			 "already in this assignment is not taken twice";
+			 "graphic frame has no content to assign, a graphic frame or a group that is not InCopy content yet is not exported here "
+			 "(its own exportFile as InCopy markup makes it that), a story linked to another kind of file is no InCopy content, and an "
+			 "item already in this assignment is not taken twice";
 	else
 	{
 		o << "took " << taken << " of the " << given << " page item(s) given into \"" << name << "\": it holds " << after << " now";
 		if (taken < given)
-			o << "; the rest were not taken - an empty graphic frame has no content to assign, a story linked to another kind of "
-				 "file is no InCopy content, an item already here is not taken twice, and two frames of one story are one";
+			o << "; the rest were not taken - an empty graphic frame has no content to assign, a graphic frame or a group that is not "
+				 "InCopy content yet is not exported here, a story linked to another kind of file is no InCopy content, an item already "
+				 "here is not taken twice, two frames of one story are one, and a frame anchored in text goes with the story it stands in";
 	}
 	if (!failed.empty())
 	{
@@ -2561,6 +2605,12 @@ ErrorCode KIDMCPDomGaps::ResetWarningDialogs(std::string& why)
 	if (!alerts)
 	{
 		why = "InDesign's warning registry could not be had";
+		return kFailure;
+	}
+	// Nothing is begun under a set global error - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
 		return kFailure;
 	}
 	const ErrorCode done = alerts->DoClearAllCmd();

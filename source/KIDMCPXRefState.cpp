@@ -88,8 +88,9 @@ ErrorCode KIDMCPXRefState::Get(IScriptRequestData* data, IScript* script, const 
 		//  the destination's frame moved to page 1 - its story's text untouched, so no check was due - and IsOutOfDate said false
 		//  while the page number would read 1, not 2: InDesign notices it only when idle). The numbers the source shows, kept with it,
 		//  are compared with the destination's now. A format without a page (chapter) number keeps none, and is not compared.
-		//  NOT FOR A DESTINATION IN ANOTHER DOCUMENT: asking for its page number goes the way to that document's destination, which
-		//  took InDesign down once that document was closed (kesUpdatedContents below) - InDesign's own verdict alone, there.
+		//  NOT FOR A DESTINATION IN ANOTHER DOCUMENT: its numbers are that document's destination's, and the way to that -
+		//  IHyperlink::GetDestinationUIDRef - took InDesign down once that document was closed (kesUpdatedContents below).
+		//  InDesign's own verdict alone, there.
 		if (!outOfDate && !link->IsExternalDestination())
 		{
 			const PMString shownPage(info->GetPageNumString()), shownChapter(info->GetChapterNumString());
@@ -108,6 +109,8 @@ ErrorCode KIDMCPXRefState::Get(IScriptRequestData* data, IScript* script, const 
 		out.SetBoolean(outOfDate ? kTrue : kFalse);
 	}
 	else if (propID.Get() == p_KIDMCPDestinationState)
+		// The state alone, no string asked - of a destination in another document too, that document closed (the suite
+		//  catalogpicks' xref-external-closed reads it there).
 		out = KIDMCPEnumWords::EnumOf(KIDMCPEnumWords::kDestinationState, StateName(utils->GetXRefPageString(link, nil, kTrue)));	// KesDestinationState's member (2026-11-16)
 	else
 	{
