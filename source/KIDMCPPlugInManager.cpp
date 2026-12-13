@@ -318,7 +318,7 @@ std::vector<Entry> Entries(const Config& config)
 		IDFile file;
 		if (list->GetPathName(e.fID, &file))
 			e.fPath = Narrow(PathOf(file));
-		// A PLUG-IN PluginConfig.txt LEAVES OUT STAYS IN THIS LIST WITH NO NAME (measured 2026-11-25 after a start with KohakuTest
+		// A PLUG-IN PluginConfig.txt LEAVES OUT STAYS IN THIS LIST WITH NO NAME (measured 2026-11-25 after a start with a test plug-in
 		//  left out: GetPluginName "", its path kept, not loaded - found by its path, it had looked "gone" when looked for by name):
 		//  it is named from its file, as InDesign names the rest (in capitals).
 		if (e.fName.empty() && !e.fPath.empty())

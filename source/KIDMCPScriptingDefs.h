@@ -166,7 +166,7 @@ enum KIDMCPScriptMethods
 	e_KIDMCPRemoveCaptionLine					= 'eKMd',	// d=Delete a caption line
 	e_KIDMCPGetNumInfoProviders					= 'eKMn',	// n=Number of what a line's metadata can be
 	e_KIDMCPGetInfoProviderDescriptionString	= 'eKMg',	// g=Get its description
-	// A glyph with no character of its own put in, as the Glyphs panel does (2026-11-02, KCM's M9 proposal: changeGlyph cannot make
+	// A glyph with no character of its own put in, as the Glyphs panel does (2026-11-02, another plug-in's M9 proposal: changeGlyph cannot make
 	//  one - measured there - and the test material was written in C++).
 	e_KIDMCPInsertGlyph							= 'eKMi',	// i=Insert a glyph
 	// assignment.kesAddContent(items) - the Assignments panel's Add to Assignment (2026-11-02, KIDMCPDomGaps.cpp).
@@ -176,8 +176,7 @@ enum KIDMCPScriptMethods
 	e_KIDMCPMark								= 'eKMk',	// k=marK it on the screen
 	e_KIDMCPUnmark								= 'eKMu',	// u=Unmark
 	e_KIDMCPKeyDown								= 'eKMh',	// h=a key Held now
-	// app.kesPDFPageCount(file) - a PDF's pages, read from the file's own structure (KIDMCPPdfRead; 2026-11-03, UserVoice
-	//  32582917 - until 2026-11-12 InDesign's importer counted them, placing page after page).
+	// app.kesPDFPageCount(file) - a PDF's pages, read from the file's own structure (KIDMCPPdfRead; 2026-11-03 - until 2026-11-12 InDesign's importer counted them, placing page after page).
 	e_KIDMCPPDFPageCount						= 'eKMp',	// p=a PDF's Pages
 	// app.kesInflate(file, to[, at][, length]) - a zlib stream standing in a file, inflated into another file (2026-11-12).
 	e_KIDMCPInflate								= 'eKFz',	// z=zlib
@@ -220,7 +219,7 @@ enum KIDMCPScriptProperties
 	p_KIDMCPFontBoundingBox			= 'pKMX',	// X=bounding boX
 	// kesInsertGlyph's argument (2026-11-02).
 	p_KIDMCPGlyphID					= 'pKMG',	// G=Glyph ID
-	// Where a table's cell or row stands, on Cell and Row (2026-11-02, UserVoice 45171790: the DOM has neither).
+	// Where a table's cell or row stands, on Cell and Row (2026-11-02: the DOM has neither).
 	p_KIDMCPParentPage				= 'pKMj',	// j=the page (p, P and the rest were taken)
 	p_KIDMCPParentTextFrame			= 'pKMw',	// w=Where it is laid out
 	// What the DOM cannot do and the user interface can (2026-11-02, KIDMCPDomGaps.cpp).
@@ -243,7 +242,7 @@ enum KIDMCPScriptProperties
 	p_KIDMCPMarkPrints				= 'pKIH',	// H=Hard copy - the mark goes into paper and PDF too (kmcpMark's argument; 2026-11-10. The pKM? family is full)
 	p_KIDMCPPointer					= 'pKMO',	// O=where the pOinter is now
 	p_KIDMCPKeyName					= 'pKMv',	// v=which key kesKeyDown is asked of
-	// A table of contents and the style it was made from, both ways (2026-11-03, UserVoice 42814274; KIDMCPDomGaps.cpp).
+	// A table of contents and the style it was made from, both ways (2026-11-03; KIDMCPDomGaps.cpp).
 	p_KIDMCPAppliedTOCStyle			= 'pKMV',	// V=the TOC style a story was made from (V, the last capital free)
 	p_KIDMCPTOCStories				= 'pKMM',	// M=the stories Made from a TOC style
 	p_KIDMCPPDFFile					= 'pKM0',	// 0=the file kesPDFPageCount counts (its argument; the letters are all taken)
@@ -253,14 +252,14 @@ enum KIDMCPScriptProperties
 	// Where a layout window's view is looking, read and written (2026-11-03, KohakuExtendScriptLayoutViewLocation).
 	p_KIDMCPViewCenter				= 'pKM1',	// 1=the view's centre, [x, y] pasteboard points
 	p_KIDMCPViewOrigin				= 'pKM2',	// 2=the view's top-left, [x, y] pasteboard points
-	// A date text variable's Japanese era calendar (2026-11-03, UserVoice 40531726's "set what scripts cannot" - the dialog's check box).
+	// A date text variable's Japanese era calendar (2026-11-03 - the dialog's check box).
 	p_KIDMCPEmperorDate				= 'pKM3',	// 3=the Japanese era calendar on a date variable
-	// The default composer - Preferences > Advanced Type > Default Composer, the root paragraph style's (2026-11-03, UserVoice 35803693).
+	// The default composer - Preferences > Advanced Type > Default Composer, the root paragraph style's (2026-11-03).
 	p_KIDMCPDefaultComposer			= 'pKM4',	// 4=the default composer of the application or a document
-	// The text a PDF comment is attached to (2026-11-03, UserVoice 36016951 "pdfComment -- no way to find relevant text").
+	// The text a PDF comment is attached to (2026-11-03).
 	p_KIDMCPCommentText				= 'pKM5',	// 5=the text of the document a PDFComment is on
 	p_KIDMCPCommentTarget			= 'pKM6',	// 6=what a PDFComment is on: its text, a page item or a page
-	// A footnote's and an endnote's number as InDesign numbers it (2026-11-03, UserVoice 45296303) - the tag's last three.
+	// A footnote's and an endnote's number as InDesign numbers it (2026-11-03) - the tag's last three.
 	p_KIDMCPNoteNumber				= 'pKM7',	// 7=the number
 	p_KIDMCPNoteNumberText			= 'pKM8',	// 8=as the reference in the text shows it
 	p_KIDMCPNoteNumberInNote		= 'pKM9',	// 9=as the note itself shows it
@@ -311,22 +310,23 @@ enum KIDMCPScriptProperties
 	p_KIDMCPSplit					= 'pKDv',	// v=split View
 	e_KIDMCPLayoutWindow			= 'eKDo',	// o=in the Order opened
 	p_KIDMCPOpenOrderIndex			= 'pKDi',	// i=the Index in that order (an argument)
-	// The characters whose glyph the font lacks - InDesign's pink boxes - of a story (2026-11-04, UserVoice
-	// 33285634 "Expose missing glyphs to scripting" - KIDMCPMissingGlyphs.cpp).
+	// The characters whose glyph the font lacks - InDesign's pink boxes - of a story (2026-11-04 - KIDMCPMissingGlyphs.cpp).
 	p_KIDMCPMissingGlyphs			= 'pKDg',	// g=missing Glyphs
+	p_KIDMCPMissingMarkGlyphs		= 'pKD6',	// 6: one of the last free in pKD?; the glyphs of ruby, kenten, bullets and paragraph numbers (2026-12-13)
 	// ('eKDg', 'pKDj', 'pKDq' and 'pKDu' were kesFindMissingGlyphs and its arguments layers, pasteboard and nonprinting - 2026-11-04
 	// to 2026-12-13. RETIRED, NOT FREE: they are in the list registered with Adobe.)
-	// A page item's W and H as the Transform panel shows them - answered for an item anchored in overset text too (2026-11-04,
-	// UserVoice 33940285 "Expose a page item's height and width to scripting" - KIDMCPItemSize.cpp).
+	// app.kesShowCommandLog() - the command log's window opened from a script (2026-12-13 - the UI half's KIDMCPUILogDialog,
+	// through IKIDMCPWindowQuery::OpenCommandLog). eKDl was measured unused that day: not in this tree, nor among the registered codes.
+	e_KIDMCPShowCommandLog			= 'eKDl',	// l=the Log
+	// A page item's W and H as the Transform panel shows them - answered for an item anchored in overset text too (2026-11-04 - KIDMCPItemSize.cpp).
 	p_KIDMCPWidth					= 'pKDW',	// W=Width
 	p_KIDMCPHeight					= 'pKDH',	// H=Height
-	// What the composer said of a line - InDesign's H&J and Keeps Violations highlights' values (2026-11-04, UserVoice 38758576
-	// "Add a H&J violation property to InDesign Script" - KIDMCPLineViolations.cpp).
+	// What the composer said of a line - InDesign's H&J and Keeps Violations highlights' values (2026-11-04 - KIDMCPLineViolations.cpp).
 	p_KIDMCPHJViolation				= 'pKDJ',	// J=Justification violation, 0..100
 	p_KIDMCPHyphenationViolation	= 'pKDY',	// Y=hYphenation violation
 	p_KIDMCPKeepsViolation			= 'pKDK',	// K=Keeps violation
 	p_KIDMCPTightness				= 'pKDT',	// T=Tightness
-	// The UserVoice Scripting category's asks a script cannot do at all, and KIDMCP did not have yet (2026-11-05):
+	// The feature-request forum's scripting category's asks a script cannot do at all, and KIDMCP did not have yet (2026-11-05):
 	// every label of an object, the keys insertLabel put there with the Script Label panel's own (32098792 "Script Label Manager" -
 	// extractLabel needs the key and nothing lists them - KIDMCPLabels.cpp);
 	p_KIDMCPLabels					= 'pKDb',	// b=laBels
@@ -422,14 +422,14 @@ enum KIDMCPScriptProperties
 	p_KIDMCPGridCols				= 'pKIc',	// c=columns - tiles across (an argument)
 	p_KIDMCPGridRows				= 'pKIr',	// r=rows - tiles down (an argument)
 	p_KIDMCPMarkColor				= 'pKIC',	// C=Colour - kmcpMark's colour, [R, G, B] or "#RRGGBB" (an argument; 2026-11-07 night)
-	// 2026-11-07 late night - UserVoice 39059389, unused paragraph styles deleted in one go (KIDMCPStyleUse)
+	// 2026-11-07 late night, unused paragraph styles deleted in one go (KIDMCPStyleUse)
 	p_KIDMCPUseCount				= 'pKIn',	// n=number - paragraphStyle / characterStyle.kesUseCount
 	// 2026-11-07 late night - the demos' documents named after each demo (document.name is read-only to a script)
 	p_KIDMCPDocName					= 'pKIN',	// N=Name - document.kesName: an unsaved document's name, its window's title
-	// 2026-11-07 late night - UserVoice 20357026, a document's word count (KIDMCPWordCount): the Info panel's counts
+	// 2026-11-07 late night, a document's word count (KIDMCPWordCount): the Info panel's counts
 	p_KIDMCPWordCount				= 'pKIw',	// w=words - document / story.kesWordCount
 	p_KIDMCPTextCounts				= 'pKIs',	// s=statistics - document / story.kesTextCounts, the 16 numbers
-	// 2026-11-08 - UserVoice 31341538, a placed Photoshop file's layer comps (KIDMCPLayerComps): Object Layer Options' Layer Comp
+	// 2026-11-08, a placed Photoshop file's layer comps (KIDMCPLayerComps): Object Layer Options' Layer Comp
 	p_KIDMCPLayerComps				= 'pKIL',	// L=Layer comps - image.kesLayerComps, [[name, comment], ...]
 	p_KIDMCPLayerComp				= 'pKIa',	// a=applied - image.kesLayerComp, the comp shown
 	// 2026-11-08 - an item's outline offset and its stroke outlined, which InDesign has neither of (KIDMCPOffsetPath)
@@ -624,10 +624,11 @@ enum KIDMCPScriptProperties
 	// "kes seconds".
 	e_KIDMCPPutEach					= 'eKVi',	// i=items - app.kesPutEach(items, places)
 	e_KIDMCPFall					= 'eKVg',	// g=gravity - app.kesFall(items, formula, seconds)
-	// 2026-11-15 - app.kmcpDoPython: a Python script run from a script of another language (KIDMCPPythonLang::RunForScript).
+	// 2026-11-15 - app.kesDoPython (app.kmcpDoPython until 2026-12-13): a Python script run from a script of another language
+	// (KIDMCPPythonLang::RunForScript).
 	// The method's code stands beside the language's own enumerator ('nKMy'). Its other arguments are app.doScript's own -
 	// p_WithArguments, p_UndoMode, p_UndoName, by InDesign's names for them.
-	e_KIDMCPDoPython				= 'eKMy',	// y=pYthon - app.kmcpDoPython(script[, withArguments][, undoMode][, undoName])
+	e_KIDMCPDoPython				= 'eKMy',	// y=pYthon - app.kesDoPython(script[, withArguments][, undoMode][, undoName])
 	p_KIDMCPDoPythonScript			= 'pKIy',	// y=pYthon - its first argument: the script's text, or its file
 	// 2026-12-08 - a panel's own box on screen, read and written (KIDMCPDomGaps - IKIDMCPWindowQuery::PanelBox / SetPanelBox). Not
 	// "kes bounds": that name is kesPixelHash's argument, an area of a page in the rulers' units.

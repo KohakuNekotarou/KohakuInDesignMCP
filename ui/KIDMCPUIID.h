@@ -48,7 +48,7 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPUIActionComponentBoss, kKIDMCPUIPrefix + 0)
 DECLARE_PMID(kClassIDSpace, kKIDMCPUIStartupShutdownBoss, kKIDMCPUIPrefix + 3)
 // kKIDMCPUIPrefix + 4 (ClassIDSpace) WAS kKIDMCPUIAlertHandlerBoss - the CAlert interception's handler. RETIRED,
 //  NOT FREE, with the model half's alert interception in the tidy-up of 2026-10-11.
-// ***** THE BLUE PENCIL (2026-09-06): the person writes back to Claude on the layout. *****
+// ***** THE BLUE PENCIL (2026-09-06): the person writes back to the client on the layout. *****
 //  The tool, its tracker
 //  and the little dialog live HERE because a tool is UI; what they record lives in the model half
 //  (IKIDMCPPencilControl, the mark ledger), because the adornments that draw it are asked of every
@@ -68,10 +68,10 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPUIPencilDialogBoss, kKIDMCPUIPrefix + 8)
 	needs read it anyway (a crash at quit, 2026-10-29). KIDMCPUIMenuBar.cpp */
 DECLARE_PMID(kClassIDSpace, kKIDMCPUIPaletteMgrServiceBoss, kKIDMCPUIPrefix + 9)
 /** The command log's dialog (2026-11-08 - KMCP > Command Log...): kDialogBoss with our observer standing in for its stock one,
-	as Kohaku Graph's editor dialog. KIDMCPUILogDialog.cpp */
+	as another plug-in's editor dialog. KIDMCPUILogDialog.cpp */
 DECLARE_PMID(kClassIDSpace, kKIDMCPUILogDialogBoss, kKIDMCPUIPrefix + 10)
 /** The log's rows panel (2026-11-08): kGenericPanelWidgetBoss + IID_IEVENTHANDLER (kKIDMCPUILogRowsEHImpl) - the wheel over the rows
-	scrolls them (static texts hear no mouse; their panel does - KCM's kKCMTopPaneBoss shape). KIDMCPUILogDialog.cpp */
+	scrolls them (static texts hear no mouse; their panel does - another plug-in's code). KIDMCPUILogDialog.cpp */
 DECLARE_PMID(kClassIDSpace, kKIDMCPUILogRowsBoss, kKIDMCPUIPrefix + 11)
 // Repeat Last Action (2026-11-17): the component told after EVERY action is done - registered at run time as each action's
 // kPostNotify while Show Last Action on Menu Bar is on (KIDMCPUIRepeat.cpp).
@@ -191,8 +191,8 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIInputSwitchActionID, kKIDMCPUIPrefix + 3)
 	= 2012934 (2009222 until 2026-11-06). */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIStartTaskActionID, kKIDMCPUIPrefix + 6)
 // kKIDMCPUIPrefix + 7 WAS kKIDMCPUICompareWithKcmActionID (2026-09-02 to 2026-10-12, ActionID
-//  2009223 - 2012935 in this band): "Compare with Kohaku Change Marker" - the front document's task-start copy lent to
-//  KCM as the Source of its comparison. Retired on 2026-10-12. RETIRED, NOT FREE.
+//  2009223 - 2012935 in this band): "Compare with another plug-in" - the front document's task-start copy lent to
+//  another plug-in as the Source of its comparison. Retired on 2026-10-12. RETIRED, NOT FREE.
 // kKIDMCPUIPrefix + 8 WAS kKIDMCPUIRevertSelectionActionID (2026-09-03, one evening, ActionID
 //  2009224 - 2012936 in this band): "Revert Selection to Task Start" - the selected items replaced by their task-start
 //  selves in place. Measured to IDENTICAL TO THE PIXEL, then dropped in favour of the clipboard
@@ -220,7 +220,7 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIStartTaskActionID, kKIDMCPUIPrefix + 6)
 */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIVerifyEveryChangeActionID, kKIDMCPUIPrefix + 13)
 /** The Blue Pencil's tool-select shortcut, named by its ToolDef. No ActionDef: the toolbox
-	framework supplies a tool's own selection action (KCM's kKCMToolActionID works the same way). */
+	framework supplies a tool's own selection action (another plug-in's code works the same way). */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIPencilToolActionID, kKIDMCPUIPrefix + 14)
 /** "Stop the Running Script" (2026-11-05) - a slot for a KEY, not a command: the person gives it one in Edit > Keyboard Shortcuts
 	(Palette Menus, "Kohaku InDesign MCP: Stop the Running Script"; the person registers it - none ships),
@@ -295,7 +295,7 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleCheckAltTextActionID,		kKIDMCPUIPref
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISamplePocketKeepActionID,		kKIDMCPUIPrefix + 56)	// pocket-keep.jsx
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISamplePocketPutActionID,		kKIDMCPUIPrefix + 57)	// pocket-put.jsx
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleUnlockActionID,		kKIDMCPUIPrefix + 58)	// unlock-item-under-pointer.jsx
-// Count Words (2026-11-07 late night, UserVoice 20357026 - document.kesWordCount / kesTextCounts)
+// Count Words (2026-11-07 late night - document.kesWordCount / kesTextCounts)
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleCountWordsActionID,	kKIDMCPUIPrefix + 59)	// count-words.jsx
 /** Save Debug Info on This PC (2026-11-07, for Exchange: whatever this plug-in writes to the PC, only while it is chosen
 	on the menu - IKIDMCPFileSwitch.h). A switch like the input switch: a fixed label, the check mark carries the
@@ -304,7 +304,7 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIFileSwitchActionID,	kKIDMCPUIPrefix + 60)
 /** Command Log... (2026-11-08 - a log, as a dialog): opens the log dialog (KIDMCPUILogDialog.cpp). Not a switch -
 	a script may open it as a person may (the suite does). */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUICommandLogActionID,	kKIDMCPUIPrefix + 61)
-// Apply Layer Comp to Selected Images... (2026-11-08, UserVoice 31341538 - image.kesLayerComps / kesLayerComp)
+// Apply Layer Comp to Selected Images... (2026-11-08 - image.kesLayerComps / kesLayerComp)
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleLayerCompActionID,	kKIDMCPUIPrefix + 62)	// apply-layer-comp.jsx
 // Offset Path... and Outline Stroke (2026-11-08 - pageItem.kesOffsetPath / kesOutlineStroke)
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleOffsetPathActionID,	kKIDMCPUIPrefix + 63)	// offset-path.jsx
@@ -317,7 +317,7 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIHistoryTaskStartActionID,	kKIDMCPUIPrefix 
 /** "History: Redo All (n)" (2026-11-09) - every step of the active document's redo side redone, one at a time, until it holds none
 	(KIDMCPTaskStartUndo::RedoAll). kCustomEnabling: named with the count and greyed when there is none. */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIHistoryRedoAllActionID,	kKIDMCPUIPrefix + 66)
-/** Print Blue Pencil Marks (2026-11-10): while ticked, what the person drew with the Blue Pencil and Claude's marks are
+/** Print Blue Pencil Marks (2026-11-10): while ticked, what the person drew with the Blue Pencil and the client's marks are
 	drawn into what is printed and exported too (IKIDMCPPencilControl::SetPrintsMarks). A fixed label, the check mark
 	carries the state. NOT kept for the next start: it is off at every start, so a proof's notes cannot reach a later
 	export by being forgotten. A SCRIPT MAY TURN IT, unlike the other four items of MCP Settings (same day): a test of the
@@ -421,7 +421,7 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUITranslucentWindowsActionID,	kKIDMCPUIPrefi
 //  night (a window kept its place without a switch), back on the same id: its own item again, the one that says where it is
 //  kept (the windows' switches say nothing now).
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIRememberPlacesActionID,	kKIDMCPUIPrefix + 136)
-// (2026-11-18) Six Actions of the UserVoice sweep, run for real before they went on the menu (each with its NEW mark).
+// (2026-11-18) Six Actions of a sweep of feature requests, run for real before they went on the menu (each with its NEW mark).
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleCheckAccessibilityActionID,	kKIDMCPUIPrefix + 137)	// check-accessibility.jsx
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleMarkOverriddenActionID,		kKIDMCPUIPrefix + 138)	// mark-overridden-parent-items.jsx
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleShowLineNumbersActionID,		kKIDMCPUIPrefix + 139)	// show-line-numbers.jsx
@@ -457,7 +457,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogCountWidgetID,     kKIDMCPUIPrefix + 17
 // The log's rows (one line each - KIDMCPUI.fr's KIDMCPUI_LOG_ROW): ONE id for all of them, found by their place in the log's panel,
 // not by id (a widget id needs to be unique only where it is looked up).
 DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogRowWidgetID,       kKIDMCPUIPrefix + 18)
-// The Translucent box (2026-11-08) - faint while the pointer is elsewhere, as KFC's Find/Change dialog (KIDMCPUILogDialog.cpp).
+// The Translucent box (2026-11-08) - faint while the pointer is elsewhere, as another plug-in's Find/Change dialog (KIDMCPUILogDialog.cpp).
 DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogTranslucentWidgetID, kKIDMCPUIPrefix + 19)
 // The Output and Answers boxes (2026-11-15): what a script printed where nobody was reading, and what each tools/call answered.
 DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogOutputWidgetID,    kKIDMCPUIPrefix + 20)
@@ -490,7 +490,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 #define kKIDMCPUIHistoryTaskStartMenuItemPosition	1.1	// (2026-11-08) under Start Task Now: back (or forward) to its step in History
 #define kKIDMCPUIHistoryRedoAllMenuItemPosition		1.2	// (2026-11-09) and every step of the redo side redone
 #define kKIDMCPUICommandLogMenuItemPosition	1.6	// (2026-11-08) the log of the job and everything else - with the task's items
-// (1.5 was Compare with Kohaku Change Marker's slot, retired on 2026-10-12.)
+// (1.5 was Compare with another plug-in's slot, retired on 2026-10-12.)
 // (1.7, 1.75 and 1.8 were the Copy ... from Task Start items' slots, off the menu on 2026-11-06.)
 // THE MCP SETTINGS SUB-MENU (2026-11-10): the five switches gathered under one item of the column. FOUR ARE UNTICKED UNTIL
 //  A PERSON TICKS THEM; the last, Verify Every Change, is ticked from the first start (verifying is on unless a person turns
@@ -651,7 +651,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 #define kKIDMCPUIHttpServerMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIHttpServerMenuKey"
 #define kKIDMCPUIInputSwitchMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIInputSwitchMenuKey"
 #define kKIDMCPUIFileSwitchMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIFileSwitchMenuKey"
-// (2026-11-24) The door's first alert: the button that copies the line registering Claude Code (KIDMCPDoorPass.h). Its length
+// (2026-11-24) The door's first alert: the button that copies the line registering an MCP client (KIDMCPDoorPass.h). Its length
 //  and character sum are no other own key's (the key check).
 #define kKIDMCPUICopyConnectLineKey		kKIDMCPUIStringPrefix "kKIDMCPUICopyConnectLineKey"
 // (2026-11-24) The switches' alert: the button that shows the settings file in Explorer. No other own key shares its length and
@@ -694,12 +694,12 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 // (2026-11-10) "Properties and Methods Added to Scripts..." (named "Script Reference on the Web..." until 2026-11-16 - the key kept)
 // and the page it opens: what this plug-in adds to scripting, with samples.
 #define kKIDMCPUIScriptReferenceMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIScriptReferenceMenuKey"
-#define kKIDMCPUIScriptReferenceURL		"https://claude.ai/artifact/6fghAKaYXQTw3hGU5oraPz"
+#define kKIDMCPUIScriptReferenceURL		"https://kohakunekotarou.github.io/KohakuInDesignMCP/"	// (2026-12-13) the public repository's page
 // (2026-11-16) "Using Python in InDesign..." and the page it opens: this plug-in's Python, from a first script to what KIDMCP adds.
 //  NOT "...PythonGuideMenuKey": that one shares its length and character sum (35, 3046) with kKIDMCPUISamplesCopyMenuKey, and one
 //   of the two would show its internal name (the key check; this one: 35, 3070, no other key).
 #define kKIDMCPUIUsingPythonMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIUsingPythonMenuKey"
-#define kKIDMCPUIPythonGuideURL			"https://claude.ai/artifact/64eQQGXZ2SLLWqaznf5ZJC"
+#define kKIDMCPUIPythonGuideURL			"https://kohakunekotarou.github.io/KohakuInDesignMCP/#python"	// that page's Python part
 #define kKIDMCPUIStopScriptMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIStopScriptMenuKey"	// the action's name in Keyboard Shortcuts (2026-11-05)
 #define kKIDMCPUICommandLogMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUICommandLogMenuKey"	// "Command Log..." (2026-11-08)
 // (2026-11-08) "History: Go to Start Task" - shares its length and character sum with no own plug-in's key
@@ -791,7 +791,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 #define kKIDMCPUISampleUnusedStylesMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUISampleUnusedStylesMenuKey"
 #define kKIDMCPUISampleHowToMenuKey				kKIDMCPUIStringPrefix "kKIDMCPUISampleHowToMenuKey"
 #define kKIDMCPUISampleCheckAltTextMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUISampleCheckAltTextMenuKey"
-// (2026-11-18) The six Actions of the UserVoice sweep. Two names were changed before they were written: ...LineNumbersMenuKey and
+// (2026-11-18) The six Actions of a sweep of feature requests. Two names were changed before they were written: ...LineNumbersMenuKey and
 //  ...ExportPagesMenuKey had the length and character sum of ...VerifyEveryChangeMenuKey and ...LockStoriesMenuKey (the key check).
 #define kKIDMCPUISampleCheckAccessibilityMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISampleCheckAccessibilityMenuKey"
 #define kKIDMCPUISampleMarkOverriddenMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUISampleMarkOverriddenMenuKey"
@@ -814,7 +814,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 // The Keyboard Shortcuts editor's Product Areas for this plug-in's commands (2026-09-03 - the menu items made
 // shortcut-assignable). The KEY goes in the area field of each ActionDef, and the string table resolves it to the
 // VALUE. AREAS OF THEIR OWN, AS A MENU-BAR COLUMN'S (2026-11-17): until then the column's commands were filed under
-// "Palette Menus" as "Kohaku InDesign MCP: <name>" - KCM's shape, a panel's - though KMCP is no panel. InDesign files
+// "Palette Menus" as "Kohaku InDesign MCP: <name>" - another plug-in's shape, a panel's - though KMCP is no panel. InDesign files
 // each menu-bar column's commands under an area of its own ("KBSCE Object menu", "KBSCE Scripts menu" - ActionDefs.h),
 // and ActionDefs.h lets a third party make a new one (Adobe's own: SDKDef.h's kSDKPluginActionArea, "KBSCE SDK
 // Plug-Ins"). So: KMCP's commands under "KIDMCP Menu", and the Last column's under "Last Action Menu". A value with no
@@ -841,7 +841,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 //  The title is not written here. It changes at runtime (KIDMCPUIMenuBar.cpp rebuilds the column
 //   under a new token), and the tokens come from KIDMCPBoundaryID.h because the MODEL half picks
 //   them - it is the half that knows whether the door is open, whether a client is connected and
-//   whether Claude is driving InDesign.
+//   whether the client is driving InDesign.
 //
 //  THE POSITION HAS TO OUT-BID "QA". Help (120.0) is the last slot Adobe reserves in
 //   AdobeMenuPositions.h, but it is not the last column in practice: the AAT test plug-in adds QA

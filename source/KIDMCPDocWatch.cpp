@@ -9,7 +9,9 @@
 //  The scripts-only edition (KIDMCP_SCRIPTS_ONLY) compiles the responder pair alone, for what its script functions are
 //  told by it: a document coming (kesAfterCommand's and kesAfterTextChange's observers attach), a document closing (they,
 //  the command watch, the document index, kesUseCount and a recording let go of it) and a script's start and end (a
-//  recording ends with the script that began it). The record, and everything that reads it, is the MCP edition's.
+//  recording ends with the script that began it). The record, and everything that reads it, is the MCP edition's: of
+//  it the scripts-only edition keeps one count - a document's coming, going and saving - for a Python step (Mark and
+//  DocumentsChangedSince, KIDMCPDomRequest's step: a step a document came, went or was saved in is not taken back).
 //
 //========================================================================================
 
@@ -43,6 +45,7 @@
 #include "ScriptingID.h"				// kBefore/AfterRunScriptSignalResponderService
 
 #include <algorithm>
+#include <atomic>
 #include <mutex>
 #include <sstream>
 #include <string>
@@ -78,6 +81,9 @@
 
 namespace
 {
+// The scripts-only edition's one count (the file's note): a document made, opened, closed or saved - on the main thread,
+//  where Respond takes a document's signals.
+std::atomic<size_t> gDocumentChanges(0);
 
 /** The document a document-signal is about, or an empty string when it cannot be had.
 
@@ -152,7 +158,7 @@ void KIDMCPDocWatchResponder::Respond(ISignalMgr* signalMgr)
 		// A DOCUMENT'S OWN SIGNALS ON THE MAIN THREAD ONLY (2026-10-11 - the open proposal of 2026-10-01, met again
 		//  by read_extendscript). This is a model plug-in's responder, so a background task's thread calls it too - an
 		//  export opens and closes ITS OWN COPY of the document there - and two things went wrong: the record said
-		//  "closed <the document>" about the copy while the person's document stayed open (KFC's model/UI split),
+		//  "closed <the document>" about the copy while the person's document stayed open (another plug-in's model/UI split),
 		//  and the close case below ran this
 		//  plug-in's main-thread bookkeeping (the command watch's flags, the marks' ledger, the Blue Pencil) from that
 		//  thread. The export and script signals are still taken from any thread: an export reports its end from
@@ -175,11 +181,13 @@ void KIDMCPDocWatchResponder::Respond(ISignalMgr* signalMgr)
 		switch (id.Get())
 		{
 			case kAfterNewDocSignalResponderService:
+				++gDocumentChanges;
 				KIDMCPTextEvents::Attach(DataBaseFrom(signalMgr));		// kesAfterTextChange (2026-11-03)
 				KIDMCPCommandEvents::Attach(DataBaseFrom(signalMgr));	// kesAfterCommand (2026-11-09)
 				break;
 
 			case kAfterOpenDocSignalResponderService:
+				++gDocumentChanges;
 				KIDMCPTextEvents::Attach(DataBaseFrom(signalMgr));
 				KIDMCPCommandEvents::Attach(DataBaseFrom(signalMgr));
 				break;
@@ -219,9 +227,14 @@ void KIDMCPDocWatchResponder::Respond(ISignalMgr* signalMgr)
 				KIDMCPClickEvents::Forget(closing);
 				// And kesUseCount's reading of its text (2026-11-07, KIDMCPStyleUse): the address may be the next document's.
 				KIDMCPStyleUse::Forget(closing);
+				++gDocumentChanges;
 				break;
 			}
 
+			case kAfterSaveDocSignalResponderService:
+			case kAfterSaveAsDocSignalResponderService:
+				++gDocumentChanges;
+				break;
 
 			case kBeforeRunScriptSignalResponderService:
 				KIDMCPImageExport::ScriptBegins();		// a recording ends with the script that began it (2026-11-13)
@@ -273,6 +286,8 @@ KIDMCPDocWatchServiceProvider::KIDMCPDocWatchServiceProvider(IPMUnknown* boss)
 	fIDs.push_back(kAfterNewDocSignalResponderService);
 	fIDs.push_back(kAfterOpenDocSignalResponderService);
 	fIDs.push_back(kBeforeCloseDocSignalResponderService);	// the name, and what goes with the document (the close case)
+	fIDs.push_back(kAfterSaveDocSignalResponderService);		// the record's - and the scripts-only edition's count
+	fIDs.push_back(kAfterSaveAsDocSignalResponderService);
 
 	// Script boundaries - a script run's start and end, in the call's timeline. (They were noted as "where undo history is
 	//  discarded" until 2026-11-06: what trimmed the histories between scripts was InDesign's low-memory purge, found on
@@ -313,3 +328,17 @@ void KIDMCPDocWatchServiceProvider::GetServiceIDs(K2Vector<ServiceID>& serviceID
 }
 
 
+namespace KIDMCPDocWatch
+{
+
+size_t Mark()
+{
+	return gDocumentChanges.load();
+}
+
+bool DocumentsChangedSince(size_t sinceMark)
+{
+	return gDocumentChanges.load() != sinceMark;
+}
+
+} // namespace KIDMCPDocWatch

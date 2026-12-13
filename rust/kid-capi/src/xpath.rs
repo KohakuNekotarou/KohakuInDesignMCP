@@ -1,5 +1,5 @@
 //! The C entry points of the tool xpath (include/kid/kid_xpath.h): a document's index tables made into kid-doctree's
-//! tree - Kohaku Find/Change's Find: XPath tree - and an XPath 3.1 expression asked of it (kid-xpath).
+//! tree - another plug-in's Find: XPath tree - and an XPath 3.1 expression asked of it (kid-xpath).
 //!
 //! A question runs on kx's own thread: the plug-in starts it, waits for it a slice at a time (answering what is sent
 //! to its thread between two slices), and reads its answer. Every entry point catches a panic: a "no", never an unwind.

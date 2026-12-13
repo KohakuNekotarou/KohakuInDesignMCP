@@ -86,7 +86,7 @@ const std::string& PreviousSession();
 
 /** The heading of the LAST entry of InDesign's protective-shutdown log, on one line ("<date> / <what stopped it> /
 	... / <the detail>"), read at Startup - and only when PreviousSession() is not empty: it is what a person
-	would otherwise go and find by hand after a run that did not end cleanly (2026-10-05, the proposal out of KFC's
+	would otherwise go and find by hand after a run that did not end cleanly (2026-10-05, the proposal out of another plug-in's
 	block [11]; a protective shutdown leaves no crash report and no
 	Windows record, and this log is its only trace). Empty when the previous run ended cleanly, or the log is not
 	there. IT BEGINS WITH WHOSE ENTRY IT IS (2026-11-23): "THAT RUN'S", "NOT THAT RUN'S - AN OLDER RUN'S" or "NOT KNOWN",

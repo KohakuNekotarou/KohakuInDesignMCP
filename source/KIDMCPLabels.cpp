@@ -76,7 +76,7 @@ ErrorCode KIDMCPLabels::Get(IScriptRequestData* data, IScript* script, std::stri
 	{
 		for (size_t i = 0; i < all.size(); ++i)
 		{
-			const bool panels = (all[i].Key().IsEqual(IScriptLabel::kDefaultScriptLabelKey) != kFalse);	// KFC's IsPanelKey
+			const bool panels = (all[i].Key().IsEqual(IScriptLabel::kDefaultScriptLabelKey) != kFalse);	// another plug-in's IsPanelKey
 			if (panels != (pass == 0))
 				continue;
 			ScriptListData pair;

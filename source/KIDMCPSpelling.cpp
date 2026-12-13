@@ -1,7 +1,7 @@
 ﻿//========================================================================================
 //
 //  KIDMCPSpelling.cpp - the words InDesign's spelling record marks: see KIDMCPSpelling.h for what is read and what was measured.
-//  The run walk is KFC's (KFCSpellingSearch.cpp's WalkSpelling): the run ends at the position asked plus count; a run in error is
+//  The run walk is another plug-in's: the run ends at the position asked plus count; a run in error is
 //  one entry; the threads the page does not set are left out of a story's answer.
 //
 //========================================================================================
@@ -33,7 +33,7 @@ namespace
 {
 const char* const kUnchecked = "unchecked";
 
-/* A story thread the page does not set - hidden by a condition, deleted with Track Changes on, a note (KFCSpellingSearch.cpp's
+/* A story thread the page does not set - hidden by a condition, deleted with Track Changes on, a note (another plug-in's
    StandsInSetAsideText): left out of a story's and a document's answer, as no wavy line of it is on the page. */
 bool IsSetAside(ITextStoryThread* thread)
 {
@@ -41,13 +41,13 @@ bool IsSetAside(ITextStoryThread* thread)
 	return kind == kHiddenTextBoss || kind == kDeletedTextBoss || kind == kNoteDataBoss;
 }
 
-/* The word for a state InDesign draws a wavy line for (KFC's words - KFCSpellingSearch::KindWord), "unchecked" for text not
+/* The word for a state InDesign draws a wavy line for (another plug-in's words - another plug-in's code), "unchecked" for text not
    checked yet, nil for the rest (correct, a grammar error's start, a note's anchor, deleted text). */
 const char* KindWord(SpellingState state)
 {
 	switch (state)
 	{
-		case kSpellingError:					// "the beginning of spelling errors" (ISpellingService.h) - read as misspelled, as KFC does
+		case kSpellingError:					// "the beginning of spelling errors" (ISpellingService.h) - read as misspelled, as another plug-in does
 		case kIncorrectWord:					return "misspelled";
 		case kRepeatedWord:						return "repeated";
 		case kUncapitalizedWord:				return "uncapitalized";

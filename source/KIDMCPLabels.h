@@ -1,7 +1,6 @@
 ﻿//========================================================================================
 //
-//  KIDMCPLabels.h - object.kesLabels (2026-11-05, UserVoice 32098792 "Script Label Manager": "a window like the Links panel that
-//  lists every script label in a document"). Every label an object holds, as [key, value] pairs: the Script Label panel's own
+//  KIDMCPLabels.h - object.kesLabels (2026-11-05). Every label an object holds, as [key, value] pairs: the Script Label panel's own
 //  (key "Label" - what .label reads and writes) and each one insertLabel(key, value) put there.
 //
 //  WHY A SCRIPT CANNOT: extractLabel(key) answers for a key it is given, and nothing in the DOM lists the keys (the type library

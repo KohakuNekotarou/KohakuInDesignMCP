@@ -65,7 +65,7 @@ std::string TimeText(uint64 time)
 
 /** Where the character at `at` stands: "body", "table cell" or "footnote" (the innermost thread it is in), and whether that, or
 	the anchor of what holds it - a footnote's reference, a cell's table - stands in hidden conditional text or deleted text
-	(KFCSearchEngine::StandsInSetAsideText's climb, bounded against a model that loops). */
+	(another plug-in's climb, bounded against a model that loops). */
 void PlaceOf(ITextModel* model, TextIndex at, std::string& place, bool& hidden)
 {
 	place = "body";
@@ -104,7 +104,7 @@ void PlaceOf(ITextModel* model, TextIndex at, std::string& place, bool& hidden)
 }
 
 /** The page the character at `at` is set on, as the reports name it - "" when it is overset or set nowhere. The parcel route
-	(KIDMCPRubyWhere's QueryColumnAt: no composing on to it - IFrameList::QueryFrameContaining did, and crashed KCM in a new
+	(KIDMCPRubyWhere's QueryColumnAt: no composing on to it - IFrameList::QueryFrameContaining did, and crashed another plug-in in a new
 	table's first cell); the end of a story leans left. */
 std::string PageOfText(ITextModel* model, TextIndex at)
 {

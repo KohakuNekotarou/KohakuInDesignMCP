@@ -1,7 +1,6 @@
 ﻿//========================================================================================
 //
-//  KIDMCPItemSize.h - pageItem.kesWidth / kesHeight (2026-11-04 - UserVoice 33940285 "Expose a page item's height
-//  and width to scripting", with the same meaning as the Transform panel's W and H).
+//  KIDMCPItemSize.h - pageItem.kesWidth / kesHeight (2026-11-04, with the same meaning as the Transform panel's W and H).
 //
 //  MEASURED FIRST: the Transform panel's W
 //   and H are the item's own box - its stroke too while Dimensions Include Stroke Weight is on - with its sides measured on the

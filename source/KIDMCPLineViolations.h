@@ -1,8 +1,6 @@
 ﻿//========================================================================================
 //
-//  KIDMCPLineViolations.h - line.kesHjViolation / kesHyphenationViolation / kesKeepsViolation / kesTightness (2026-11-04,
-//  UserVoice 38758576 "Add a H&J violation property to InDesign Script" - "read the amount of H&J violation on a given
-//  line ... better ways to trim the text").
+//  KIDMCPLineViolations.h - line.kesHjViolation / kesHyphenationViolation / kesKeepsViolation / kesTightness (2026-11-04).
 //
 //  What the composer said of a composed line, as IWaxLine keeps it: GetJustificationViolationAmt ("0 = no violation, 100 ==
 //   complete violation"), GetHyphenationViolation ("an unwanted hyphen had to be used"), GetKeepsViolation and GetLineTightness

@@ -8,10 +8,10 @@
 //  positions the scripting DOM understands.
 //
 //  WHY THE TEXT COMES FROM HERE AND NOT FROM THE SNIPPET. The snippet has the text too, and
-//  KCM reads it from there - but a position counted in the snippet is not a TextIndex. IDML shows
+//  another plug-in reads it from there - but a position counted in the snippet is not a TextIndex. IDML shows
 //  a table's cells at the place the table stands, while the text model keeps them PAST THE END of
 //  the body text (ITableTextContent.h), so counting through the XML puts every position after a
-//  table wrong - and the totals still add up, so a length check cannot catch it. KCM pays for
+//  table wrong - and the totals still add up, so a length check cannot catch it. Another plug-in pays for
 //  this with ComputedLength / LengthAgrees / CellRunLength and a story it refuses when they
 //  disagree. Reading the text model itself is the same question asked where the answer already lives
 //  - the BODY only, 0..GetPrimaryStoryThreadSpan(), not 0..TotalLength(): the cells and footnotes past

@@ -596,7 +596,7 @@ ErrorCode WriteNamed(IScriptRequestData* data, IScript* object, const std::vecto
 		return kInvalidParameterError;
 
 	// THE REQUEST DATA GOES WHEN THIS RETURNS. The value goes under the property's own ID,
-	//  where a provider extracts it (KohakuGraph's KGDomCall::Put).
+	//  where a provider extracts it (another plug-in's code).
 	InterfacePtr<IScriptRequestData> request(writer.engine->CreateScriptRequestData());
 	if (request != nil)
 		request->SetRequestContext(writer.context);

@@ -1,8 +1,6 @@
 ﻿//========================================================================================
 //
-//  KIDMCPWordCount.h - document.kesWordCount / kesTextCounts and story.kesWordCount / kesTextCounts (2026-11-07, UserVoice
-//  20357026 "a cross paragraph word count" - "a system by which one could simply and easily find out the total number of words
-//  in the document"; the script side, not KFC): the counts InDesign's Info panel shows for a story -
+//  KIDMCPWordCount.h - document.kesWordCount / kesTextCounts and story.kesWordCount / kesTextCounts (2026-11-07; the script side, not another plug-in): the counts InDesign's Info panel shows for a story -
 //  ITextUtils::GetWordCountInfo, its J version (full-width, half-width, kana and kanji besides words, lines, paragraphs and
 //  characters) - over every story of a document a person can reach, or of one story, the composed text and the overset apart.
 //

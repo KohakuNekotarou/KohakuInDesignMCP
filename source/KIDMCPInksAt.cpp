@@ -33,11 +33,11 @@
 
 namespace
 {
-// KCM's kKCMSampleDpi and kKCMSampleHalfPt (KCMConstants.h): a 2 pt square at 300 dpi (8 pixels a side), its middle one read.
+// The sample another plug-in reads: a 2 pt square at 300 dpi (8 pixels a side), its middle one read.
 const PMReal kDpi = 300.0;
 const PMReal kHalfPt = 1.0;
 
-/** A raster's 8 bits as a whole percent, rounded - KCM's KCMPct: 255 -> 100, 0 -> 0, 128 -> 50. */
+/** A raster's 8 bits as a whole percent, rounded - another plug-in's code: 255 -> 100, 0 -> 0, 128 -> 50. */
 int32 Percent(uint8 value)
 {
 	return (static_cast<int32>(value) * 100 + 127) / 255;
@@ -159,7 +159,7 @@ ErrorCode KIDMCPInksAt::At(IScriptRequestData* data, IScript* script, std::strin
 	}
 	const uint8* middle = base + static_cast<size_t>(height / 2) * rowBytes + static_cast<size_t>(width / 2) * bytesPerPixel;
 	ScriptListData inks;
-	for (int32 i = 0; i < 4; ++i)		// C, M, Y, K from offset 0 (KCM reads them so)
+	for (int32 i = 0; i < 4; ++i)		// C, M, Y, K from offset 0 (another plug-in reads them so)
 		inks.push_back(ScriptData(Percent(middle[i])));
 	data->AppendReturnData(script, ScriptID(e_KIDMCPInksAt), ScriptData(inks));
 	return kSuccess;

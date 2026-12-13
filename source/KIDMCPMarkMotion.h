@@ -4,7 +4,7 @@
 //
 //  Kohaku InDesign MCP (KIDMCP)
 //
-//  How a mark of Claude's moves (2026-11-02 - Claude's marks, made to serve a video recording): mark add draw_ms draws it the way a hand would - a line or a frame grows along
+//  How a mark of the client's moves (2026-11-02 - the client's marks, made to serve a video recording): mark add draw_ms draws it the way a hand would - a line or a frame grows along
 //  its own path, a ring is drawn round a thing, a wash sweeps over the words like a highlighter, a caption is written a letter at
 //  a time, and the badge and the label come once it is drawn; mark add seconds lets it fade and go by itself.
 //

@@ -145,7 +145,7 @@ namespace KIDMCPCrossing
 		@param giveUpMs IN how long this call waits for the main thread before it gives up and says so (the work goes on, and
 		       its answer rides on the caller's next one); 0 = the crossing's own 50 s (kGiveUpMs). (2026-12-02) A call that
 		       asked for longer - wait_s on run_python, read_python, run_extendscript, read_extendscript - because its client
-		       waits that long (a batch of KCM's import cases ran just past 50 s on 2026-11-26 and was answered "busy").
+		       waits that long (a batch of another plug-in's import cases ran just past 50 s on 2026-11-26 and was answered "busy").
 		       The dialog check is not moved by it: a dialog still ends the wait within seconds.
 		@return the response, in fValue.
 	*/
@@ -157,7 +157,7 @@ namespace KIDMCPCrossing
 		A request whose work put up a modal dialog stops there, and its caller is told so and stops waiting
 		(THE WORK IS NOT CANCELLED). The dialog's own message loop then delivers the next request's post,
 		and Drain runs it INSIDE the stopped one - with the stopped one's document still in the middle of
-		whatever raised the dialog. Measured on 2026-10-03 (KFC block [11]): a revert() stopped at its
+		whatever raised the dialog. Measured on 2026-10-03 (another plug-in's block [11]): a revert() stopped at its
 		confirmation, the next run_extendscript closed the same document underneath it, and InDesign shut
 		itself down three times out of three ("Document has 5 extra references"). KIDMCPMcp refuses the
 		tools that change a document while this is above one; the ones that read, and the ones that answer

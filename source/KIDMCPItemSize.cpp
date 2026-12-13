@@ -52,7 +52,7 @@ namespace
 {
 /* The spread the item stands on, found going up: through its parents, and for an item in text from the kInlineBoss it hangs from
    - whose hierarchy ends there (the guide, sol-02: "Some hierarchies, like those for an inline frame (kInlineBoss), return
-   kInvalidUID") - on through the frame its anchor is composed into (IOwnedItem::GetFrameRef, the way KFC's AnchorLayerUID takes -
+   kInvalidUID") - on through the frame its anchor is composed into (IOwnedItem::GetFrameRef, the way another plug-in's AnchorLayerUID takes -
    measured there). An anchor in overset text is composed into no frame: kInvalidUID. (Placed until 2026-11-05, a bool.) */
 UID SpreadOf(const UIDRef& item)
 {
@@ -182,7 +182,7 @@ std::string LockedWhy(const UIDRef& item)
 	return std::string();
 }
 
-/* BEYOND THE PASTEBOARD (KFC's BeyondPasteboard, KFCObjectSpecial.cpp): would one of these points stand more than a pasteboard
+/* BEYOND THE PASTEBOARD: would one of these points stand more than a pasteboard
    beyond its spread's - the spread's bounds grown by their own width and height on each side? InDesign refuses a move that far
    only inside its command (TranslateBy 20000 pt refused), and its Scale dialog's
    warning, let past, took it down: asked here first. Not finite = beyond. No spread to measure by: not beyond.
@@ -358,7 +358,7 @@ void KIDMCPItemSize::ComposeAnchor(const UIDRef& item)
 			// THE OFFICIAL SHAPE (SnpTextModelHelper::QueryParcelContaining; the guide, sol-03 "Recomposing text"): the PARCEL
 			//  LIST the position is displayed by - a table cell's or a footnote's as well as the frames' - composed as far as the
 			//  position when it has damage. NOT IFrameListComposer::RecomposeThruTextIndex with this index: the frame list's
-			//  index is the primary thread's alone, and a cell's handed to it has brought InDesign down (KCM; KFC's
+			//  index is the primary thread's alone, and a cell's handed to it has brought InDesign down (another plug-in's
 			//  ComposeThrough says so). What the frame list may be asked without an index is all of its frames - asked first for an
 			//  anchor outside the primary thread, since the frames place the table or the footnote its own parcels stand in.
 			if (at >= model->GetPrimaryStoryThreadSpan())
@@ -366,7 +366,7 @@ void KIDMCPItemSize::ComposeAnchor(const UIDRef& item)
 				InterfacePtr<IFrameList> frames(model->QueryFrameList());
 				InterfacePtr<IFrameListComposer> all(frames, UseDefaultIID());
 				// Both composers are asked whatever their lists say of their damage: inside an abortable step neither says any
-				// after a frame was resized (KIDMCPMissingGlyphs.cpp, ReadWax).
+				// after a frame was resized (KIDMCPMissingGlyphs.cpp, StoryToRead).
 				if (frames != nil && all != nil)
 					all->RecomposeThruLastFrame();
 			}

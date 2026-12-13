@@ -86,6 +86,7 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPClipboard.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDefaultsSize.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPModalsShared.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDom.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPVerifyShared.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCmdWatch.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDocWatch.cpp" />
@@ -95,6 +96,8 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPdfDom.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCmdNames.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPClassNames.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLogReader.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLog.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTouchedPages.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMiniSave.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPathPoints.cpp" />
@@ -167,6 +170,9 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPOverrides.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTextEvents.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStartupShutdown.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDomRequest.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPython.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPythonLang.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\TriggerResourceDeps.cpp" />
     <ClCompile Include="$(id_sdk_dir)\source\public\libs\publiclib\statics\PlugInStatics.cpp" />
     <ClCompile Include="$(ID_SDK_DIR)\source\sdksamples\common\SDKPlugInEntrypoint.cpp" />
@@ -198,6 +204,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCrashMark.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCrashMark.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPModals.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDom.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPVerify.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDocWatch.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCrossing.h" />
@@ -223,6 +230,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCapture.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCrashMark.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPModals.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDom.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPVerify.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCmdWatch.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDocWatch.h" />
@@ -307,6 +315,8 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDiag.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCmdNames.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPClassNames.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\IKIDMCPLogReader.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLog.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPShortcutText.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTextEvents.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMarkRanges.h" />
@@ -314,6 +324,12 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMarkStore.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\IKIDMCPPencilUndo.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\IKIDMCPUiReader.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDomRequest.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPython.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPythonBootstrap.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPythonLang.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPythonModule.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPWire.h" />
   </ItemGroup>
   <ItemGroup>
     <CustomBuild Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCP.fr">

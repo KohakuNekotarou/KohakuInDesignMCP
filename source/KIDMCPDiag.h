@@ -2,8 +2,8 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - TEST-BUILD TRACING AND FAULT SWITCHES, BOTH HALVES. The shape of KFC's
-//  model/KFCDiag.h and KCM's KCMDiag.h.
+//  Kohaku InDesign MCP (KIDMCP) - TEST-BUILD TRACING AND FAULT SWITCHES, BOTH HALVES. The shape of two other plug-ins'
+//  test-build tracing.
 //
 //  OFF unless the build defines KIDMCP_DIAG, which the public source never does. In a build without it every KIDMCP_DIAG_LOG
 //  compiles to nothing - its arguments are not evaluated either - and KIDMCP_DIAG_FAULT is the constant false, its argument

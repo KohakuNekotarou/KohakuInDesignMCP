@@ -1,11 +1,10 @@
 ﻿//========================================================================================
 //
 //  KIDMCPDomGaps.h - what the scripting DOM cannot do and InDesign's own user interface can (2026-11-02 - the ones not filled
-//  yet: the capability catalogue's measured list, and the UserVoice requests read that evening):
+//  yet: the capability catalogue's measured list, and the feature requests read that evening):
 //    pageItem.kesQRCodeType / kesQRCodeContents / kesQRCodeColor - a QR code's kind, contents and colour (Object > Edit QR
-//      Code shows them; the DOM has only the five create...QRCode methods - UserVoice 47053387)
-//    app.kesFrontBook - the book in front in the Book panel (activeBook is the book a chapter was last touched in - UserVoice
-//      40302685) - and book.kesSelectedBookContents, the chapters selected in its panel; both written too (2026-11-10)
+//      Code shows them; the DOM has only the five create...QRCode methods)
+//    app.kesFrontBook - the book in front in the Book panel (activeBook is the book a chapter was last touched in) - and book.kesSelectedBookContents, the chapters selected in its panel; both written too (2026-11-10)
 //    panel.kesPlacement / kesIconic / kesClosed - where a panel is (the DOM's Panel has name, visible and index only);
 //      kesIconic written too (2026-11-10); kesClosed written too, and panel.kesScreenBounds - the panel's own box in screen
 //      pixels, read and written (2026-12-08)
@@ -57,14 +56,14 @@ namespace KIDMCPDomGaps
 		book's tab brought to the front of its Book panel, its chapters selected there, a panel's
 		column folded into icons or unfolded - each as a person's click does it, by the UI half (IKIDMCPUiReader::BringBookToFront /
 		SelectBookContents / SetPanelIconic). A book's tab is not brought forward over InDesign's Home screen (app.homeScreenVisible,
-		read through the DOM: C++ has no door to it - KFC's account): InDesign pulls a book panel brought forward then out of its
+		read through the DOM: C++ has no door to it - another plug-in's account): InDesign pulls a book panel brought forward then out of its
 		dock (measured 2026-10-22). And panel.kesClosed = true / false, panel.kesScreenBounds = [top, left, bottom, right]
 		(2026-12-08): the panel closed as its close box closes it or opened again, sized and - floating - moved, by the UI half's
 		window query (IKIDMCPWindowQuery::ClosePanel / SetPanelBox). kInvalidParameterError (with `why`) for a value of the wrong kind; kFailure (with `why`) when
 		the panel will not take it. */
 	ErrorCode PutPanels(ScriptID propID, const ScriptData& value, IScriptRequestData* data, IScript* script, std::string& why);
 
-	/** dateVariablePreference.kesEmperorDate, read and written (2026-11-03 - UserVoice 40531726 led there): the Japanese era calendar flag of the
+	/** dateVariablePreference.kesEmperorDate, read and written (2026-11-03 - a feature request led there): the Japanese era calendar flag of the
 		date text variable this preference object belongs to (its scripting parent; ITextVariable::GetEmperorDate), the Edit Text
 		Variable dialog's check box. Written in one undo step of this plug-in's own (KIDMCPSetEmperorDateCmd - InDesign's own change
 		command takes a ChangeVariableInfo the SDK does not define); the variable's instances follow by themselves (measured: the Western
@@ -72,8 +71,7 @@ namespace KIDMCPDomGaps
 		Boolean; kFailure with `why` when the variable cannot be had. */
 	ErrorCode AccessEmperorDate(IScriptRequestData* data, IScript* script, std::string& why);
 
-	/** app.kesDefaultComposer / document.kesDefaultComposer, read and written (2026-11-03, UserVoice 35803693 "Default Composer
-		doesn't change via SDK"): Preferences > Advanced Type > Default Composer, which is the application's ROOT paragraph style's
+	/** app.kesDefaultComposer / document.kesDefaultComposer, read and written (2026-11-03): Preferences > Advanced Type > Default Composer, which is the application's ROOT paragraph style's
 		composer ([No Paragraph Style] - a script may not edit it) and its text defaults; a document's is the same two of that document
 		(measured: the dialog shows the application's with a document in front, and its OK leaves the document as it is). Read: the name the DOM's composer property
 		reads. Written - by that name, its key ("HL Composer J") or "$ID/HL Composer J" - as the dialog's OK writes it:
@@ -104,8 +102,7 @@ namespace KIDMCPDomGaps
 		(measured) - or null. */
 	ErrorCode StyleForShortcut(IScriptRequestData* data, IScript* script, std::string& why);
 
-	/** pdfComment.kesText / kesTarget, read (2026-11-03, UserVoice 36016951 "pdfComment -- no way to find relevant text in the
-		document"): what the comment is on - the characters of the document as a scripting Text (kesText: that or null), or the
+	/** pdfComment.kesText / kesTarget, read (2026-11-03): what the comment is on - the characters of the document as a scripting Text (kesText: that or null), or the
 		page item or the page (kesTarget: any of the three); null for an orphan. Read from the comment's destination as the INX
 		export client's DOM has it (CommentDestination -> PDFCommentTextDestination's Story, StartIndex, EndIndex; measured with
 		a probe). An insert-text comment is on the zero-width character InDesign puts
@@ -119,8 +116,7 @@ namespace KIDMCPDomGaps
 		(KIDMCPTextFoci, KIDMCPKeep): one set of names. What it cannot take in why. */
 	ErrorCode ToolInDom(const ScriptID& id, IScriptRequestData* data, IScript* script, std::string& why);
 
-	/** footnote/endnote.kesNumber, kesNumberText, kesNoteNumberText, read (2026-11-03, UserVoice 45296303 "Expose footnote and
-		endnote numbers to the DOM"): the number InDesign gives the note - restarts included - and how the reference in the text
+	/** footnote/endnote.kesNumber, kesNumberText, kesNoteNumberText, read (2026-11-03): the number InDesign gives the note - restarts included - and how the reference in the text
 		and the note itself show it (numbering style, prefix and suffix where Footnote Options put them), by the public
 		IFootnoteNumber (kFootnoteReferenceBoss, kEndnoteAnchorBoss). COMPOSED THROUGH THE REFERENCE FIRST (measured with
 		a probe: read right after an edit that pushed references to another page or overset,

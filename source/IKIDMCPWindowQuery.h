@@ -18,7 +18,7 @@
 //      script (IScriptPreferences.h:105, IGlobalScriptPreferences::SetEnableRedraw). It made NO
 //      visible difference, and the reason is structural: the rewind runs AFTER the script has
 //      finished, so "while executing scripts" no longer covers it. The same setting had already
-//      failed to change anything in KBS on 2026-07-31 (78.8s against 79.7s).
+//      failed to change anything in another plug-in on 2026-07-31 (78.8s against 79.7s).
 //    - the scripting DOM's own window controls. minimize() works; maximize() works; but
 //      restore() and assigning bounds DO NOTHING AND THROW NOTHING, in every state tested. A DOM
 //      minimise is therefore a ONE-WAY TRIP, which is no use to anybody.
@@ -27,7 +27,7 @@
 //
 //  AND IT DOES NOT MAKE ANYTHING FASTER, which was the question that started this. Measured on
 //  the same document with verify+pixels: 395ms minimised against 372ms visible. Drawing was never
-//  the cost - the same conclusion KBS reached when hiding its window saved 6%. This interface
+//  the cost - the same conclusion another plug-in reached when hiding its window saved 6%. This interface
 //  removes a DISTRACTION, not a delay. Anybody reaching for it to speed something up is in the
 //  wrong file.
 //
@@ -153,9 +153,9 @@ public:
 		TWO STEPS, BECAUSE ONE IS NOT ENOUGH. MakeScrollToSpreadCmd (the SDK's own route, used by
 		 sdksamples/dynamicmenu) moves to a SPREAD; on a facing-pages document that leaves the
 		 wrong half of the spread in the middle of the screen. So the spread command runs first and
-		 IPanorama centres the PAGE afterwards - which is the shape KCM arrived at independently
-		 (KCMChangeNav.cpp) and KFC before it (KFCJump.cpp - KBSJump.cpp before the 2026-10-04 rename).
-		IT DOES NOT DIRTY THE DOCUMENT, and that is measured rather than assumed: KCM checked
+		 IPanorama centres the PAGE afterwards - which is the shape another plug-in arrived at independently
+		 and another plug-in before it.
+		IT DOES NOT DIRTY THE DOCUMENT, and that is measured rather than assumed: another plug-in checked
 		 exactly this pair of operations across two documents on 2026-08-18 and both stayed clean.
 		 Scrolling and choosing a spread are view state, not model state.
 
@@ -174,10 +174,10 @@ public:
 		active document" is done to THIS one.
 
 		WHY A TOOL NEEDS THIS AT ALL. A menu action works on the ACTIVE document. That is not a
-		 habit of the plug-ins here, it is the application's ordinary shape, and KCM, KBS and KESCL
+		 habit of the plug-ins here, it is the application's ordinary shape, and other plug-ins
 		 all inherit it - so "run that menu item against this document" is two operations, and
 		 until 2026-09-05 the first of them had to be a run_extendscript whose entire body was a
-		 bringToFront. Measured across one KCM session: starting a comparison cost five calls, two
+		 bringToFront. Measured across one session of another plug-in: starting a comparison cost five calls, two
 		 of which were nothing but that, and the session did it six times over.
 
 		IT IS THE UI HALF'S WORK, AND NOT BY CONVENTION. A presentation is a panel; the model
@@ -238,8 +238,8 @@ public:
 		remembers a palette's place decides by, readable without a diagnostic build.
 
 		WHY THE LISTING NEEDED IT (2026-09-25). A person tabbed the Book panel into the floating
-		 KBS panel, and the listing could not say so: the Book panel read shown=0 floating at the same
-		 rectangle as KBS, and only a photograph showed the two tabs "Kohaku Find/Change | Book 1".
+		 another plug-in's panel, and the listing could not say so: the Book panel read shown=0 floating at the same
+		 rectangle as another plug-in, and only a photograph showed the two tabs "another plug-in | Book 1".
 		 Two panels with the same dock and the same group are tabs of ONE palette; the same dock and a
 		 different group are stacked in it.
 		THE UI HALF'S WORK because PaletteRefUtils is WIDGET_DECL (PaletteRefUtils.h:45) - the same
@@ -252,10 +252,10 @@ public:
 	/** Why NO panel can be on screen, whatever each one's own state says - for the head of the panels
 		listing. Empty when nothing stands in the way.
 
-		WHY THE LISTING NEEDED IT (2026-09-28, the KBS regression run). InDesign's main window had
+		WHY THE LISTING NEEDED IT (2026-09-28, another plug-in's regression run). InDesign's main window had
 		 been MINIMIZED, and the listing still printed the toolbox as shown=1 - at x=-31999, the place
 		 Windows parks a minimised window's children. Every panel row looked like an ordinary "not
-		 shown" and a whole run was lost looking for the fault inside KBS. The panel manager answers
+		 shown" and a whole run was lost looking for the fault inside another plug-in. The panel manager answers
 		 for a panel inside its palettes; nothing it says covers the frame they all live in.
 		THE FRAME IS FOUND THROUGH THE PALETTE TREE (the application container's window, then its
 		 root) - not by the largest-unowned-window guess KIDMCPCapture has to make from the model half.
@@ -276,7 +276,7 @@ public:
 		THE STEPS, EACH TAKEN ONLY WHEN ITS CONDITION HOLDS, IN THIS ORDER: InDesign's main window
 		 restored (it was minimised); the whole palette system shown (it was hidden - but never on
 		 the Home screen, where hiding the panels is InDesign's own doing); the panel's COLUMN
-		 unfolded from icons (PaletteRefUtils::SetTabPaneMode - the call KBS's book-panel memory has
+		 unfolded from icons (PaletteRefUtils::SetTabPaneMode - the call another plug-in's book-panel memory has
 		 used since 2026-09-25); its palette un-minimised; the panel itself opened
 		 (IPanelMgr::ShowPanelByWidgetID). Then the layout is forced and the panel asked again.
 		UNFOLDING IS A CHANGE TO THE USER'S WORKSPACE, AND IT TAKES THE WHOLE COLUMN: the mode belongs
@@ -293,23 +293,23 @@ public:
 
 	/** Sizes one panel - the panel tool's action=size - and says what size it ended up.
 
-		WHY A TOOL NEEDS THIS AT ALL (2026-10-01, the KBS regression run). After the KBS model/UI
+		WHY A TOOL NEEDS THIS AT ALL (2026-10-01, another plug-in's regression run). After another plug-in's model/UI
 		 split its panel's widget id moved, so the panel was no longer in the saved workspace and came up
 		 at its resource size - and a tree builds widgets for the rows on screen only, so three cases
 		 read 15 rows where their golden answer had 27 (the 15 were the golden's first 15 exactly). The
 		 Panel object of the DOM has no size, and the only other hand was a person's drag. A run that
 		 sets the height first reads the same rows every time.
-		THE ROUTE DEPENDS ON WHETHER THE PALETTE FLOATS - KCM's KCMStorySection.cpp (from linksui's
+		THE ROUTE DEPENDS ON WHETHER THE PALETTE FLOATS - another plug-in's code (from linksui's
 		 LinksUIUtils.cpp): floating, the panel's own view is resized, through ConstrainDimensions
 		 (IControlView.h: the client asks first); docked, the palette is asked through
 		 PaletteRefUtils::SetPaletteSize, after IOWLPaletteSizer::UpdateOWLPaletteSizes - its min/max are
 		 otherwise those of the last resize.
 		THE REQUEST IS THE PANEL'S SIZE - what decides how many rows are on screen. Floating, that is the
-		 size the panel's view is given. Docked, the palette is asked by the CHANGE (a delta, as KCM
+		 size the panel's view is given. Docked, the palette is asked by the CHANGE (a delta, as another plug-in
 		 does): a docked palette is not the size of the panel inside it (it carries the tab strip), so the
 		 panel's size given to SetPaletteSize would be off by that strip.
 		A FLOATING PANEL THAT WOULD GROW OFF THE SCREEN IS MOVED UP (its floating window, as far as the
-		 top of the screen's palette area) rather than shrunk as KCM does - the caller asked for a height.
+		 top of the screen's palette area) rather than shrunk as another plug-in does - the caller asked for a height.
 		A REQUEST MAY NOT BE MET (PaletteRefUtils.h: "Due to layout constraints, the requested size may
 		 not be possible"): the panel's own limits, a dock's column shared with other panels. The answer
 		 gives the size before and after, and says so when the result is not what was asked.
@@ -342,16 +342,16 @@ public:
 	/** Places one panel in the palette tree - the panel tool's action=tab / stack / dock / float
 		(2026-10-03, the placing actions this tool was waiting for; APPENDED LAST, the vtable rule).
 
-		WHY IT EXISTS (the KFC block 16 recheck). Every arrangement a test needed - the Book panel
-		 tabbed into the floating KFC panel, alone in a column of the right dock, folded into an icon
-		 column - could only be made by writing KFC's own settings file and restarting InDesign (four
+		WHY IT EXISTS (another plug-in's block 16 recheck). Every arrangement a test needed - the Book panel
+		 tabbed into another plug-in's floating panel, alone in a column of the right dock, folded into an icon
+		 column - could only be made by writing another plug-in's own settings file and restarting InDesign (four
 		 times that day), or by a person's drag. These are the four moves the palette tree has:
 		   tab    into the tab group of the panel `with`, at tab position `at` (1-based; 0 = the end)
 		   stack  as a tab group of its own just below the tab group of `with`, in that column
 		   dock   as a column of its own in the dock on `side` (left / right / top / bottom), at column
 		          position `at` (1-based; 0 = the end)
 		   float  as a floating palette of its own, its window's top-left at x, y when they are given
-		THE PALETTE TREE IS MOVED, THE WAY KFC'S BOOK PANEL PLACEMENT MOVES IT (measured there 09-25..27):
+		THE PALETTE TREE IS MOVED, THE WAY ANOTHER PLUG-IN'S BOOK PANEL PLACEMENT MOVES IT (measured there 09-25..27):
 		 PaletteRefUtils::ReparentPalette for a tab or a tab group, NewTabPaneInDock for a column - and
 		 when NewTabPaneInDock does not take the toolbox as "before" it is moved there afterwards (the
 		 same fix-up). A panel sharing its tab group with others moves alone: a tab group is made for it
@@ -361,7 +361,7 @@ public:
 		 panel); tab/stack into the palette of a `with` that is not on screen (the panel would leave the
 		 screen with it); a placement onto itself.
 		A PLACEMENT THAT IS ALREADY SO IS LEFT ALONE - ReparentPalette is never asked to put a palette
-		 before itself (PaletteRefUtils.h:203-210 promises nothing for that; KFC measured it happening).
+		 before itself (PaletteRefUtils.h:203-210 promises nothing for that; another plug-in measured it happening).
 		@param widgetID IN the panel to place, as the panels listing prints it.
 		@param how IN "tab", "stack", "dock" or "float".
 		@param withWidgetID IN tab / stack: the panel to go beside.
@@ -376,12 +376,12 @@ public:
 							const std::string& side, bool hasXY, int32 x, int32 y, std::string& out) = 0;
 
 	/** Does this document have a window - any presentation at all (2026-10-10, APPENDED LAST, the vtable rule)?
-		WHY IT EXISTS (KFC 1.4.0's test of the same day). A document open with NO window is invisible: nobody can see it,
+		WHY IT EXISTS (another plug-in's test of the same day). A document open with NO window is invisible: nobody can see it,
 		 close it by hand, or save it, and it keeps its .indd locked. A plug-in that reopens a closed document windowless
-		 and fails to give it back leaves exactly that - KFC did, after a jump whose window would not come forward, and
+		 and fails to give it back leaves exactly that - another plug-in did, after a jump whose window would not come forward, and
 		 nothing on screen said so. ping's documents line asks this of every open document (KIDMCPDocWatch::ActiveLine)
 		 so a hidden document is named the moment one is there.
-		The SDK's own "any presentation" predicate, FindPresCriteria::accept_all - the question KFC's and KCM's UI halves
+		The SDK's own "any presentation" predicate, FindPresCriteria::accept_all - the question another plug-in's and another plug-in's UI halves
 		ask for the same reason; its implementation is in WidgetBin, which is why the model half cannot ask it itself.
 		@param db IN the document's database (nil = false).
 		@return true when the document has at least one presentation. */
@@ -398,7 +398,7 @@ public:
 		@return true when every panel ends up as asked. */
 	virtual bool ShowHidePanels(const std::vector<uint32>& widgetIDs, bool show, std::string& out) = 0;
 
-	/** Draws a shown panel again, whole (2026-10-28, the panel tool's action=redraw - Kohaku Graph's canvas run of 10-25
+	/** Draws a shown panel again, whole (2026-10-28, the panel tool's action=redraw - another plug-in's canvas run of 10-25
 		hid and showed the panel to make it draw again, which moves the window; APPENDED LAST, the vtable rule).
 		IControlView::Invalidate on the panel's view - what InDesign's widgets ask for themselves - so every widget in it
 		draws at InDesign's next paint, which comes before the next call is answered.
@@ -445,6 +445,15 @@ public:
 		@param why OUT when false: no such panel, one InDesign does not let be closed (CanClose), or the mark did not change.
 		@return true when the mark ends as asked. */
 	virtual bool ClosePanel(uint32 widgetID, bool closed, std::string& why) = 0;
+
+	// ---- THE COMMAND LOG'S WINDOW (2026-12-13, app.kesShowCommandLog()). APPENDED LAST.
+
+	/** Opens the command log's window (KIDMCPUILogDialog::Open) - or brings it to the front when it stands. Main thread only (a
+		script's call).
+		@param why OUT when false: why it is not open now - InDesign has no dialogs here (no user interface), its window is
+		       closing at that moment, or InDesign did not make it.
+		@return true when the window stands, opened now or open already. */
+	virtual bool OpenCommandLog(std::string& why) = 0;
 };
 
 #endif // __IKIDMCPWindowQuery__

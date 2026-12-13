@@ -102,8 +102,8 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		 which for a Shutdown() that stops a listening thread would mean stopping it the first
 		 time any background work finishes. Saying "main thread only" here is how the SDK offers
 		 to solve that; a guard inside Shutdown() would risk skipping the real shutdown too.
-		 Adobe's own DiagnosticLog uses this same line (DiagLogClass.fr), and so does KCM's
-		 model half (KCM.fr).
+		 Adobe's own DiagnosticLog uses this same line (DiagLogClass.fr), and so does another plug-in's
+		 model half.
 	*/
 	Class
 	{
@@ -185,6 +185,62 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		}
 	},
 
+	// Python, one of InDesign's scripting languages (2026-11-13, KIDMCPPythonLang.cpp). A language is a script manager: a boss
+	// that subclasses kCoreScriptManagerBoss and aggregates kScriptManagerServiceImpl (CScriptManager.cpp says so) - InDesign
+	// then lists it among its script managers and asks its runner for every file of the Scripts panel (CanHandleFile). The
+	// language's one engine and its runner are on the same boss.
+	// IID_ISCRIPTPREFERENCES: CScriptEngine::GetRequestContext takes the DOM's version and the locale from the engine's own
+	// script preferences - without them the context is version 0.0 and the DOM has nothing in it for this language (measured
+	// 2026-11-13). Every engine boss of InDesign's carries the interface.
+	// IID_ISIGNALMGR: ScriptRunning (CScriptRunner.h) signals kBeforeRunScriptSignalResponderService and
+	// kAfterRunScriptSignalResponderService through the signal manager of the runner's own boss - with none there a script
+	// of this language begins and ends unannounced, to this plug-in's own responders and to everybody else's. The boss of
+	// each of InDesign's runners carries one (asked of the running application 2026-11-14: ExtendScript's, UXP's and the
+	// Windows scripting one have it; this one had not).
+	Class
+	{
+		kKIDMCPPythonMgrBoss,
+		kCoreScriptManagerBoss,
+		{
+			IID_IK2SERVICEPROVIDER,	kScriptManagerServiceImpl,
+			IID_ISCRIPTMANAGER,		kKIDMCPPythonManagerImpl,
+			IID_ISCRIPTENGINE,		kKIDMCPPythonEngineImpl,
+			IID_ISCRIPTRUNNER,		kKIDMCPPythonRunnerImpl,
+			IID_ISCRIPTPREFERENCES,	kScriptPreferencesImpl,
+			IID_ISIGNALMGR,			kSignalMgrImpl,
+		}
+	},
+
+	// A function of a Python script's, as InDesign holds one (2026-11-14, KIDMCPPythonLang.cpp): the value a script hands where
+	// InDesign takes a function - an event's listener. Each of InDesign's languages has a boss for this with IScriptCoreFunctor
+	// on it (kJavaScriptFunctorBoss, kVisualBasicFunctorBoss ...): the functor carries the context of the engine the function
+	// is of, by which InDesign finds the runner that calls it back (measured 2026-11-14: a function given to
+	// addEventListener was called through this language's runner when the event happened). Beside it the function's number
+	// in the Python module's own table (IIntData) - what the runner calls it by.
+	Class
+	{
+		kKIDMCPPythonFunctorBoss,
+		kInvalidClass,
+		{
+			IID_ISCRIPTCOREFUNCTOR,	kKIDMCPPythonFunctorImpl,
+			IID_IINTDATA,			kIntDataImpl,
+		}
+	},
+
+	// A kesOnCommand job as InDesign holds its listener's function (2026-11-16, KIDMCPCommandEvents.cpp): the listener InDesign's
+	// own addEventListener makes is given THIS as its function. Its context is the Python language's engine's, so InDesign calls
+	// that language's runner - this plug-in's - which hands it to KIDMCPCommandEvents::CallJob: the person's function (of any
+	// language) is called through its own runner only for the commands the job named. Beside it the job's number (IIntData).
+	Class
+	{
+		kKIDMCPCommandJobBoss,
+		kInvalidClass,
+		{
+			IID_ISCRIPTCOREFUNCTOR,	kKIDMCPCommandJobFunctorImpl,
+			IID_IINTDATA,			kIntDataImpl,
+		}
+	},
+
 
 	// A font's measures in the DOM (KIDMCPFontMetrics.cpp).
 	Class
@@ -249,9 +305,12 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		{
 			// kesAfterCommand's undo and redo (2026-11-16, KIDMCPCommandEvents.cpp) and kesAfterTextChange's (2026-12-13): REGULAR on
 			// the command processor's subject under IID_ICMDHISTORY from the first document to shutdown - the session lives as long
-			// as that subject (measured with KT's docnotify observer: each undone step ends in kUndoHistoryItemMessage, each redone
+			// as that subject (measured with a test plug-in's docnotify observer: each undone step ends in kUndoHistoryItemMessage, each redone
 			// one in kRedoHistoryItemMessage).
 			IID_IKIDMCPHISTORYOBSERVER,	kKIDMCPHistoryObserverImpl,
+			// The command log, read by the UI half's log window (IKIDMCPLogReader.h): one log for the application, so on the
+			// session - where the window finds it in both editions (2026-12-13; until then on the door's crossing boss).
+			IID_IKIDMCPLOGREADER,		kKIDMCPLogReaderImpl,
 		}
 	},
 
@@ -268,17 +327,17 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		kInvalidClass,
 		{
 			// kesAfterTextChange (2026-11-03, KIDMCPTextEvents.cpp): LAZY on the document's subject - the only notification an
-			// undo and a redo send - attached at run time when the document opens, under an IID of our own (KCM's shape).
+			// undo and a redo send - attached at run time when the document opens, under an IID of our own (another plug-in's shape).
 			IID_IKIDMCPTEXTEVENTSOBSERVER,	kKIDMCPTextEventsObserverImpl,
 			// kesAfterCommand (2026-11-09, KIDMCPCommandEvents.cpp): REGULAR on the document's subject under IID_ICOMMANDMGR - the
-			// CommandMgr's Before and After Do of every command come there and nowhere lazy (measured with KT's docnotify).
+			// CommandMgr's Before and After Do of every command come there and nowhere lazy (measured with a test plug-in's docnotify).
 			IID_IKIDMCPCOMMANDEVENTSOBSERVER,	kKIDMCPCommandEventsObserverImpl,
 		}
 	},
 
 	/** The text edits as they are made (2026-11-03, KIDMCPTextEvents.cpp): a post-process service of the text commands -
 		InDesign's own kSmartQuotesBoss shape (the stock provider kTextPostProcessService, which answers
-		kEditCmdPostProcessService), measured by KT on 2026-10-07: typing, a script, a paste and find/change all come; an
+		kEditCmdPostProcessService), measured by a test plug-in on 2026-10-07: typing, a script, a paste and find/change all come; an
 		undo and a redo do not. It only records where and how much, on the main thread. */
 	Class
 	{
@@ -330,8 +389,8 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 
 
 	/** A text_focus mark's text focus (KIDMCPTextFocus.h, 2026-10-28): kTextFocusBoss with IID_ITEXTFOCUS replaced and
-		nothing else - the shape of InDesign's own selection and walker foci, and of KCM's kKCMRecordFocusBoss and KFC's
-		kKFCRowFocusBoss, whose implementation this one copies. Made by ITextFocusManager::NewFocus(range,
+		nothing else - the shape of InDesign's own selection and walker foci, and of other plug-ins' code,
+		whose implementation this one copies. Made by ITextFocusManager::NewFocus(range,
 		kKIDMCPTextFocusBoss) - KIDMCPTextFoci.cpp. Never persisted: a focus lives in memory. */
 	Class
 	{
@@ -384,7 +443,7 @@ resource VersionedScriptElementInfo(1)
 	//Contexts
 	{
 		// kCS2: the version field is the DOM version an element STARTS being published at, so an
-		// older value publishes to more callers, not fewer - measured in KCM on 2026-08-18, where
+		// older value publishes to more callers, not fewer - measured in another plug-in on 2026-08-18, where
 		// kCS5 really did hide its properties from a script that had set
 		// app.scriptPreferences.version to 6.0. There is nothing to be gained by starting later here.
 		//
@@ -418,7 +477,7 @@ resource VersionedScriptElementInfo(1)
 			}
 		}
 		// app.kesWithViewsHeld(job, undoName) (2026-11-28) - the layout windows told not to draw while a function runs, and drawn
-		// once after it (the UI half: IKIDMCPUiReader::HoldLayoutViews - WM_SETREDRAW, as KFC keeps InDesign's colour search off the
+		// once after it (the UI half: IKIDMCPUiReader::HoldLayoutViews - WM_SETREDRAW, as another plug-in keeps InDesign's colour search off the
 		// screen). (2026-12-02) put back where they were looking, and the function one undo step - all of it back when it throws.
 		Method
 		{
@@ -436,6 +495,34 @@ resource VersionedScriptElementInfo(1)
 				p_UndoName, "undo name", "The name of the undo step the function's changes make.", StringDefaultType( "Script" ), kOptional,
 			}
 		}
+		Method
+		{
+			kKIDMCPDoPythonMethodScriptElement,
+			e_KIDMCPDoPython,
+			"kes do python",					// name -> app.kesDoPython("len(app.documents)")
+			"Runs a Python script from a script of another language, as app.doScript runs one of InDesign's own languages - its arguments are app.doScript's without the language: app.kesDoPython(script, withArguments, undoMode, undoName). The script is its text or its file (a File whose name ends in .py). It is a program of its own, with app, the enumerations and the module indesign as every Python script here has them, and what it is handed it reads as the list arguments. Returns what the script's last line gave when that line is an expression: a number (a whole number past 32 bits as a real), a string, true or false, a list (an array, lists inside it too), a date, a file, an enumerator, an object of InDesign's (a page item made in Python comes back as that page item), a dict whose keys are properties' names - and anything else as the text Python shows for it (its repr()); nothing for None, or for a last line that is no expression. Undo is app.doScript's: UndoModes.SCRIPT_REQUEST (each change a step - the default), ENTIRE_SCRIPT or FAST_ENTIRE_SCRIPT (one step, named undoName), AUTO_UNDO. A script that fails throws here, with the last line of Python's error and the script's line, and what it changed before it failed is taken back - in every undo mode, with no step left in the undo history, as a failing script run by app.doScript is. No alert is raised. While it runs a document it closes is closed only when this call has returned, and no idle task runs. Refused in words: no Python beside the plug-in (the folder KohakuInDesignMCP-python), a script that is neither a string nor a .py File, and a call made while a Python script is running already - Python here runs one script at a time, so a Python script cannot run ExtendScript that runs Python. Without this plug-in it is undefined.",
+			AnyType, "what the script's last line gave, when that line is an expression",
+			{
+				p_KIDMCPDoPythonScript, "kes script", "The Python script: its text, or its file (a File whose name ends in .py).", VariableType { FileType, StringType }, kRequired,
+				p_WithArguments, "with arguments", "What the script is handed - it reads them as the list arguments. An array, or one value (handed as a list of one).", AnyType, kOptional,
+				p_UndoMode, "undo mode", "How the script's changes are undone, as app.doScript's undoMode.", EnumDefaultType( kUndoModeEnumScriptElement, en_UndoScriptRequest ), kOptional,
+				p_UndoName, "undo name", "The name of the undo step, for the modes that make the script one step.", StringDefaultType( "Script" ), kOptional,
+			}
+		}
+
+		// app.kesShowCommandLog() (2026-12-13): the command log's window opened from a script - in the scripts-only edition the
+		// only way to it (it has no menus). The UI half opens it (IKIDMCPWindowQuery::OpenCommandLog).
+		Method
+		{
+			kKIDMCPShowCommandLogMethodScriptElement,
+			e_KIDMCPShowCommandLog,
+			"kes show command log",				// name -> app.kesShowCommandLog()
+			"Opens the command log, or brings it to the front when it is open: the commands InDesign runs as they run (a person's and a script's alike), what Python scripts printed where no caller reads it (a .py run from the Scripts panel, a function an event called), and a line where Python is typed and run with Enter. The log is kept whether or not its window is open - in memory only, the last 2,000 lines - and nothing of it is written to a file unless Save... in the window is pressed. Throws in words when there is no window to open it in (InDesign without its user interface, or this plug-in's UI half not loaded) or when its window is closing at that moment. Without this plug-in it is undefined.",
+			VoidType,
+			{
+			}
+		}
+
 
 		// app.kesKeyDown(key) and app.kesPointer (2026-11-03): the keys and the mouse as they are
 		// NOW. ScriptUI.environment.keyboardState holds the keys as they were when the script began (measured 2026-11-02), and no
@@ -490,7 +577,7 @@ resource VersionedScriptElementInfo(1)
 			{}
 			kNoAttributeClass,
 		}
-		// app.kesPDFPageCount(file) (2026-11-03, UserVoice 32582917 "Please expose a PDF's page count to scripting", 2017): a
+		// app.kesPDFPageCount(file) (2026-11-03): a
 		// script can ask for page N of a PDF and nothing more - InDesign places page 1 instead of a page the file does not have,
 		// silently - so a count meant placing page after page. Since 2026-11-12 the count is read from the file's own structure
 		// (KIDMCPPdfRead - no importer, no sheet); a file it cannot follow to the end is refused, not counted another way.
@@ -617,11 +704,11 @@ resource VersionedScriptElementInfo(1)
 			}
 		}
 
-		// PUTS IN A GLYPH THAT HAS NO CHARACTER OF ITS OWN (2026-11-02, KCM's M9 proposal), as the Glyphs panel does: the special
+		// PUTS IN A GLYPH THAT HAS NO CHARACTER OF ITS OWN (2026-11-02, another plug-in's M9 proposal), as the Glyphs panel does: the special
 		//  glyph's place holder (U+FFFD for a Roman font, U+001A for another) with the glyph on it in its attribute
 		//  (kTextAttrSpecialGlyphBoss) - SnpInsertGlyph's OPTION 5. PUBLISHED BECAUSE A SCRIPT CANNOT DO IT: changeGlyph turned
 		//  Minion Pro's glyph 277 into the character fi and refused the rest ("invalid glyph substitution"), and the DOM drops a bare
-		//  U+FFFD from contents (both measured in KCM's M9 round). One undo step.
+		//  U+FFFD from contents (both measured in another plug-in's M9 round). One undo step.
 		Method
 		{
 			kKIDMCPInsertGlyphMethodScriptElement,
@@ -881,6 +968,8 @@ resource VersionedScriptElementInfo(1)
 				Object{ kApplicationObjectScriptElement },
 				Method{ kKIDMCPTrialMethodScriptElement },
 				Method{ kKIDMCPWithViewsHeldMethodScriptElement },
+				Method{ kKIDMCPDoPythonMethodScriptElement },
+				Method{ kKIDMCPShowCommandLogMethodScriptElement },
 				Property{ kKIDMCPPointerPropertyScriptElement, kReadOnly },
 				Property{ kKIDMCPLastClickPropertyScriptElement, kReadOnly },	// 2026-12-11 - the click events
 				Method{ kKIDMCPKeyDownMethodScriptElement },
@@ -898,6 +987,7 @@ resource VersionedScriptElementInfo(1)
 				Method{ kKIDMCPSetIdmlValueMethodScriptElement },
 				Method{ kKIDMCPWatchCommandMethodScriptElement },
 				Method{ kKIDMCPUnwatchCommandMethodScriptElement },
+				Method{ kKIDMCPOnCommandMethodScriptElement },
 				Property{ kKIDMCPWatchedCommandsPropertyScriptElement, kReadOnly },
 				Method{ kKIDMCPUnicodeNameMethodScriptElement },
 				Method{ kKIDMCPGuessEncodingMethodScriptElement },
@@ -948,7 +1038,7 @@ resource VersionedScriptElementInfo(1)
 		// on" are asked while walking text, so they belong where the walk is rather than on a
 		// global that would have to be told which character is meant.
 		// A SECOND Provider BLOCK NAMING THE SAME BOSS - the shape an earlier Kohaku plug-in
-		//  used for exactly this pair (qiita 893d040cdb52fa4edd58).
+		//  used for exactly this pair.
 		Provider
 		{
 			kKIDMCPScriptProviderBoss,
@@ -1003,7 +1093,7 @@ resource VersionedScriptElementInfo(1)
 			}
 		}
 
-		// WHERE A TABLE'S CELL OR ROW STANDS (2026-11-02, KIDMCPTableWhere.cpp - UserVoice 45171790: the DOM gives a page item
+		// WHERE A TABLE'S CELL OR ROW STANDS (2026-11-02, KIDMCPTableWhere.cpp: the DOM gives a page item
 		// its parentPage and a text its parentTextFrames, and a Cell and a Row neither). One block per object, naming the same
 		// boss, as the ruby pair above does.
 		Provider
@@ -1101,8 +1191,7 @@ resource VersionedScriptElementInfo(1)
 		}
 
 		// WHAT THE DOM CANNOT DO AND THE USER INTERFACE CAN (2026-11-02, KIDMCPDomGaps.cpp - the capability catalogue's measured
-		// list): a QR code's kind, contents and colour (UserVoice 47053387); the book in front in the Book panel (UserVoice
-		// 40302685) and its selected chapters; where a panel is; page items into an InCopy assignment.
+		// list): a QR code's kind, contents and colour; the book in front in the Book panel and its selected chapters; where a panel is; page items into an InCopy assignment.
 		Provider
 		{
 			kKIDMCPScriptProviderBoss,
@@ -1117,7 +1206,7 @@ resource VersionedScriptElementInfo(1)
 				// where page items stand, asked of many at once (2026-11-28 - KIDMCPSpatial)
 				Method{ kKIDMCPOverlappingItemsMethodScriptElement },
 				Method{ kKIDMCPNearestItemsMethodScriptElement },
-				// a master item overridden where InDesign's own UI puts it (2026-11-07, UserVoice 38904757 - KIDMCPMasterOverride)
+				// a master item overridden where InDesign's own UI puts it (2026-11-07 - KIDMCPMasterOverride)
 				Method{ kKIDMCPOverrideMethodScriptElement },
 				// an existing item moved into a group, onto a layer or into an empty frame (2026-12-11 - KIDMCPMoveInto)
 				Method{ kKIDMCPMoveIntoMethodScriptElement },
@@ -1187,7 +1276,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPOverrideMethodScriptElement,
 			e_KIDMCPOverride,
 			"kes override",				// name -> masterItem.kesOverride(document.pages[2])
-			"Overrides this master page item onto a page as InDesign's own Override All Master Page Items (the Pages panel menu) does - where the master shows it on that page. The DOM's override() lands off by the page's masterPageTransform's translation in some documents (one made in Letter and turned A4, facing pages: 5.9 mm, -8.8 mm), a bug reported in 2019 (UserVoice 38904757) and still there in 21.0.2. Returns the new page item, in one undo step. Refused in words where override() refuses: an item overridden on that page already, a group's child (override the group), an item that does not allow overrides, a page another master draws, an item that is not a master's. An item on a hidden or a locked layer is overridden; a threaded frame is overridden alone - as override() does. Without this plug-in it is undefined.",
+			"Overrides this master page item onto a page as InDesign's own Override All Master Page Items (the Pages panel menu) does - where the master shows it on that page. The DOM's override() lands off by the page's masterPageTransform's translation in some documents (one made in Letter and turned A4, facing pages: 5.9 mm, -8.8 mm), a bug reported in 2019 and still there in 21.0.2. Returns the new page item, in one undo step. Refused in words where override() refuses: an item overridden on that page already, a group's child (override the group), an item that does not allow overrides, a page another master draws, an item that is not a master's. An item on a hidden or a locked layer is overridden; a threaded frame is overridden alone - as override() does. Without this plug-in it is undefined.",
 			ObjectType( kPageItemObjectScriptElement ), "the new page item",
 			{
 				p_KIDMCPOverridePage, "kes page", "The page to override it onto - a page of this document (document.pages[n]).", ObjectType( kPageObjectScriptElement ), kRequired,
@@ -1332,7 +1421,7 @@ resource VersionedScriptElementInfo(1)
 			{}
 			kNoAttributeClass,
 		}
-		// (2026-11-18, UserVoice 34549234) The fonts placed graphics name but do not carry, as Find Font lists them - IDocumentFontUsage
+		// (2026-11-18) The fonts placed graphics name but do not carry, as Find Font lists them - IDocumentFontUsage
 		// (KIDMCPItemFacts). Measured the same day: InDesign records a font a placed PDF or EPS names without carrying it, and none for a
 		// PDF it made or an EPS with its fonts embedded - the first wording was
 		// wider than that.
@@ -1419,13 +1508,13 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPXPathMethodScriptElement,
 			e_KIDMCPXPath,
 			"kes x path",						// name -> doc.kesXPath("//paragraph[@style = 'Heading 1'][following-sibling::paragraph[1]/@style = 'Heading 1']")
-			"Asks this document an XPath 3.1 expression over the tree the tool xpath reads (Kohaku Find/Change's Find: XPath - spread > page > item > image, pasteboard; story > paragraph > span > run; styles by untranslated path) and returns what it finds as the document's objects, each once, in the order the expression gives them: a paragraph (without its return), a span, a run or a text node as a Text; a story, a spread, a page, a page item or an image as itself; a pasteboard as its spread. Then the values it gives (numbers, strings, booleans) as strings. An attribute comes back as its element - its value: ! string(), as //paragraph[1]/@style ! string(). Change them back to front: a Text stands where it starts, and an edit before it moves it. At most 20000 objects and 16 values (more is refused with the count - narrow it, or take them in parts with position()). The tables it reads are read again first when the document changed; it stops after 20 s. It only reads. Without this plug-in there is no such method.",
+			"Asks this document an XPath 3.1 expression over the tree the tool xpath reads (spread > page > item > image, pasteboard; story > paragraph > span > run; styles by untranslated path) and returns what it finds as the document's objects, each once, in the order the expression gives them: a paragraph (without its return), a span, a run or a text node as a Text; a story, a spread, a page, a page item or an image as itself; a pasteboard as its spread. Then the values it gives (numbers, strings, booleans) as strings. An attribute comes back as its element - its value: ! string(), as //paragraph[1]/@style ! string(). Change them back to front: a Text stands where it starts, and an edit before it moves it. At most 20000 objects and 16 values (more is refused with the count - narrow it, or take them in parts with position()). The tables it reads are read again first when the document changed; it stops after 20 s. It only reads. Without this plug-in there is no such method.",
 			VariableArrayType( kVariableLength ){ ObjectType( kAnyObjectScriptElement ), StringType, EnumType( kNothingEnumScriptElement ) }, "the objects found, then the values",
 			{
 				p_KIDMCPXPathExpression, "kes expression", "The expression - //paragraph[@page = '2'][@style = 'Heading 1'].", StringType, kRequired,
 			}
 		}
-		// How much of its document's text a style is applied to (2026-11-07, UserVoice 39059389 - unused paragraph styles deleted in
+		// How much of its document's text a style is applied to (2026-11-07 - unused paragraph styles deleted in
 		// one go, in a book too - KIDMCPStyleUse).
 		Provider
 		{
@@ -1446,7 +1535,7 @@ resource VersionedScriptElementInfo(1)
 			{}
 			kNoAttributeClass,
 		}
-		// THE INFO PANEL'S COUNTS, OF A DOCUMENT OR OF A STORY (2026-11-07, UserVoice 20357026 "a cross paragraph word count" -
+		// THE INFO PANEL'S COUNTS, OF A DOCUMENT OR OF A STORY (2026-11-07 -
 		// KIDMCPWordCount): ITextUtils::GetWordCountInfo, measured field for field against the Info panel before it was written.
 		Provider
 		{
@@ -1486,7 +1575,7 @@ resource VersionedScriptElementInfo(1)
 			{}
 			kNoAttributeClass,
 		}
-		// A PLACED PHOTOSHOP FILE'S LAYER COMPS (2026-11-08, UserVoice 31341538 "Make layercompositions targetable with scripting" -
+		// A PLACED PHOTOSHOP FILE'S LAYER COMPS (2026-11-08 -
 		// KIDMCPLayerComps): Object Layer Options' Layer Comp, which the DOM has not (one layer at a time is all a script has).
 		Provider
 		{
@@ -1701,8 +1790,8 @@ resource VersionedScriptElementInfo(1)
 			{}
 			kNoAttributeClass,
 		}
-		// A page, a spread or a page item written to an image file (2026-11-10 - KIDMCPImageExport): exportFile has no TIFF
-		// (UserVoice 31242415). The options are a record of the PNG export preferences' own type, so their names are InDesign's.
+		// A page, a spread or a page item written to an image file (2026-11-10 - KIDMCPImageExport): exportFile has no TIFF.
+		// The options are a record of the PNG export preferences' own type, so their names are InDesign's.
 		// (A parent spread is its own object in the DOM, not a Spread: named beside it.)
 		// PAGE ITEMS AS AN SVG FILE, AND A PATH SMOOTHED (2026-11-10, KIDMCPSvgExport.cpp / KIDMCPSmoothPath.cpp).
 		Provider
@@ -2184,7 +2273,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPInksAtMethodScriptElement,
 			e_KIDMCPInksAt,
 			"kes inks at",						// name -> document.pages[0].kesInksAt([20, 30])
-			"The CMYK this point of the page prints, [C, M, Y, K] in whole percents - a placed image's own values, overprints and transparency put together - read as Kohaku Change Marker's Alt read reads it (a 2 pt square at 300 dpi, its middle), so the two give one number for one point. What does not print is not read: non-printing items, and hidden or non-printing layers. Nothing in the document changes. Without this plug-in it is undefined.",
+			"The CMYK this point of the page prints, [C, M, Y, K] in whole percents - a placed image's own values, overprints and transparency put together - read as a 2 pt square drawn at 300 dpi gives it, at its middle. What does not print is not read: non-printing items, and hidden or non-printing layers. Nothing in the document changes. Without this plug-in it is undefined.",
 			Int32ArrayType( 4 ), "[C, M, Y, K]",
 			{
 				p_KIDMCPItemPoint, "kes point", "[x, y] where geometricBounds measures - the rulers' coordinates, in the script's units (or strings with a unit, \"20mm\"); or [page, x, y] from that page's top-left, with this page - app.kesPointer's answer as it is, or app.kesLastClick's.", AnyType, kRequired,
@@ -2328,7 +2417,7 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPScreenBoundsPropertyScriptElement, kReadWrite },
 			}
 		}
-		// A date text variable's Japanese era calendar, read and written (2026-11-03 - UserVoice 40531726 led there: the Edit Text Variable dialog's
+		// A date text variable's Japanese era calendar, read and written (2026-11-03 - a feature request led there: the Edit Text Variable dialog's
 		// check box, kTVDEmperorDateCheckBoxWidgetID, which DateVariablePreference does not hold - its format "Gy" and the year's kanji reads the Western year).
 		Provider
 		{
@@ -2338,7 +2427,7 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPEmperorDatePropertyScriptElement, kReadWrite },
 			}
 		}
-		// The default composer, read and written (2026-11-03, UserVoice 35803693 "Default Composer doesn't change via SDK"):
+		// The default composer, read and written (2026-11-03):
 		// Preferences > Advanced Type > Default Composer is the ROOT paragraph style's composer, which a script may not edit
 		// ("an invalid request for the root style") - textDefaults.composer and [Basic Paragraph].composer leave the dialog as it was.
 		Provider
@@ -2357,7 +2446,7 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPDefaultComposerPropertyScriptElement, kReadWrite },
 			}
 		}
-		// A footnote's and an endnote's number (2026-11-03, UserVoice 45296303 "Expose footnote and endnote numbers to the DOM"):
+		// A footnote's and an endnote's number (2026-11-03):
 		// the DOM has their index in the story and no number - which Footnote Options restart and style.
 		Provider
 		{
@@ -2405,8 +2494,7 @@ resource VersionedScriptElementInfo(1)
 				Method{ kKIDMCPPinMethodScriptElement },
 			}
 		}
-		// The text a PDF comment is on (2026-11-03, UserVoice 36016951 "pdfComment -- no way to find relevant text in the
-		// document"): the DOM's PDFComment has its reviewer, content, type and path geometry, and no text.
+		// The text a PDF comment is on (2026-11-03): the DOM's PDFComment has its reviewer, content, type and path geometry, and no text.
 		Provider
 		{
 			kKIDMCPScriptProviderBoss,
@@ -2519,7 +2607,7 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPAppliedTOCStylePropertyScriptElement, kReadOnly },
 			}
 		}
-		// A table of contents and the TOC style it was made from, both ways (2026-11-03, UserVoice 42814274 - IDML writes
+		// A table of contents and the TOC style it was made from, both ways (2026-11-03 - IDML writes
 		// Story/@AppliedTOCStyle, the scripting DOM had neither direction; KIDMCPDomGaps.cpp, StoriesOfTOCStyle).
 		Provider
 		{
@@ -2608,7 +2696,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPAfterCommandEventScriptElement,
 			e_KIDMCPAfterCommand,
 			"kes after command",
-			"Dispatched after a command named with app.kesWatchCommand (or app.kesOnCommand, in a build that has it) has run on this document - once it and every command inside it are done and InDesign is idle again, never in the middle of a command: after a person's action at once, a script's own commands when the script ends (never in the middle of a script), and while a dialog, a menu, a drag or a progress bar stands, once it is gone - in the order they finished (a command inside another before it). The undo and the redo of a step are told too while undo or redo is watched: one event a step, on the document undone, in its order among the commands (Edit > Undo, document.undo() and their like alike). A MutationEvent: event.target is the document, event.attributeName is kesLastCommand and event.attributeValue is [the command's class name (kNewPageItemCmdBoss) - undo or redo for those, InDesign's own name for it (Add New Item - English, as InDesign has it; the step's for an undo or a redo), [the objects it named that are still there], [those objects as they were when it began, [id, kind, name, label, page] each - what a Delete took away], [the objects made while it ran and still there], [the watched names it was told for]] - see Document.kesLastCommand. It bubbles to the application. Commands a listener runs are not told, nor its undo or redo. A document a listener closes is closed before the next event, and nothing more is told of it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.",
+			"Dispatched after a command named with app.kesWatchCommand (or app.kesOnCommand) has run on this document - once it and every command inside it are done and InDesign is idle again, never in the middle of a command: after a person's action at once, a script's own commands when the script ends (never in the middle of a script), and while a dialog, a menu, a drag or a progress bar stands, once it is gone - in the order they finished (a command inside another before it). The undo and the redo of a step are told too while undo or redo is watched: one event a step, on the document undone, in its order among the commands (Edit > Undo, document.undo() and their like alike). A MutationEvent: event.target is the document, event.attributeName is kesLastCommand and event.attributeValue is [the command's class name (kNewPageItemCmdBoss) - undo or redo for those, InDesign's own name for it (Add New Item - English, as InDesign has it; the step's for an undo or a redo), [the objects it named that are still there], [those objects as they were when it began, [id, kind, name, label, page] each - what a Delete took away], [the objects made while it ran and still there], [the watched names it was told for]] - see Document.kesLastCommand. It bubbles to the application. Commands a listener runs are not told, nor its undo or redo. A document a listener closes is closed before the next event, and nothing more is told of it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.",
 			kTrue,		// bubbles
 			kFalse,		// not cancelable
 			kMutationScriptEventBoss,
@@ -2736,7 +2824,7 @@ resource VersionedScriptElementInfo(1)
 				p_KIDMCPPlugInName, "kes plug in", "The plug-in: its name (GENAI.APLN, in any case) or its full path.", StringType, kRequired,
 			}
 		}
-		// THE LIST BEHIND FILE > OPEN RECENT (2026-12-11, UserVoice 36010348 "Clear/erase recent file list" - KIDMCPRecentFiles): read,
+		// THE LIST BEHIND FILE > OPEN RECENT (2026-12-11 - KIDMCPRecentFiles): read,
 		// added to and taken from, through InDesign's own Facade::IRecentFileListFacade. The DOM has none.
 		Property
 		{
@@ -2842,10 +2930,22 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPUnwatchCommandMethodScriptElement,
 			e_KIDMCPUnwatchCommand,
 			"kes unwatch command",				// name -> app.kesUnwatchCommand("kApplyObjectStyleCmdBoss")
-			"Takes back one kesWatchCommand of each name given - the calling script's own when it has one (the same engine and script file), else the newest - so a name watched twice is still watched once. A name not watched is let pass, and so is a name only kesOnCommand watches (in a build that has it): that watch goes with its listener (listener.remove()). Without this plug-in it is undefined.",
+			"Takes back one kesWatchCommand of each name given - the calling script's own when it has one (the same engine and script file), else the newest - so a name watched twice is still watched once. A name not watched is let pass, and so is a name only kesOnCommand watches: that watch goes with its listener (listener.remove()). Without this plug-in it is undefined.",
 			VoidType,
 			{
 				p_KIDMCPCommandNames, "kes names", "A name, or an array of names.", VariableType{ StringType, StringArrayType( kVariableLength ) }, kRequired,
+			}
+		}
+		Method
+		{
+			kKIDMCPOnCommandMethodScriptElement,
+			e_KIDMCPOnCommand,
+			"kes on command",					// name -> var l = app.kesOnCommand("kDeleteCmdBoss", function (e) { ... }); ... l.remove();
+			"Watches commands and listens for them in one call: returns an EventListener of the application's for kesAfterCommand whose function is called only for the commands named here - the words kesWatchCommand takes (a class name, InDesign's own name for it, *, undo, redo), an array for several - and is handed the event, as any listener is. Its watch is counted with kesWatchCommand's and goes with the listener: listener.remove() takes it back (until then kesWatchedCommands lists it as kesOnCommand's). A function of ExtendScript's or of Python's; it must stay alive for as long as it is to be called (an ExtendScript function in a persistent engine - #targetengine). Without this plug-in it is undefined.",
+			ObjectType( kEventListenerObjectScriptElement ), "the listener",
+			{
+				p_KIDMCPCommandNames, "kes names", "A name, or an array of names.", VariableType{ StringType, StringArrayType( kVariableLength ) }, kRequired,
+				p_KIDMCPCommandHandler, "kes handler", "The function to call for them: it is handed the event.", FunctionType, kRequired,
 			}
 		}
 		Property
@@ -2853,7 +2953,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPWatchedCommandsPropertyScriptElement,
 			p_KIDMCPWatchedCommands,
 			"kes watched commands",			// name -> app.kesWatchedCommands
-			"Every name watched and not taken back, with how many times and by whom: [[name, count, [[engine, script file, how], ...]], ...] - the engine's name (main, a #targetengine's), the full path of the script file that watched it (\"\" for a script with no file: a doScript of a string, a tool's script) and how: kesWatchCommand or kesOnCommand (the latter in a build that has it). A kesOnCommand whose listener has been removed is gone from it. Read-only. Without this plug-in it is undefined.",
+			"Every name watched and not taken back, with how many times and by whom: [[name, count, [[engine, script file, how], ...]], ...] - the engine's name (main, a #targetengine's), the full path of the script file that watched it (\"\" for a script with no file: a doScript of a string, a tool's script) and how: kesWatchCommand or kesOnCommand. A kesOnCommand whose listener has been removed is gone from it. Read-only. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ VariableArrayType( 3 ){ StringType, Int32Type, VariableArrayType( kVariableLength ){ StringArrayType( kVariableLength ) } } },
 			{}
 			kNoAttributeClass,
@@ -3330,8 +3430,7 @@ resource VersionedScriptElementInfo(1)
 			}
 		}
 
-		// THE CHARACTERS WHOSE GLYPH THE FONT LACKS (2026-11-04, UserVoice 33285634 "Expose missing glyphs to scripting" -
-		// "myStory.missingGlyphs"; KIDMCPMissingGlyphs.cpp). A story's, as the request has it (2026-12-13; a document and the text
+		// THE CHARACTERS WHOSE GLYPH THE FONT LACKS (2026-11-04; KIDMCPMissingGlyphs.cpp). A story's, as the request has it (2026-12-13; a document and the text
 		// objects had it too until 0.1.2.5): what is read is the text set in a frame, and a story with text that does not fit is
 		// refused, so that an answer is the whole story's. (kesFindMissingGlyphs, the same characters in the scope of the preflight's Include, went the
 		// same day.)
@@ -3348,8 +3447,30 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPMissingGlyphsPropertyScriptElement,
 			p_KIDMCPMissingGlyphs,
 			"kes missing glyphs",
-			"The characters whose glyph the font lacks - the ones InDesign draws as a pink box and the Missing Glyph preflight check lists - as Character objects in text order. They are read from what InDesign drew, as the pink box is. Every character of the story is judged, so an empty array says that no glyph is missing - and so a story with text that does not fit is refused with an error: overset text, a table cell with overset text (a nested table's too), a footnote that does not fit. Read it in try / catch, or see overflows first. A note's text, hidden conditional text and text deleted with Track Changes on are drawn nowhere and are not read. A glyph put in by its ID (the Glyphs panel, kesInsertGlyph) is judged by that glyph in the font applied now. Text whose font is not installed is judged in the font InDesign sets it in instead (the preflight check lists none of it: it lists the font). Not in it: the glyphs of a bullet or a paragraph number, of ruby and of kenten (the preflight check lists those). A story in no text frame (an XML story not placed yet) is refused. An empty array when none is missing. Read-only. Without this plug-in it is undefined.",
+			"The characters whose glyph the font lacks - the ones InDesign draws as a pink box and the Missing Glyph preflight check lists - as Character objects in text order. They are read from what InDesign drew, as the pink box is. Every character of the story is judged, so an empty array says that no glyph is missing - and so a story with text that does not fit is refused with an error: overset text, a table cell with overset text (a nested table's too), a footnote that does not fit. Read it in try / catch, or see overflows first. A note's text, hidden conditional text and text deleted with Track Changes on are drawn nowhere and are not read. A glyph put in by its ID (the Glyphs panel, kesInsertGlyph) is judged by that glyph in the font applied now. Text whose font is not installed is judged in the font InDesign sets it in instead (the preflight check lists none of it: it lists the font). Not in it: the glyphs of a bullet or a paragraph number, of ruby and of kenten (the preflight check lists those; kesMissingMarkGlyphs answers them). A story in no text frame (an XML story not placed yet) is refused. Read-only. Without this plug-in it is undefined.",
 			ObjectArrayType( kCharacterObjectScriptElement, kVariableLength ),
+			{}
+			kNoAttributeClass,
+		}
+
+		// THE GLYPHS OF RUBY, KENTEN, BULLETS AND PARAGRAPH NUMBERS THE FONT LACKS (2026-12-13, KIDMCPMissingGlyphs.cpp - ReadMarks): the
+		// Missing Glyph preflight check lists them by kind and page alone, InDesign's Find Glyph finds none of them, and
+		// kesMissingGlyphs leaves them out (they are no character of the text). A story's, read and refused as kesMissingGlyphs is.
+		Provider
+		{
+			kKIDMCPScriptProviderBoss,
+			{
+				Object{ kStoryObjectScriptElement },
+				Property{ kKIDMCPMissingMarkGlyphsPropertyScriptElement, kReadOnly },
+			}
+		}
+		Property
+		{
+			kKIDMCPMissingMarkGlyphsPropertyScriptElement,
+			p_KIDMCPMissingMarkGlyphs,
+			"kes missing mark glyphs",
+			"The ruby, kenten, bullets and paragraph numbers of this story drawn with a glyph their font lacks - the ones InDesign draws as a pink box, which the Missing Glyph preflight check lists by kind and page alone - as [kind, text] pairs in text order. kind is ruby, kenten, bullet or number. text is what the mark stands on: for ruby, the text the ruby is set on (a group ruby's whole base text, a per-character ruby's one character); for kenten, the character under the missing mark; for a bullet or a paragraph number, the paragraph. Where it is: text.parentTextFrames[0] - for a paragraph, its first frame, where its bullet or number is drawn - and that frame's parentPage. What to change is that text's: rubyString and rubyFont; kentenKind, kentenCustomCharacter and kentenFont; bulletChar and its bulletsFont; numberingFormat. None of them is a character of the text, and kesMissingGlyphs answers none of them; a footnote's or an endnote's reference number set as ruby is kesMissingGlyphs' (its marker). Read from what InDesign drew and refused as kesMissingGlyphs is: a story in no text frame (an XML story not placed yet), and a story with text that does not fit - overset text, a table cell with overset text, a footnote that does not fit. Read it in try / catch, or see overflows first. A note's text, hidden conditional text and text deleted with Track Changes on are drawn nowhere and are not read. An empty array when none is missing. Read-only. Without this plug-in it is undefined.",
+			VariableArrayType( kVariableLength ){ VariableArrayType( 2 ){ StringType, ObjectType( kTextObjectScriptElement ) } },
 			{}
 			kNoAttributeClass,
 		}
@@ -3401,8 +3522,7 @@ resource VersionedScriptElementInfo(1)
 			kNoAttributeClass,
 		}
 
-		// A PAGE ITEM'S W AND H AS THE TRANSFORM PANEL SHOWS THEM (2026-11-04, UserVoice 33940285 "Expose a page item's height and
-		// width to scripting"; KIDMCPItemSize.cpp) - on every page item, as the QR code's properties are.
+		// A PAGE ITEM'S W AND H AS THE TRANSFORM PANEL SHOWS THEM (2026-11-04; KIDMCPItemSize.cpp) - on every page item, as the QR code's properties are.
 		Provider
 		{
 			kKIDMCPScriptProviderBoss,
@@ -3565,7 +3685,7 @@ resource VersionedScriptElementInfo(1)
 			kNoAttributeClass,
 		}
 
-		// WHAT THE COMPOSER SAID OF A LINE (2026-11-04, UserVoice 38758576 "Add a H&J violation property to InDesign Script";
+		// WHAT THE COMPOSER SAID OF A LINE (2026-11-04;
 		// KIDMCPLineViolations.cpp) - the values InDesign's H&J and Keeps Violations highlights are drawn from. On Line only: a
 		// paragraph's or a story's would have to say which of its lines.
 		Provider
@@ -3656,7 +3776,7 @@ resource VersionedScriptElementInfo(1)
 			kNoAttributeClass,
 		}
 
-		// THE USERVOICE SCRIPTING CATEGORY'S ASKS A SCRIPT CANNOT DO (2026-11-05 - the ones a script cannot do and
+		// THE FEATURE REQUESTS A SCRIPT CANNOT DO (2026-11-05 - the ones a script cannot do and
 		// KIDMCP did not have yet).
 		// Every label of an object (32098792 "Script Label Manager"; KIDMCPLabels.cpp) - on the base every object with a UID is built
 		// on, where InDesign's own label is (guide vol1-11, "Special properties added via inheritance": label is "Provided by
@@ -4130,7 +4250,7 @@ resource VersionedScriptElementInfo(1)
 
 /* NOTHING OF THIS PLUG-IN GOES INTO A PERSON'S IDML (2026-11-01, measured: 55 "kmcp" in a page's export - every Font in Resources/Fonts.xml, and Caption Setup in designmap.xml). IDML is the scripting DOM's image: a property on an object
  * that lives in a document is written out each time, whether or not anybody ever used it. A file for somebody else's machine, which has no such plug-in, is no place for them.
- * THE ANSWER IS KCM's (KCM.fr, its account and its A/B measurement; BscShp.fr:425-431 "the preferred approach going forward"): a resource for the INX/IDML script managers alone, kNotSupported in place of the provider. Scripting keeps them.
+ * THE ANSWER IS another plug-in's: a resource for the INX/IDML script managers alone, kNotSupported in place of the provider. Scripting keeps them.
  * Caption Setup does not come back from an IDML, as it does not for InDesign itself: the DOM has none, which is why these are here. */
 resource VersionedScriptElementInfo(2)
 {
@@ -4342,6 +4462,7 @@ resource VersionedScriptElementInfo(2)
 			{
 				Object{ kStoryObjectScriptElement },
 				Property{ kKIDMCPMissingGlyphsPropertyScriptElement, kReadOnly },
+				Property{ kKIDMCPMissingMarkGlyphsPropertyScriptElement, kReadOnly },
 			}
 		}
 		// ...and which page references' markers stand in a text (2026-12-11, kesPageReferences): IDML holds the markers themselves.
@@ -4609,5 +4730,22 @@ resource VersionedScriptElementInfo(2)
 	}
 };
 
+/*
+ * The icon a .py has in the Scripts panel (the Python runner's GetFileIcon answers with it): the letters "Py", drawn
+ * for this plug-in in one flat grey like the panel's other icons - not the Python logo, whose use the PSF was asked for
+ * and did not answer (2026-12-02) - drawn by a script. PNGA / SVGA = the darker grey for a light
+ * interface, PNGAD / SVGAD = the lighter grey for a dark one; 16 for the row, 32 for HiDPI, 24 for Windows at 150%.
+ * The one picture this half carries: the runner that is asked for it lives here.
+ */
+resource PNGA(kKIDMCPPythonFileIconRsrcID)  "KIDMCP_PythonFile_16.png"
+resource PNGAD(kKIDMCPPythonFileIconRsrcID) "KIDMCP_PythonFileD_16.png"
+resource PNGA(kKIDMCPPythonFileIconRsrcID + kHIDPIIconOffset)  "KIDMCP_PythonFile_32.png"
+resource PNGAD(kKIDMCPPythonFileIconRsrcID + kHIDPIIconOffset) "KIDMCP_PythonFileD_32.png"
+#ifdef WINDOWS
+resource PNGA(kKIDMCPPythonFileIconRsrcID + kHIDPIIconOffset150)  "KIDMCP_PythonFile_24.png"
+resource PNGAD(kKIDMCPPythonFileIconRsrcID + kHIDPIIconOffset150) "KIDMCP_PythonFileD_24.png"
+#endif
+resource SVGA(kKIDMCPPythonFileIconRsrcID)  "KIDMCP_PythonFile.svg"
+resource SVGAD(kKIDMCPPythonFileIconRsrcID) "KIDMCP_PythonFileD.svg"
 
 #endif // __ODFRC__

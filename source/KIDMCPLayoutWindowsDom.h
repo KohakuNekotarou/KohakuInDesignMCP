@@ -4,7 +4,7 @@
 //  after KohakuExtendScript's isSplitLayoutViewShown, toggleSplitLayout and queryNthLayout):
 //    layoutWindow.kesSplit           - true while the window is split (Window > Arrange > Split Window); set it to split or join
 //    document.kesLayoutWindow(n)     - the n-th layout window in the order they were opened, from 0
-//  and one the UserVoice Scripting category asks for (2026-11-05):
+//  and one the feature-request forum's scripting category asks for (2026-11-05):
 //    document.kesSelectedPages       - the pages selected in the Pages panel (37102387); set it to select them (2026-11-10)
 //    document.kesSelectedLinks       - the links selected in the Links panel (2026-11-06)
 //  (Two more asked for there needed nothing new: 45381406 "LayoutWindow to get and set view bounds" -
@@ -39,8 +39,7 @@ namespace KIDMCPLayoutWindowsDom
 	/** document.kesLayoutWindow(n), the window appended. kInvalidParameterError with `why` for an n it does not have. */
 	ErrorCode LayoutWindowInOrder(IScriptRequestData* data, IScript* script, std::string& why);
 
-	/** document.kesSelectedPages (2026-11-05, UserVoice 37102387 "More Scripting Control over Panels, MenuItems,
-		MouseEvents/Selections"): read, the pages selected in the Pages panel while it shows this document, [] otherwise
+	/** document.kesSelectedPages (2026-11-05): read, the pages selected in the Pages panel while it shows this document, [] otherwise
 		(IKIDMCPUiReader::PagesPanelSelection); written (2026-11-10), an array of this document's pages - its own or a parent
 		spread's - selected there (SelectPagesInPanel) - this document in front. */
 	ErrorCode SelectedPages(IScriptRequestData* data, IScript* script, std::string& why);

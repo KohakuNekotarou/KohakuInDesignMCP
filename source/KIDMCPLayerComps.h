@@ -1,7 +1,6 @@
 ﻿//========================================================================================
 //
-//  KIDMCPLayerComps.h - image.kesLayerComps and image.kesLayerComp (2026-11-08, UserVoice 31341538 "Make layercompositions
-//  targetable with scripting"): a placed Photoshop file's layer comps, listed, and the one shown read - Object > Object Layer
+//  KIDMCPLayerComps.h - image.kesLayerComps and image.kesLayerComp (2026-11-08): a placed Photoshop file's layer comps, listed, and the one shown read - Object > Object Layer
 //  Options' Layer Comp, which the DOM has not.
 //
 //  WHAT A SCRIPT HAS INSTEAD: one layer at a time - graphicLayerOptions.graphicLayers[i].currentVisibility (the type library

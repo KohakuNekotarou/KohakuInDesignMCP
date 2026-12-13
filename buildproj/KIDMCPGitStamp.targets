@@ -3,7 +3,7 @@
   KIDMCPGitStamp.targets - which commit a build of KIDMCP stands on, for ping's first line (2026-11-09).
 
   Imported by both halves' .vcxproj (model and UI). Before the compiler runs, git is asked for this repo's short HEAD and
-  whether its tracked files differ from it ("+dirty" - KFC's regression marks its own repo the same way), and the answer is
+  whether its tracked files differ from it ("+dirty" - another plug-in's regression marks its own repo the same way), and the answer is
   written to $(IntDir)KIDMCPGitStamp.h as KIDMCP_GIT_COMMIT - only when it changed, so a tree that did not move recompiles
   nothing. The one source that includes it (source\KIDMCPBuildStamp.cpp in the model, ui\KIDMCPUIBuildStamp.cpp in the UI) is
   given $(IntDir) to find it in. Without git, or outside a checkout, the commit is "unknown" and the build goes on.

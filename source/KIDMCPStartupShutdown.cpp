@@ -34,6 +34,7 @@
 #include "KIDMCPCmdWatch.h"
 #include "KIDMCPClickEvents.h"			// Shutdown - the click events' timer (2026-12-11)
 #include "KIDMCPCommandEvents.h"		// Shutdown - the command event's timer (2026-11-09)
+#include "KIDMCPLog.h"			// Shutdown - the command log's held command (2026-11-08)
 #include "KIDMCPValuesTool.h"	// Shutdown / TaskReleased - what the values tool and the task start hold
 #include "KIDMCPIndex.h"
 #include "KIDMCPPurgeWatch.h"	// InDesign's memory purges, counted - a low-memory one trims every undo history (kesTrial reads them too)
@@ -42,6 +43,7 @@
 #include "KIDMCPTextFoci.h"		// Shutdown - text_focus's marks (story.kesPin's)
 #include "KIDMCPKeep.h"			// Shutdown - keep's stores (app.kesKeep's)
 #include "KIDMCPImageExport.h"	// Shutdown - a recording left going (kesRecordWebP), and the file it last wrote
+#include "KIDMCPPythonLang.h"	// Shutdown - a Python that scripts started: what its scripts left to be done at the end (2026-11-13)
 
 /** Implements IStartupShutdownService for the model half of Kohaku InDesign MCP. */
 class KIDMCPStartupShutdown : public CPMUnknown<IStartupShutdownService>
@@ -102,8 +104,10 @@ public:
 	    everything else has stopped. */
 	virtual void Shutdown()
 	{
+		KIDMCPPythonLang::Shutdown();	// Python, when a script started it (2026-11-13) - after the door, so no script can start: atexit functions, files left open
 		KIDMCPIndex::Shutdown();		// the document indexes' databases (2026-11-17) - after the door, so no statement can come
 		KIDMCPCmdWatch::Shutdown();
+		KIDMCPLog::Shutdown();			// the command log's held outer command (2026-11-08) - after the interceptor is gone
 		KIDMCPCommandEvents::Shutdown();	// the command event's timer (2026-11-09) - it holds a function of this DLL's
 		KIDMCPClickEvents::Shutdown();		// the click events' timer (2026-12-11) - the same
 		KIDMCPPurgeWatch::Shutdown();	// before this DLL goes: InDesign's next purge would call into it

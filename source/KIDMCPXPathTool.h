@@ -4,7 +4,7 @@
 //
 //  Kohaku InDesign MCP (KIDMCP) - the tool xpath: XPath 3.1 asked of a document (2026-12-09).
 //
-//  THE TREE IS KOHAKU FIND/CHANGE'S (Find: XPath), BY THE SAME NAMES - document > spread > page > item > image, pasteboard;
+//  THE TREE IS ANOTHER PLUG-IN'S (Find: XPath), BY THE SAME NAMES - document > spread > page > item > image, pasteboard;
 //   story > paragraph > span > run - so an expression written for one is read the same by the other. It is built from the
 //   document index's tables (KIDMCPIndex: the DOM's values, read again when the document moved and checked against the DOM -
 //   what sql reads) and the styles named as Find/Change names them (their untranslated paths, read here through the SDK).

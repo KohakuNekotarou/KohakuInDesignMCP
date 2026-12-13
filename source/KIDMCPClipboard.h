@@ -2,7 +2,7 @@
 //
 //  KIDMCPClipboard.h
 //
-//  The clipboard kept whole and given back - the clipboard tool (2026-10-28, proposal 5 of Kohaku Graph's Help window run
+//  The clipboard kept whole and given back - the clipboard tool (2026-10-28, proposal 5 of another plug-in's Help window run
 //  of 10-26: a test that copied and compared kept the person's clipboard with PowerShell's Get-Clipboard, which holds text
 //  only - a run that began from a picture could not put it back, and the person's clipboard was left holding Help's text).
 //

@@ -46,6 +46,7 @@
 #include "CObserver.h"
 #include "CPMUnknown.h"				// the job's functor
 #include "FileUtils.h"				// SysFileToPMString - the script file that watched (Caller)
+#include "KIDMCPDomRequest.h"		// AskedOf - a Python script's request (Caller)
 #include "GenericID.h"				// kNewObjectStyleCmdBoss / kObjectStyleBoss - a new object style (Made)
 #include "ScriptingID.h"			// e_AddEventListener / p_EventType / p_Handler
 #include "TextID.h"					// IID_INEWLYCREATEDSTYLE - a new paragraph or character style (Made)
@@ -323,7 +324,7 @@ void Book(uint32 msecs = 0);
 
 /* A TABLE'S SCRIPTING OBJECT (2026-11-17 - cmdevents2 made-table told no table with every step of finding it right, measured):
    kTableModelBoss holds no IScript of its own; the DOM's Table is a proxy. Made by InDesign's own door for it -
-   ITableUtils::CreateTableScriptObject. (KFC's way for a label's write - IScriptUtils::CreateProxyScriptObject of a
+   ITableUtils::CreateTableScriptObject. (another plug-in's way for a label's write - IScriptUtils::CreateProxyScriptObject of a
    kScriptTableRefBoss under the story, its table set - reached the script and answered "Object is invalid" to every property:
    measured.) nil = none. */
 IScript* TableScript(IDataBase* db, UID uid, const EngineContext& context)
@@ -392,6 +393,21 @@ Registrant Caller(IScriptRequestData* data)
 	InterfacePtr<IScriptEngine> engine(data != nil ? data->GetRequestContext().QueryScriptEngine() : nil);
 	if (engine == nil)
 		return r;
+	// (2026-11-22, D8 of the two-language run) A Python script's request is asked in ExtendScript's default engine's context
+	//  (KIDMCPPythonLang's QueryDomEngine): its engine's name said every Python caller was "main", and kesUnwatchCommand's
+	//  "the caller's own first" could not tell a .py from a script of main. While a request of Python's is being handled in
+	//  that engine, the caller is Python - its file the .py its runner runs (none: a script given as text, run_python's).
+	if (KIDMCPDomRequest::AskedOf(engine))
+	{
+		r.fEngine = "Python";
+		Utils<IScriptUtils> utils;
+		InterfacePtr<IScriptManager> manager(utils.Exists() ? utils->QueryScriptManager(kKIDMCPPythonMgrBoss) : nil);
+		InterfacePtr<IScriptRunner> pythonRunner(manager, UseDefaultIID());
+		IDFile pyFile;
+		if (pythonRunner != nil && pythonRunner->GetRunningScriptFile(pyFile) == kSuccess)
+			r.fFile = U8(FileUtils::SysFileToPMString(pyFile));
+		return r;
+	}
 	r.fEngine = U8(engine->GetName());
 	InterfacePtr<IScriptRunner> runner(engine, UseDefaultIID());
 	IDFile file;
@@ -400,6 +416,18 @@ Registrant Caller(IScriptRequestData* data)
 	return r;
 }
 
+/* The context of the Python language's engine (KIDMCPPythonLang): a functor that carries it is called back through that
+   language's runner - this plug-in's own. */
+bool PythonContext(EngineContext& out)
+{
+	Utils<IScriptUtils> utils;
+	InterfacePtr<IScriptManager> manager(utils.Exists() ? utils->QueryScriptManager(kKIDMCPPythonMgrBoss) : nil);
+	InterfacePtr<IScriptEngine> engine(manager, UseDefaultIID());
+	if (engine == nil)
+		return false;
+	out = engine->GetRequestContext();
+	return true;
+}
 
 /* The job a functor of this plug-in's stands for - false for any other function. */
 bool JobNumber(const IScriptCoreFunctor* function, int32& number)
@@ -535,7 +563,7 @@ void Prune()
 		FollowHistory();
 }
 
-/* ONE STEP UNDONE OR REDONE - ON WHICH DOCUMENT (2026-11-16, measured - KT's observer on the command processor's subject,
+/* ONE STEP UNDONE OR REDONE - ON WHICH DOCUMENT (2026-11-16, measured - a test plug-in's observer on the command processor's subject,
    IID_ICMDHISTORY): every step's undo ends in kUndoHistoryItemMessage and every redo's in kRedoHistoryItemMessage, the seals
    taken where the operation before it ended (KeepSeals - KIDMCPHistoryObserver says when); the message does not say whose. The
    document whose undo history moved by it (KIDMCPHistorySeal::StepMoved) is told, the step's name being the one it moved (the
@@ -591,7 +619,7 @@ bool ScriptRunning()
 	Utils<IScriptUtils> utils;
 	if (!utils.Exists())
 		return false;
-	const ClassID managers[] = { kJavaScriptMgrBoss };		// no Python in the scripts-only edition
+	const ClassID managers[] = { kJavaScriptMgrBoss, kKIDMCPPythonMgrBoss };
 	for (const ClassID& which : managers)
 	{
 		InterfacePtr<IScriptManager> manager(utils->QueryScriptManager(which));
@@ -1045,6 +1073,29 @@ public:
 
 CREATE_PMINTERFACE(KIDMCPHistoryObserver, kKIDMCPHistoryObserverImpl)
 
+//========================================================================================
+// A kesOnCommand job's functor (2026-11-16) - on kKIDMCPCommandJobBoss, beside the job's number (IIntData). Two are the same
+// function when their numbers are.
+//========================================================================================
+class KIDMCPCommandJobFunctor : public CPMUnknown<IScriptCoreFunctor>
+{
+public:
+	KIDMCPCommandJobFunctor(IPMUnknown* boss) : CPMUnknown<IScriptCoreFunctor>(boss) {}
+
+	virtual void SetRequestContext(const EngineContext& context) { fContext = context; }
+	virtual const EngineContext& GetRequestContext() const { return fContext; }
+
+	virtual bool16 IsEqual(const IScriptCoreFunctor* other) const
+	{
+		int32 mine = 0, theirs = 0;
+		return (JobNumber(this, mine) && JobNumber(other, theirs) && mine == theirs) ? kTrue : kFalse;
+	}
+
+private:
+	EngineContext fContext;
+};
+
+CREATE_PMINTERFACE(KIDMCPCommandJobFunctor, kKIDMCPCommandJobFunctorImpl)
 
 //========================================================================================
 // The public half.
@@ -1270,6 +1321,128 @@ void KIDMCPCommandEvents::LastCommand(IScriptRequestData* data, IScript* documen
 	value.push_back(made);
 	value.push_back(toldFor);
 	out.SetList(value);
+}
+
+ErrorCode KIDMCPCommandEvents::OnCommand(const ScriptID& methodID, IScriptRequestData* data, IScript* application, std::string& why)
+{
+	std::vector<std::string> names;
+	if (!Names(data, names, why))
+		return kInvalidParameterError;
+	if (names.empty())
+	{
+		why = "give at least one name - a command's class (kDeleteCmdBoss), InDesign's own name for it (Clear), *, undo or redo";
+		return kInvalidParameterError;
+	}
+	ScriptData given;
+	InterfacePtr<IScriptCoreFunctor> handler;
+	if (data->ExtractRequestData(p_KIDMCPCommandHandler, given) == kSuccess && given.GetType() == ScriptData::s_function)
+		handler.reset(given.QueryFunction());
+	if (handler == nil)
+	{
+		why = "give the function to call for those commands - a function of the script's, handed the event (a file is not taken)";
+		return kInvalidParameterError;
+	}
+	// The job's functor: what the listener holds. Its context is the Python language's engine's, so InDesign calls this plug-in's
+	// runner for it (CallJob).
+	EngineContext context;
+	if (!PythonContext(context))
+	{
+		why = "the job could not be made: the script language this plug-in registers (its Python) is not there to call it back";
+		return kFailure;
+	}
+	InterfacePtr<IScriptCoreFunctor> functor(::CreateObject2<IScriptCoreFunctor>(kKIDMCPCommandJobBoss));
+	InterfacePtr<IIntData> held(functor, UseDefaultIID());
+	Utils<IScriptUtils> utils;
+	InterfacePtr<IScriptRequestHandler> requests(utils.Exists() ? utils->QueryScriptRequestHandler(data->GetRequestContext()) : nil);
+	InterfacePtr<IScriptEngine> engine(data->GetRequestContext().QueryScriptEngine());
+	InterfacePtr<IScriptRequestData> request((engine != nil) ? engine->CreateScriptRequestData() : nil);
+	if (functor == nil || held == nil || requests == nil || request == nil || application == nil)
+	{
+		why = "the job could not be made (no functor, request handler or request)";
+		return kFailure;
+	}
+	const int32 number = ++gNextJob;
+	held->Set(number);
+	functor->SetRequestContext(context);
+
+	// THE LISTENER IS INDESIGN'S OWN: its addEventListener on the application, asked in the calling script's context - an
+	//  EventListener as any other, removed by its own remove(). The job is known before it exists (CallJob finds it at once).
+	Job job;
+	job.fNames = names;
+	job.fHandler = handler.forget();
+	gJobs[number] = job;
+	ScriptData typeData, handlerData;
+	typeData.SetPMString(AsPM("kesAfterCommand"));
+	handlerData.SetFunction(functor);
+	request->InsertRequestData(p_EventType, typeData);
+	request->InsertRequestData(p_Handler, handlerData);
+	const ErrorCode err = requests->DoHandleMethod(application, ScriptID(e_AddEventListener), request);
+	// What the request handler told (IScriptError on the request) and what it answered for the application (KIDMCPDomRequest's
+	// Answered reads them the same way).
+	ErrorCode said = err;
+	PMString words;
+	InterfacePtr<IScriptError> told(request, UseDefaultIID());
+	if (said == kSuccess && told != nil && told->GetErrorCode() != kSuccess)
+	{
+		said = told->GetErrorCode();
+		words = told->GetErrorString();
+	}
+	ScriptData listener;
+	if (said == kSuccess && request->GetNumReturnData(application) > 0)
+	{
+		const ScriptReturnData returned = request->GetNthReturnData(application, 0);
+		said = returned.GetErrorCode();
+		if (said == kSuccess)
+			listener = returned.GetReturnValue();
+		else
+			words = returned.GetErrorString();
+	}
+	if (said == kSuccess && listener.GetType() != ScriptData::s_object)
+		said = kFailure;
+	if (said != kSuccess || ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+		DropJob(number);
+		why = "InDesign's addEventListener refused the job's listener" + (words.IsEmpty() ? std::string() : ": " + U8(words));
+		return kFailure;
+	}
+	// ITS WATCH IS COUNTED WITH kesWatchCommand's, from the caller, with the job's number - and goes with the job (Prune).
+	Registrant me = Caller(data);
+	me.fJob = number;
+	for (size_t i = 0; i < names.size(); ++i)
+		gWatched[names[i]].push_back(me);
+	FollowHistory();
+	data->AppendReturnData(application, methodID, listener);
+	return kSuccess;
+}
+
+ErrorCode KIDMCPCommandEvents::CallJob(const IScriptCoreFunctor* job, const RunScriptParams& params)
+{
+	int32 number = 0;
+	if (!JobNumber(job, number))
+		return kFailure;
+	std::map<int32, Job>::const_iterator it = gJobs.find(number);
+	// Nothing to call - a job taken back, or no command being told (the function called some other way): no error.
+	if (it == gJobs.end() || it->second.fHandler == nil || gTelling == nil)
+		return kSuccess;
+	bool wanted = false;
+	for (size_t i = 0; !wanted && i < it->second.fNames.size(); ++i)
+		for (size_t k = 0; !wanted && k < gTelling->fFor.size(); ++k)
+			wanted = it->second.fNames[i] == gTelling->fFor[k];
+	if (!wanted)
+		return kSuccess;
+	// THE PERSON'S FUNCTION THROUGH ITS OWN LANGUAGE'S RUNNER, with the request InDesign made for this listener (the event in it):
+	//  RunScriptParams(params, runner) is "for re-targeting a script to a different engine" (IScriptRunner.h). Held for the call:
+	//  the function may remove its own listener, and the job with it.
+	IScriptCoreFunctor* const function = it->second.fHandler;
+	function->AddRef();
+	InterfacePtr<IScriptCoreFunctor> keep(function);
+	InterfacePtr<IScriptEngine> engine(keep->GetRequestContext().QueryScriptEngine());
+	InterfacePtr<IScriptRunner> runner(engine, UseDefaultIID());
+	if (runner == nil)
+		return kFailure;
+	RunScriptParams forwarded(params, runner);
+	return runner->InvokeFunction(keep, forwarded);
 }
 
 uint64 KIDMCPCommandEvents::Recorded()

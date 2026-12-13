@@ -7,7 +7,7 @@
 //  what it touched read, and then the step thrown away - the documents as they were, nothing in the undo history.
 //  A script alone can only run and then undo(), which leaves the redo behind and is no unit a Ctrl+Z knows; an abortable
 //  command sequence (IAbortableCmdSeq) is opened from C++ only.
-//  THE SHAPE IS KohakuGraph's Commit (KGFacade.cpp, 2026-10-19 measured): the modified flags read first, the step begun,
+//  THE SHAPE IS another plug-in's Commit: the modified flags read first, the step begun,
 //   the work, the step aborted, the global error cleared only after the abort put the documents back, and the modified
 //   flag put back on a document that was clean before (an abort leaves it set).
 //  IT SAYS WHETHER IT WORKED, MEASURED, EVERY TIME: every document open before is read before the run and again after

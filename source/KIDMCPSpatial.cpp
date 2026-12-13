@@ -161,7 +161,7 @@ namespace
 		HOLDS ITEMS - a button, a multi-state object, a form field - IS ONE THING, by its own box (the geometry
 		facade's, with its stroke or its path's): it is what a person selects, and what its states hold stands in one
 		place by design - looked into, a button's states were answered as standing in the same place and as
-		overlapping one another (Kohaku Find/Change measured it and counts such an item as one; so does this). Asked
+		overlapping one another (another plug-in measured it and counts such an item as one; so does this). Asked
 		by shape, it is its box: it holds no path. */
 	void ThingsUnder(IDataBase* db, UID uid, const Judged& how, std::vector<Thing>& out, int depth)
 	{

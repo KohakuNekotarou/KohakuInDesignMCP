@@ -102,7 +102,7 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPMarkTextFrontBoss, kKIDMCPPrefix + 12)
 DECLARE_PMID(kClassIDSpace, kKIDMCPMarkPageAdornmentBoss, kKIDMCPPrefix + 13)
 /** Registers the boss above once per execution context (kCStartupShutdownProviderImpl, NOT the
 	main-thread-only provider kKIDMCPStartupShutdownBoss uses): the registration does not cross
-	threads, and a plain provider is what runs on every thread (KCM's kKCMRingAdornmentStartupBoss). */
+	threads, and a plain provider is what runs on every thread. */
 DECLARE_PMID(kClassIDSpace, kKIDMCPMarkPageAdornmentStartupBoss, kKIDMCPPrefix + 14)
 /** What the UI half's blue pencil hands its strokes to (IKIDMCPPencilControl.h, 2026-09-06). The
 	same arrangement as kKIDMCPHttpControlBoss: an interface on a model boss, created by name. */
@@ -111,8 +111,8 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPPencilControlBoss, kKIDMCPPrefix + 15)
 	enters the document's alive set (IIntData = the number, IBoolData = true) or leaves it (false).
 	Holds Adobe's IID_ICOMMAND and the two stock data interfaces; nothing of our own to name. */
 DECLARE_PMID(kClassIDSpace, kKIDMCPPencilAliveCmdBoss, kKIDMCPPrefix + 16)
-/** A text_focus mark's text focus (KIDMCPTextFocus.cpp, 2026-10-28): kTextFocusBoss with IID_ITEXTFOCUS replaced - KCM's
-	kKCMRecordFocusBoss and KFC's kKFCRowFocusBoss, the same shape - so the person's Undo and Redo put it back. Never
+/** A text_focus mark's text focus (KIDMCPTextFocus.cpp, 2026-10-28): kTextFocusBoss with IID_ITEXTFOCUS replaced - another plug-in's code
+	and another plug-in's code, the same shape - so the person's Undo and Redo put it back. Never
 	persisted: a focus lives in memory only. */
 DECLARE_PMID(kClassIDSpace, kKIDMCPTextFocusBoss, kKIDMCPPrefix + 18)
 /** A keep store (KIDMCPKeep.cpp, 2026-10-28): a data exchange controller of our own whose scrap database holds one kept
@@ -217,13 +217,13 @@ DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPPENCILUNDO, kKIDMCPPrefix + 13)
 // IID_IKIDMCPWINDOWQUERY, and for the guide's reason rather than the linker's: these readings call UI components.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPUIREADER, kKIDMCPPrefix + 14)
 // The lazy observer on a document's subject that tells kesAfterTextChange (2026-11-03, KIDMCPTextEvents.cpp) - an IID of
-// our own, as KCM's story follow observer has: kDocBoss carries other people's IID_IOBSERVER.
+// our own, as another plug-in's story follow observer has: kDocBoss carries other people's IID_IOBSERVER.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPTEXTEVENTSOBSERVER, kKIDMCPPrefix + 15)
 // "Save Debug Info on This PC" (2026-11-07, for Exchange: whatever this plug-in writes to the PC only when the menu
 // says so - IKIDMCPFileSwitch.h). On kKIDMCPHttpControlBoss, beside the verify switch.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPFILESWITCH, kKIDMCPPrefix + 16)
 // The command log (2026-11-08 - KIDMCPLog.h): what the UI half's log dialog reads it through (IKIDMCPLogReader.h). On
-// kKIDMCPHttpControlBoss, beside the two switches.
+// kSessionBoss, where both editions' log window finds it (2026-12-13; until then on kKIDMCPHttpControlBoss).
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPLOGREADER, kKIDMCPPrefix + 17)
 // The task start's step in the undo history (2026-11-08 - KIDMCPTaskStartUndo.h): a snapshot on kDocBoss, the document's
 // task-start number, which Undo and Redo put back.
@@ -406,7 +406,7 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTaskStartMethodScriptElement, kKIDMCPPre
 	added": a script CANNOT do this. Setting rubyFlag=false and rubyString="" leaves the other
 	overrides sitting on the text - measured 2026-09-03, rubyType survived that exact sequence -
 	and the DOM has no way to REMOVE an override, only to write one. ClearOverridesCmd is C++ only.
-	AN EARLIER PLUG-IN PUBLISHED THE SAME THING (qiita 893d040cdb52fa4edd58,
+	AN EARLIER PLUG-IN PUBLISHED THE SAME THING (
 	ClearRubyAttribute), which is where the idea and the thirty-attribute list come from.
 */
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPClearRubyMethodScriptElement, kKIDMCPPrefix + 11)
@@ -478,7 +478,7 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPUnmarkMethodScriptElement, kKIDMCPPrefix
 // app.kesPointer / app.kesKeyDown(key) - the mouse and the keys as they are now (2026-11-03, KIDMCPDomGaps.cpp).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPointerPropertyScriptElement, kKIDMCPPrefix + 54)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPKeyDownMethodScriptElement, kKIDMCPPrefix + 55)
-// story.kesAppliedTOCStyle / tocStyle.kesStories (2026-11-03, UserVoice 42814274) and app.kesPDFPageCount(file) (UserVoice 32582917).
+// story.kesAppliedTOCStyle / tocStyle.kesStories (2026-11-03) and app.kesPDFPageCount(file).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPAppliedTOCStylePropertyScriptElement, kKIDMCPPrefix + 56)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTOCStoriesPropertyScriptElement, kKIDMCPPrefix + 57)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPDFPageCountMethodScriptElement, kKIDMCPPrefix + 58)
@@ -488,9 +488,9 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPViewCenterPropertyScriptElement, kKIDMCP
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPViewOriginPropertyScriptElement, kKIDMCPPrefix + 60)
 // dateVariablePreference.kesEmperorDate (2026-11-03 - KIDMCPDomGaps.cpp, KIDMCPSetEmperorDateCmd).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPEmperorDatePropertyScriptElement, kKIDMCPPrefix + 61)
-// app.kesDefaultComposer / document.kesDefaultComposer (2026-11-03, UserVoice 35803693 - KIDMCPDomGaps.cpp, AccessDefaultComposer).
+// app.kesDefaultComposer / document.kesDefaultComposer (2026-11-03 - KIDMCPDomGaps.cpp, AccessDefaultComposer).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPDefaultComposerPropertyScriptElement, kKIDMCPPrefix + 62)
-// pdfComment.kesText / kesTarget (2026-11-03, UserVoice 36016951 - KIDMCPDomGaps.cpp, CommentTarget).
+// pdfComment.kesText / kesTarget (2026-11-03 - KIDMCPDomGaps.cpp, CommentTarget).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPCommentTextPropertyScriptElement, kKIDMCPPrefix + 63)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPCommentTargetPropertyScriptElement, kKIDMCPPrefix + 64)
 // text_focus's pins and keep's copies as the DOM (2026-11-03 - KIDMCPDomGaps.cpp, ToolInDom).
@@ -502,7 +502,7 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPKeepMethodScriptElement, kKIDMCPPrefix +
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPutBackMethodScriptElement, kKIDMCPPrefix + 70)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPDropKeptMethodScriptElement, kKIDMCPPrefix + 71)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPKeptPropertyScriptElement, kKIDMCPPrefix + 72)
-// footnote/endnote.kesNumber / kesNumberText / kesNoteNumberText (2026-11-03, UserVoice 45296303 - KIDMCPDomGaps.cpp, NoteNumber).
+// footnote/endnote.kesNumber / kesNumberText / kesNoteNumberText (2026-11-03 - KIDMCPDomGaps.cpp, NoteNumber).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPNoteNumberPropertyScriptElement, kKIDMCPPrefix + 73)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPNoteNumberTextPropertyScriptElement, kKIDMCPPrefix + 74)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPNoteNumberInNotePropertyScriptElement, kKIDMCPPrefix + 75)
@@ -527,19 +527,19 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPDeleteShortcutSetMethodScriptElement, kK
 // layoutWindow.kesSplit / document.kesLayoutWindow(n) (2026-11-03 - KIDMCPLayoutWindowsDom.cpp).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPSplitPropertyScriptElement, kKIDMCPPrefix + 89)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPLayoutWindowMethodScriptElement, kKIDMCPPrefix + 90)
-// story.kesMissingGlyphs (2026-11-04 - KIDMCPMissingGlyphs.cpp; UserVoice 33285634).
+// story.kesMissingGlyphs (2026-11-04 - KIDMCPMissingGlyphs.cpp).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPMissingGlyphsPropertyScriptElement, kKIDMCPPrefix + 91)
 // (kKIDMCPPrefix + 92 was kKIDMCPFindMissingGlyphsMethodScriptElement, kesFindMissingGlyphs - 2026-11-04 to 2026-12-13. RETIRED, NOT FREE.)
-// pageItem.kesWidth / kesHeight - the Transform panel's W and H (2026-11-04 - KIDMCPItemSize.cpp; UserVoice 33940285).
+// pageItem.kesWidth / kesHeight - the Transform panel's W and H (2026-11-04 - KIDMCPItemSize.cpp).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPWidthPropertyScriptElement, kKIDMCPPrefix + 93)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPHeightPropertyScriptElement, kKIDMCPPrefix + 94)
 // line.kesHjViolation / kesHyphenationViolation / kesKeepsViolation / kesTightness - what the composer said of a line
-// (2026-11-04 - KIDMCPLineViolations.cpp; UserVoice 38758576).
+// (2026-11-04 - KIDMCPLineViolations.cpp).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPHJViolationPropertyScriptElement, kKIDMCPPrefix + 95)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPHyphenationViolationPropertyScriptElement, kKIDMCPPrefix + 96)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPKeepsViolationPropertyScriptElement, kKIDMCPPrefix + 97)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTightnessPropertyScriptElement, kKIDMCPPrefix + 98)
-// The UserVoice Scripting category's asks a script cannot do (2026-11-05): object.kesLabels (KIDMCPLabels.cpp);
+// The feature-request forum's scripting category's asks a script cannot do (2026-11-05): object.kesLabels (KIDMCPLabels.cpp);
 // document.kesSelectedPages (KIDMCPLayoutWindowsDom.cpp; the UI half's IKIDMCPUiReader::PagesPanelSelection).
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPLabelsPropertyScriptElement, kKIDMCPPrefix + 99)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPSelectedPagesPropertyScriptElement, kKIDMCPPrefix + 100)
@@ -675,7 +675,7 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTaperMethodScriptElement, kKIDMCPPrefix 
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRecordWebPMethodScriptElement, kKIDMCPPrefix + 209)	// x.kesRecordWebP (2026-11-12)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRecordEndMethodScriptElement, kKIDMCPPrefix + 210)	// app.kesRecordEnd (2026-11-12)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPDotsMethodScriptElement, kKIDMCPPrefix + 211)	// pageItem.kesDots (2026-11-12)
-DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPDoPythonMethodScriptElement, kKIDMCPPrefix + 212)	// app.kmcpDoPython (2026-11-15)
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPDoPythonMethodScriptElement, kKIDMCPPrefix + 212)	// app.kesDoPython (2026-11-15; app.kmcpDoPython until 2026-12-13)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPutEachMethodScriptElement, kKIDMCPPrefix + 213)	// app.kesPutEach (2026-11-15)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPFallMethodScriptElement, kKIDMCPPrefix + 214)	// app.kesFall (2026-11-15)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTurnMethodScriptElement, kKIDMCPPrefix + 215)	// pageItem.kesTurn (2026-11-16)
@@ -735,8 +735,10 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPAddRecentFilesMethodScriptElement, kKIDM
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRemoveRecentFilesMethodScriptElement, kKIDMCPBand2Prefix + 5)	// app.kesRemoveRecentFiles
 // + 6 to + 9: the app window's (kesWindowBounds, kesWindowState, KesWindowStateKind, kesRememberWindowPlace - branch feat/2026-12-11-app-window)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPageReferencesPropertyScriptElement, kKIDMCPBand2Prefix + 10)	// story / text .kesPageReferences (2026-12-11, KIDMCPPageReferences)
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPMissingMarkGlyphsPropertyScriptElement, kKIDMCPBand2Prefix + 12)	// story.kesMissingMarkGlyphs (2026-12-13, KIDMCPMissingGlyphs)
 // + 11 was two properties' in turn (font.kesMissingCharacters, then kesMissingGlyphsUnsure - 2026-12-11 to 2026-12-12). RETIRED, NOT FREE.
-// next free ScriptInfoID: kKIDMCPBand2Prefix + 12
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPShowCommandLogMethodScriptElement, kKIDMCPBand2Prefix + 13)	// app.kesShowCommandLog (2026-12-13, KIDMCPUILogDialog)
+// next free ScriptInfoID: kKIDMCPBand2Prefix + 14
 
 // InvalHandlerIDs: none.
 // kKIDMCPPencilUndoInvalHandlerID (kKIDMCPPrefix + 0) was the Blue Pencil's modified-flag inval

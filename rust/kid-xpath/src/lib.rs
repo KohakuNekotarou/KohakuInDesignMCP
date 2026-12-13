@@ -1,6 +1,6 @@
 //! Kohaku InDesign MCP's tool xpath (2026-12-09): XPath 3.1 asked of a document.
 //!
-//! The tree is kid-doctree's - Kohaku Find/Change's Find: XPath tree, by the same names, so an expression written for
+//! The tree is kid-doctree's - another plug-in's Find: XPath tree, by the same names, so an expression written for
 //! one is read the same by the other - built from what the plug-in hands over: the document index's tables
 //! (KIDMCPIndex: read through the DOM and checked against it, the tables the tool sql reads) and the styles' names as
 //! Find/Change writes them (style_names: the plug-in reads them through the SDK). Nothing here touches InDesign.
@@ -384,7 +384,7 @@ fn notes_of(expression: &str, wants: &Wants) -> Vec<String> {
     let missing = not_held(expression);
     if !missing.is_empty() {
         notes.push(format!(
-            "KIDMCP's tree does not hold these yet: {} - what is asked of them finds nothing, whatever the document holds (Kohaku Find/Change's Find: XPath has them)",
+            "KIDMCP's tree does not hold these yet: {} - what is asked of them finds nothing, whatever the document holds",
             missing.join(", ")
         ));
     }

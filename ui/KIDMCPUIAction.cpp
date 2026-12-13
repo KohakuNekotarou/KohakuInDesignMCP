@@ -143,7 +143,7 @@ IActionManager* QueryActionManager()
 	26994, 26995 - answer normally through the identical call.
 
 	AND IT IS NOT ABOUT HOW THE CALL IS MADE. On 2026-08-29 eight entry points were measured
-	against the same one line, in KT so that nothing of this plug-in's was in the picture:
+	against the same one line, in a test plug-in so that nothing of this plug-in's was in the picture:
 	RunScriptInEngine (both overloads), IScriptRunner::RunScript, DispatchScriptRunner,
 	IScriptRunner::RunFile, COM doScript from inside the process, COM DoScript from a PowerShell
 	OUTSIDE it, and doScript(File) - all eight crash. InDesign's own Scripts panel is the only
@@ -327,9 +327,9 @@ std::string DisplayName(PMString name)
 
 
 /** An action's name, as DisplayName shows it, with a mark when it is a STRING KEY the string table handed back instead of
-	words (2026-10-17 - the open proposal from KFC's tier switch of 10-14). The shape: "0x", hex digits, then a name ending
-	"Key", no blank - "0x1EA600kKFCRowMenuKey", or "0x...InternalPopupMenuNameKey".
-	WHY: on 2026-10-14 a new KFC key whose length and character sum matched a key of a table that is not translated came
+	words (2026-10-17 - the open proposal from another plug-in's tier switch of 10-14). The shape: "0x", hex digits, then a name ending
+	"Key", no blank - "0x1EA600kOtherRowMenuKey", or "0x...InternalPopupMenuNameKey".
+	WHY: on 2026-10-14 a new key of another plug-in whose length and character sum matched a key of a table that is not translated came
 	 back as one of InDesign's internal names. The menu showed it to a person,
 	 this listing printed it as if it were a name, and nothing said that a key is not a name. The resource was right; only
 	 reading the words found it. */
@@ -507,7 +507,7 @@ bool KIDMCPUIActionQuery::Invoke(int32 actionId, int32 want, std::string& out)
 	//  so "want checked" on an item that is already checked fires nothing - the state the caller
 	//  asked for is the state there is. Reported as success, because it is one.
 	// **WHAT IT READS IS THE CHECKMARK, AND SOME TOGGLES DO NOT USE ONE** (2026-09-22, measured
-	//  on KCM's Start/Stop). An item built with kCustomEnabling + SetNthActionName carries its state
+	//  on another plug-in's Start/Stop). An item built with kCustomEnabling + SetNthActionName carries its state
 	//  in its LABEL - "Start Comparison" against "Stop Comparison" - and never sets kSelectedAction.
 	//  want=unchecked on such an item is therefore true the moment it is asked: nothing is fired, and
 	//  the caller is told the item already reads the way they wanted. **THAT IS A GUARD REPORTING
@@ -568,7 +568,7 @@ bool KIDMCPUIActionQuery::Invoke(int32 actionId, int32 want, std::string& out)
 
 
 /** The listing's table, one row an action of list (its state already updated) - List's and ListIds' (2026-11-18: one place).
-	shortcuts (2026-10-18 - KFC's Copy Results put in the Keyboard Shortcuts editor, and nothing here could say whether an
+	shortcuts (2026-10-18 - another plug-in's Copy Results put in the Keyboard Shortcuts editor, and nothing here could say whether an
 	 action is there): IActionManager::IsActionUserEditable - the ActionDef's last field (kSDKDefVisibleInKBSCEditorFlag or the
 	 invisible one), whether the editor offers the action a key. LAST, so the readers of the first four columns (the tests
 	 of other plug-ins) read on as before. */
@@ -634,7 +634,7 @@ bool KIDMCPUIActionQuery::List(int32 lo, int32 hi, std::string& out)
 	// three things were wrong with printing it: it is TRANSLATED (a Japanese machine answers
 	// in Japanese where an English one answers "Other"), so this file also had to print a warning
 	// telling the reader not to match on it - and a column you must not match on, next to a
-	// warning saying so, is two costs for no answer. Measured on KCM's 35 actions: 30 of them said
+	// warning saying so, is two costs for no answer. Measured on another plug-in's 35 actions: 30 of them said
 	// the same word. run_extendscript can still read it in the one case somebody needs it.
 	std::ostringstream o;
 
@@ -1012,9 +1012,9 @@ bool KIDMCPUIActionQuery::UiByPlugIn(std::vector<std::pair<uint32, std::string>>
 			if (owner == kInvalidPlugin.Get())
 				continue;
 			// The name on the Window menu: GetNthPanelInfo's own came back as a third party's untranslated key
-			// ("KohakuNekotarou:0x1EA500kKCMPanelTitleKey" - seen 2026-11-25), the menu's is the words a person reads.
+			// ("KohakuNekotarou:0x1EA500kOtherPanelTitleKey" - seen 2026-11-25), the menu's is the words a person reads.
 			// NAMED AS ITS ACTION IS (the Window menu item that shows it): the panel manager's names came back, for a third party's
-			//  panel, as "<company>:<string key>" untranslated (KohakuNekotarou:0x1EA500kKCMPanelTitleKey - GetNthPanelInfo's and
+			//  panel, as "<company>:<string key>" untranslated (KohakuNekotarou:0x1EA500kOtherPanelTitleKey - GetNthPanelInfo's and
 			//  GetPanelMenuName's alike, and translating the key alone did not help - measured 2026-11-25), while the action manager's
 			//  names of the same plug-in's actions read as words. The panel manager's name only when the panel has no action.
 			std::string shown = mgr->IsValidAction(action) ? DisplayName(mgr->GetActionName(action)) : std::string();

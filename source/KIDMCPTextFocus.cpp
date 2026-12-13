@@ -4,8 +4,8 @@
 //
 //  Kohaku InDesign MCP (KIDMCP) - a text_focus mark's text focus of KIDMCP's own class. See KIDMCPTextFocus.h.
 //
-//  KCM'S KCMRecordFocusImpl (KFC's KFCRowFocusImpl), COPIED WORD FOR WORD BUT THE NAMES (and no test build's trace in
-//  ResetView) - every rule below was measured there and in KT, and is not KIDMCP's to change on its own:
+//  ANOTHER PLUG-IN'S CODE, COPIED WORD FOR WORD BUT THE NAMES (and no test build's trace in
+//  ResetView) - every rule below was measured there and in a test plug-in, and is not KIDMCP's to change on its own:
 //
 //  THE RANGE IS A SNAPSHOT VIEW INTERFACE (CViewInterface.h, its ten steps): every change the focus manager makes
 //  (Inserted / Deleted / Update) and every PreDirtyFocus marks it dirty FIRST - with PreDirtyViewInterface, the public
@@ -14,7 +14,7 @@
 //  of after. Initialize and SetRange do not mark: making a focus is no change of the document, and the header leaves
 //  the PreDirtyFocus before a SetRange to its caller (ITextFocus.h).
 //
-//  HOW A RANGE MOVES. InDesign's rules for its own focus are written nowhere; these are KT's, measured the same as
+//  HOW A RANGE MOVES. InDesign's rules for its own focus are written nowhere; these are a test plug-in's, measured the same as
 //  InDesign's on typing before, inside and at the start of a range and on a delete across its end, and closer than
 //  InDesign's on a Change All (its focus took in a character written at its end - the spike note, S9):
 //    - an insert before the range, or at its start, moves it on; inside it, it grows; at its end, nothing. A caret at
@@ -23,7 +23,7 @@
 //
 //  THE MODEL IS HELD (AddRef at Initialize, Release in the destructor), as InDesign's own focus holds it. InDesign
 //  purges a story nobody holds - on a switch between documents among other times - and tells its foci nothing
-//  (no DeRegisterFromModel): measured in KT after KFC crashed with a raw pointer here (2026-10-14).
+//  (no DeRegisterFromModel): measured in a test plug-in after another plug-in crashed with a raw pointer here (2026-10-14).
 //  Held, the story stays in memory with its focus
 //  manager, so the focus also goes on following the edits.
 //
@@ -192,7 +192,7 @@ void KIDMCPTextFocusImpl::DeRegisterFromModel(void)
 	// OFF ITS MANAGER'S LIST, BY ITSELF - the caller counts on it. The manager's DeRegisterTextFoci (InDesign's own, when a
 	// story is let go - an Undo of the step that made it, among others) is "while my list is not empty, call the first one's
 	// DeRegisterFromModel" and nothing else: a focus that stays listed keeps InDesign's main thread spinning for good. That was
-	// KFC's hang of 2026-11-05 (a Table search, then an Undo), in the class this one is a copy of.
+	// another plug-in's hang of 2026-11-05 (a Table search, then an Undo), in the class this one is a copy of.
 	// RemoveFocus only takes the pointer out of the list (no Release, no call back into this focus), so this focus is whole after it.
 	// The model is forgotten first, so a second call finds nothing to do.
 	ITextModel* const model = fModel;

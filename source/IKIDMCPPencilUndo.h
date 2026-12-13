@@ -18,7 +18,7 @@
 //  the database's own undo machinery restores the state on Undo/Redo and calls SnapshotReadWrite
 //  reading, which is where the ledger is told (KIDMCPMark::SetUserAlive) and the windows repaint.
 //
-//  ONLY THE PERSON'S STROKES. Claude's marks (mark add) are not here: a step of Claude's in the
+//  ONLY THE PERSON'S STROKES. The client's marks (mark add) are not here: a step of the client's in the
 //  person's Edit menu would make Ctrl+Z mean two things (2026-09-06 evening).
 //
 //  PreDirty IS CALLED WITH allowModification = kFalse (PersistUtils.h). A snapshot interface that

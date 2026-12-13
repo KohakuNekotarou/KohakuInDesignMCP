@@ -37,7 +37,7 @@ namespace
 
 /* The book panel's class as this build numbers it, learned from a live one (QueryActiveBookPanel hands over the active book's
    own panel) and kept: kBookPanelBoss is in no public header, a number from a dump is one build's, and a panel's name can
-   start with a book's title (KFC's account). kInvalidClass until one could be asked. */
+   start with a book's title (another plug-in's account). kInvalidClass until one could be asked. */
 ClassID gBookPanelClass = kInvalidClass;
 
 bool IsBookPanel(IControlView* panelView)

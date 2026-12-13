@@ -148,7 +148,7 @@ public:
 							   int32& bottom, uint32& classID, std::string& label, std::string& why,
 							   const KIDMCPWin32Kit& w32) = 0;
 
-	/** (2026-10-25, proposal N3 - KFC's full run: whether a width lands in PMEllipsizeString's dead band could only be
+	/** (2026-10-25, proposal N3 - another plug-in's full run: whether a width lands in PMEllipsizeString's dead band could only be
 		inferred) The width and height of a string as InDesign's own UI measures it: StringUtils::PMMeasureString and
 		PMMeasureStringDroverized in a panel's or a dialog's font, and the same for "..." and "", with what that means for
 		PMEllipsizeString's band.
@@ -177,7 +177,7 @@ public:
 		@return true when pressed (press) or read (no press). */
 	virtual bool DialogDefault(const std::string& dialogHwnd, bool press, std::string& out, const KIDMCPWin32Kit& w32) = 0;
 
-	/** (2026-10-28, proposal 12 of KFC's QR run) One VISIBLE drop-down's entries and the one chosen - VisibleWidget's widget,
+	/** (2026-10-28, proposal 12 of another plug-in's QR run) One VISIBLE drop-down's entries and the one chosen - VisibleWidget's widget,
 		for click_widget widget= menu_item=<row>. InDesign's own drop-down opens its list in a window of its own (titled
 		OS_PopupWindow - not a Windows menu, which menu_item alone chooses on), one row an entry, pressed by its place: so the
 		entries are read before the press (the row exists and is not greyed) and the choice read back after it.
@@ -189,7 +189,7 @@ public:
 	virtual bool DropDownList(const std::string& target, uint32 widget, int32& selected, std::vector<std::string>& entries,
 							  std::vector<int32>& disabled, std::string& why, const KIDMCPWin32Kit& w32) = 0;
 
-	/** (2026-10-31, KFC's Kohaku+ regression: a press answered "sent a click" and reached nothing) Does a parent's box leave
+	/** (2026-10-31, another plug-in's regression: a press answered "sent a click" and reached nothing) Does a parent's box leave
 		out the centre of this visible widget? A press goes down through the parents' boxes, so it would not reach it.
 		@param target,widget IN as VisibleWidget's.
 		@param out OUT when true: that parent, its boss and its box, for the answer.
@@ -214,7 +214,7 @@ public:
 		@return false only when nothing could be asked: a place with nothing of InDesign's there is an answer. */
 	virtual bool WhatIsAt(int32 x, int32 y, std::string& out, const KIDMCPWin32Kit& w32) = 0;
 
-	/** (2026-11-02, KFC's proposal of 11-01: a MODELESS window's field - Find/Change's Find what - could not be typed into without
+	/** (2026-11-02, another plug-in's proposal of 11-01: a MODELESS window's field - Find/Change's Find what - could not be typed into without
 		real keys: answer_modal_dialog type wrote to a modal dialog's Windows edit control, and an InDesign field holds one only
 		while it has the keyboard - every other field's is hidden, measured on Find/Change the same day) One VISIBLE widget's text
 		set as a person's typing sets it: ITextControlData::SetString with its observers told - and read back. Measured that day
@@ -227,15 +227,15 @@ public:
 	virtual bool SetWidgetText(const std::string& target, uint32 widget, const std::string& utf8, std::string& out,
 							   const KIDMCPWin32Kit& w32) = 0;
 
-	/** (2026-11-02, app.kesFrontBook - UserVoice 40302685) The file of the book whose tab is IN FRONT in the Book panel: what a
+	/** (2026-11-02, app.kesFrontBook) The file of the book whose tab is IN FRONT in the Book panel: what a
 		person sees. IBookManager's active book is another thing - a tab switched does not change it, only a chapter touched does
-		- and the DOM's activeBook answers that one. KFC's KFCBookPanelLookup::GetPanelBookFile,
+		- and the DOM's activeBook answers that one. Another plug-in's code,
 		the same walk. APPENDED LAST, the vtable rule.
 		@return false when no book panel is in front: folded into icons, closed, no book open. */
 	virtual bool FrontBookFile(IDFile& outFile) = 0;
 
 	/** (2026-11-02, book.kesSelectedBookContents) The chapters selected in the Book panel that shows this book, in front or not:
-		their BookContent UIDs (the book's database) and the panel's row count - KFC's GetPanelBookSelection, the product's own
+		their BookContent UIDs (the book's database) and the panel's row count - another plug-in's GetPanelBookSelection, the product's own
 		read (IBookUIUtils::GetSelectedBookContents, AcquireCurrentBook). APPENDED LAST.
 		@return false when no book panel shows the book. */
 	virtual bool BookSelection(const IDFile& bookFile, std::vector<UID>& outContents, int32& outTotal) = 0;
@@ -351,9 +351,9 @@ public:
 		outCount the number of its layout windows. APPENDED LAST. */
 	virtual IPMUnknown* QueryLayoutWindowInOrder(IDataBase* db, int32 n, int32& outCount) = 0;
 
-	// ---- THE USERVOICE SCRIPTING CATEGORY'S ASK A SCRIPT CANNOT DO (2026-11-05). APPENDED LAST.
+	// ---- THE FEATURE REQUESTS A SCRIPT CANNOT DO (2026-11-05). APPENDED LAST.
 
-	/** (document.kesSelectedPages - UserVoice 37102387 "More Scripting Control over Panels, MenuItems, MouseEvents/Selections") The
+	/** (document.kesSelectedPages) The
 		pages selected in the Pages panel while it shows this document: the panel's own list (IUIDListControlData of
 		kPagesPanelWidgetBoss: ILayoutUIUtils::GetSelectedPages answers the current page
 		when no page is selected or the panel is hidden, and its contract does not say so), the [None] row (kInvalidUID) left out, a

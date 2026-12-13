@@ -94,8 +94,8 @@ std::string DocumentNameOf(IDocument* doc)
 
 
 /** The story list of one document, or nil.
-	FETCHED FROM THE DATABASE ROOT, which is where it lives - KCM's KCMStoryStamp.cpp takes it the
-	 same way. (KCMOversetScan.cpp, also named here until 2026-10-12, is no longer in KCM.) */
+	FETCHED FROM THE DATABASE ROOT, which is where it lives - another plug-in's code takes it the
+	 same way. */
 IStoryList* QueryStoryList(IDocument* doc)
 {
 	IDataBase* const db = ::GetDataBase(doc);
@@ -523,8 +523,8 @@ bool KIDMCPTextAttr::List(std::string& out, const std::string& document)
 	}
 
 	// THE COUNT IS OF USER-ACCESSIBLE STORIES, WHICH IS NOT ALL TEXT MODELS. The XML backing
-	//  store is a text model too, and exporting it CRASHES INDESIGN (KT measured that the hard way -
-	//  "KCM" stood here until 2026-10-12, the very attribution the header corrects).
+	//  store is a text model too, and exporting it CRASHES INDESIGN (a test plug-in measured that the hard way -
+	//  "another plug-in" stood here until 2026-10-12, the very attribution the header corrects).
 	//  GetNthUserAccessibleStoryUID leaves it out, which is the whole reason this walk uses that
 	//  call and not GetNthTextModelUID.
 	o << "\n(user-accessible stories only: the XML backing store is deliberately not among them.)";
@@ -711,7 +711,7 @@ bool KIDMCPTextAttr::Chars(const std::string& storyId, const std::string& range,
 		const char* what = KIDMCPTextRead::OwnedName(items, i, cp);
 		if (what == nil && cp == 0x0D)	what = "paragraph break";
 		if (what == nil && cp == 0x09)	what = "tab";
-		// A SPECIAL GLYPH SAYS WHICH (2026-11-02, KCM's M9 round): U+FFFD (a glyph with no character of its own, put in from the
+		// A SPECIAL GLYPH SAYS WHICH (2026-11-02, another plug-in's M9 round): U+FFFD (a glyph with no character of its own, put in from the
 		//  Glyphs panel) and U+001A (the non-Roman one) are drawn as the glyph their character attribute names - kTextAttrSpecialGlyphBoss,
 		//  its glyph ID and, when the font has names, its name. No script reads it: what is drawn there could only be seen.
 		std::string special;

@@ -14,6 +14,7 @@
 #include "KIDMCPSqlite.h"
 #include "KIDMCPCmdWatch.h"			// Generation - what a command in a document moves
 #include "KIDMCPHistorySeal.h"		// the undo history's seal - what an undo or a redo moves
+#include "KIDMCPPythonLang.h"		// Folder - where the carried CPython, and its sqlite3.dll, is
 #include "KIDMCPValuesTool.h"		// ComposeWhatEditsLeftDamaged
 
 // Interface includes:
@@ -1047,8 +1048,9 @@ DocIndex* IndexOf(IDocument* doc, std::string& why)
 	const std::map<IDataBase*, std::unique_ptr<DocIndex> >::iterator known = gIndexes.find(db);
 	if (known != gIndexes.end())
 		return known->second.get();
-	// No Python in the scripts-only edition: its sqlite3.dll has a folder of its own beside the .pln.
-	const std::wstring folder = KIDMCPSqlite::OwnFolder();
+	// Both editions carry CPython beside the .pln (since 2026-12-13 the scripts-only edition too), and its sqlite3.dll is the one
+	// bound: until then the scripts-only edition carried one of its own in a folder beside the .pln.
+	const std::wstring folder = KIDMCPPythonLang::Folder();
 	// A folder that could not be found is not taken as "" - "\\sqlite3.dll" would be looked for at the top of the current drive.
 	if (folder.empty())
 	{

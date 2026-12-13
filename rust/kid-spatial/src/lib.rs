@@ -9,8 +9,8 @@
 //! Where a rectangle is too rough an answer - two round things whose rectangles overlap and which do not - the module
 //! [shape] holds one thing against another by its outline, its stroke with it.
 //!
-//! SHARED: Kohaku InDesign MCP holds this crate; Kohaku Find/Change borrows it (its rust\kfc-capi links it by path), so
-//! a change here changes what KFC finds too.
+//! SHARED: Kohaku InDesign MCP holds this crate; another plug-in borrows it (its Rust half links it by path), so
+//! a change here changes what another plug-in finds too.
 //!
 //! Coordinates are whatever the caller's are (InDesign's: y grows downward); the index asks only that left is not past
 //! right and top not past bottom, which [Rect::new] sees to, and that every number is finite.

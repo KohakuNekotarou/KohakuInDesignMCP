@@ -151,7 +151,7 @@ namespace
 		static const char* const kTables[3][2] = { { "paragraph_styles", "paragraph" }, { "character_styles", "character" }, { "object_styles", "object" } };
 		IDataBase* const db = ::GetDataBase(doc);
 		// [None]: the root character style is named so (its own untranslated name is "[No character style]"), the name the
-		// tree's builder takes for "no span" - found by its UID, as Kohaku Find/Change's tree finds it.
+		// tree's builder takes for "no span" - found by its UID, as another plug-in's tree finds it.
 		UID noCharStyle = kInvalidUID;
 		{
 			InterfacePtr<IStyleGroupManager> charStyles(doc->GetDocWorkSpace(), IID_ICHARSTYLEGROUPMANAGER);
@@ -232,7 +232,7 @@ namespace
 	}
 
 	/** The page a frame column stands on, named as the Pages panel names it - "" on the pasteboard. Find/Change's tree reads it
-		so (Kohaku Find/Change's GetFramePageString): GetOwnerPageUID first - ITextUtils::GetPageUIDRef counts a page's bleed as
+		so (another plug-in's GetFramePageString): GetOwnerPageUID first - ITextUtils::GetPageUIDRef counts a page's bleed as
 		the page, where the DOM's parentPage says pasteboard -, GetPageUIDRef for a frame outside the hierarchy. Read once a
 		column. */
 	std::string PageOfColumn(IDocument* doc, UID column, std::map<UID, std::string>& known)
@@ -268,7 +268,7 @@ namespace
 	}
 
 	/** How many lines a paragraph is set in - [start, end) its characters, its return at `end`: the composed lines that stand
-		in it, as Find/Change's tree counts them (Kohaku Find/Change's StoryReader::LinesOf). */
+		in it, as Find/Change's tree counts them (another plug-in's StoryReader::LinesOf). */
 	int32 LinesOf(ITextModel* model, TextIndex start, TextIndex end)
 	{
 		InterfacePtr<IWaxStrand> strand(static_cast<IWaxStrand*>(model->QueryStrand(kFrameListBoss, IID_IWAXSTRAND)));

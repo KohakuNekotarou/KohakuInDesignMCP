@@ -37,7 +37,7 @@ namespace KIDMCPTouchedPages
 		CALLED INSIDE THE COMMAND INTERCEPTOR (KIDMCPCmdWatch), before the command runs: an object a
 		 command is about to DELETE cannot be placed afterwards. Also called by the dirty watch, with
 		 whatever the database dirtied - a swatch, a style - so nothing is assumed to be a page item.
-		TWO ROUTES, KCM's shape (KCMCore.cpp, KCMFramePageUID): ITextUtils::GetPageUIDRef for a text
+		TWO ROUTES, another plug-in's shape: ITextUtils::GetPageUIDRef for a text
 		 column, IHierarchy + ILayoutUtils::GetOwnerPageUID otherwise - and both answers are checked
 		 to be a kPageBoss, because GetOwnerPageUID returns the SPREAD when the item is on no page
 		 (ILayoutUtils.h), and the page holding the MAJORITY of the area when it straddles two.
@@ -62,7 +62,7 @@ namespace KIDMCPTouchedPages
 		READ THROUGH IScript, NOT IScriptLabel: a page item carries IScript (which derives from IScriptLabel), and the
 		 first live run (2026-10-12) asked IScriptLabel and printed no label for frames a script had labelled T1 and R1.
 		 IScript::GetTag() reads the "Label" key (IScriptLabel::kDefaultScriptLabelKey - publiclib CScript.cpp), the
-		 same key INX writes as <KeyValuePair Key="Label">; KCMRehydrate.cpp reads its own key through IScript too. */
+		 same key INX writes as <KeyValuePair Key="Label">; another plug-in's code reads its own key through IScript too. */
 	std::string LabelOf(IDataBase* db, UID uid);
 
 	/** What a person calls a story: the label of the frame it starts in, or "". (2026-11-01: "Story 320: pointSize" named nothing anybody knew. A story's own label is nobody's.) Main thread. */

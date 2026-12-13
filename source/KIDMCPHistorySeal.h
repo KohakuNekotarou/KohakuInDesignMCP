@@ -88,7 +88,7 @@ namespace KIDMCPHistorySeal
 	}
 
 	/** Whether the undo (undo true) or the redo of ONE step moved this history, from the seal read before that operation (kept -
-		where the one before it ended) to the seal now. THE HISTORY SUBJECT SAYS WHICH, NOT WHOSE (2026-11-16, measured - KT's
+		where the one before it ended) to the seal now. THE HISTORY SUBJECT SAYS WHICH, NOT WHOSE (2026-11-16, measured - a test plug-in's
 		 observer on the command processor's ISubject, IID_ICMDHISTORY): an undo of a step ends with kUndoHistoryItemMessage, a
 		 redo with kRedoHistoryItemMessage, one message a step. An undo puts the step on
 		 the redo side - it grew; a redo takes it off - it shrank. A low-memory purge touches only the oldest undo steps.

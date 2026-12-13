@@ -26,7 +26,7 @@
 //  off a document or a story. A property lands on whatever Object stands BEFORE it in the .fr's
 //  Provider block (guide vol1-11:1300, :1302), and the same boss may appear in several blocks
 //  (:1237) - Adobe's own basicshape does it three times over kPageItemScriptProviderBoss
-//  (BscShp.fr:370-404). KESCM split into two bosses on the opposite belief and folded them back
+//  (BscShp.fr:370-404). Another plug-in split into two bosses on the opposite belief and folded them back
 //  into one on 2026-08-15; there is no reason to make that mistake a second time.
 //
 //========================================================================================
@@ -45,6 +45,7 @@
 #include "KIDMCPID.h"
 #include "KIDMCPScriptingDefs.h"
 #include "IKIDMCPUiReader.h"			// app.kesSendSelection - the UI half sends the selection (it is the panels' side)
+#include "IKIDMCPWindowQuery.h"		// app.kesShowCommandLog - the UI half opens the command log's window (windows are its side)
 #include "KIDMCPClipboard.h"			// app.kesClipboardText - the clipboard tool's reading and setting
 #include "KIDMCPDefaultsSize.h"		// app.kesDefaultsSize - the size of the file InDesign Defaults
 #include "KIDMCPCrossing.h"			// app.kmcpCancelRequested - cancel_script asked during this server's call (2026-11-05)
@@ -53,6 +54,7 @@
 #include "KIDMCPTableWhere.h"		// cell.kesParentPage / kesParentTextFrame, and on a row
 #include "KIDMCPDomGaps.h"			// QR codes, the front book and its selection, a panel's place, kesAddContent
 #include "KIDMCPTrial.h"			// app.kesTrial(job)
+#include "KIDMCPPythonLang.h"		// app.kesDoPython(script ...)
 #include "KIDMCPTextEvents.h"		// story.kesLastChange
 #include "KIDMCPImageExport.h"		// page / spread / pageItem .kesExportTIFF - a TIFF file of it
 #include "KIDMCPPdfDom.h"			// app.kesPDFPageCount / kesPDFPageBoxes / kesPDFSourcePages / kesInflate
@@ -72,7 +74,7 @@
 #include "KIDMCPIndexDom.h"			// document.kesQuery / kesIndexTable (2026-11-17)
 #include "KIDMCPOverrides.h"			// text / story.kesOverrides - what of a text's formatting is its own
 #include "KIDMCPCaret.h"			// text.kesCaret / kesCaretLine - where a text's caret stands
-#include "KIDMCPMissingGlyphs.h"	// story.kesMissingGlyphs
+#include "KIDMCPMissingGlyphs.h"	// story.kesMissingGlyphs, kesMissingMarkGlyphs
 #include "KIDMCPPageReferences.h"	// story / text .kesPageReferences
 #include "KIDMCPSpelling.h"		// story / document / text .kesSpellingErrors
 #include "KIDMCPItemSize.h"		// pageItem.kesWidth / kesHeight
@@ -227,7 +229,7 @@ private:
 	ErrorCode ClearRuby(IScriptRequestData* data, IScript* script);
 
 	/** text.kesInsertGlyph(glyph) - a glyph of the font applied there put in before this text, a glyph with no character of its
-		own too (2026-11-02, KCM's M9 proposal: changeGlyph cannot make one). Returns what was put in, or why not. */
+		own too (2026-11-02, another plug-in's M9 proposal: changeGlyph cannot make one). Returns what was put in, or why not. */
 	ErrorCode InsertGlyph(IScriptRequestData* data, IScript* script);
 
 	/** character.kesRubyOn / character.kesRubyBase - READ ONLY: whether a ruby a reader would see sits on this
@@ -247,6 +249,9 @@ private:
 
 	/** app.kesTrial(job): run it, throw its step away, hand back its value (KIDMCPTrial::RunForScript). */
 	ErrorCode Trial(IScriptRequestData* data, IScript* script);
+	/** app.kesDoPython(script[, withArguments][, undoMode][, undoName]) - a Python script run from a script of another
+		language (KIDMCPPythonLang::RunForScript). */
+	ErrorCode DoPython(IScriptRequestData* data, IScript* script);
 
 	/** app.kesClipboardText (2026-11-06): the clipboard's text, read or set (KIDMCPClipboard::ScriptReadText / ScriptSetText);
 		what cannot be done is thrown in words, nothing done. */
@@ -274,7 +279,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 	// NO nil CHECK ON data OR script. The framework touches both before it can reach us -
 	// CScriptProvider::AccessProperties reads data->GetRequestInfo() and returns early on a nil
 	// script (CScriptProvider.cpp:262-265) - so a check here is unreachable code whose only
-	// possible return is the one value the guide singles out. Measured for KESCM on 2026-08-18
+	// possible return is the one value the guide singles out. Measured for another plug-in on 2026-08-18
 	// and the same machinery serves this.
 	switch (propID.Get())
 	{
@@ -348,7 +353,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		case p_KIDMCPNoteNumberText:
 		case p_KIDMCPNoteNumberInNote:
 		{
-			// footnote/endnote.kesNumber / kesNumberText / kesNoteNumberText (2026-11-03, UserVoice 45296303) - read-only.
+			// footnote/endnote.kesNumber / kesNumberText / kesNoteNumberText (2026-11-03) - read-only.
 			if (data->IsPropertyPut())
 				return RefuseWrite(data, propID);
 			std::string why;
@@ -382,7 +387,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		case p_KIDMCPCommentText:
 		case p_KIDMCPCommentTarget:
 		{
-			// pdfComment.kesText / kesTarget (2026-11-03, UserVoice 36016951) - read-only; KIDMCPDomGaps appends what the comment
+			// pdfComment.kesText / kesTarget (2026-11-03) - read-only; KIDMCPDomGaps appends what the comment
 			// is on, or null.
 			if (data->IsPropertyPut())
 				return RefuseWrite(data, propID);
@@ -404,11 +409,21 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 
 		case p_KIDMCPMissingGlyphs:
 		{
-			// story.kesMissingGlyphs (2026-11-04, UserVoice 33285634 - KIDMCPMissingGlyphs); read-only.
+			// story.kesMissingGlyphs (2026-11-04 - KIDMCPMissingGlyphs); read-only.
 			if (data->IsPropertyPut())
 				return RefuseWrite(data, propID);
 			std::string why;
 			const ErrorCode result = KIDMCPMissingGlyphs::Get(data, script, why);
+			return Thrown(result, why);
+		}
+
+		case p_KIDMCPMissingMarkGlyphs:
+		{
+			// story.kesMissingMarkGlyphs (2026-12-13 - KIDMCPMissingGlyphs: the glyphs of ruby, kenten, bullets and paragraph numbers); read-only.
+			if (data->IsPropertyPut())
+				return RefuseWrite(data, propID);
+			std::string why;
+			const ErrorCode result = KIDMCPMissingGlyphs::GetMarks(data, script, why);
 			return Thrown(result, why);
 		}
 
@@ -437,7 +452,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		case p_KIDMCPX:
 		case p_KIDMCPY:
 		{
-			// pageItem.kesWidth / kesHeight (2026-11-04, UserVoice 33940285 - KIDMCPItemSize): the Transform panel's W and H;
+			// pageItem.kesWidth / kesHeight (2026-11-04 - KIDMCPItemSize): the Transform panel's W and H;
 			// and kesX / kesY (2026-11-05): its X and Y, where its reference point is. Written too (2026-11-10), as those
 			// fields are typed in (KIDMCPItemSize::Set / SetXY).
 			std::string why;
@@ -457,7 +472,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		case p_KIDMCPKinsoku:
 		case p_KIDMCPOverhang:
 		{
-			// line.kesHjViolation and its three siblings (2026-11-04, UserVoice 38758576 - KIDMCPLineViolations), and
+			// line.kesHjViolation and its three siblings (2026-11-04 - KIDMCPLineViolations), and
 			// kesEndsWithHyphen (2026-11-05): what the composer said of the line; kesKinsoku and kesOverhang (2026-12-10): what kinsoku
 			// did to it and how far it stands outside its column; read-only.
 			if (data->IsPropertyPut())
@@ -505,7 +520,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		{
 			// document.kesName (2026-11-07 - the demos' documents named after each demo): the name; set, an unsaved
 			// document's, through kSetDocNameCmdBoss (IDocument.h: "Third Party Developers should use a command (such as
-			// kSetDocNameCmdBoss)" - KCM named its copies so from 2026-09-15 to 2026-10-26). One undo step.
+			// kSetDocNameCmdBoss)" - another plug-in named its copies so from 2026-09-15 to 2026-10-26). One undo step.
 			const UIDRef docRef = ::GetUIDRef(script);
 			InterfacePtr<IDocument> doc(docRef, UseDefaultIID());
 			IDataBase* const db = docRef.GetDataBase();
@@ -550,9 +565,8 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		case p_KIDMCPWordCount:
 		case p_KIDMCPTextCounts:
 		{
-			// paragraphStyle / characterStyle.kesUseCount (2026-11-07, UserVoice 39059389 - KIDMCPStyleUse): how many paragraphs or
-			// characters of the document's text have the style; and document / story.kesWordCount / kesTextCounts (2026-11-07,
-			// UserVoice 20357026 - KIDMCPWordCount): the Info panel's counts. Read-only.
+			// paragraphStyle / characterStyle.kesUseCount (2026-11-07 - KIDMCPStyleUse): how many paragraphs or
+			// characters of the document's text have the style; and document / story.kesWordCount / kesTextCounts (2026-11-07 - KIDMCPWordCount): the Info panel's counts. Read-only.
 			if (data->IsPropertyPut())
 				return RefuseWrite(data, propID);
 			std::string why;
@@ -564,7 +578,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		case p_KIDMCPLayerComps:
 		case p_KIDMCPLayerComp:
 		{
-			// image.kesLayerComps / kesLayerComp (2026-11-08, UserVoice 31341538 - KIDMCPLayerComps): a placed Photoshop file's
+			// image.kesLayerComps / kesLayerComp (2026-11-08 - KIDMCPLayerComps): a placed Photoshop file's
 			// layer comps, and the one it shows. The list is read-only.
 			std::string why;
 			ErrorCode result = kFailure;
@@ -735,7 +749,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		case p_KIDMCPSelectedPages:
 		case p_KIDMCPSelectedLinks:
 		{
-			// The UserVoice Scripting category's asks (2026-11-05): object.kesLabels (KIDMCPLabels, read-only) and
+			// The feature-request forum's scripting category's asks (2026-11-05): object.kesLabels (KIDMCPLabels, read-only) and
 			// document.kesSelectedPages (KIDMCPLayoutWindowsDom). What cannot be read is thrown in words. document.kesSelectedLinks
 			// (2026-11-06) and kesSelectedPages (2026-11-10) are written too: links and pages selected in their panels.
 			if (data->IsPropertyPut() && propID.Get() != p_KIDMCPSelectedLinks && propID.Get() != p_KIDMCPSelectedPages)
@@ -909,7 +923,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 	// the application itself.
 	if (methodID.Get() == e_KIDMCPOverride)
 	{
-		// pageItem.kesOverride(page) (2026-11-07, UserVoice 38904757 - KIDMCPMasterOverride); what is refused is thrown in words.
+		// pageItem.kesOverride(page) (2026-11-07 - KIDMCPMasterOverride); what is refused is thrown in words.
 		std::string why;
 		const ErrorCode result = KIDMCPMasterOverride::Override(data, script, why);
 		return Thrown(result, why);
@@ -1124,6 +1138,15 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		return Thrown(result, why);
 	}
 
+	if (methodID.Get() == e_KIDMCPOnCommand)
+	{
+		// app.kesOnCommand(names, function) (2026-11-16 - KIDMCPCommandEvents): the watch and the listener in one call; what is
+		// refused is thrown in words.
+		std::string why;
+		const ErrorCode result = KIDMCPCommandEvents::OnCommand(methodID, data, script, why);
+		return Thrown(result, why);
+	}
+
 	if (methodID.Get() == e_KIDMCPWatchCommand || methodID.Get() == e_KIDMCPUnwatchCommand)
 	{
 		// app.kesWatchCommand(names) / kesUnwatchCommand(names) (2026-11-09 - KIDMCPCommandEvents); what is refused is thrown in words.
@@ -1164,6 +1187,9 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 
 	if (methodID.Get() == e_KIDMCPTrial)
 		return this->Trial(data, script);
+
+	if (methodID.Get() == e_KIDMCPDoPython)
+		return this->DoPython(data, script);
 
 	if (methodID.Get() == e_KIDMCPItemAt || methodID.Get() == e_KIDMCPStyleForShortcut)
 	{
@@ -1223,6 +1249,20 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		return kSuccess;
 	}
 
+	if (methodID.Get() == e_KIDMCPShowCommandLog)
+	{
+		// app.kesShowCommandLog() (2026-12-13): the command log's window opened, or brought to the front - from a script, as the
+		//  MCP edition's menu item opens it. The UI half opens it (IKIDMCPWindowQuery::OpenCommandLog): windows are its side, and
+		//  the model half must not drive the UI.
+		InterfacePtr<IKIDMCPWindowQuery> windows(GetExecutionContextSession(), UseDefaultIID());
+		if (windows == nil)
+			return Throw(kFailure, "the UI half (KohakuInDesignMCPUI) is not loaded - there is no window to show the command log in");
+		std::string why;
+		if (!windows->OpenCommandLog(why))
+			return Throw(kFailure, why.empty() ? std::string("the command log's window could not be opened") : why);
+		return kSuccess;
+	}
+
 	if (methodID.Get() == e_KIDMCPPDFPageCount || methodID.Get() == e_KIDMCPInflate || methodID.Get() == e_KIDMCPPDFPageBoxes
 		|| methodID.Get() == e_KIDMCPPDFSourcePages)
 	{
@@ -1274,7 +1314,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 			return scriptErrorUtils.Exists() ? scriptErrorUtils->SetMissingRequiredParameterErrorData(data, p_KIDMCPJob) : result;
 		}
 		// (2026-12-02) the one undo step the function's changes make, named as app.doScript's (InDesign's own parameter, as
-		//  kmcpDoPython takes it); "Script" as there when none is given.
+		//  kesDoPython takes it); "Script" as there when none is given.
 		ScriptData nameData;
 		PMString undoName;
 		if (data->ExtractRequestData(p_UndoName, nameData) == kSuccess && !nameData.IsEmpty())
@@ -1338,6 +1378,39 @@ ErrorCode KIDMCPScriptProvider::Trial(IScriptRequestData* data, IScript* script)
 }
 
 
+/* DoPython
+   app.kesDoPython(script[, withArguments][, undoMode][, undoName]) - a Python script run from a script of another
+   language (KIDMCPPythonLang::RunForScript): app.doScript's own arguments but the language. The script's value is the
+   answer; what went wrong is thrown, in words, with the code (the way a trial that failed is said - Trial).
+*/
+ErrorCode KIDMCPScriptProvider::DoPython(IScriptRequestData* data, IScript* script)
+{
+	ScriptData what;
+	ErrorCode result = data->ExtractRequestData(p_KIDMCPDoPythonScript, what);
+	if (result != kSuccess)
+	{
+		Utils<IScriptErrorUtils> scriptErrorUtils;
+		return scriptErrorUtils.Exists() ? scriptErrorUtils->SetMissingRequiredParameterErrorData(data, p_KIDMCPDoPythonScript) : result;
+	}
+	ScriptData arguments, mode, name;
+	const bool handed = data->ExtractRequestData(p_WithArguments, arguments) == kSuccess && !arguments.IsEmpty();
+	unsigned long undoMode = en_UndoScriptRequest;
+	ScriptID asked;
+	if (data->ExtractRequestData(p_UndoMode, mode) == kSuccess && !mode.IsEmpty() && mode.GetEnumeration(&asked) == kSuccess)
+		undoMode = asked.Get();
+	PMString undoName;
+	if (data->ExtractRequestData(p_UndoName, name) == kSuccess && !name.IsEmpty())
+		(void)name.GetPMString(undoName);
+	undoName.SetTranslatable(kFalse);
+	ScriptData value;
+	bool hasValue = false;
+	std::string why;
+	result = static_cast<ErrorCode>(KIDMCPPythonLang::RunForScript(data, what, handed ? &arguments : nullptr, undoMode, undoName.GetUTF8String(), value, hasValue, why));
+	if (result != kSuccess)
+		return Throw(result, why.empty() ? std::string("the Python script failed") : why);
+	data->AppendReturnData(script, e_KIDMCPDoPython, hasValue ? value : ScriptData());
+	return kSuccess;
+}
 
 
 
@@ -1388,9 +1461,9 @@ ErrorCode KIDMCPScriptProvider::ClearRuby(IScriptRequestData* data, IScript* scr
    font, kTextChar_NonRomanSpecialGlyph (U+001A) for another - the OpenType feature list cleared on it ("so that the composer doesn't
    get confused", the snippet's words) and kTextAttrSpecialGlyphBoss applied, naming the glyph by its ID and, when the font has
    names, by its name. One command sequence, so one undo step; a command that fails rolls all of it back.
-   WHY A METHOD (2026-11-02, KCM's M9 round): changeGlyph cannot make such a glyph - Minion Pro's glyph 277 came in as the
+   WHY A METHOD (2026-11-02, another plug-in's M9 round): changeGlyph cannot make such a glyph - Minion Pro's glyph 277 came in as the
     character fi and the rest were refused as an invalid glyph substitution - and a bare U+FFFD put in through the DOM is dropped.
-    KCM's test material for special glyphs was written in C++.
+    another plug-in's test material for special glyphs was written in C++.
 */
 ErrorCode KIDMCPScriptProvider::InsertGlyph(IScriptRequestData* data, IScript* script)
 {

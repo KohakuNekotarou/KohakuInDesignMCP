@@ -1,6 +1,6 @@
 [package]
 name = "kid-doctree"
-description = "Kohaku InDesign MCP: a document's text as a tree an XPath expression is asked of - shared with Kohaku Find/Change"
+description = "Kohaku InDesign MCP: a document's text as a tree an XPath expression is asked of"
 # (its own, not the workspace's: the crate stands outside it - rust\Cargo.toml's exclude)
 version = "0.1.0"
 edition = "2024"

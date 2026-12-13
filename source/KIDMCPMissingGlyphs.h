@@ -1,8 +1,8 @@
 ﻿//========================================================================================
 //
-//  KIDMCPMissingGlyphs.h - story.kesMissingGlyphs (2026-11-04; a story's alone since 2026-12-13 -
-//  UserVoice 33285634 "Expose missing glyphs to scripting" - "myStory.missingGlyphs returns an array of glyphs missing in a story").
-//  The characters whose glyph the font lacks - the ones InDesign draws as a pink box - as Character objects.
+//  KIDMCPMissingGlyphs.h - story.kesMissingGlyphs (2026-11-04; a story's alone since 2026-12-13): the characters whose
+//  glyph the font lacks - the ones InDesign draws as a pink box - as Character objects. And story.kesMissingMarkGlyphs
+//  (2026-12-13): the ruby, kenten, bullets and paragraph numbers drawn with such a glyph, as [kind, text] pairs.
 //
 //  WHAT A SCRIPT HAS INSTEAD, and why neither is enough (the request's own words): a findGlyph
 //   of glyph ID 0 font by font, which misses overset text; createOutlines of one character at a time. The C++ way InDesign itself
@@ -59,8 +59,20 @@
 //  TEXT WHOSE FONT IS NOT INSTALLED IS JUDGED IN THE FONT INDESIGN SETS IT IN (measured 2026-12-12, a font name no font has, put in
 //   through an IDML): the wax's runs hold the substitute (Myriad Pro), so in a frame and in a table cell a kanji was missing
 //   and a Latin letter was not. The preflight lists none of it under Missing Glyph - it lists the font.
-//  NOT IN THE ANSWER, AND IN THE PREFLIGHT'S LIST (measured 2026-12-12): the glyphs of a bullet or a paragraph number, of ruby and
-//   of kenten - they are no character of the text.
+//  RUBY, KENTEN, A BULLET AND A PARAGRAPH NUMBER ARE IN THE PREFLIGHT'S LIST AND NOT IN kesMissingGlyphs' ANSWER (measured
+//   2026-12-12): they are no character of the text. The preflight lists them by kind and page alone - a row for ruby, for
+//   kenten (one for a run), and for bullets for a bullet and a number alike - and InDesign's Find Glyph finds none of them.
+//   kesMissingMarkGlyphs answers them (2026-12-13, measured first in a probe):
+//   each is an adornment of a leaf run (IWaxRun::GetAdornments) whose data holds its glyphs and their font, judged as the
+//   run's own glyphs are (ReadMarks). The text it answers: a ruby's base text - a per-character ruby's one character, each
+//   standing on a run of its own (of three under one, the two with a missing glyph came as two marks), and a group ruby's its
+//   run of the ruby strand (IRubyAttrStrand::GetRubyRun), not the adornment data's GetLength, which answered 2 for two kanji
+//   on three characters; each character under a missing kenten; the paragraph a bullet or a number is drawn
+//   before (its data covers no character). The suite's mark-glyphs: the answers' pages are the preflight's rows' pages.
+//   Measured besides, each answered where the preflight lists a row:
+//   adjacent group rubies, a group ruby over two runs, kenten over three lines (each character; a row for each line), ruby in a
+//   table cell, kenten in a footnote and in warichu, a vertical frame, bullets on an empty paragraph, ruby in hidden
+//   conditional text (none, as drawn nowhere).
 //
 //========================================================================================
 
@@ -82,6 +94,14 @@ namespace KIDMCPMissingGlyphs
 		footnote that does not fit (the note above).
 		@return kFailure with why when the object is no story. */
 	ErrorCode Get(IScriptRequestData* data, IScript* script, std::string& why);
+
+	/** kesMissingMarkGlyphs on a story (2026-12-13): the ruby, kenten, bullets and paragraph numbers drawn with a glyph their font
+		lacks, as [kind, text] pairs in text order - kind "ruby" (text: the base text it is set on), "kenten" (the character
+		under the missing mark), "bullet" or "number" (the paragraph). The preflight's Missing Glyph rule lists them by kind and
+		page alone; none of them is a character of the text, and kesMissingGlyphs answers none. Read as kesMissingGlyphs is
+		read (the wax of the lines set in a frame) and refused as it is refused. Read-only.
+		@return kFailure with why when the object is no story. */
+	ErrorCode GetMarks(IScriptRequestData* data, IScript* script, std::string& why);
 }
 
 #endif // __KIDMCPMissingGlyphs_h__

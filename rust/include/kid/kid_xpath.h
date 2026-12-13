@@ -1,5 +1,5 @@
 /* kid_xpath.h - the C entry points of the tool xpath (rust/kid-xpath, in kohaku_idmcp.lib): a document's index tables made
-   into Kohaku Find/Change's Find: XPath tree, and an XPath 3.1 expression asked of it on its own thread.
+   into another plug-in's Find: XPath tree, and an XPath 3.1 expression asked of it on its own thread.
 
    The plug-in's KIDMCPXPathTool.cpp is the one caller. The answers are kid.h's.
 

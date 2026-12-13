@@ -85,7 +85,7 @@ fn a_heading_followed_by_a_heading() {
 #[test]
 fn values_and_the_paragraphs_own_text() {
     assert_eq!(ask_ok("count(//paragraph)").values, vec!["3".to_owned()]);
-    // (its return is not in it - KFC's tree)
+    // (its return is not in it - another plug-in's tree)
     assert_eq!(ask_ok("string(//paragraph[1])").values, vec!["AAA".to_owned()]);
     // (the basic paragraph style by its name in every language)
     assert_eq!(ask_ok("string(//paragraph[3]/@style)").values, vec!["[Basic Paragraph]".to_owned()]);

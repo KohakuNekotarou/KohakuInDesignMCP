@@ -3,7 +3,7 @@
 //  KIDMCPUIBookPanel.h - InDesign's Book panel READ, for app.kesFrontBook and book.kesSelectedBookContents (2026-11-02) -
 //  and WRITTEN, the front tab and the chapters selected (2026-11-10).
 //
-//  KFC's KFCBookPanelLookup, the same walk (it searches the documents selected in the Book panel and remembers where the
+//  another plug-in's code, the same walk (it searches the documents selected in the Book panel and remembers where the
 //  panel stood): InDesign makes one book panel per open book and registers each with IPanelMgr, numbered at run time, so
 //  the panels are found by walking the panel manager and recognised by the class a live one has (IBookUIUtils::
 //  QueryActiveBookPanel) - never by a name or a number. UI half, main thread.
@@ -25,7 +25,7 @@ class IControlView;
 namespace KIDMCPUIBookPanel
 {
 	/** The file of the book whose tab is in front in the Book panel - decided on the panel's container, which only the front
-		tab has visible (KFC measured: every book panel reports itself visible). false: no book panel in front. */
+		tab has visible (another plug-in measured: every book panel reports itself visible). false: no book panel in front. */
 	bool FrontBookFile(IDFile& outFile);
 
 	/** The rows selected in the Book panel that shows this book, in front or not: their BookContent UIDs and the panel's row

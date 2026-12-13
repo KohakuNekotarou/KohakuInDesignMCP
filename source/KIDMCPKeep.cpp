@@ -68,7 +68,7 @@
 #include "KIDMCPTextRead.h"			// WholeCodePoints
 #include "KIDMCPTouchedPages.h"		// NameOf / LabelOf - items given by their name or label
 
-/** A keep store's controller - KIDMCPTaskStoreController's shape (itself KT's spike). Nothing registers it with the
+/** A keep store's controller - KIDMCPTaskStoreController's shape (itself a test plug-in's spike). Nothing registers it with the
 	clipboard or a drag, so the person's clipboard is never touched. */
 class KIDMCPKeepStoreController : public CDataExchangeController
 {
@@ -398,7 +398,7 @@ namespace
 			out = "the store's page item handler or the copy command could not be had - nothing was taken";
 			return false;
 		}
-		// ONE kCopyCmdBoss INTO THE STORE'S OWN HANDLER (KT's measured way in) - never kDuplicateCmdBoss into a store.
+		// ONE kCopyCmdBoss INTO THE STORE'S OWN HANDLER (a test plug-in's measured way in) - never kDuplicateCmdBoss into a store.
 		data->Set(command, new UIDList(items), scrapData->GetRootNode(), handler);	// Set owns the list (ICopyCmdData.h)
 		const ErrorCode result = CmdUtils::ProcessCommand(command);
 		data->ReleaseDestinationHandler();		// ICopyCmdData.h: soon after the command

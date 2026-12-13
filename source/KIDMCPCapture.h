@@ -109,11 +109,11 @@ namespace KIDMCPCapture
 		       therefore the only way to press one on purpose (KIDMCPDismiss.h).
 		       THE TWO ARE NOT THE SAME PICTURE and the difference is not cosmetic: floating
 		       panels are separate top-level windows, so they do NOT appear in a capture of the
-		       main window (measured for KESCM). "app" is the
+		       main window (measured for another plug-in). "app" is the
 		       document and the docked panels; a floating panel is photographed by its own handle.
 		@param crop IN SCREEN pixels, as Grab takes it; fValid=false = the whole window.
 		WHY a crop and an enlargement: a plug-in's own tree rows and labels draw their text themselves, so inspect_ui
-		 reads no label for them, and a picture of a whole window shows that text at its real size - KCM's change rows
+		 reads no label for them, and a picture of a whole window shows that text at its real size - another plug-in's change rows
 		 had to be cut out and enlarged by hand to be read (2026-10-11, one word was misread from the full picture first).
 		@param scale IN 1 to 4: each pixel becomes a scale x scale block before encoding - no smoothing, which would
 		       invent the grey edges small text is hard to read through.
@@ -240,7 +240,7 @@ namespace KIDMCPCapture
 	};
 
 	/** THE EYE OVER TIME (2026-10-31: every look was one picture, so when a thing changed could only be guessed - the Query menu's
-		flicker of KFC's picks was measured by hand). Photographs `target` every everyMs for watchMs (settleMs > 0: stops once
+		flicker of another plug-in's picks was measured by hand). Photographs `target` every everyMs for watchMs (settleMs > 0: stops once
 		nothing has changed for that long) against ioLast, and says when pixels changed and where. On a worker: a picture takes
 		tens of ms, and the wait is the whole call. No picture of its own is sent: ioLast is the last one taken.
 		A CARET IS NOT A CHANGE: the same box the shape of a text caret changing again is its blink (KIDMCPSee::CaretShaped) - it is
@@ -255,7 +255,7 @@ namespace KIDMCPCapture
 		@return true when pngBase64 holds the picture. */
 	bool FilmPicture(const Film& film, int maxPixels, bool gray, int maxBytes, std::string& pngBase64, std::string& words);
 
-	/** capture compare=true (2026-10-28 - Kohaku Graph's canvas run of 10-25 compared two pictures pixel by pixel in
+	/** capture compare=true (2026-10-28 - another plug-in's canvas run of 10-25 compared two pictures pixel by pixel in
 		PowerShell): `now` against the last picture taken of the same `key`
 		(the target and the cut, as the caller spells them), kept here - three keys at most, the oldest dropped. Any
 		thread (a lock). @return the sentence for the answer - CHANGED with the count and the box in SCREEN pixels,

@@ -15,11 +15,11 @@
 //   (IScriptMutationData's callback - IScriptMutationData.h), so no event class of ours stands in the DOM.
 //
 //  THREE PARTS, AND WHY EACH:
-//   1. THE RECORDER - an ITextCommandPostProcess (kEditCmdPostProcessService, KT measured it 2026-10-07): every text
+//   1. THE RECORDER - an ITextCommandPostProcess (kEditCmdPostProcessService, a test plug-in measured it 2026-10-07): every text
 //      command tells it where and how much, typing, a script's contents, a paste, find/change, a style. AN UNDO AND A
 //      REDO NEVER COME THERE (measured), so it gives the ranges of edits only.
 //   2. THE OBSERVER - lazy, on the DOCUMENT's subject, protocol IID_ITEXTMODELCHANGED (memory document-subject-text-
-//      notifications, KCM's KCMStoryFollowObserver): it comes after the change is complete, for a do, an undo and a
+//      notifications, another plug-in's code): it comes after the change is complete, for a do, an undo and a
 //      redo alike. It does not say which story: each story's change counter does (ITextModel::GetChangeCount) - and
 //      ONLY THE STORIES EDITED SINCE THE DOCUMENT OPENED are counted (an undo or a redo can move nothing older), not
 //      every story on every keystroke.

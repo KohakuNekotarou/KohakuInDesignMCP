@@ -6,7 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-# The tree and its names (shared with Kohaku Find/Change), and through it Kohaku XSLT's XPath 3.1 (kx).
+# The tree and its names (shared with another plug-in), and through it Kohaku XSLT's XPath 3.1 (kx).
 kid-doctree = { path = "../kid-doctree" }
 # How a person reads the objects: their order and their roles (@order @role @caption-of @why).
 kid-reading = { path = "../kid-reading" }

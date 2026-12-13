@@ -12,9 +12,9 @@
 //       procedure see them, so a posted WM_KEYDOWN is swallowed. Stepping a tree with the arrow
 //       keys, typing into a panel field, sending a shortcut - none of it is reachable any other
 //       way.
-//    2. DRAWING THAT NEEDS THE POINTER TO REALLY BE THERE. KCM's press marks are drawn from the
+//    2. DRAWING THAT NEEDS THE POINTER TO REALLY BE THERE. Another plug-in's press marks are drawn from the
 //       cursor position, so a posted press looks unpressed. That reads as a bug in the panel.
-//       KCM's peek and its CMYK sampler work only while a button is held down ON THE CANVAS, so
+//       another plug-in's peek and its CMYK sampler work only while a button is held down ON THE CANVAS, so
 //       until this existed, two of that plug-in's main features could not be tested at all.
 //    3. NOT A RIGHT CLICK ANY MORE - click_widget does that too since 2026-09-08, and this entry
 //       is kept only because it was the reason for a whole paragraph that is now wrong. What used
@@ -147,7 +147,7 @@ namespace KIDMCPSendInput
 		       capital added Shift, and "CTRL+C" centred a paragraph). Any other single character is
 		       the key that makes it, Shift included where the layout needs it. "*N" after a key
 		       holds it down: "SHIFT+ENTER*3" = 3 key-downs and one key-up, at the pace Windows repeats
-		       a key held down - the first repeat after 0.5 s, then 30 a second (2026-10-09 - KFC's
+		       a key held down - the first repeat after 0.5 s, then 30 a second (2026-10-09 - another plug-in's
 		       Return held; 2..30; sent at once, the repeats reached InDesign as one key-down).
 		       Text between quotes is typed in its place (2026-10-25): "'10' TAB" types 1 and 0, then Tab
 		       ('...' or "..."; a quote with no closing one is the key that makes it).
@@ -222,7 +222,7 @@ namespace KIDMCPSendInput
 			Empty for none.
 
 			THE ONE THING THAT COULD NOT BE DONE IN TWO STEPS. holdMs presses and releases
-			within the one call, so anything drawn ONLY while held - KCM's peek, its colour sampler,
+			within the one call, so anything drawn ONLY while held - another plug-in's peek, its colour sampler,
 			any press mark - had no moment at which a second call could photograph it. Measured
 			2026-08-27: two of that plug-in's main features could not be tested at all, and the
 			reason was not the pressing but the absence of a shutter in the middle of it.
@@ -231,7 +231,7 @@ namespace KIDMCPSendInput
 			second is a different gesture from a click and something may react to the difference.
 			(2026-10-11) THE SHUTTER WAITS FOR THE PRESS TO BE TAKEN. Until then it went off on the
 			 line after SendInput, which returns once the press is QUEUED - so the picture could show
-			 the screen before InDesign had read the press at all. KCM's Track mode peek (Shift + press:
+			 the screen before InDesign had read the press at all. Another plug-in's Track mode peek (Shift + press:
 			 the original version laid over the page) was photographed that way on 2026-10-11 and came
 			 back without the overlay. Now: the press taken off the queue (the release watch's hook,
 			 counting presses too), the thread back for its next message (the press handled, or the
@@ -242,7 +242,7 @@ namespace KIDMCPSendInput
 		int			captureMaxBytes;	///< ceiling on the base64, as the capture tool's max_bytes
 		int			captureMaxPixels;	///< longest edge, as the capture tool's max_pixels
 		int			captureAfterMs;		///< capture_after_ms: more ms before the picture, still held (0 to 5000)
-		/** screen_rect, scale and gray, as the capture tool reads them (2026-10-28, KCM's cat paw run of 10-27: the press
+		/** screen_rect, scale and gray, as the capture tool reads them (2026-10-28, another plug-in's cat paw run of 10-27: the press
 			was photographed whole and cut with PowerShell, because only the target could be given). */
 		KIDMCPCapture::Crop	captureCrop;
 		int			captureScale;		///< 1 to 4
@@ -250,7 +250,7 @@ namespace KIDMCPSendInput
 
 		/** capture_at=end (2026-10-18): with a path, the picture is taken at the drag's END - its last move taken and
 			handled, 100 ms for the paint, then captureAfterMs - instead of after the press. For what a drag draws only
-			while held and only once it has moved: KohakuGraph's rectangle and lasso. */
+			while held and only once it has moved: another plug-in's rectangle and lasso. */
 		bool		captureAtEnd;
 
 		/** A DRAG: screen points the pointer passes through, in order, AFTER the press at (x, y)
@@ -267,7 +267,7 @@ namespace KIDMCPSendInput
 		std::vector<std::pair<int, int> >	path;
 		int			stepMs;				///< milliseconds between steps of a drag; default 15
 		/** drag_ms (2026-10-31, for a recording): the whole drag takes this long, eased in and out on Glide's curve and paced
-			by time, frame by frame - instead of stepMs's march, whose 8 pixels every 15 ms caps the speed (the KFC video worked
+			by time, frame by frame - instead of stepMs's march, whose 8 pixels every 15 ms caps the speed (another plug-in's video worked
 			the curve out in its own script and could not get past that cap). 0: stepMs, what a tracker wants. */
 		int			dragMs;
 
@@ -293,7 +293,7 @@ namespace KIDMCPSendInput
 	*/
 	bool Click(const ClickRequest& request, std::string& pngBase64, std::string& note);
 
-	/** (2026-10-25, proposal 10-18 A of Kohaku Graph's live run) Moves the real pointer WITHOUT pressing - send_input
+	/** (2026-10-25, proposal 10-18 A of another plug-in's live run) Moves the real pointer WITHOUT pressing - send_input
 		action=move: to (x, y), then through `path` in small steps (no step longer than about eight pixels, 15 ms apart, as
 		a drag moves). For a hover a control reads from the pointer (a tooltip, a highlight), which a posted press does not
 		give. Counted as this plug-in's own input (SendOurInput), so it is not a person's to unless_person_within.
@@ -301,7 +301,7 @@ namespace KIDMCPSendInput
 		@return false with nothing moved when a point is off the virtual desktop; note says what was done. */
 	bool Move(int x, int y, const std::vector<std::pair<int, int> >& path, std::string& note);
 
-	/** (2026-10-29, the KFC and KCM videos) Moves the real pointer from where it stands to (x, y) over durationMs, EASED IN
+	/** (2026-10-29, two other plug-ins' videos) Moves the real pointer from where it stands to (x, y) over durationMs, EASED IN
 		AND OUT (smootherstep) - slow away, quick in the middle, settling on the target - so a screen recording shows a hand's
 		move rather than a jump or a march at one speed. Paced by TIME, frame by frame, not by Move's 8 px steps (which cap
 		the speed and leave only the very end eased). durationMs 0 = from the distance (about 0.35 s for 200 px, 0.7 s for
@@ -378,7 +378,7 @@ namespace KIDMCPSendInput
 	/** (2026-10-07) Is this a key Windows sends with the EXTENDED-KEY flag - the arrows and the navigation block
 		between the main keys and the keypad (Home, End, Page Up/Down, Insert, Delete), the right-hand Ctrl and Alt,
 		the Windows and Menu keys, Num Lock, the keypad's Divide, Print Screen, Break.
-		WITHOUT THE FLAG IT IS ANOTHER KEY. Measured 2026-10-06 on KFC's result tree: DOWN / UP / END sent with the
+		WITHOUT THE FLAG IT IS ANOTHER KEY. Measured 2026-10-06 on another plug-in's result tree: DOWN / UP / END sent with the
 		 virtual key alone never moved the selection, while .NET's SendKeys (which sets the flag) moved it at once - an
 		 arrow without the flag is the keypad's 2 / 8 / 1 with Num Lock off, and InDesign's tree reads it so. Windows'
 		 own menus read the virtual key alone, which is why DOWN ENTER on a context menu had worked (2026-08-27).
@@ -386,7 +386,7 @@ namespace KIDMCPSendInput
 		 posted ones (bit 24 of the lParam). */
 	bool IsExtendedKey(unsigned int vk);
 
-	/** (2026-12-09 - KFC's use-it run: answer_modal_dialog type wrote a ScriptUI field's Edit and the script still read its
+	/** (2026-12-09 - another plug-in's use-it run: answer_modal_dialog type wrote a ScriptUI field's Edit and the script still read its
 		old text) Types chars into a Windows edit control as characters, posted (WM_CHAR) as send_input's text= types into a
 		field that has the keyboard, and waits up to 2 s till the field's thread has taken them - so what reads the field
 		next reads them. A field's owner sees typing so (InDesign's own, a script's ScriptUI edittext), where WM_SETTEXT

@@ -26,7 +26,7 @@ namespace KIDMCPUIRepeatRules
 	{
 		bool fWidgetGiven;		///< DoAction's widget was not nil: from a panel (its menu, a button, a right-click in it)
 		bool fScriptActive;		///< a script is running (IScriptUtils::IsScriptActive): a script's action, not the person's
-		bool fOwnCallOnMainThread;	///< a call of this plug-in's runs on the main thread (invoke_action, a script): Claude's, not the
+		bool fOwnCallOnMainThread;	///< a call of this plug-in's runs on the main thread (invoke_action, a script): the client's, not the
 									///<  person's. Real input (send_input) is not one: InDesign takes it as a person's (2026-11-17)
 		bool fNamed;			///< the action has words to show (a row with none would stand empty in a window)
 		std::string fArea;		///< the action's area as InDesign keeps it - the key, untranslated ("KBSCE Object menu: Arrange: ",
@@ -40,7 +40,7 @@ namespace KIDMCPUIRepeatRules
 	{
 		kRecorded = 0,
 		kScripts,			///< a script was running
-		kToolCall,			///< a call of this plug-in's on the main thread (Claude's)
+		kToolCall,			///< a call of this plug-in's on the main thread (the client's)
 		kNoWords,			///< no name to show
 		kMined,				///< one of the seven whose state read crashes InDesign
 		kOwnBand,			///< this plug-in's own (either half)

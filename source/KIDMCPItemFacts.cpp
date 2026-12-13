@@ -253,7 +253,7 @@ ErrorCode KIDMCPItemFacts::Get(IScriptRequestData* data, IScript* script, const 
 	}
 	if (propID.Get() == p_KIDMCPGraphicFonts)
 	{
-		// document.kesGraphicFonts (2026-11-18, UserVoice 34549234 "package the fonts of placed AI and PDF files" - #5 of the sweep
+		// document.kesGraphicFonts (2026-11-18 - #5 of the sweep
 		// of 11-09): the fonts the document's placed graphics use, as Find Font lists them - which a script cannot read (Font has no
 		// graphic, and no word of being embedded). IDocumentFontUsage on the document, its list made again first, as
 		// SnpInspectFontMgr.cpp does: [name, graphic, embedded, missing] each.

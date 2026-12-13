@@ -6,9 +6,9 @@
 //  in C++ from the text itself.
 //
 //  WHY NOT A TABLE OF DOM PATHS like the others (KIDMCPIndexSchema): the DOM's story.notes leaves out a note in a table cell and
-//   one in hidden conditional text (KFC's note kind, measured 2026-12-01).
+//   one in hidden conditional text (another plug-in's note kind, measured 2026-12-01).
 //   Each story's notes are its owned items of class kNoteDataBoss (IItemStrand::CollectOwnedItems over the whole text - its
-//   table cells and footnotes are threads of the same model), as KFCNoteSearch reads them.
+//   table cells and footnotes are threads of the same model), as another plug-in's code reads them.
 //  A ROW: the note's id (Note.id - its UID), the story its anchor is in and the anchor's index there, the place (body, table
 //   cell, footnote), hidden (1 in hidden conditional text or deleted text, on no page), the page the anchor is set on (NULL when
 //   overset or hidden), the author, created and modified (local time, YYYY-MM-DD HH:MM:SS), collapsed, chars and its text.

@@ -55,7 +55,7 @@ public:
 
 		NOT ONE CALL PER TREE ANY MORE, AND THE HEADER IS WHY IT WAS WRONG TO TRUST (2026-09-25).
 		 This used to call ExpandNode(root, expandAllDescendants=kTrue) once, on the strength of
-		 ITreeViewMgr.h:134 ("kTrue if all descendants are to be expanded also"). Measured on KBS's
+		 ITreeViewMgr.h:134 ("kTrue if all descendants are to be expanded also"). Measured on another plug-in's
 		 book results: the chapters stayed CLOSED, and the hits under them had to be opened by
 		 clicking a disclosure triangle at a coordinate. The root of a tree is open already - it is
 		 the hidden node the top rows hang from - and the call did nothing to anything below it.
@@ -98,13 +98,13 @@ public:
 	/** (2026-10-07) The chapter each row of a BOOK PANEL's list stands for - inspect_ui's label for those rows.
 		WHY. The Book panel draws a chapter's name itself: its name cell (kBookPanelNameBoss) holds it in an interface
 		 the SDK declares by IID alone (IID_ITRUNCATEDSTATICNAME, widgetid.h:686 - no header), and its ITextControlData
-		 is empty. So the listing printed every row with no name, and a test could only pick a row by its place (KFC's
+		 is empty. So the listing printed every row with no name, and a test could only pick a row by its place (another plug-in's
 		 bookclick:N, 2026-10-07). The name comes from the BOOK instead: a row's place among its tree's top rows (the
 		 tree's own adapter - GetChildIndex of the row's NodeID, ITreeNodeIDData) is its chapter's place in the book
 		 (IBookContentMgr::GetNthContent), and IBookContent::GetShortName is the name. Public interfaces only (KIDMCP
 		 goes to the Exchange). Here and not in the model half for ExpandTrees' reason - the NodeID.
-		WHICH PANEL. One whose class is the class of the panel IBookUIUtils::QueryActiveBookPanel hands over - how KFC
-		 tells a book panel (KFCBookPanelLookup.cpp: not a ClassID read off a dump, not the panel's name matched against
+		WHICH PANEL. One whose class is the class of the panel IBookUIUtils::QueryActiveBookPanel hands over - how another plug-in
+		 tells a book panel (another plug-in's code: not a ClassID read off a dump, not the panel's name matched against
 		 the books' titles, which made "Book" turn the Bookmarks panel into a book panel); and its book is the one
 		 GetBookFileFromBookPanel names for THAT panel. No book open, none active, or the counts disagree: nothing named.
 		APPENDED AT THE END: the model half calls it, so both are rebuilt.
@@ -115,10 +115,10 @@ public:
 
 	/** (2026-10-10) THE ROWS ONE TREE HAS, AND WHICH OF THEM ARE BUILT - inspect_ui tree's line per tree, and its
 		scroll_to. WHY. A tree view builds widgets for the rows on screen only, so the listing of a panel's widgets had
-		those rows and no others: a row scrolled out of sight was not there to read, and nothing said there were more (KFC's
+		those rows and no others: a row scrolled out of sight was not there to read, and nothing said there were more (another plug-in's
 		live test of 10-09: its result list's later rows were read by making the panel taller). Counted here from the tree's
 		own adapter - from the root down through the OPEN nodes, ShouldAddNthChild honoured, the root itself not counted
-		(KFC hides it; a tree that shows its root has one row more on screen) - and each row asked whether it has a widget
+		(another plug-in hides it; a tree that shows its root has one row more on screen) - and each row asked whether it has a widget
 		now (ITreeViewMgr::QueryWidgetFromNode). Here and not in the model half for ExpandTrees' reason - the NodeID.
 		APPENDED AT THE END: the model half calls it, so both are rebuilt.
 		@param tree IN a widget carrying ITreeViewMgr and ITreeViewHierarchyAdapter.
@@ -135,7 +135,7 @@ public:
 
 	/** (2026-10-13) THE TREE'S WHOLE SELECTION - inspect_ui tree's "selected=" on each tree's line. WHY. The listing reads
 		the rows that are built, and a selected row shows as "hilited" there only: one under a closed row, or scrolled out
-		of view, was selected and invisible to the reader. KFC's test of 10-13 evening had to open a story row again to see
+		of view, was selected and invisible to the reader. Another plug-in's test of 10-13 evening had to open a story row again to see
 		that two rows hidden under it were still selected, and to scroll back to see that PageDown had moved no selection -
 		the measurement moved what it measured. The tree's own controller is asked (ITreeViewController::GetSelectedItems)
 		and each selected node is placed: a row through the open nodes, counted from 1 as TreeRows counts, and whether it
@@ -154,7 +154,7 @@ public:
 							   std::vector<int32>& outUnderClosed) = 0;
 
 	/** (2026-10-19) SELECTS ROWS OF ONE TREE BY NUMBER - inspect_ui tree's select. WHY. A test that selects several rows
-		with Ctrl+click (nine of KFC's block 9 cases, 10-19) could not be run with posted clicks: a posted press carries no
+		with Ctrl+click (nine of another plug-in's block 9 cases, 10-19) could not be run with posted clicks: a posted press carries no
 		Ctrl, InDesign reading the modifier keys off the keyboard's own state, so
 		those cases waited for the person to leave the machine. The tree's own controller selects instead - DeselectAll,
 		then Select of each row's node, the way the SDK's basicselectabledialog does it (BscSlDlgTreeViewDlgSwitcher.cpp) -
@@ -167,7 +167,7 @@ public:
 		@param tree IN a widget carrying ITreeViewMgr, ITreeViewHierarchyAdapter and ITreeViewController.
 		@param rows IN the rows to select, in the order to select them; empty = deselect all.
 		@param outCodes OUT beside each of rows: what the controller answered (ITreeViewController::SelectCode - eSuccess =
-		       selected; a tree's controller may refuse a row of its own with eNoSelectionAllowed - KFC's refuses the rows
+		       selected; a tree's controller may refuse a row of its own with eNoSelectionAllowed - another plug-in's refuses the rows
 		       of a kept, grey tier), or -1 when that row is not there - and when any is not there NOTHING is changed (the others read
 		       -2, not tried) - or -3, every one, when the tree allows no selection at all (AllowsSelection): nothing done.
 		       When none is taken, the selection there was is put back, unannounced - nothing changed.

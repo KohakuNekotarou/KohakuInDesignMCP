@@ -1,7 +1,7 @@
 ﻿//========================================================================================
 //
 //  KIDMCPScriptText.h - the text a script object stands for: its story and its range. One reading for the entries a script
-//  asks of a story or of any text object alike (kesMissingGlyphs, kesOverrides, kesPageReferences, kesRunInStyles).
+//  asks of a story or of any text object alike (kesOverrides, kesPageReferences, kesRunInStyles).
 //
 //========================================================================================
 

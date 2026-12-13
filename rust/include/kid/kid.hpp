@@ -2,7 +2,7 @@
    that a list shorter than expected reads as zeros and empty texts rather than past its end.
 
    Shared by the two Kohaku plug-ins that link the Rust parts (2026-11-25): KIDMCP (source\KIDMCPRust.h takes these
-   names into its own namespace) and KCM (Kohaku Change Marker). Nothing of the InDesign SDK, and all of it inline: the
+   names into its own namespace) and another plug-in. Nothing of the InDesign SDK, and all of it inline: the
    offline tests of the parts include it as it is.
 
    The small parts share one answer: a "yes" or a "no" with its reason, and three lists - whole numbers, real numbers,

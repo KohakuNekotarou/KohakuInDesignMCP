@@ -2,12 +2,12 @@
 //
 //  KIDMCPDefaultsSize.h
 //
-//  How large "InDesign Defaults" is, said by ping only when it is large or grew (2026-10-28, proposal 10 of KFC's QR
+//  How large "InDesign Defaults" is, said by ping only when it is large or grew (2026-10-28, proposal 10 of another plug-in's QR
 //  regression run of 10-27).
 //
 //  WHY. A bloated Defaults is the known cause of InDesign's "Continue without undo?" alert on scripts that only READ.
 //   1.3 GB of the Insert MathML panel's template SVG on
-//   2026-09-25, and 44 -> 86 MB in one run of KFC's regression on 2026-10-27, where three read-only calls stopped on the
+//   2026-09-25, and 44 -> 86 MB in one run of another plug-in's regression on 2026-10-27, where three read-only calls stopped on the
 //   alert and the run was redone twice before anybody looked at the file. Nothing in a tool's answer pointed there.
 //  SAID ONLY WHEN IT MATTERS: a note on every ping is noise, and noise is read past (KIDMCPMcp's AppendModalNotice).
 //

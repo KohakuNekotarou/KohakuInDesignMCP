@@ -158,7 +158,7 @@ namespace KIDMCPVerify
 		@param out OUT the step names, newest first.
 		@param document IN (2026-10-17) whose history: a document's name - part of it - or its number from 1, as
 		       KIDMCPSnapshot::ChooseDocument takes it; empty = the front document, as before. WHY: a test that works
-		       on two documents (KFC's undo following a write into another chapter) could read only the front one's,
+		       on two documents (another plug-in's undo following a write into another chapter) could read only the front one's,
 		       and bringing the other forward to read it is itself a change of the very state being measured.
 		@return true when the history could be read.
 	*/
@@ -262,7 +262,7 @@ namespace KIDMCPVerify
 	*/
 	bool Report(std::string& out);
 
-	/** WHICH PLUG-INS' DATA THE FRONT DOCUMENT RECORDS (2026-10-31; proposal a7 of Kohaku Graph's 10-28 run: what a script cannot see,
+	/** WHICH PLUG-INS' DATA THE FRONT DOCUMENT RECORDS (2026-10-31; proposal a7 of another plug-in's 10-28 run: what a script cannot see,
 		and verify's other readings do not show, as they read the DOM): its content manager's list (IContentMgr, what InDesign's own
 		"missing plug-ins" alert is made from) - each with its id, name, version, company and whether it is missing here.
 		@param out OUT the list, or why there is none. */

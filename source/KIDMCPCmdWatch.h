@@ -439,7 +439,7 @@ namespace KIDMCPCmdWatch
 	/** THE LAYOUT VIEW ASKED TO MOVE SINCE THE PREVIOUS ANSWER (2026-11-26) - appended to io as one line, then forgotten: every time the
 		command processor was asked to change the page a layout view shows (kSetSpreadCmdBoss) or to zoom it or bring it to a point
 		(kZoomToCmdBoss), by a call or with none running (a person's action, or InDesign's own - each counted), even where the view came
-		back to where it stood. The answer before and the answer after read the same view then, and nothing else says so (KFC's colour
+		back to where it stood. The answer before and the answer after read the same view then, and nothing else says so (another plug-in's colour
 		search walked a view across three pages that way, unseen by any check). Asked, not done: another plug-in's interceptor may stop
 		a move after this one has heard of it. The spread's page is named on the main thread only, and only in a document still open;
 		elsewhere its UID. Nothing when none. */

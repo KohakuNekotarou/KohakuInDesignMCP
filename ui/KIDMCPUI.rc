@@ -9,7 +9,7 @@
 // The SDK writes the copyright sign as a raw byte, and 0xA9 is that sign only in CP1252. rc.exe
 // defaults to the SYSTEM's ANSI code page, which on this machine is CP932, where the same byte is
 // a halfwidth katakana - so without this line the .pln's LegalCopyright reads as mojibake under
-// file Properties > Details. Measured on KBS, 2026-08-11.
+// file Properties > Details. Measured on another plug-in, 2026-08-11.
 #pragma code_page(1252)
 
 #include "WinRezFlags.h"

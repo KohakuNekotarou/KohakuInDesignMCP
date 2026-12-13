@@ -126,7 +126,7 @@ IWaxStrand* QueryComposedStrand(ITextModel* model, std::string& why)
 	}
 	InterfacePtr<IFrameList> frames(strand, UseDefaultIID());
 	// Asked whatever the frame list says of its damage: inside an abortable step it says none after a frame was resized
-	// (KIDMCPMissingGlyphs.cpp, ReadWax).
+	// (KIDMCPMissingGlyphs.cpp, StoryToRead).
 	if (frames != nil)
 	{
 		InterfacePtr<IFrameListComposer> composer(frames, UseDefaultIID());

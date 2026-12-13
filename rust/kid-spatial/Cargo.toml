@@ -1,6 +1,6 @@
 [package]
 name = "kid-spatial"
-description = "Kohaku InDesign MCP: a spatial index over rectangles - shared with Kohaku Find/Change"
+description = "Kohaku InDesign MCP: a spatial index over rectangles"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true

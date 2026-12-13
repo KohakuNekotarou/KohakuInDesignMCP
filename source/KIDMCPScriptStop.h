@@ -6,7 +6,7 @@
 //
 //  WHY IT EXISTS. While a script holds InDesign's main thread nothing of InDesign's answers - no menu, no click, no key
 //   (measured 2026-11-05: a real Esc during a loop the Scripts panel ran did nothing, and the loop ran its 20 s). A person
-//   whose script never ends can only end InDesign, and loses what was unsaved. Claude has cancel_script; a person has had
+//   whose script never ends can only end InDesign, and loses what was unsaved. The client has cancel_script; a person has had
 //   nothing since the busy progress bar went on 2026-09-10 (KIDMCPUIMenuBar.cpp, NoteBusyWait: "it has to be something that
 //   does not depend on the queue being pumped, and that is not another bar"). This is that something: a window of this
 //   plug-in's OWN thread, which the held main thread cannot hold.
@@ -19,7 +19,7 @@
 //
 //  WHEN IT STANDS: a script has run kShowAfterMs, the main thread takes no posted message (a script's own alert or dialog
 //   pumps one, so a script waiting on its dialog shows nothing - measured the same day), and no dialog holds the person.
-//   A script one of this server's own calls runs gets it later, past ten seconds (cancel_script is Claude's road, and a
+//   A script one of this server's own calls runs gets it later, past ten seconds (cancel_script is the client's road, and a
 //   window over every test would be in the way - but a call that runs long leaves the person at the machine with nothing
 //   to stop it by: 2026-11-14, a benchmark held InDesign for three minutes while a person watched). It says
 //   "(a script run through KIDMCP)" for its name.
@@ -60,7 +60,7 @@ namespace KIDMCPScriptStop
 	void Tell(const std::string& name, const std::string& engine);
 
 	/** One line for ping, or empty when no window stands: what it says, and the screen point its button is pressed at - the
-		way a test presses it, and the way Claude knows a person can see it. Never needs the main thread. */
+		way a test presses it, and the way the client knows a person can see it. Never needs the main thread. */
 	std::string Status();
 
 	/** The model half's shutdown: the window and its thread go, and nothing starts them again. */

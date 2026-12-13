@@ -69,6 +69,7 @@
   <ItemGroup>
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIID.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUINoStrip.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIStartupShutdown.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIAction.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIWindows.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIFrozenViews.cpp" />
@@ -77,6 +78,8 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeatRules.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIUiReader.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIClicks.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUILogDialog.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIWindowList.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\TriggerResourceDeps.cpp" />
     <ClCompile Include="$(id_sdk_dir)\source\public\libs\publiclib\statics\PlugInStatics.cpp" />
     <ClCompile Include="$(ID_SDK_DIR)\source\sdksamples\common\SDKPlugInEntrypoint.cpp" />
@@ -90,7 +93,10 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIBookPanel.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIShortcuts.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeatRules.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPOpenWith.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPShortcutText.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUILogDialog.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIWindowList.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIScriptingDefs.h" />
   </ItemGroup>
   <ItemGroup>

@@ -60,7 +60,7 @@ namespace KIDMCPRuby
 			ACTIVE one. THE SAME SPELLING capture AND twodoc TAKE (KIDMCPSnapshot::ChooseDocument),
 			so "1" and "old.indd" mean the same thing wherever a document is named.
 			WHY IT IS WORTH AN ARGUMENT: reading an old version beside a new one used to require
-			 switching app.activeDocument, and the switch has consequences - KCM picks its
+			 switching app.activeDocument, and the switch has consequences - another plug-in picks its
 			 comparison Target from the active document, so moving it moves what is being compared
 			 (measured 2026-09-03, where that was the thing in the way).
 		@param out OUT the listing, or the reason there is none.
@@ -118,7 +118,7 @@ namespace KIDMCPRuby
 
 	/** Where a piece of text is, in the story's own indices - for the mark tool, which lights it up.
 
-		ASKED BY ITS WORDS FIRST, BY POSITION SECOND. When Claude reads a paragraph and finds a
+		ASKED BY ITS WORDS FIRST, BY POSITION SECOND. When a client reads a paragraph and finds a
 		doubtful phrase, what it holds is the paragraph number and the phrase, not a character
 		offset - so `text` is the primary way, and a miscount cannot put the mark on the wrong
 		characters. `at`/`length` (DOM characters within the paragraph, as ruby counts them) is

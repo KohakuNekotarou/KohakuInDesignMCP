@@ -67,7 +67,7 @@ namespace KIDMCPModals
 	/** (2026-11-15) The same dialogs for a SCRIPT to read: one JSON object (UTF-8, one line).
 		WHY: a regression cut Describe's lines apart with regular expressions - the "hwnd=... modal=yes" row, and under it
 		 the "text: Address: ..." line of Windows' file dialog - and every word added to a row for a person's sake was a
-		 pattern that stopped matching without saying so (KFC's run, twice in one week).
+		 pattern that stopped matching without saying so (another plug-in's run, twice in one week).
 		THE PROMISE: members are ADDED, never renamed or removed, and a value never changes its type - what the tool's
 		 description says of it, and what makes this the reading a script may lean on.
 		   {"dialogs": n, "modal": n, "crashed": bool, "windows": [{"hwnd": "0x...", "modal": bool, "title": text or null
@@ -184,7 +184,7 @@ namespace KIDMCPModals
 
 	/** Which item of one open menu is HIGHLIGHTED right now - the one Return would choose (2026-10-05).
 
-		ASKED, BECAUSE COUNTING FROM "NOTHING HIGHLIGHTED" WAS WRONG ONCE AND SAID NOTHING. In a KFC
+		ASKED, BECAUSE COUNTING FROM "NOTHING HIGHLIGHTED" WAS WRONG ONCE AND SAID NOTHING. In another plug-in's
 		 regression run DriveMenu answered "chose item 0" (Reject Change) and the undo step InDesign
 		 recorded was Accept Change, item 1: the DOWN presses had started from a highlight that was
 		 already there, or one was taken twice, and the count had no way to know. The highlight is
@@ -196,9 +196,9 @@ namespace KIDMCPModals
 	*/
 	int32 MenuHighlight(HWND menu);
 
-	/** (2026-10-28, KCM's full test of 10-26) Which item of this open menu the REAL pointer stands on - MenuItemFromPoint at
+	/** (2026-10-28, another plug-in's full test of 10-26) Which item of this open menu the REAL pointer stands on - MenuItemFromPoint at
 		the cursor. WHY: a menu opened by a posted press opens under the real pointer, and a mouse move there highlights the
-		item under it - KCM chose item 1 by keys twice and item 0 ran. DriveMenu asks this before it presses.
+		item under it - another plug-in chose item 1 by keys twice and item 0 ran. DriveMenu asks this before it presses.
 		@return the position as PopupMenus prints it; -1 when the pointer is on no item; -2 when it cannot be told. */
 	int32 MenuItemUnderPointer(HWND menu);
 
@@ -207,14 +207,14 @@ namespace KIDMCPModals
 	bool MenuItemCentre(HWND menu, int32 index, POINT& centre);
 
 	/** Does the item at this index of one open menu open a SUBMENU (2026-10-19)? DriveMenu opens such an item with the
-		right arrow instead of choosing it with Return - on InDesign's panel flyout, Return on "Add Node >" (KohakuGraph's
+		right arrow instead of choosing it with Return - on InDesign's panel flyout, Return on "Add Node >" (another plug-in's
 		editor) opened nothing and left the menu standing. Read as PopupMenus prints "(submenu)" (ItemFacts).
 		@return false when it does not, or when the menu or the item could not be read. */
 	bool MenuItemOpens(HWND menu, int32 index);
 
-	/** (2026-10-29, send_input action=menu - the KFC and KCM videos) The item of this open menu whose name is `label`, as the
+	/** (2026-10-29, send_input action=menu - two other plug-ins' videos) The item of this open menu whose name is `label`, as the
 		menu shows it: "&" mnemonics, a Japanese menu's "(&F)", a trailing "..." and what follows a tab (the shortcut) are
-		ignored, and ASCII case. Separators are never matched. BY NAME, NOT BY PLACE: KFC's row menus are in abc order and
+		ignored, and ASCII case. Separators are never matched. BY NAME, NOT BY PLACE: another plug-in's row menus are in abc order and
 		2.1.1 moved Replace to the top - a position or a count of arrow presses picks another item the day one comes or goes.
 		@param greyed OUT the item is disabled.
 		@return its position as PopupMenus prints it; -1 when no item has that name; -2 when the menu cannot be read. */
@@ -330,7 +330,7 @@ namespace KIDMCPModals
 
 		WHAT IT IS FOR (2026-09-25). inspect_ui target='dialog' used to read EVERY frontmost dialog
 		 as Win32 controls first, and the Win32 reading answers for an InDesign dialog too - it finds
-		 no Button and calls it "an alert drawn by InDesign itself". So a plug-in's EVE dialog (KBS's
+		 no Button and calls it "an alert drawn by InDesign itself". So a plug-in's EVE dialog (another plug-in's
 		 replace confirmation) was never read through the dialog manager, where its widgets and their
 		 labels are. The Win32-first order exists for one reason - on 2026-08-29 reading the crash
 		 reporter through the object model took the connection down - and this is that reason, asked
@@ -455,7 +455,7 @@ namespace KIDMCPModals
 	std::string HeldByAnotherProcess();
 
 	// (2026-10-27, the shutdown crash) A DIALOG THAT HID WITHOUT
-	//  CLOSING. A Return posted by answer_modal_dialog enter hid KCM's cat paw box and left it a window; InDesign stayed
+	//  CLOSING. A Return posted by answer_modal_dialog enter hid another plug-in's cat paw box and left it a window; InDesign stayed
 	//  modal under it (every menu greyed) while this file counted no dialog, the answer said "gone", and closing InDesign
 	//  from there crashed it at the very end (dvaclouddoc.dll). The three below let the answers say so.
 

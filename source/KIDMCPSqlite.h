@@ -45,9 +45,6 @@ namespace KIDMCPSqlite
 
 	/** Binds the library, once: later calls answer as the first did. @param dll IN the full path of sqlite3.dll. */
 	bool Load(const std::wstring& dll, std::string& why);
-	/** The folder the scripts-only edition carries sqlite3.dll in: KohakuInDesignMCP-sqlite beside its .pln - or "" when this
-		module's own path cannot be read. (The MCP edition loads the one in its Python's folder.) */
-	std::wstring OwnFolder();
 	bool Loaded();
 	/** SQLite's version ("3.50.4"), "" before Load. */
 	std::string Version();

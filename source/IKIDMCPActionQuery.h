@@ -98,7 +98,7 @@ public:
 
 		AND THE GROUPING IS THE ANSWER, NOT DECORATION - it is what a caller holding no ids can
 		read. List() deliberately does NOT print area as a column, for a measured reason: it is
-		translated, and on KCM's 35 actions 30 of them said the same word. => THAT IS THE OPPOSITE
+		translated, and on another plug-in's 35 actions 30 of them said the same word. => THAT IS THE OPPOSITE
 		SITUATION AND THE SAME FACT: a column repeating one word 30 times is noise; the same word
 		collecting 30 rows into one line is an index. Reading a band and finding a band are
 		different questions.
@@ -152,7 +152,7 @@ public:
 	virtual bool IsEnabled(int32 actionId, bool& enabled) = 0;
 
 	/** The actions whose NAME holds every one of `words` - ids, names and areas, no state (2026-10-22, proposal 10-18 B:
-		Kohaku Graph's Document > Rebuild was found by its band, which a caller without the source does not have, or by
+		another plug-in's Document > Rebuild was found by its band, which a caller without the source does not have, or by
 		reading the index area by area).
 		THE SAME WALK AS Index - all of them, no state read, the seven mined ids skipped - so asking about every action
 		 is as safe here as there. NAMES ARE TRANSLATED: InDesign's own items match in the UI's language (Japanese
@@ -173,7 +173,7 @@ public:
 		@return false when the UI half could not answer. */
 	virtual bool Heard(std::string& out) = 0;
 
-	/** (2026-11-18 - KFC's block 4: the ticks of seven toggles read one by one with a script after a restart) Actions by id with
+	/** (2026-11-18 - another plug-in's block 4: the ticks of seven toggles read one by one with a script after a restart) Actions by id with
 		their state - List's columns, one row each - read in one pass as List reads a band: ids scattered over the bands, no band
 		between them read. The seven mined ids are left out and said; an id no action has is said. An id asked twice is listed
 		once. APPENDED LAST.

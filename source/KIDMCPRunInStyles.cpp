@@ -39,7 +39,7 @@ namespace
 		InterfacePtr<IWaxStrand> strand(static_cast<IWaxStrand*>(model->QueryStrand(kFrameListBoss, IID_IWAXSTRAND)));
 		InterfacePtr<IFrameList> frames(strand, UseDefaultIID());
 		// Asked whatever the frame list says of its damage: inside an abortable step it says none after a frame was resized
-		// (KIDMCPMissingGlyphs.cpp, ReadWax).
+		// (KIDMCPMissingGlyphs.cpp, StoryToRead).
 		if (frames == nil)
 			return;
 		InterfacePtr<IFrameListComposer> composer(frames, UseDefaultIID());

@@ -1,10 +1,11 @@
 THIRD-PARTY NOTICES - Kohaku InDesign MCP (Scripts only), source
 
 This repository is the source of Kohaku InDesign MCP (Scripts only). Below are the works it carries, the ones it needs
-beside it to be built, and what is built into the plug-ins made from it: libwebp's sources are in this repository; SQLite
-and Kohaku XSLT are put beside it by whoever builds it; libwebp, Kohaku XSLT and a part of the Rust standard library are
-built into the model plug-in (KohakuInDesignMCP.pln), and a part of the Rust standard library into the UI plug-in
-(KohakuInDesignMCPUI.pln). This file goes wherever plug-ins built from this source go.
+beside it, and what is built into the plug-ins made from it: libwebp's sources are in this repository; Kohaku XSLT is put
+beside it by whoever builds it, and CPython - SQLite's sqlite3.dll is in its package - beside the plug-ins built from it;
+libwebp, Kohaku XSLT and a part of the Rust standard library are built into the model plug-in (KohakuInDesignMCP.pln),
+and a part of the Rust standard library into the UI plug-in (KohakuInDesignMCPUI.pln). This file goes wherever plug-ins
+built from this source go.
 
 ==============================================================================
 libwebp 1.6.0
@@ -76,11 +77,29 @@ litigation is filed.
 
 
 ==============================================================================
+CPython 3.14.10
+python.org's Windows embeddable package (64-bit): python-3.14.10-embed-amd64.zip, SHA-256 90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159
+from https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip
+
+Not in this repository, and nothing of it is built into a plug-in: third_party/cpython/fetch.ps1 fetches the package,
+checks its size and SHA-256, and puts it beside the plug-ins as the folder KohakuInDesignMCP-python, as it is - nothing in
+it edited, nothing removed (third_party/cpython/README.md says how). Its license is the package's own LICENSE.txt, in
+that folder: the PSF License Agreement and the licenses of what CPython bundles.
+Used for: running Python scripts inside InDesign - a .py of the Scripts panel, app.kesDoPython, and the command log's
+line of Python.
+
+The word Python: the icon a .py file has in InDesign's Scripts panel is the letters "Py", drawn for this plug-in - not
+the Python logo. "Python" is a trademark or registered trademark of the Python Software Foundation, used here to name the
+language the plug-in runs. This plug-in is not made, sponsored or endorsed by the Python Software Foundation.
+==============================================================================
+
+
+==============================================================================
 SQLite
 https://sqlite.org/copyright.html
 
-Not in this repository, and nothing of it is built into a plug-in: KohakuInDesignMCP.pln calls the sqlite3.dll in the
-folder KohakuInDesignMCP-sqlite beside it, which whoever builds the plug-in puts there (README.md says how).
+Not in this repository, and nothing of it is built into a plug-in: KohakuInDesignMCP.pln calls the sqlite3.dll of the
+CPython package beside it, in the folder KohakuInDesignMCP-python (the section above).
 Used for: the document index - document.kesQuery keeps a document's numbers as tables in memory. The index writes
 nothing to disk.
 ==============================================================================

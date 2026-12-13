@@ -7,7 +7,7 @@
 //
 //  Why Win32. The views held the SDK's way (ILayoutUIUtils::DisableUpdateAllDocumentViews - what InDesign's own trackers
 //  do) do not keep everything off the screen: a spread change, a zoom and a scroll InDesign makes on its own still show
-//  (measured in Kohaku Find/Change, where this was first built for InDesign's colour search: 10 steps of 14 moved). So
+//  (measured in another plug-in, where this was first built for InDesign's colour search: 10 steps of 14 moved). So
 //  the window itself is told not to draw: each layout window shown (the DroverLord "OS_ViewContainer" an OWL.Document
 //  holds - IWindow::GetSysWindow has no handle for a document window) gets WM_SETREDRAW FALSE - its pixels stay as they
 //  were - and, thawed, WM_SETREDRAW TRUE and one RedrawWindow of it and its children that asks for a paint and does not

@@ -24,11 +24,11 @@
 //      KMCP_NotConnected   the door is open and no client counts as connected
 //      KMCP_Connected      a client's PROCESS is alive and it holds an event stream, or has
 //                          sent a request and not since given up (2026-09-07)
-//      KMCP_Operating      a tool call is running, or one ended less than three seconds ago - Claude
+//      KMCP_Operating      a tool call is running, or one ended less than three seconds ago - the client
 //                          is driving InDesign; back to the line above by itself (2026-10-07,
 //                          NoteToolCallStarted - in Japanese for its first afternoon, then in English)
 //  ("KohakuMCP_..." until 2026-10-03 - shortened for the room on the menu bar, KIDMCPBoundaryID.h.)
-//  The fourth passes the rule below: whether Claude is driving InDesign RIGHT NOW is what the person
+//  The fourth passes the rule below: whether the client is driving InDesign RIGHT NOW is what the person
 //   at the machine most needs and cannot see from InDesign - it is the column saying "hands off".
 //
 //  "Connected" is decided by KIDMCPClientWatch, not by the stream alone - see below for why the
@@ -45,47 +45,47 @@
 //    still fire and the UI half still wakes on them - that keeps the job note's seconds current
 //    (ping reads it). Removing the pokes as "unused" would freeze the note, silently.
 //
-//  THE RULE THAT DECIDES WHAT BELONGS HERE (the user's, 2026-08-30): THE COLUMN SAYS ONLY WHAT
-//   THE PERSON AT THE KEYBOARD CANNOT SEE FOR THEMSELVES. They can see whether Claude Code is
-//   running - they started it, it is in front of them, and its own /mcp screen lists this server.
+//  THE RULE THAT DECIDES WHAT BELONGS HERE (2026-08-30): THE COLUMN SAYS ONLY WHAT
+//   THE PERSON AT THE KEYBOARD CANNOT SEE FOR THEMSELVES. They can see whether the MCP client is
+//   running - they started it, it is in front of them, and it lists this server itself.
 //   What they cannot see is whether the door is open, and whether InDesign is sitting still
 //   because of US rather than for some reason of its own. So those were the two facts, and the
-//   third - who is connected - was removed. SUPERSEDED ON 2026-09-02, by the same user: the third
-//   fact is back, because the signal changed (the peer PROCESS, below) and a Claude Code that
+//   third - who is connected - was removed. SUPERSEDED ON 2026-09-02: the third
+//   fact is back, because the signal changed (the peer PROCESS, below) and an MCP client that
 //   shows this server as failed is something the person cannot see from InDesign.
 //
 //  IT USED TO NAME THE CLIENT, AND IT WAS WRONG THREE TIMES IN THREE DAYS - EVERY ONE OF THEM
 //   FOUND BY A PERSON RATHER THAN BY A TEST. The states were _NotConnected / _Connected /
 //   _<name>Connected / _<name>Idle, and they failed like this:
 //
-//      2026-08-28  said _ClaudeConnected with nobody on the other end, until the door was shut.
+//      2026-08-28  said _<name>Connected with nobody on the other end, until the door was shut.
 //                  Fixed by watching the event stream, which is where a departure shows.
 //      2026-08-29  said _NotConnected while it was answering ping and run_extendscript.
 //                  Fixed by adding _Idle, a third state meaning "somebody asked, at some point".
 //      2026-08-30  announced a departure THAT NEVER HAPPENED, over and over, all day.
 //
 //   THE LAST ONE IS WHAT SETTLED IT, because it showed THE SIGNAL ITSELF IS NOT STABLE. Measured
-//    with Claude Code 2.1.251 connected and idle, the door untouched and the client never going
+//    with an MCP client (2.1.251) connected and idle, the door untouched and the client never going
 //    anywhere: streams went 1 -> 0 at 01:22:16.459 and back at 01:22:17.504, then 1 -> 0 at
 //    01:28:16.655 and back at 01:28:17.696. SIX MINUTES APART TO A FIFTH OF A SECOND, with a gap
 //    of just over a second - which makes it a TIMER somewhere in the client, not a fault and not
 //    something a server can talk it out of. Ten false departures an hour. Every drop
 //    ran the "the client has gone" path, which forgets the name; every reconnect carries NO
-//    handshake, so the name never came back. Seven minutes after Claude Code introduced itself,
+//    handshake, so the name never came back. Seven minutes after the client introduced itself,
 //    the column called it _Connected - and that is the GOOD case. Let one reconnect fail to
 //    arrive and the column reaches _Idle, from which a real departure is INVISIBLE: with no
 //    stream there is nothing left to drop. That is the state actually reached in use, and it is why
-//    closing Claude Code changed nothing on the menu bar.
+//    closing the client changed nothing on the menu bar.
 //
 //  IT COULD NOT BE FIXED FROM THE STREAM ALONE, AND THAT IS STILL TRUE. Over stateless HTTP,
 //   "gone quiet" and "died" look the same from in here, and the one live signal - the event stream
 //   - is the CLIENT's to drop on its own schedule.
 //  WHAT CHANGED ON 2026-09-02 IS THE SIGNAL, NOT THE EFFORT (the aim: NotConnected when
-//   Claude Code is closed, or when its /mcp screen shows X). The door is LOOPBACK, so the TCP table
+//   the client is closed, or when it shows this server as failed). The door is LOOPBACK, so the TCP table
 //   names the PROCESS on the other end, and a process can be waited on. KIDMCPClientWatch does that:
 //   connected = the peer process is alive AND it holds a stream, with a ten-second grace on the
-//   second half so the stream renewal above cannot flicker it. A closed Claude Code is a process
-//   exit - immediate and unambiguous; a Claude Code that gave up on us closes its stream and does
+//   second half so the stream renewal above cannot flicker it. A closed client is a process
+//   exit - immediate and unambiguous; a client that gave up on us closes its stream and does
 //   not reopen it - visible after the grace. The 08-30 record above stays because it is why the
 //   PROCESS is the primary signal and the stream only the secondary one.
 //  AND SINCE 2026-09-07 A REQUEST IS AS GOOD AS A STREAM (while the communication is alive the
@@ -113,7 +113,7 @@
 //   EVERYTHING FORWARD" - AND THAT SENTENCE WAS THE BUG (found 2026-08-28). It holds
 //   only while another change is coming, and the changes that matter most are precisely the ones
 //   after which nothing else arrives. It cost a column that went on naming a client who had closed
-//   Claude Code hours before. That state is gone now, but the rule outlived it and still has a
+//   the client hours before. That state is gone now, but the rule outlived it and still has a
 //   reader: NoteBusy(false) is raised by the worker as its LAST act on a request, so dropping it
 //   would leave the job note saying "waiting" over an application that had finished (a progress
 //   bar standing, until the bar went on 2026-09-10).
@@ -180,13 +180,13 @@ namespace KIDMCPMenuBar
 	bool ToolCallRunning();
 
 	/** The tool calls running now, the first begun first, each with the clock time it began - "ping (began 10:41:11),
-		click_widget (began 10:41:09)" - or "" when none is (2026-11-30, KFC's regression:
+		click_widget (began 10:41:09)" - or "" when none is (2026-11-30, another plug-in's regression:
 		a document opened while a call ran, and ping could not say which call, nor whether the call had done it). For
 		KIDMCPDocWatch's record of a document that came. Any thread. */
 	std::string ToolCallsRunningNow();
 
 	/** The tool call that ended last: its tool ("run_python"), and in agoMs how long ago it ended - "" (and agoMs -1) when
-		none has ended since the door opened (2026-12-08, KFC's full regression: a document
+		none has ended since the door opened (2026-12-08, another plug-in's full regression: a document
 		of an earlier run stood open, in a window, that had not been open at the case's head, and nothing kept said when it
 		came or what had just ended). For KIDMCPDocWatch's record of a document that came while no call ran. Any thread. */
 	std::string LastToolCallEnded(long long& agoMs);
@@ -228,8 +228,8 @@ namespace KIDMCPMenuBar
 
 		A COLUMN HAS ROOM FOR A WORD; THIS IS WHERE THE REST GOES. The capabilities are the part
 		worth reading: 'sampling' means the client will let a SERVER ask the model a question,
-		which would let InDesign put a question back to Claude rather than only answer one.
-		MEASURED 2026-08-27: Claude Code 2.1.247 announces roots and elicitation, NOT sampling.
+		which would let InDesign put a question back to the client rather than only answer one.
+		MEASURED 2026-08-27: the MCP client in use (2.1.247) announces roots and elicitation, NOT sampling.
 
 		Empty until somebody connects, and cleared when the door closes. */
 	void GetLastHandshake(std::string& out);

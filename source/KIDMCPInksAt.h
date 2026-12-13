@@ -4,7 +4,7 @@
 //  a point of a page prints - a placed image's own values, overprints and transparency put together - in whole percents. A
 //  script has no way to read a pixel (21.0: dom find=pixel answers nothing of InDesign's).
 //
-//  ASKED AS KCM's Alt READ ASKS (KCMColorSampler.cpp, KCMReadCmykPixel), SO THE TWO GIVE ONE NUMBER FOR ONE POINT: a 2 pt square
+//  ASKED AS another plug-in's Alt READ ASKS, SO THE TWO GIVE ONE NUMBER FOR ONE POINT: a 2 pt square
 //    around the point rasterised at 300 dpi in CMYK, its middle pixel read; simulateOverprint and kCMSProofingEnabled both (
 //    either alone and the numbers change with the spread's transparency); proxies
 //    (fullRes off - no placed image is generated at full resolution); greeking off; anti-aliasing off; IShape::kPreviewMode.
@@ -12,7 +12,7 @@
 //    preview") leaves out non-printing items and non-printing layers whatever Draw's 8th argument says (measured with a probe);
 //    the 8th argument is kFalse besides, to say so.
 //  MEASURED (same probe, a windowless document): C100 100/0/0/0; K100 overprinted on C100 100/0/0/100; an RGB 255/0/0 fill
-//    0/96/95/0 (as KCM's table); a non-printing item and a non-printing layer's item: not read.
+//    0/96/95/0 (as another plug-in's table); a non-printing item and a non-printing layer's item: not read.
 //
 //========================================================================================
 

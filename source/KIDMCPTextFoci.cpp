@@ -4,7 +4,7 @@
 //
 //  Kohaku InDesign MCP (KIDMCP) - the text_focus tool. See KIDMCPTextFoci.h.
 //
-//  KCM's KCMRecordFoci (KFC's KFCRowFoci) is the model for making a focus and letting one go - Let, the usable-model
+//  another plug-in's code is the model for making a focus and letting one go - Let, the usable-model
 //  check and InManager are theirs, with KIDMCP's names: what they measured is kept as they measured it.
 //
 //========================================================================================
@@ -56,7 +56,7 @@ namespace
 	std::vector<Mark> gMarks;		// in the order pinned
 	const size_t kMostMarks = 100;
 	// A CEILING OF THEIR OWN FOR A SCRIPT MARK'S FOCI (2026-11-07 night, the re-check): counted with the pins, a document with many
-	//  script marks had the person's and Claude's own pins refused. Past it, a script mark stays where it was put.
+	//  script marks had the person's and the client's own pins refused. Past it, a script mark stays where it was put.
 	const size_t kMostMarkFoci = 1000;
 
 	/** (2026-11-07 night) A name of this plug-in's own - a script mark's (KIDMCPScriptMarks): "\x01mark:<n>". Not listed, not
@@ -111,7 +111,7 @@ namespace
 		return name.GetUTF8String();
 	}
 
-	// Is f one of the foci this manager holds now? Its list walked, the pointer compared, nothing else read (KCM's).
+	// Is f one of the foci this manager holds now? Its list walked, the pointer compared, nothing else read (another plug-in's).
 	bool InManager(ITextFocusManager* mgr, const ITextFocus* f)
 	{
 		if (mgr == nil || f == nil)
@@ -126,7 +126,7 @@ namespace
 		return false;
 	}
 
-	// Let one go (KCM's LetKept): its target database cleared, then out of its story's manager, then our reference - the
+	// Let one go (another plug-in's LetKept): its target database cleared, then out of its story's manager, then our reference - the
 	// last two only while it is still in that manager's list. Otherwise it is dropped untouched: a leak beats a call into
 	// what may be gone.
 	void Let(Mark& m)
@@ -306,7 +306,7 @@ namespace
 			why = "the story has no focus manager, which should not happen. Nothing was pinned.";
 			return false;
 		}
-		// KCM's MakeFocus: a focus of our own class, its target the document's database (KIDMCPTextFocus.h - without a
+		// another plug-in's MakeFocus: a focus of our own class, its target the document's database (KIDMCPTextFocus.h - without a
 		// target its snapshots go nowhere, and an Undo leaves it behind as InDesign's own focus is left). AddRef'd.
 		ITextFocus* const focus = mgr->NewFocus(RangeData(from, to, RangeData::kLeanForward), kKIDMCPTextFocusBoss);
 		if (focus == nil)

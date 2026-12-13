@@ -17,7 +17,7 @@ pub struct Context {
     pub widget_given: bool,
     /// A script is running: a script's action, not the person's.
     pub script_active: bool,
-    /// A call of this plug-in's runs on the main thread: Claude's, not the person's.
+    /// A call of this plug-in's runs on the main thread: the client's, not the person's.
     pub own_call_on_main_thread: bool,
     /// The action has words to show.
     pub named: bool,
@@ -48,7 +48,7 @@ pub fn verdict_words(verdict: i32) -> &'static CStr {
     match verdict {
         0 => c"recorded",
         1 => c"not recorded: a script was running",
-        2 => c"not recorded: a call of KIDMCP's on the main thread (Claude's, not the person's)",
+        2 => c"not recorded: a call of KIDMCP's on the main thread (the client's, not the person's)",
         3 => c"not recorded: it has no name to show",
         4 => c"not recorded: its state read crashes InDesign (26996-27002)",
         5 => c"not recorded: KIDMCP's own",

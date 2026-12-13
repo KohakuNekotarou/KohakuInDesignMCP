@@ -4,7 +4,7 @@
 //  (cell.kesParentTextFrame / cell.kesParentPage, and the same pair on a row - 2026-11-02).
 //
 //  WHY: the scripting DOM gives a page item its parentPage and a text its parentTextFrames, but a Cell and a Row
-//   neither (UserVoice 45171790, "Add parentPage and parentTextFrame of Table Cell and Row", 2022 - no answer from
+//   neither (asked for in 2022, with no answer from
 //   Adobe). What a script has instead is cell.insertionPoints[0].parentTextFrames (measured 2026-11-02 in 21.0: right
 //   for every cell placed, empty for a row pushed out of the last frame), which the request calls clumsy.
 //
@@ -25,10 +25,10 @@ namespace KIDMCPTableWhere
 	/** The text frame (the scripting TextFrame: the spline item, not its columns) a cell or a row of a table is laid out
 		in, and the page that frame's column stands on.
 
-		THE PLACE'S OWN PARCEL, NOT THE TABLE'S ANCHOR (KCM's measured rule, KCMStoryFrameAt): asked by the anchor, a row
+		THE PLACE'S OWN PARCEL, NOT THE TABLE'S ANCHOR (another plug-in's measured rule, another plug-in's code): asked by the anchor, a row
 		 on the table's second page names the first page's frame, and a row pushed out of the last frame is "in" the frame
 		 the table starts in. Asked of the cell's own text, a pushed-out row is nowhere - what a person sees.
-		COMPOSED FIRST, AS KCM's ComposeThrough DOES: the story's frame list as a whole (where a row goes, or whether it is
+		COMPOSED FIRST, AS another plug-in's ComposeThrough DOES: the story's frame list as a whole (where a row goes, or whether it is
 		 pushed out, is decided there), then the cell's own parcel list through the cell. Under SaveRestoreModifiedState:
 		 a read leaves a clean document clean.
 		A row answers for its first cell's anchor; a header or footer row, drawn again in every frame the table runs
@@ -41,7 +41,7 @@ namespace KIDMCPTableWhere
 		@return false when the object is not a cell or row of a table this can read; both outs are then gNull. */
 	bool Locate(IScript* cellOrRow, UIDRef& outFrame, UIDRef& outPage);
 
-	/** The story composed through `at`, as KCM's ComposeThrough (KCMOversetPoint.cpp) does it: outside the body the frame list as
+	/** The story composed through `at`, as another plug-in's ComposeThrough does it: outside the body the frame list as
 		a whole first, then the place's own parcel list through the place - each only while damaged. (A footnote's number
 		reads it too - KIDMCPDomGaps::NoteNumber: a reference pushed to another page is numbered again only once composed,
 		measured.) The caller keeps a clean document clean (SaveRestoreModifiedState). */

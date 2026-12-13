@@ -1,7 +1,6 @@
 ﻿//========================================================================================
 //
-//  KIDMCPStyleUse.h - paragraphStyle / characterStyle.kesUseCount (2026-11-07, UserVoice 39059389 "Deleting unused paragraph
-//  styles in one fell swoop", in a book too): how many paragraphs a paragraph style is applied to, or characters a character style
+//  KIDMCPStyleUse.h - paragraphStyle / characterStyle.kesUseCount (2026-11-07, in a book too): how many paragraphs a paragraph style is applied to, or characters a character style
 //  is, in its document's text - every story, framed or not (IStoryList's every text model), overset text, table cells, footnotes,
 //  notes and hidden conditional text alike: they are all in a story's text model.
 //    A script can only walk paragraphs (story.paragraphs - and a table's cells and a footnote's text separately), which is slow and

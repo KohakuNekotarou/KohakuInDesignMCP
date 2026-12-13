@@ -4,9 +4,9 @@
 //
 //  Kohaku InDesign MCP (KIDMCP)
 //
-//  The ledger of marks: what Claude has pointed at, per open document, in memory only.
+//  The ledger of marks: what the client has pointed at, per open document, in memory only.
 //
-//  WHAT A MARK IS FOR - what Claude means, told to the person on the layout screen (2026-09-05):
+//  WHAT A MARK IS FOR - what the client means, told to the person on the layout screen (2026-09-05):
 //  a finding - a doubtful phrase, an inconsistent spelling, the wrong picture - put ON THE LAYOUT
 //  SCREEN where the person is already looking, instead of only in a report they have to map back
 //  by hand.
@@ -20,9 +20,9 @@
 //  (2026-11-10). Most marks are SCREEN ONLY: the adornments refuse kPrinting/kPreviewMode for them,
 //  so their only reader is the main thread drawing the real database. A mark made with kmcpPrints
 //  (Mark::fPrint) is drawn into what is printed and exported as PDF too, and an asynchronous export
-//  draws on a background thread from a CLONED database whose pointer never matches
-//  (KCM/source/KCMThreadSafety.h, measured there). So the export's own thread is told which clone it
-//  exports (SetExportClone - the PDF export setup events, as KCM takes them) and finds that clone's
+//  draws on a background thread from a CLONED database whose pointer never matches.
+//  So the export's own thread is told which clone it
+//  exports (SetExportClone - the PDF export setup events, as another plug-in takes them) and finds that clone's
 //  document here once, by its file, or by its xmp.did when it has never been saved (kept on the main
 //  thread when a printing mark is added: a thread reads only a database of its own).
 //  What a pointer key needs besides is to be dropped before the address is reused
@@ -30,8 +30,7 @@
 //
 //  LOCKED. GetCouldDraw/GetIsActive are called on whichever thread is composing, and a background
 //  export draws from here. Every read below takes the mutex; the hot path tests AnyMarks() - a
-//  bool16 written under the lock - before taking it, the order KCM settled on (KCMStoryMarker.cpp,
-//  KCMStoryMarkerRunSpan).
+//  bool16 written under the lock - before taking it, the order another plug-in settled on.
 //
 //========================================================================================
 
@@ -95,7 +94,7 @@ namespace KIDMCPMark
 	{
 		UID						fSpread;
 		std::vector<PMPoint>	fPoints;
-		KIDMCPMarkMotion::Window	fDraw;	// when it is drawn along (Claude's drawings only; the person's are drawn by hand)
+		KIDMCPMarkMotion::Window	fDraw;	// when it is drawn along (the client's drawings only; the person's are drawn by hand)
 		StrokeSpan() : fSpread(kInvalidUID) {}
 	};
 
@@ -108,7 +107,7 @@ namespace KIDMCPMark
 		int32					fOpacity;		// 0..100
 		std::string				fLabel;			// drawn on screen (short)
 		std::string				fNote;			// not drawn; returned by List
-		std::string				fAuthor;		// "claude" (the mark tool) or "user" (the blue pencil)
+		std::string				fAuthor;		// who made it: the mark tool sets its own, "user" (the blue pencil), "script" (a script's marks)
 		bool16					fHasLabelAt;	// label and badge stand at fLabelAt, with an arrow to the target
 		PMPoint					fLabelAt;		// SPREAD coordinates
 		UID						fLabelSpread;	// which spread fLabelAt is on
@@ -124,17 +123,17 @@ namespace KIDMCPMark
 
 		// ---- the blue pencil's side (2026-09-06) ----
 		std::vector<StrokeSpan>	fStrokes;		// the strokes the person drew (author "user")
-		/** Claude has dealt with this (mark done). Meaningful for the person's marks: drawn grey with a check. */
+		/** The client has dealt with this (mark done). Meaningful for the person's marks: drawn grey with a check. */
 		bool16					fDone;
 		/** Global order of adding, across documents - what "new since your last call" is measured by. */
 		int32					fSeq;
-		/** The characters the stroke touched, as UTF-8 - the text Claude reads (KIDMCPPencilResolve). */
+		/** The characters the stroke touched, as UTF-8 - the text the client reads (KIDMCPPencilResolve). */
 		std::string				fTouchedText;
 		/** The resolver's instrument (KIDMCPPencilResolve::Result::fTrace): the stroke's box and the
 			nearest line, so a "0 characters" reads as a distance. Printed by mark list. */
 		std::string				fResolveTrace;
 
-		// ---- Claude's own drawings (mark add path, 2026-09-06 evening) ----
+		// ---- the client's own drawings (mark add path, 2026-09-06 evening) ----
 		/** No numbered badge: a drawing is a picture, not a finding with a number on it. The label, when
 			given, is still written at the last point. */
 		bool16					fNoBadge;
@@ -161,10 +160,10 @@ namespace KIDMCPMark
 		// ---- paper and PDF (kmcpMark's kmcpPrints, 2026-11-10) ----
 		/** Drawn into what is printed and exported as well as on the screen - as the output is made, so the document
 			still holds nothing of it. There it is whole and unfaded, translucent as on screen (KIDMCPMarkDraw::OutputDraw).
-			A script's marks carry this; the person's strokes and Claude's marks print by the menu's switch (PrintPencil). */
+			A script's marks carry this; the person's strokes and the client's marks print by the menu's switch (PrintPencil). */
 		bool16					fPrint;
 
-		Mark() : fNumber(0), fStyle(kWash), fOpacity(35), fAuthor("claude"),
+		Mark() : fNumber(0), fStyle(kWash), fOpacity(35), fAuthor(),
 				 fHasLabelAt(kFalse), fLabelSpread(kInvalidUID), fDone(kFalse), fSeq(0),
 				 fNoBadge(kFalse),
 				 fCaptionSpread(kInvalidUID), fFadeAt(0), fPrint(kFalse) {}
@@ -183,8 +182,8 @@ namespace KIDMCPMark
 	void List(IDataBase* db, std::vector<Mark>& out);
 
 	/** Removes the marks numbered in `numbers` (or ALL of the given author's when it is empty)
-		whose author is `author` - "claude", "user" or "all".
-		THE MARK TOOL PASSES "claude" UNLESS TOLD OTHERWISE: what a person drew is theirs to erase
+		whose author is `author` - "user", "script", the mark tool's own, or "all".
+		THE MARK TOOL PASSES ITS OWN UNLESS TOLD OTHERWISE: what a person drew is theirs to erase
 		 (Shift+click with the pencil), and a client clearing its own findings must not take the
 		 person's instructions with them.
 		The numbering restarts at 1 only when the document is left with no mark at all, so that
@@ -194,7 +193,7 @@ namespace KIDMCPMark
 		whenever no mark was left). @return how many went. */
 	int32 Clear(IDataBase* db, const std::vector<int32>& numbers, const std::string& author, bool* restarted = nil);
 
-	/** Sets fDone on the numbered marks - "Claude has dealt with this". Numbers that name nothing
+	/** Sets fDone on the numbered marks - "the client has dealt with this". Numbers that name nothing
 		come back in `unknown`. @return how many were set (an already-done one counts). Repaints:
 		a done stroke is drawn grey with a check. */
 	int32 MarkDone(IDataBase* db, const std::vector<int32>& numbers, std::vector<int32>& unknown);
@@ -230,7 +229,7 @@ namespace KIDMCPMark
 		eraser - but its geometry stays, which is what lets Redo bring it back. Until the first call
 		for a document nothing is hidden, so a build whose AddIn failed to load shows the strokes
 		(without undo) rather than losing them in silence. Repaints the layout; the Pages panel's
-		"!" is Claude's marks' alone (2026-09-06), so nothing there changes. */
+		"!" is the client's marks' alone (2026-09-06), so nothing there changes. */
 	void SetUserAlive(IDataBase* db, const std::vector<int32>& alive);
 
 	/** Repaints the document's windows (InvalidateViews) - the same repaint a new mark gets.
@@ -258,7 +257,7 @@ namespace KIDMCPMark
 	/** The pencil tracker's own instrument (UI half, through IKIDMCPPencilControl::Trace): one line
 		per press, the last few kept, for ping to print. The sprite it describes draws where no
 		capture can see it, so this is the only way "did the line show while the button was down"
-		reaches Claude. Written on the main thread, read on the listening thread: under the lock. */
+		reaches the client. Written on the main thread, read on the listening thread: under the lock. */
 	void PencilTrace(const std::string& line);
 	void PencilTraceLines(std::vector<std::string>& out);
 
@@ -283,7 +282,7 @@ namespace KIDMCPMark
 	/** The unlocked fast flag: is there any mark in any document? */
 	bool16 AnyMarks();
 
-	/** The same for the marks that print (Mark::fPrint, and with PrintPencil the person's and Claude's) - what a draw for
+	/** The same for the marks that print (Mark::fPrint, and with PrintPencil the person's and the client's) - what a draw for
 		paper or a PDF tests first. */
 	bool16 AnyPrintMarks();
 
@@ -298,7 +297,7 @@ namespace KIDMCPMark
 		changed). Either may hold a UID more than once. */
 	void TranslucentPrintPlaces(IDataBase* db, std::vector<UID>& pages, std::vector<UID>& spreads);
 
-	/** KMCP > MCP Settings > Print Blue Pencil Marks (2026-11-10): while on, the person's strokes and Claude's marks go into what is
+	/** KMCP > MCP Settings > Print Blue Pencil Marks (2026-11-10): while on, the person's strokes and the client's marks go into what is
 		printed and exported too, as a script's marks made with kmcpPrints do. Off at every start - a switch left on would
 		put a proof's notes into the next real export. Main thread. */
 	void SetPrintPencil(bool16 on);
@@ -310,7 +309,7 @@ namespace KIDMCPMark
 		this is where the clone's document is found in the ledger - once, on the export's own thread: by pointer (a synchronous
 		export hands the document itself), by file, or by the xmp.did kept for a document never saved.
 		ONLY THIS DATABASE IS EVER MATCHED BY IDENTITY. A document placed into another is opened from its file under a pointer
-		 of its own and drawn into the host's output; matched by file it would carry its own marks into the host's PDF (KCM
+		 of its own and drawn into the host's output; matched by file it would carry its own marks into the host's PDF (another plug-in
 		 measured that with its ticks). It is not the export's clone, so it finds nothing.
 		A database found this way is handed the marks that print and no others, whole (PiecesForRun, PiecesForSpread). */
 	void SetExportClone(IDataBase* db);

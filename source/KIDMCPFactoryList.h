@@ -14,6 +14,7 @@ REGISTER_PMINTERFACE(KIDMCPCmdWatchImpl, kKIDMCPCmdWatchImpl)
 REGISTER_PMINTERFACE(KIDMCPDocWatchServiceProvider, kKIDMCPDocWatchServiceProviderImpl)
 REGISTER_PMINTERFACE(KIDMCPDocWatchResponder, kKIDMCPDocWatchResponderImpl)
 REGISTER_PMINTERFACE(KIDMCPClickControlImpl, kKIDMCPClickControlImpl)	// the click events' door for the UI half (2026-12-11) - both editions
+REGISTER_PMINTERFACE(KIDMCPLogReader, kKIDMCPLogReaderImpl)		// the command log, for the UI half's dialog (2026-11-08)
 // A text_focus mark's text focus (2026-10-28, KIDMCPTextFocus.cpp) - a snapshot view interface.
 REGISTER_PMINTERFACE(KIDMCPTextFocusImpl, kKIDMCPTextFocusImpl)
 // A keep store's controller (2026-10-28, KIDMCPKeep.cpp).
@@ -28,10 +29,17 @@ REGISTER_PMINTERFACE(KIDMCPSetEmperorDateCmd, kKIDMCPSetEmperorDateCmdImpl)
 // A placed Photoshop file's applied layer comp (2026-11-08, KIDMCPLayerComps.cpp).
 REGISTER_PMINTERFACE(KIDMCPSetLayerCompCmd, kKIDMCPSetLayerCompCmdImpl)
 REGISTER_PMINTERFACE(KIDMCPSetPathTextEndsCmd, kKIDMCPSetPathTextEndsCmdImpl)
+// Python as a scripting language (2026-11-13, KIDMCPPythonLang.cpp): its script manager, its engine, its runner.
+REGISTER_PMINTERFACE(KIDMCPPythonManager, kKIDMCPPythonManagerImpl)
+REGISTER_PMINTERFACE(KIDMCPPythonEngine, kKIDMCPPythonEngineImpl)
+REGISTER_PMINTERFACE(KIDMCPPythonRunner, kKIDMCPPythonRunnerImpl)
+// ... and a function of a Python script's as InDesign holds one (2026-11-14): IScriptCoreFunctor.
+REGISTER_PMINTERFACE(KIDMCPPythonFunctor, kKIDMCPPythonFunctorImpl)
 // A font's measures in the DOM (2026-11-01, KIDMCPFontMetrics.cpp).
 REGISTER_PMINTERFACE(KIDMCPFontMetricsProvider, kKIDMCPFontMetricsProviderImpl)
 // kesAfterTextChange (2026-11-03, KIDMCPTextEvents.cpp): the document's observer and the edits' recorder.
 REGISTER_PMINTERFACE(KIDMCPTextEventsObserver, kKIDMCPTextEventsObserverImpl)
 REGISTER_PMINTERFACE(KIDMCPCommandEventsObserver, kKIDMCPCommandEventsObserverImpl)	// kesAfterCommand (2026-11-09)
 REGISTER_PMINTERFACE(KIDMCPHistoryObserver, kKIDMCPHistoryObserverImpl)	// ... its undo and redo (2026-11-16)
+REGISTER_PMINTERFACE(KIDMCPCommandJobFunctor, kKIDMCPCommandJobFunctorImpl)	// ... and kesOnCommand's jobs (2026-11-16)
 REGISTER_PMINTERFACE(KIDMCPTextEditRecorder, kKIDMCPTextEditRecorderImpl)

@@ -7,10 +7,10 @@
 //  WHAT A SCRIPT HAS INSTEAD: nothing - the DOM's SpellPreference holds the settings alone (dynamicSpellCheck, the four checks,
 //   the line colours: the type library 21.0, every member), and Edit > Spelling > Check Spelling is a dialog. InDesign's record is
 //   ISpellingDataStrand (kSpellingStrandBoss, a public header); its own drawing (open/components/spellpanel/
-//   DynamicSpellCheckAdornment.cpp) and KFC's Spelling kind (KFCSpellingSearch.cpp) read it run by run, as this does.
+//   DynamicSpellCheckAdornment.cpp) and another plug-in's Spelling kind read it run by run, as this does.
 //
 //  MEASURED FIRST (2026-11-06, a probe;
-//   and KFC's):
+//   and another plug-in's):
 //   - a run's count is what is left of it FROM THE POSITION ASKED (the run ends at at + count); a run in error is its word
 //     exactly; a repeated pair is one run, both words and the space between;
 //   - InDesign checks when it is idle - never while a script runs: text a script typed is unchecked in that script;

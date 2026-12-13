@@ -14,12 +14,12 @@
 #include "IScriptEngine.h"			// the engine of the script that called
 #include "ILinkUtils.h"				// FindLink - a story with no link is no InCopy content yet
 #include "ITextModel.h"				// the story's first characters - its content file's name
-#include "IBarcodeFacade.h"			// IsQRCode - InDesign's own answer, asked of the EPS item (KFC measured: not of its frame)
+#include "IBarcodeFacade.h"			// IsQRCode - InDesign's own answer, asked of the EPS item (another plug-in measured: not of its frame)
 #include "IBook.h"					// GetBookFileSpec
 #include "IBookContentMgr.h"		// GetContentIndex - a chapter of this book (kesSelectedBookContents written)
 #include "ScriptingDefs.h"			// p_GetHomeScreenVisibility - app.homeScreenVisible (kesFrontBook written)
 #include "IDocument.h"				// GetDocWorkSpace - the swatch list a colour is named in
-#include "IObjectWalker.h"			// document.kesQRCodes - KFC's walk
+#include "IObjectWalker.h"			// document.kesQRCodes - another plug-in's walk
 #include "IRenderingObject.h"		// a Swatch given as an object is one
 #include "ISwatchList.h"			// FindSwatch - a colour given by its name
 #include "IBookManager.h"			// GetBookCount / GetNthBook - the open books
@@ -155,7 +155,7 @@ ScriptData Object(const UIDRef& ref)
 }
 
 /* The QR code's EPS item for an item - the item itself, or a frame's one child - and its data boss; an invalid UIDRef when it
-   is none. KFC's QREpsOf (KFCQRCodes.cpp), measured there on sixteen QR codes in sixteen places: IsQRCode takes the EPS item
+   is none. Another plug-in's QREpsOf, measured there on sixteen QR codes in sixteen places: IsQRCode takes the EPS item
    and is asked of EPS items only (a facade is not safe on every item). */
 UIDRef QREpsOf(const UIDRef& item, UIDRef& outData)
 {
@@ -268,8 +268,8 @@ bool ReadQR(const UIDRef& item, std::string& kind, std::vector<PMString>& fields
 	return true;
 }
 
-/* Every QR code of a document as its FRAME's UID, one each, in the order InDesign's own object search walks them: KFC's
-   CollectFrames (KFCQRCodes.cpp - measured there on sixteen QR codes in sixteen places: parent pages, the pasteboard, groups,
+/* Every QR code of a document as its FRAME's UID, one each, in the order InDesign's own object search walks them: another plug-in's
+   CollectFrames (another plug-in's code - measured there on sixteen QR codes in sixteen places: parent pages, the pasteboard, groups,
    inline and anchored items, a table's graphic cells, overset text, hidden and locked layers, hidden spreads). A walker of its
    own (kObjectWalkerBoss), every Include on and the Type All Frames: nothing selected, scrolled or alerted. */
 void CollectQRFrames(const UIDRef& docRef, std::vector<UID>& outFrames)
@@ -311,8 +311,7 @@ void CollectQRFrames(const UIDRef& docRef, std::vector<UID>& outFrames)
 	}
 }
 
-/* THE STORIES A TOC STYLE MADE (2026-11-03, UserVoice 42814274 "Ability to identify if a Story is TOC_STORY, which TOC_STYLE is in
-   use"): InDesign keeps the tie on the TOC style's side - its references (IIndexTOCReferences, "the TOC style's link manager" in
+/* THE STORIES A TOC STYLE MADE (2026-11-03): InDesign keeps the tie on the TOC style's side - its references (IIndexTOCReferences, "the TOC style's link manager" in
    ITOCDataLinkHelper.h), each a kIndexTOCDataBoss naming its story (IID_ISTORYPERSISTUIDDATA) and its style. IDML writes it as
    Story/@AppliedTOCStyle; the scripting DOM has neither direction. Measured with a probe:
    the style a TOC was made with holds one reference to its story, a style never placed holds none. Stories still in the document
@@ -614,7 +613,7 @@ bool KIDMCPDomGaps::Get(ScriptID propID, IScript* script, ScriptData& out, IScri
 		}
 
 		case p_KIDMCPAppliedTOCStyle:
-			// story.kesAppliedTOCStyle (2026-11-03, UserVoice 42814274): the TOC style it was made from, or null (StoriesOfTOCStyle).
+			// story.kesAppliedTOCStyle (2026-11-03): the TOC style it was made from, or null (StoriesOfTOCStyle).
 			out = Object(TOCStyleOfStory(::GetUIDRef(script)));
 			return true;
 
@@ -866,7 +865,7 @@ ErrorCode KIDMCPDomGaps::AccessStyleShortcut(IScriptRequestData* data, IScript* 
 	const VirtualKey nowKey = (info != nil) ? info->GetKeyboardShortcut(&nowMods) : objectInfo->GetKeyboardShortcut(&nowMods);
 	if (data->IsPropertyGet())
 	{
-		// INDESIGN'S SPELLING, as the Keyboard Shortcuts editor and the style options show it (KCM's KCMResourceShortcutText
+		// INDESIGN'S SPELLING, as the Keyboard Shortcuts editor and the style options show it (another plug-in's code
 		//  measured why: a table of our own would have to be right about every key of every keyboard).
 		PMString spelled;
 		if (!NoKey(nowKey))
@@ -1190,7 +1189,7 @@ ErrorCode KIDMCPDomGaps::AccessDefaultComposer(IScriptRequestData* data, IScript
 
 	// AS THE DIALOG'S OK WRITES IT (measured 2026-11-03 with verify watch/touched): kEditTextStyleCmdBoss on the root style, then
 	//  kApplyTextAttrToWorkspaceCmdBoss on the workspace - afterwards the dialog shows it, [Basic Paragraph] (which holds none of its own) and
-	//  textDefaults read it. A script's textDefaults.composer or [Basic Paragraph].composer leaves the dialog where it was (the UserVoice).
+	//  textDefaults read it. A script's textDefaults.composer or [Basic Paragraph].composer leaves the dialog where it was.
 	//  On a document one undo step, named; the application's defaults have no undo.
 	ICommandSequence* const sequence = (doc != nil) ? CmdUtils::BeginCommandSequence() : nil;
 	if (sequence != nil)
@@ -1851,7 +1850,7 @@ ErrorCode KIDMCPDomGaps::PutView(ScriptID propID, const ScriptData& value, IScri
 	PMPoint ended;
 	// QUIET WHILE IT SCROLLS (2026-11-03, measured on the first run): InDesign answers a scroll with kUpdateDocumentUIStateCmdBoss
 	//  (0x1d0aa - it keeps where the window looked in the document's UI state, for a person's scrolling too; the document stays
-	//  clean, KCM measured it 2026-08-18), and the script's answer said "1 command(s) ... (0x1d0aa)" for a script that only set
+	//  clean, another plug-in measured it 2026-08-18), and the script's answer said "1 command(s) ... (0x1d0aa)" for a script that only set
 	//  where to look. Not the script's work - the same pair of recorders KIDMCPKeep quiets.
 	KIDMCPCmdWatch::Quiet quietCommands;
 	if (ui == nil || !ui->ScrollView(script, propID.Get() == p_KIDMCPViewCenter, PMPoint(xy[0], xy[1]), ended))
@@ -1957,7 +1956,7 @@ ErrorCode KIDMCPDomGaps::PutPanels(ScriptID propID, const ScriptData& value, ISc
 			}
 			// NOT OVER THE HOME SCREEN: while it covers the docks (a book opened as InDesign starts, the last document closed with a
 			//  book open), IPanelMgr::ShowPanelByWidgetID pulled a book panel out of its dock into a floating palette at the screen's
-			//  top-left (KFC measured 2026-10-22). Only the DOM can tell (homeScreenVisible); a
+			//  top-left (another plug-in measured 2026-10-22). Only the DOM can tell (homeScreenVisible); a
 			//  read that cannot be made does not stop it.
 			ScriptData home;
 			bool16 homeShown = kFalse;

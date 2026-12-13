@@ -8,7 +8,7 @@
 //   was trimmed. Measured 2026-10-17 (metrics action=purge on a document of 6 undo steps): switching-documents and
 //   switching-applications left all 6; low-memory-1 left 5, low-memory-2 left 4, low-memory-3 left 3, release-everything
 //   left 1. On this 8 GB machine InDesign purged on its own every few minutes, and each time a test lost steps it had made:
-//   arrow keys alone lost them, and only at the moments the purge counters moved. It was read as KFC's fault for an
+//   arrow keys alone lost them, and only at the moments the purge counters moved. It was read as another plug-in's fault for an
 //   evening, and since 2026-08-26 as "InDesign cuts the undo history at script boundaries" (6 became 3, 7 became 1 - the
 //   numbers of low-memory-3 and release-everything). A script allocates and may bring a purge on; the purge is what trims.
 //  A PURGE HANDLER OF INDESIGN'S OWN KIND (IMemoryManager::RegisterNewMemoryNotification - the memory manager calls every

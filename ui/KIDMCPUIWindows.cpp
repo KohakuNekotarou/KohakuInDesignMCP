@@ -77,7 +77,7 @@
 #include "ILayoutTarget.h"				// ... GetUIDList(kStripStandoffs)
 #include "TextEditorID.h"				// kTextSelectionBoss
 #include "TablesUIID.h"					// kTableSelectionBoss
-#include "ITextTarget.h"				// a text selection's story and range (KFC's ReadTextSelection's way)
+#include "ITextTarget.h"				// a text selection's story and range (another plug-in's ReadTextSelection's way)
 #include "ITextModel.h"					// ... its characters
 #include "TextIterator.h"
 #include "ITableSelectionSuite.h"		// a cell selection's table and area
@@ -96,12 +96,13 @@
 #include "Utils.h"
 #include "K2Vector.h"
 
-// The palette sizer of a docked panel (SizePanel). In source/open, reached the way KCM's
-// KCMStorySection.cpp reaches it - the SDK's own OpenTestHeader.h lists it as meant to compile from
+// The palette sizer of a docked panel (SizePanel). In source/open, reached the way another plug-in's code
+// reaches it - the SDK's own OpenTestHeader.h lists it as meant to compile from
 // outside source/open. Its IID is AppUIID.h's (included above).
 #include "../../open/interfaces/ui/IOWLPaletteSizer.h"
 
 // Project includes:
+#include "KIDMCPUILogDialog.h"			// OpenCommandLog - the command log's window (app.kesShowCommandLog)
 #include "widgetid.h"					// IID_IPANORAMA
 
 #include <windows.h>				// GetAncestor - a floating dock named by its window (PalettePlace)
@@ -300,6 +301,7 @@ public:
 	virtual bool PanelBox(uint32 widgetID, int32& left, int32& top, int32& right, int32& bottom, std::string& why);
 	virtual bool SetPanelBox(uint32 widgetID, int32 left, int32 top, int32 right, int32 bottom, std::string& why);
 	virtual bool ClosePanel(uint32 widgetID, bool closed, std::string& why);
+	virtual bool OpenCommandLog(std::string& why);
 };
 
 /* Activate
@@ -417,9 +419,9 @@ std::string DockName(const PaletteRef& dock)
 
 /* PalettePlace
    The palette tree's shape for a panel in a tab group is container -> tab group -> tab pane ->
-   dock (PaletteRef.h:96-101, and measured for the Book panel on 2026-09-25 by KBS). Every step is
+   dock (PaletteRef.h:96-101, and measured for the Book panel on 2026-09-25 by another plug-in). Every step is
    checked before the next is asked: PaletteRefUtils.h says nothing of what its calls do with an
-   invalid PaletteRef, so none is ever handed one (KBS's KBSBookPanelPlacement keeps the same rule).
+   invalid PaletteRef, so none is ever handed one (another plug-in's code keeps the same rule).
    A panel in some other shape - the toolbox, the Control panel - is named by what it is.
 */
 std::string KIDMCPUIWindowQuery::PalettePlace(IControlView* panel)
@@ -445,7 +447,7 @@ std::string KIDMCPUIWindowQuery::PalettePlace(IControlView* panel)
 	const PaletteRef column = PaletteRefUtils::GetParentOfPalette(group);
 	if (!column.IsValid() || !PaletteRefUtils::IsTabPane(column))
 		return "other";
-	// BOTH TESTS: whether IsDock also answers for a FLOATING dock is not said in the header, and KBS
+	// BOTH TESTS: whether IsDock also answers for a FLOATING dock is not said in the header, and another plug-in
 	//  finds its floating dock with IsFloatingTabbedPaletteDock - so either is taken.
 	const PaletteRef dock = PaletteRefUtils::GetParentOfPalette(column);
 	if (!dock.IsValid()
@@ -469,8 +471,8 @@ std::string KIDMCPUIWindowQuery::PalettePlace(IControlView* panel)
 	case PaletteRefUtils::kRevealed_DockMode:	o << " revealed";	break;
 	default:									break;
 	}
-	// WHAT PaletteRefUtils SAYS OF IT, WHEN THAT IS NOT THE ORDINARY ANSWER (2026-10-03, the KFC
-	//  book panel recheck). KFC remembers where InDesign's Book panel was and decides from these three
+	// WHAT PaletteRefUtils SAYS OF IT, WHEN THAT IS NOT THE ORDINARY ANSWER (2026-10-03, another plug-in's
+	//  book panel recheck). Another plug-in remembers where InDesign's Book panel was and decides from these three
 	//  answers - and not one of them could be read without a diagnostic build:
 	//    dockvis=0   IsPaletteVisible(dock) is false - a dock InDesign hid (a book panel it throws out
 	//                of a dock lands in one, measured 2026-09-27). Whether a palette folded into icons,
@@ -551,7 +553,7 @@ IControlView* QueryPanelView(IPanelMgr* panelMgr, const WidgetID& wanted)
 	return nil;
 }
 
-/** The tab title a palette shows ("Kohaku Find/Change") - what a person reads - or the widget id when
+/** The tab title a palette shows ("another plug-in") - what a person reads - or the widget id when
 	the title is empty (GetPaletteLabel may be, for a palette never shown: PaletteRefUtils.h:343). */
 std::string TabTitle(const PaletteRef& container, const WidgetID& widgetID)
 {
@@ -931,7 +933,7 @@ bool KIDMCPUIWindowQuery::SizePanel(uint32 widgetIDRaw, int32 width, int32 heigh
 	o << "before: " << ::ToInt32(before.Width()) << "x" << ::ToInt32(before.Height())
 	  << " place=" << PalettePlace(view) << "\n";
 
-	// THE PALETTE'S OWN WINDOW, READ BEFORE ANYTHING MOVES (2026-10-25, proposal T1 of KCM's live run): the view
+	// THE PALETTE'S OWN WINDOW, READ BEFORE ANYTHING MOVES (2026-10-25, proposal T1 of another plug-in's live run): the view
 	//  changes at once and the window follows later - a row read in between was a row off. The worker that runs this
 	//  call (KIDMCPMcp's PanelSizeFromWorker) waits for the window from these two lines; they start with '@' and are
 	//  taken out of what the caller reads.
@@ -947,7 +949,7 @@ bool KIDMCPUIWindowQuery::SizePanel(uint32 widgetIDRaw, int32 width, int32 heigh
 
 	// WHAT THE PANEL ITSELF ALLOWS, asked of it for either route (IControlView.h:174-176 - ConstrainDimensions is the
 	//  caller's to call, and only reads): a size it holds to its own rules is the panel's answer, not a failure of this
-	//  call (2026-10-25, proposal N5 - a sweep of KFC's widths read 156 "errors" at its floor of 266 px).
+	//  call (2026-10-25, proposal N5 - a sweep of another plug-in's widths read 156 "errors" at its floor of 266 px).
 	const PMPoint asked(wantW, wantH);
 	const PMPoint allowed = view->ConstrainDimensions(asked);
 
@@ -956,17 +958,17 @@ bool KIDMCPUIWindowQuery::SizePanel(uint32 widgetIDRaw, int32 width, int32 heigh
 	else if (PaletteRefUtils::IsPaletteFloating(palette))
 	{
 		// THROUGH ConstrainDimensions, WHICH IS THE CALLER'S JOB (IControlView.h:174-176) - the panel's
-		//  own size rules live there (KCM's panel: the top pane's height; a list panel: its minimum).
+		//  own size rules live there (another plug-in's panel: the top pane's height; a list panel: its minimum).
 		view->Resize(allowed);
 		o << "- floating: resized the panel's view";
 		if (allowed.X() != asked.X() || allowed.Y() != asked.Y())
 			o << " - its own limits allow " << ::ToInt32(allowed.X()) << "x" << ::ToInt32(allowed.Y());
 		o << "\n";
 
-		// A FLOATING PANEL GROWS DOWNWARDS, AND MAY GROW OFF THE SCREEN (measured 2026-10-01: the KBS
+		// A FLOATING PANEL GROWS DOWNWARDS, AND MAY GROW OFF THE SCREEN (measured 2026-10-01: another plug-in's
 		//  panel at y=306 asked for 900 px on a 768-px screen reached y=1189 - rows built, but nowhere a
-		//  person can see them or capture can photograph them). KCM shrinks such a panel back
-		//  (KCMStorySection.cpp KeepPanelOnScreen, from linksui); a caller who asked for a height wants
+		//  person can see them or capture can photograph them). Another plug-in shrinks such a panel back.
+		//  a caller who asked for a height wants
 		//  the height, so here the floating dock is MOVED UP instead, as far as the top of the screen's
 		//  palette area - and what is still below the screen after that is said.
 		PaletteRefUtils::ForcePaletteSystemToPerformLayout();
@@ -998,7 +1000,7 @@ bool KIDMCPUIWindowQuery::SizePanel(uint32 widgetIDRaw, int32 width, int32 heigh
 	else
 	{
 		// THE SIZER FIRST: a docked palette clamps a request to the min/max worked out at its last
-		//  resize (KCMStorySection.cpp UpdatePaletteSizeLimits; linksui's "so we have to force a
+		//  resize (another plug-in's code UpdatePaletteSizeLimits; linksui's "so we have to force a
 		//  recalculation"). It lives above the panel, so it is asked through the parent chain.
 		InterfacePtr<const IWidgetParent> wp(view, UseDefaultIID());
 		InterfacePtr<IOWLPaletteSizer> sizer(wp != nil
@@ -1053,8 +1055,8 @@ bool KIDMCPUIWindowQuery::SizePanel(uint32 widgetIDRaw, int32 width, int32 heigh
 			o << " it goes no " << (allowedH > height ? "shorter" : "taller") << " than " << allowedH << " px (asked "
 			  << height << ")";
 		o << ".";
-		// (2026-10-25, proposal N7 of KCM's live run) A HEIGHT HELD SHORT CAN BE WHAT THE PANEL SHOWS: KCM's panel goes no
-		//  taller than its top pane while its Story Edits section is folded (KCMPanelView::ConstrainDimensions) - found
+		// (2026-10-25, proposal N7 of another plug-in's live run) A HEIGHT HELD SHORT CAN BE WHAT THE PANEL SHOWS: another plug-in's panel goes no
+		//  taller than its top pane while its Story Edits section is folded - found
 		//  only by reading the tree's FOLDED AWAY.
 		if (heightHeld && allowedH < height)
 			o << " A panel's limits can follow what it shows - a section folded away (inspect_ui tree marks it FOLDED "
@@ -1315,13 +1317,13 @@ bool KIDMCPUIWindowQuery::PlacePanel(uint32 widgetIDRaw, const std::string& how,
 			return false;
 		}
 		// NOT INTO A PALETTE THAT IS NOT ON SCREEN: the panel would leave the screen with it. BUT ONE HIDDEN WITH ALL THE OTHERS
-		//  GOES IN (2026-11-18 - KFC's block 16 of 11-13): with the palette system hidden as a whole (ShowHideEntirePaletteSystem,
+		//  GOES IN (2026-11-18 - another plug-in's block 16 of 11-13): with the palette system hidden as a whole (ShowHideEntirePaletteSystem,
 		//  a document open) every palette is out of sight with the rest, this panel too - it is on screen with them when they are
 		//  shown again. That was refused as "not on screen (closed, ...)" over a palette nobody had closed (no level's GetIsClosed).
 		//  A palette out of sight alone is still refused, and said closed or not.
 		//  NOT THE TAB KEY (the re-inspection the same evening, measured - a probe): the Tab key's
 		//   hiding is ShowHidePalettes (action 67383), which IsEntirePaletteSystemHidden does not answer for - under it, a palette
-		//   not closed read hidden and was refused as before. KFC's block 16 was about the Tab key, so it is not met yet: telling
+		//   not closed read hidden and was refused as before. Another plug-in's block 16 was about the Tab key, so it is not met yet: telling
 		//   the Tab key's hiding apart from a palette out of sight for another reason is not measured (no interface asks it).
 		//  A PALETTE CLOSED WITH ITS CLOSE BOX IS NOT ONE HIDDEN WITH ALL (the re-inspection): with the system hidden as a whole
 		//   the closed ones are out of sight too, and stay closed when the others are shown again - refused as well.
@@ -1410,7 +1412,7 @@ bool KIDMCPUIWindowQuery::PlacePanel(uint32 widgetIDRaw, const std::string& how,
 			return false;
 		}
 		did.push_back("made a column in the " + side + " dock (PaletteRefUtils::NewTabPaneInDock)");
-		// THE TOOLBOX IS NOT TAKEN AS "BEFORE" (KFC measured 2026-09-27: the column went to the end, past
+		// THE TOOLBOX IS NOT TAKEN AS "BEFORE" (another plug-in measured 2026-09-27: the column went to the end, past
 		//  the toolbox); ReparentPalette does put a column before it.
 		if (before.IsValid() && IndexAmong(dockWanted, column) + 1 != IndexAmong(dockWanted, before))
 		{
@@ -1668,7 +1670,7 @@ namespace
 	/** A pane's text selection: its story (the touched reports' u + hex and the DOM's decimal id) and the range, in the DOM's
 		characters' index - "5 character(s) from index 12: "Hello"" or "a caret at index 12, before "World"". The model is
 		asked only after SelectionExists said text is selected: ITextTarget::GetTextModel() answers with the story a caret
-		WAS in when none stands (KCM measured it, 2026-09-16). */
+		WAS in when none stands (another plug-in measured it, 2026-09-16). */
 	std::string DescribeTextSelection(ISelectionManager* manager)
 	{
 		const std::string kindOnly("text (a range or a caret)");
@@ -1730,10 +1732,10 @@ namespace
 	/** What one pane of a layout window has selected, in a phrase - Status' line under each view (2026-10-19).
 		EACH PANE HAS A SELECTION OF ITS OWN: a split window's second pane has a selection manager of its own, and what
 		 is selected there is not the window's DOM selection (layoutWindows[i].selection reads the first pane's) -
-		 measured with KT's panesel probe (2026-10-19); KFC's regression read it from a test build's log for want of this
+		 measured with a test plug-in's panesel probe (2026-10-19); another plug-in's regression read it from a test build's log for want of this
 		 line. The manager is the pane's view's (ISelectionUtils::QueryViewSelectionManager - Adobe's trackers' way, and
-		 KFC's ForEachWindowSelection); its page items are the layout hit-test suite's concrete selection's (KFC's
-		 ReadSelectedItems - KT measured that route), standoffs stripped as the SDK's snippets read a selection
+		 another plug-in's ForEachWindowSelection); its page items are the layout hit-test suite's concrete selection's (another plug-in's
+		 ReadSelectedItems - a test plug-in measured that route), standoffs stripped as the SDK's snippets read a selection
 		 (SnpInspectLayoutModel.cpp). Text and table cells are named by kind only. Nothing is selected or changed. */
 	std::string DescribePaneSelection(IControlView* pane)
 	{
@@ -1764,7 +1766,7 @@ namespace
 				return o.str();
 			}
 		}
-		// WHICH TEXT AND WHICH CELLS (2026-11-06, KFC's proposal of 11-05): "text" and "table cells" by kind alone made KFC's
+		// WHICH TEXT AND WHICH CELLS (2026-11-06, another plug-in's proposal of 11-05): "text" and "table cells" by kind alone made another plug-in's
 		//  test write a script (app.selection[0] and each cell's parentRow.index) to see where a row's click had landed.
 		if (manager->SelectionExists(kTextSelectionBoss, ISelectionManager::kAnySelection))
 			return DescribeTextSelection(manager);
@@ -1798,13 +1800,13 @@ bool KIDMCPUIWindowQuery::Status(std::string& out)
 	//  be described, which said nothing about the second document's window - and the caller of
 	//  this tool most often has two documents open on purpose.
 	//  THE PANES ARE FOUND BY WidgetID, THE WAY THE PRODUCT DOES IT (spellpanel's
-	//   PrivateSpellingUtils.cpp:362 and KCM's KCMViewLookup.cpp): a presentation is a panel, and
+	//   PrivateSpellingUtils.cpp:362 and another plug-in's code): a presentation is a panel, and
 	//   its layout view is the widget kLayoutWidgetID; a split window has a second one,
 	//   kLayoutSecondaryPanelWidgetID. Both are public.
 	//  IDocumentPresentation::GetSelectableViews did this until 2026-09-02 (evening) and is
 	//   marked "Internal use only" in its header. It went the day KIDMCP was set to go to Adobe
 	//   Exchange after all, which bans every internal-marked API here as it already
-	//   does in KCM and KBS (superseded the same day).
+	//   does in another plug-in and another plug-in (superseded the same day).
 	IDocument* const active = ActiveDocument();
 	for (uint32 i = 0; i < windows.size(); ++i)
 	{
@@ -1819,8 +1821,8 @@ bool KIDMCPUIWindowQuery::Status(std::string& out)
 		// those are listed.
 		// A SPLIT WINDOW'S SECOND PANE IS THE kLayoutWidgetID INSIDE THE kLayoutSecondaryPanelWidgetID PANEL, WHILE THAT
 		//  VIEW IS SHOWN (2026-10-19). The panel itself was asked for its layout data until then, and a panel carries none
-		//  (KT's panesel probe: lcd=0), so a split window listed its first pane alone - measured on KFC's split window lc1.
-		//  The product's way, and KFC's (ForEachWindowSelection): the panel's own IPanelControlData finds the view inside
+		//  (a test plug-in's panesel probe: lcd=0), so a split window listed its first pane alone - measured on another plug-in's split window lc1.
+		//  The product's way, and another plug-in's (ForEachWindowSelection): the panel's own IPanelControlData finds the view inside
 		//  it, and only a shown one counts - every window holds a hidden second pane.
 		InterfacePtr<IPanelControlData> panel(windows[i], UseDefaultIID());
 		IControlView* panes[2] = { (panel != nil) ? panel->FindWidget(kLayoutWidgetID) : nil, nil };
@@ -1844,9 +1846,9 @@ bool KIDMCPUIWindowQuery::Status(std::string& out)
 		if (shown == 0)
 			o << "    (no layout view reports a position - the window may be minimised)\n";
 
-		// (2026-10-28, KCM's scroll bar map run) THE WINDOW'S SCROLL BARS, where each stands - ICounterControlData's getters
-		//  on the presentation's kVertScrollBarWidgetID / kHorzScrollBarWidgetID (public). KCM draws its map beside the
-		//  vertical one and read them through a KT probe; the thumb's own rectangle is Drover's (not public) and is not read.
+		// (2026-10-28, another plug-in's scroll bar map run) THE WINDOW'S SCROLL BARS, where each stands - ICounterControlData's getters
+		//  on the presentation's kVertScrollBarWidgetID / kHorzScrollBarWidgetID (public). Another plug-in draws its map beside the
+		//  vertical one and read them through a a test plug-in probe; the thumb's own rectangle is Drover's (not public) and is not read.
 		if (panel != nil)
 		{
 			std::ostringstream bars;
@@ -2048,14 +2050,14 @@ bool KIDMCPUIWindowQuery::Restore(std::string& out)
 //  position, which is the reason this exists.
 //
 //  THE SHAPE IS BORROWED, NOT INVENTED. Moving to a page is a two-step operation and both steps
-//  have worked examples on this machine: kSetSpreadCmdBoss to choose the spread (KCM's
-//  KCMEnsureViewShowsSpread, and KBS before it; the SDK's own is
+//  have worked examples on this machine: kSetSpreadCmdBoss to choose the spread (another plug-in's code,
+//  and another plug-in before it; the SDK's own is
 //  sdksamples/dynamicmenu/DynMnuActionComponent.cpp, which uses the ILayoutUIUtils wrapper), then
 //  IPanorama to centre the PAGE - because on a facing-pages document the spread command leaves
 //  the wrong half in the middle of the screen. Driving IPanorama directly has NO example anywhere
-//  in the SDK; KCM is the only one.
+//  in the SDK; another plug-in is the only one.
 //
-//  NONE OF IT DIRTIES THE DOCUMENT. Measured by KCM on 2026-08-18 across two documents, both
+//  NONE OF IT DIRTIES THE DOCUMENT. Measured by another plug-in on 2026-08-18 across two documents, both
 //  clean before and after: scrolling and choosing a spread are view state, not model state.
 //========================================================================================
 
@@ -2088,8 +2090,8 @@ IPanorama* QueryPanoramaOf(IControlView* view)
 		return direct.get();
 	}
 
-	// A SPLIT LAYOUT PANE HOLDS NO PANORAMA OF ITS OWN and its parent does. KCM walks the same
-	//  step for the same reason (KCMViewLookup.cpp).
+	// A SPLIT LAYOUT PANE HOLDS NO PANORAMA OF ITS OWN and its parent does. Another plug-in walks the same
+	//  step for the same reason.
 	InterfacePtr<IWidgetParent> parent(view, UseDefaultIID());
 	if (parent == nil)
 		return nil;
@@ -3054,6 +3056,14 @@ bool KIDMCPUIWindowQuery::ClosePanel(uint32 widgetIDRaw, bool closed, std::strin
 		return false;
 	}
 	return true;
+}
+
+/* OpenCommandLog
+   See IKIDMCPWindowQuery::OpenCommandLog: the dialog is KIDMCPUILogDialog's to open, as the MCP edition's menu item opens it.
+*/
+bool KIDMCPUIWindowQuery::OpenCommandLog(std::string& why)
+{
+	return KIDMCPUILogDialog::Open(why);
 }
 
 // End, KIDMCPUIWindows.cpp.

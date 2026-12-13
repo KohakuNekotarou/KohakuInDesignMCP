@@ -39,8 +39,8 @@
 //! tree on a thread of its own ([Evaluation]), waited for a little at a time and cancelled; it reads nothing from
 //! outside the tree.
 //!
-//! SHARED: Kohaku InDesign MCP holds this crate; Kohaku Find/Change borrows it (its rust\kfc-capi links it by path), so
-//! a change here changes what KFC's Find: XPath lists too.
+//! SHARED: Kohaku InDesign MCP holds this crate; another plug-in borrows it (its Rust half links it by path), so
+//! a change here changes what another plug-in's Find: XPath lists too.
 
 #![forbid(unsafe_code)]
 
@@ -602,7 +602,7 @@ impl Pair {
     /// The one text, each expression on lines of its own.
     fn text(find: &str, change: &str) -> String {
         format!(
-            "for $kfc-node in (\n{find}\n) return ($kfc-node, if ($kfc-node instance of element() or $kfc-node instance of text()) then ('1', string($kfc-node), string-join(($kfc-node ! (\n{change}\n)) ! string(.), '')) else ('0', '', ''))"
+            "for $kid-node in (\n{find}\n) return ($kid-node, if ($kid-node instance of element() or $kid-node instance of text()) then ('1', string($kid-node), string-join(($kid-node ! (\n{change}\n)) ! string(.), '')) else ('0', '', ''))"
         )
     }
 

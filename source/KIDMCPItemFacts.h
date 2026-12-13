@@ -1,7 +1,7 @@
 ﻿//========================================================================================
 //
 //  KIDMCPItemFacts.h - two facts of a page item a script can work out, badly (2026-11-05,
-//  from the UserVoice requests):
+//  from the feature requests):
 //    image.kesPixelWidth / kesPixelHeight - a placed image's own pixels, as the Links panel's Info gives its dimensions: the
 //        image item's IImageAttributes, kPMTagImageWidth / kPMTagImageHeight. A script works them out from actualPpi, effectivePpi
 //        and the bounds, which a rotation or a shear spoils (or copies the image into a temporary document

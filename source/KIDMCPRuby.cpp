@@ -369,7 +369,7 @@ IDocument* FrontDocument(std::string& why)
    The document the caller asked for, or the active one when they did not ask.
 
    WHY NAMING ONE MATTERS HERE. Reading the ruby of an OLD version beside a new one meant
-   switching app.activeDocument, and switching has consequences of its own: KCM decides its
+   switching app.activeDocument, and switching has consequences of its own: another plug-in decides its
    comparison Target from the active document, so moving it moves what is being compared. The
    caller wanted to read a second document, not to change which one is in front - measured
    2026-09-03, where that switch was the thing that got in the way.
@@ -393,7 +393,7 @@ IDocument* ChosenDocument(const std::string& wanted, std::string& why)
 
 /* QueryStoryList
    FETCHED FROM THE DATABASE ROOT, which is where it lives - the same way KIDMCPTextAttr and
-    KCM's scans take it.
+    another plug-in's scans take it.
 */
 IStoryList* QueryStoryList(IDocument* doc)
 {
@@ -457,7 +457,7 @@ bool CellEarlier(const CellPlace& a, const CellPlace& b)
    Where every cell of every table of this story starts.
 
    THE SHAPE IS SnpIterTableUseDictHier's, the one Adobe calls recommended, by way of
-    KCM/source/KCMTextRead.cpp which has been running it. A dictionary IS a table exactly when an
+    another plug-in's source which has been running it. A dictionary IS a table exactly when an
     ITableModel can be got from it; the story's own dictionary is the one that cannot.
 
    MERGED CELLS ARE VISITED ONCE - IsAnchor says which address owns the thread. Walking the
@@ -465,7 +465,7 @@ bool CellEarlier(const CellPlace& a, const CellPlace& b)
    THE ORDER IS THE THREAD BLOCK'S, NOT THE ANCHOR'S. A nested table's anchor sits inside its
     parent's cells, past the whole body, so sorting by anchor puts it after a second top-level
     table that was written before it (ITextStoryThreadDict::GetThreadBlockTextRange states the
-    rule; KCM learned it the hard way).
+    rule; another plug-in learned it the hard way).
 */
 bool BuildCellIndex(ITextModel* model, std::vector<CellPlace>& out)
 {
@@ -552,9 +552,9 @@ struct ThreadPlace
    ONE LOOP FOR THE BODY, THE CELLS AND THE FOOTNOTES. QueryStoryThread hands back the thread
    containing a position together with where it starts and how long it is; stepping by
    `position + span` walks them all. The shape is SnpInspectTextModel::InspectStoryThreads', by
-   way of KCM/source/KCMTextRead.cpp.
+   way of another plug-in's source.
 
-   THE FOOTNOTE TEST IS "NEITHER BODY NOR CELL", and it is worth saying plainly, as KCM does:
+   THE FOOTNOTE TEST IS "NEITHER BODY NOR CELL", and it is worth saying plainly, as another plug-in does:
     a shape this walk has never met would be counted as a footnote here. The body is the thread
     that starts at zero; every other thread of a story hangs off something standing in it.
 */
@@ -954,7 +954,7 @@ ErrorCode ClearRubyOn(ITextModel* model, TextIndex at, int32 len)
 	// ruby that is not there". The list is CJKID.h's own (kCJKPrefix + 44..70 and 177..179), and
 	// it matches what SnpPerformTextAttrRuby::ApplyRuby writes.
 	// AN EARLIER PLUG-IN DID EXACTLY THIS, and pointed the way here: ClearRubyAttribute
-	//  clears all thirty (qiita 893d040cdb52fa4edd58).
+	//  clears all thirty.
 	// ONLY THE CLASS ID MATTERS in this list - ClearOverridesCmd removes the overrides NAMED by
 	//  it and never reads a value (ITextModelCmds.h:181), which is why these are created straight
 	//  as IAttrReport with nothing set on them.
@@ -1413,7 +1413,7 @@ bool Apply(const std::string& id, const std::string& payload, const std::string&
 	//  here as UTF-8 and is routinely Japanese on this machine; the plain constructor would read
 	//  those bytes in the platform encoding and hang mojibake in the user's Edit menu.
 	// SetTranslatable(kFalse) FIRST - a name that came from outside must not be looked up in
-	//  a string table (the same rule KCM writes on IKCMStoryCellData).
+	//  a string table (the same rule another plug-in writes on its cell data).
 	{
 		PMString name;
 		name.SetTranslatable(kFalse);

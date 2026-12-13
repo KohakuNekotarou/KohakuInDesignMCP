@@ -7,7 +7,7 @@
 //  Character ranges a mark lights up, kept in the one shape the text adornment can draw straight
 //  from: sorted, and fused wherever two pieces of the SAME mark in the SAME style overlap or touch.
 //
-//  COPIED FROM KCM/source/KCMStoryMarkRanges.h (2026-09-05) AND WIDENED. KCM's list carries
+//  COPIED FROM another plug-in's source (2026-09-05) AND WIDENED. Another plug-in's list carries
 //  one kind of mark ("this changed"), so any two overlapping ranges could be fused. Here a range
 //  carries the STYLE it is drawn in (wash / wavy / strike / caret) and the NUMBER of the mark it
 //  belongs to, and only ranges that agree on both are fused: a wash and a strike over the same

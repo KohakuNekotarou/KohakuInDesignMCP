@@ -45,9 +45,9 @@ namespace
 
 /* ColumnAt
    The text column (kFrameItemBoss) the character at `at` is laid out in, or kInvalidUID when it is overset.
-   KCM's AskPlace and ComposeThrough (KCMOversetPoint.cpp), measured there on 24 changes, 16 of them in a table: outside the
+   another plug-in's AskPlace and ComposeThrough, measured there on 24 changes, 16 of them in a table: outside the
     body the frame list is composed as a whole first - which frame a row goes to, and whether it is pushed out, is decided
-    there - then the place's own parcel list through the place. NOT IFrameList::QueryFrameContaining: KCM died twice
+    there - then the place's own parcel list through the place. NOT IFrameList::QueryFrameContaining: another plug-in died twice
     inside TEXT.RPLN under it, on the first row of a table just added. */
 UID ColumnAt(ITextModel* model, TextIndex at)
 {
@@ -65,8 +65,8 @@ UID ColumnAt(ITextModel* model, TextIndex at)
 }
 
 /* TextFrameOf
-   The scripting TextFrame over a column: the column's parent is the multi-column item, and ITS parent the spline (KCM's
-   KCMStoryFrameAt stops at the multi-column item; KIDMCP's own report names the spline as the TextFrame - "TextFrame u128"
+   The scripting TextFrame over a column: the column's parent is the multi-column item, and ITS parent the spline (another plug-in's code
+   stops at the multi-column item; KIDMCP's own report names the spline as the TextFrame - "TextFrame u128"
    is the spline, the multi-column item being its content). Climbed until IPageItemTypeUtils says "a text frame", a few
    steps at most, so a hierarchy shaped otherwise answers nothing rather than a wrong object. */
 UID TextFrameOf(IDataBase* db, UID column)
@@ -105,7 +105,7 @@ void KIDMCPTableWhere::ComposeThrough(ITextModel* model, TextIndex at)
 		InterfacePtr<IFrameList> frameList(model->QueryFrameList());
 		InterfacePtr<IFrameListComposer> frames(frameList, UseDefaultIID());
 		// Both composers are asked whatever their lists say of their damage: inside an abortable step neither says any after a
-		// frame was resized (KIDMCPMissingGlyphs.cpp, ReadWax); with nothing to compose either returns in microseconds.
+		// frame was resized (KIDMCPMissingGlyphs.cpp, StoryToRead); with nothing to compose either returns in microseconds.
 		if (frames != nil)
 			frames->RecomposeThruLastFrame();
 	}
@@ -146,7 +146,7 @@ bool KIDMCPTableWhere::Locate(IScript* cellOrRow, UIDRef& outFrame, UIDRef& outP
 	if (thread == nil || model == nil || db == nil)
 		return false;
 
-	// COMPOSING DIRTIES THE DOCUMENT: a read must leave a clean document clean (KCMStoryPointAt's warning).
+	// COMPOSING DIRTIES THE DOCUMENT: a read must leave a clean document clean (another plug-in's warning).
 	IDataBase::SaveRestoreModifiedState keepClean(db);
 	const UID column = ColumnAt(model, thread->GetTextStart(nil));
 	if (column == kInvalidUID)

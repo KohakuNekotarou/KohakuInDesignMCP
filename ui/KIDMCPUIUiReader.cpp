@@ -181,8 +181,8 @@ namespace
 		WINDOW's (IControlView.h:193-200), so neither is a screen position. ViewToGlobal maps a
 		view's OWN space to the screen, which means the SIZE comes from the frame and the POSITION
 		from a ViewToGlobal of a rectangle placed at the view's own origin. No parent chain has to
-		be walked and no window handle is needed. (Same conversion as KTScreenRect::Of, which is
-		where it was worked out - KohakuTest, in the tag kt-experiments-2026-10-05.)
+		be walked and no window handle is needed. (Same conversion as a test plug-in's, which is
+		where it was worked out.)
 	*/
 	bool ScreenRectOf(IControlView* view, int32& x1, int32& y1, int32& x2, int32& y2)
 	{
@@ -229,7 +229,7 @@ namespace
 namespace
 {
 	// A panel can nest deeply. Stop before a runaway walk turns one answer into a megabyte.
-	// 1000, NOT 400 (2026-11-01): Find/Change with every tab's widgets - all=true lists the hidden tabs' too - reached 400 once KFC's Kohaku+ tab grew its ruby boxes, and everything after them read as
+	// 1000, NOT 400 (2026-11-01): Find/Change with every tab's widgets - all=true lists the hidden tabs' too - reached 400 once another plug-in's tab grew its ruby boxes, and everything after them read as
 	// not there (a test's "no field" and "no row", under the line that says the tree is incomplete). About 100 KB at the ceiling, and only all=true gets near it.
 	const int32 kMaxRows = 1000;
 
@@ -237,14 +237,13 @@ namespace
 
 		Translate() FIRST, AND THE ORDER IS THE WHOLE POINT. What a person reads on screen is the
 		TRANSLATED string; what GetString() hands back can still be the key. Measured 2026-08-26:
-		KBS's panel title came out as "0x1EA600kKBSPanelTitleKey", which is of no use to anybody
+		another plug-in's panel title came out as "0x1EA600kOtherPanelTitleKey", which is of no use to anybody
 		trying to recognise a panel.
 
 		AND SetTranslatable(kFalse) MUST NOT COME FIRST, which is exactly the mistake that produced
 		that output. PMString.h:687 - "kTrue if translated. ALSO kTrue if IsTranslatable is kFalse".
 		So switching translation off first makes Translate() do nothing AND report success. The
-		first draft of this function did that, having copied the two lines from KTWidgetMap (KT's tag
-		kt-experiments-2026-10-05) without the order mattering there.
+		first draft of this function did that, having copied the two lines from a test plug-in, where the order did not matter.
 	*/
 	/** A widget's words as UTF-8, a lone surrogate written out as <U+D800> - as text_focus and _.shown write one (2026-11-08): through
 		GetUTF8String a lone half came out as broken bytes (x<DC00>y read "x" and three U+FFFD) or joined to the next character
@@ -300,7 +299,7 @@ namespace
 	std::string OnOneLine(const std::string& raw)
 	{
 		// One line per widget, so a label holding a newline or a tab would break the format - written as \r \n \t
-		// (2026-10-25, proposal K17-3 of Kohaku Graph's live run: a blank stood in for each until then, and a label of two
+		// (2026-10-25, proposal K17-3 of another plug-in's live run: a blank stood in for each until then, and a label of two
 		// lines read as one with a space in it). A label press matches either way (KIDMCPMcp's NormalisedLabel reads \r \n
 		// \t, the characters and a blank alike).
 		std::string out;
@@ -471,13 +470,13 @@ namespace
 		("MyWindowSubmenu:MyPanelName"), and InDesign's menu builder splits on that colon and
 		translates each half. Handed the whole composite, the string table finds no such key and
 		hands it straight back - so this listing printed
-		"KohakuNekotarou:0x1EA500kKCMPanelTitleKey" while the Window menu, on the same screen, said
-		"Kohaku Plug-Ins > Kohaku Change Marker".
+		"KohakuNekotarou:0x1EA500kOtherPanelTitleKey" while the Window menu, on the same screen, said
+		"Kohaku Plug-Ins > another plug-in".
 
 		AND IT WAS NOT THE OWNING PLUG-IN'S FAULT, which is what makes it worth fixing HERE rather
 		than there. Measured 2026-08-27: InDesign's own panels print exactly the same way
 		("StylesSubmenu:CharStyles_Menu", "TypeSubmenu:&Paragraph_menu"), because every panel that
-		lives in a submenu has a composite name. One reading was blamed on KCM before this was
+		lives in a submenu has a composite name. One reading was blamed on another plug-in before this was
 		measured.
 
 		@param raw IN the panelName as the panel list holds it. Taken BY VALUE because Translate()
@@ -579,9 +578,9 @@ namespace
 		if (treeCtl != nil)
 			state << "tree ";
 
-		// (2026-10-28, KCM's scroll bar map run) A COUNTER - a scroll bar, a slider, a spin control - says where it stands:
-		//  value, its range, the page it scrolls by and its step (ICounterControlData, the getters only). KCM added a probe to
-		//  KT to read a document window's bars; the thumb's own rectangle is Drover's (not public) and is not read.
+		// (2026-10-28, another plug-in's scroll bar map run) A COUNTER - a scroll bar, a slider, a spin control - says where it stands:
+		//  value, its range, the page it scrolls by and its step (ICounterControlData, the getters only). Another plug-in added a probe to
+		//  a test plug-in to read a document window's bars; the thumb's own rectangle is Drover's (not public) and is not read.
 		InterfacePtr<ICounterControlData> counter(view, UseDefaultIID());
 		if (counter != nil)
 			state << "counter=" << counter->GetValue() << " in " << counter->GetMinimum() << ".." << counter->GetMaximum()
@@ -602,7 +601,7 @@ namespace
 		if (view->IsHilited())
 			state << "hilited ";
 
-		// WHAT A PICTURE SHOWS (2026-10-17, KFC's row eye: an icon widget whose picture is set with SetRsrcID - the eyeball
+		// WHAT A PICTURE SHOWS (2026-10-17, another plug-in's row eye: an icon widget whose picture is set with SetRsrcID - the eyeball
 		//  while a row is kept, kNoIcon while it is not). A widget with no text and no children of its own - an icon, a
 		//  picture button, a tree row's expander - shows what it shows through its resource, and that was the one thing
 		//  about it this listing could not say: the eye's on and off had to be read off a photograph. Printed under the
@@ -662,7 +661,7 @@ namespace
 		this developer's own book-comparison dialog.
 
 		IWindow::GetSysWindow ANSWERS FOR A MODELESS DIALOG TOO, so this is not confined to the
-		modal case: KCM puts a minimize box on its modeless dialog through exactly that call.
+		modal case: another plug-in puts a minimize box on its modeless dialog through exactly that call.
 
 		Empty when there is no window or it cannot be measured, and the caller then prints what it
 		had: the screen coordinates stay correct, so a listing with no anchor is worth less but is
@@ -686,7 +685,7 @@ namespace
 	}
 
 	/** THE NEAREST PARENT WHOSE BOX DOES NOT HOLD THE POINT (AddRef'd) - nil when every parent holds it.
-		WHY IT IS ASKED (2026-10-31, KFC's Kohaku+ face): a button stood visible and enabled in a column EVE had laid out
+		WHY IT IS ASKED (2026-10-31, another plug-in's face): a button stood visible and enabled in a column EVE had laid out
 		 0 x 0, click_widget answered "sent a click", and nothing happened - a press goes down through the parents' boxes.
 		 Its own row reads like any other button's; only the row above it says why.
 		A POINT, NOT THE WIDGET'S WHOLE BOX: a box standing a pixel or two out of its parent's still takes a press. */
@@ -713,7 +712,7 @@ namespace
 	/** AN ENTRY FIELD'S OWN WINDOWS EDIT (2026-11-06, proposal 12 of 2026-11-04): InDesign's text boxes are a real Edit inside
 		Drover's OS_EditTextContainer - what win32_controls reads and sets by handle, and
 		what a test of typing through the IME needs - but a tree row named only the widget, and the Edit had to be found by
-		matching rectangles by hand. Found by place, KFC's CentreRubyBoxText's way (KFC c21ba06): a visible Edit of this
+		matching rectangles by hand. Found by place, another plug-in's CentreRubyBoxText's way: a visible Edit of this
 		thread's windows standing wholly in the widget's box on screen (a pixel's slack), and as wide less 14 px at most - a
 		group that only HOLDS a field is wider than it by more. The Edits are listed once for a reading (kept 300 ms). */
 	struct EditWindow
@@ -951,12 +950,12 @@ namespace
 
 			// A HIDDEN CONTAINER TAKES ITS WHOLE SUBTREE OUT OF THE LISTING, AND SAYING SO IS
 			//   WORTH A LINE (2026-09-08, found while testing another plug-in through this tool).
-			//   A panel with a collapsible section - KCM's "Story Edits", the Links panel's "Link
+			//   A panel with a collapsible section - another plug-in's "Story Edits", the Links panel's "Link
 			//   Info" - answers `vis=0` on the section itself when it is folded, and **the rows
 			//   inside it do not exist as widgets at all** (a tree builds its row widgets when it
 			//   is shown). So the listing is not merely shorter: the thing the caller came to read
 			//   is absent, and the only clue was `skipped: 10`, a number that also counts every
-			//   unlabelled container. Measured: reading KCM's list while its section was folded
+			//   unlabelled container. Measured: reading another plug-in's list while its section was folded
 			//   looked exactly like reading an empty list.
 			//   => NAMED, so the caller knows to press it open (click_widget on its toggle) rather
 			//     than concluding there is nothing there.
@@ -979,7 +978,7 @@ namespace
 
 	/** A drop-down's entries, one line each under its row (2026-10-08): "  entry <i>: <as stored>", and " = <as
 		shown>" after it when Translate() makes something else of it. Why: the row's state column names the chosen
-		entry only, so what a drop-down OFFERS - Find/Change's Query menu, the queries KFC must find by name in it - could
+		entry only, so what a drop-down OFFERS - Find/Change's Query menu, the queries another plug-in must find by name in it - could
 		not be read at all; and an entry can be stored as a key the menu shows translated ("[Custom]" read as
 		"[Custom]"), which is exactly what finding one by name depends on. Only for a widget named by the caller (the
 		widget argument): a whole listing would grow a line per entry of every menu on the panel. */
@@ -1009,7 +1008,7 @@ namespace
 
 	/** The rows of one WidgetID under view (2026-10-03, the widget argument): every widget carrying it, visible or
 		not, at its real depth - a tree's rows share one ID, so more than one can come back, in walk order.
-		WHY: reading one control (KFC's message area, a status label) took the whole panel and a search through it,
+		WHY: reading one control (another plug-in's message area, a status label) took the whole panel and a search through it,
 		 on every check of a live test. Hidden ones too, because the caller named the widget: whether it is shown
 		 is part of the answer (the vis column), not a reason to leave it out.
 		(This description stood above DropDownEntries until 2026-10-12.) */
@@ -1303,7 +1302,7 @@ namespace
 		return nil;
 	}
 
-	/** One line for a dialog's listing: what Return and Escape press (2026-10-31, KFC's 10-28: Return on the missing-fonts window was "Replace Font...", not what closes
+	/** One line for a dialog's listing: what Return and Escape press (2026-10-31, another plug-in's 10-28: Return on the missing-fonts window was "Replace Font...", not what closes
 		it, and that could only be read off the picture). Return is the dialog manager's own answer; Escape is the dialog's cancel button, a kCancelButtonWidgetBoss. */
 	std::string DialogKeysLine(IDialog* dialog, IControlView* panelView)
 	{
@@ -1495,10 +1494,10 @@ bool KIDMCPUIUiReader::KeyFocus(std::string& out, const KIDMCPWin32Kit& w32)
 	text << "\r\n";
 	text << "  in the front layout view: " << (inFrontLayout ? "YES - keys go to the document" : "no") << "\r\n";
 
-	// WHERE WINDOWS SENDS THE NEXT KEY - NOT ALWAYS THE HOLDER'S WINDOW (2026-10-10, KFC's live test). A click on a
+	// WHERE WINDOWS SENDS THE NEXT KEY - NOT ALWAYS THE HOLDER'S WINDOW (2026-10-10, another plug-in's live test). A click on a
 	//  dialog's TITLE BAR - Find/Change's - makes that window the system's keyboard window and leaves InDesign's keyboard
-	//  where it was: this reading named KFC's result list, send_input require_focus passed on it, and the down arrow went
-	//  to Find/Change, which handed it to the layout and moved the selected page item (KFC's red-obj-arrow-dialog-first).
+	//  where it was: this reading named another plug-in's result list, send_input require_focus passed on it, and the down arrow went
+	//  to Find/Change, which handed it to the layout and moved the selected page item (another plug-in's red-obj-arrow-dialog-first).
 	//  So the root of ::GetFocus() - this is the main thread, whose focus it is - is set beside the root of the holder's
 	//  window: the palette it sits in (PaletteHwnd, the panels listing's own answer), else the window under its centre (a
 	//  dialog's control, the layout view - another window lying over it would answer for it there).
@@ -1589,10 +1588,9 @@ bool KIDMCPUIUiReader::Tree(const std::string& target, bool all, const std::stri
 		// through IDialogMgr instead, which is the whole reason this is a separate branch.
 		//
 		// GetFrontmostDialogWindow HANDS BACK A BORROWED POINTER - there is no "Query" in the
-		// name - so it must not be released. (KTDialogAutoAnswer.cpp, in KT's tag
-		// kt-experiments-2026-10-05, records the same, having found out the hard way.)
+		// name - so it must not be released. (A test plug-in recorded the same, having found out the hard way.)
 		//
-		// NO IsModalDialogOpen() GUARD, DELIBERATELY. KT tests it because KT only ever wanted
+		// NO IsModalDialogOpen() GUARD, DELIBERATELY. A test plug-in tests it because a test plug-in only ever wanted
 		// modal dialogs. Whether a MODELESS one - Find/Change is the case that matters - comes back
 		// from this call is a thing to measure, not to rule out in advance. The answer says which
 		// kind was found, so a caller can tell "no dialog" from "a dialog this cannot reach".
@@ -1628,7 +1626,7 @@ bool KIDMCPUIUiReader::Tree(const std::string& target, bool all, const std::stri
 				//  message box: not one of InDesign's, so not in its window list, but a window of this process that
 				//  list_modal_dialogs names. Read as Win32 - the walk target='dialog' gives the one in front - so with a
 				//  plug-in's modeless dialog and an OS box both standing, the OS box is read without having to be in front
-				//  (KFC's Save Order..., block 19). A title is still looked up among InDesign's dialogs only.
+				//  (another plug-in's Save Order..., block 19). A title is still looked up among InDesign's dialogs only.
 				const HWND osDialog = dialogHwnd.empty() ? nil : w32.fResolve(dialogHwnd);
 				std::string osRead;
 				if (osDialog != nil && w32.fDialogWalk(osRead, true, osDialog))
@@ -1853,7 +1851,7 @@ bool KIDMCPUIUiReader::Tree(const std::string& target, bool all, const std::stri
 		else
 		{
 			// NODES, NOT TREES, SINCE 2026-09-25: every node is opened on its own now (see
-			//  IKIDMCPTreeControl.h for why the one-call form left KBS's chapters shut), and the
+			//  IKIDMCPTreeControl.h for why the one-call form left another plug-in's chapters shut), and the
 			//  number that says whether the rows below are ALL the rows is how many nodes moved.
 			const bool wantOpen = (expand == "all");
 			int32 nodes = 0;
@@ -1873,7 +1871,7 @@ bool KIDMCPUIUiReader::Tree(const std::string& target, bool all, const std::stri
 		}
 	}
 
-	// ROWS SELECTED BY NUMBER (2026-10-19, KFC's block 9 live round: nine cases select rows with Ctrl+click, which a
+	// ROWS SELECTED BY NUMBER (2026-10-19, another plug-in's block 9 live round: nine cases select rows with Ctrl+click, which a
 	//  posted click cannot carry) - IKIDMCPTreeControl::SelectTreeRows says how, and that a row's click handler is not run.
 	//  After the expansion, so the rows are counted as the trees' lines count them, and before those lines, whose
 	//  selected= then says what the tree holds. A row not there, or one the tree refuses, makes the answer an error.
@@ -2021,7 +2019,7 @@ bool KIDMCPUIUiReader::Tree(const std::string& target, bool all, const std::stri
 		}
 	}
 
-	// THE ROWS EACH TREE HAS, AND WHICH OF THEM ARE BUILT (2026-10-10 - proposal 1 of KFC's live test of 10-09). A tree
+	// THE ROWS EACH TREE HAS, AND WHICH OF THEM ARE BUILT (2026-10-10 - proposal 1 of another plug-in's live test of 10-09). A tree
 	//  view builds widgets for the rows on screen only, so the listing below has those rows and no others: one scrolled
 	//  out of sight was not there to read, and nothing said there were more. Each tree under the target gets a line - how
 	//  many rows it has through its open nodes, and which run of them is built - and scroll_to brings a row into view
@@ -2047,7 +2045,7 @@ bool KIDMCPUIUiReader::Tree(const std::string& target, bool all, const std::stri
 				text << (scrolled ? " - scrolled to row " : " - NOT scrolled: it has no row ") << scrollTo;
 			if (built < rows)
 				text << " - only the built rows are listed below; scroll_to=N brings row N into view";
-			// WHERE THE SELECTION IS (2026-10-13, KFC's test of that evening): the rows below say "hilited" for the built
+			// WHERE THE SELECTION IS (2026-10-13, another plug-in's test of that evening): the rows below say "hilited" for the built
 			//  ones only - a selected row under a closed row, or scrolled out of view, was there and unseen
 			//  (IKIDMCPTreeControl::TreeSelection). Said when anything is selected; nothing is opened or scrolled for it.
 			int32 selected = 0, selectedBuilt = 0;
@@ -2302,11 +2300,11 @@ bool KIDMCPUIUiReader::Panels(std::string& out, bool all, uint32 only)
 		{
 			// A PANEL HAS TWO NAMES AND THE PANEL LIST CARRIES ONLY ONE OF THEM. The name in the
 			// PanelList resource is the WINDOW MENU's name, and a panel that puts itself somewhere
-			// else leaves it empty on purpose - KBS and KCM both do, to sit under Plug-Ins instead.
+			// else leaves it empty on purpose - another plug-in and another plug-in both do, to sit under Plug-Ins instead.
 			// Their root widget still carries the name, which is where the scripting DOM's
 			// Panel.name comes from too.
 			//
-			// MEASURED, BY FILLING IT IN (2026-08-27, on KCM, reverted afterwards): a panelName
+			// MEASURED, BY FILLING IT IN (2026-08-27, on another plug-in, reverted afterwards): a panelName
 			// does not ADD a Window menu entry, it MOVES the panel there - the action's area went
 			// from "panel menu" to "window menu" - AND the alternate path's last component turns
 			// into a SUB-MENU holding one item, because a MenuDef path names the menu that holds
@@ -2319,7 +2317,7 @@ bool KIDMCPUIUiReader::Panels(std::string& out, bool all, uint32 only)
 		}
 
 		// THE CAPTION ON ITS TAB, WHEN IT SAYS SOMETHING THE NAME DOES NOT (2026-10-25, proposals T2 / K13-4 / KFC19-2): a
-		//  plug-in's tab can carry its state - "Kohaku Change Marker - Pixel" - while this column held the menu's name, and the
+		//  plug-in's tab can carry its state - "another plug-in - Pixel" - while this column held the menu's name, and the
 		//  tab's words were read off the first line of a panel tool's answer instead. In the name column, after the name, so
 		//  no column moves (scripts read this listing by position).
 		{
@@ -2377,7 +2375,7 @@ bool KIDMCPUIUiReader::Panels(std::string& out, bool all, uint32 only)
 	// THE place COLUMN (2026-09-25): which dock, column, tab group and tab - "float@0x3101e c1/1
 	//  g1/1 t2/2". Panels with the same dock and group are tabs of one palette, and nothing else here
 	//  could say so: a tab behind another reads shown=0 at the SAME rectangle as the one in front
-	//  (measured, the Book panel tabbed into KBS). See IKIDMCPWindowQuery::PalettePlace.
+	//  (measured, the Book panel tabbed into another plug-in). See IKIDMCPWindowQuery::PalettePlace.
 	text << "widgetID\tactionID\tscreen(x1,y1,x2,y2)\tcentre\tshown\twhere\thwnd\tplace\tname\r\n";
 	for (size_t i = 0; i < rows.size(); ++i)
 		text << rows[i].fLine << "\r\n";
@@ -2529,9 +2527,9 @@ bool KIDMCPUIUiReader::PanelWindow(const std::string& target, std::string& handl
 
 
 /** A frame's text ports on the screen, for a canvas row: "\tin x,y out x,y" and " overset" when its text does not fit, "" for what has no text frame.
-	(2026-10-31, KCM's M7: the red "+" was found by its colour, and the same mouth serves KFC's and KCM's tests.) InDesign's own question: CHandleShape's
+	(2026-10-31, another plug-in's M7: the red "+" was found by its colour, and the same mouth serves another plug-in's and another plug-in's tests.) InDesign's own question: CHandleShape's
 	DrawTextFrameHandles asks IPageItemUtils for them, of IID_IPATHHANDLESHAPE when the frame has one and of itself otherwise, in the frame's inner space - the
-	red "+" is drawn at the second point (KCMOversetPoint.cpp reads the same one, and a regression test counts the red there). */
+	red "+" is drawn at the second point. */
 static std::string PortsOf(IDataBase* db, UID uid, IControlView* view)
 {
 	InterfacePtr<IGraphicFrameData> frame(db, uid, UseDefaultIID());
@@ -2625,7 +2623,7 @@ bool KIDMCPUIUiReader::Canvas(std::string& out)
 	std::ostringstream text;
 	text << "canvas of \"" << docName.GetUTF8String() << "\", the spread that view is showing, "
 		 << "drawn in screen(" << vx1 << "," << vy1 << "," << vx2 << "," << vy2 << ")";
-	// (2026-10-31, KCM's M7: a point could not be turned into a place on the page without them.)
+	// (2026-10-31, another plug-in's M7: a point could not be turned into a place on the page without them.)
 	{
 		InterfacePtr<IPanorama> panorama(view, UseDefaultIID());
 		if (panorama != nil)
@@ -2727,7 +2725,7 @@ bool KIDMCPUIUiReader::Canvas(std::string& out)
 
 			// THE THREE CONVERSIONS, AND EACH IS SOMEBODY ELSE'S IDEA OF "WHERE". An item's own
 			// box is in ITS space; the pasteboard is the spread's; the window is the view's; the
-			// screen is the desktop's. KCMViewLookup.cpp walks the same chain in the other
+			// screen is the desktop's. Another plug-in's code walks the same chain in the other
 			// direction to find what the mouse is over, and this is that walk reversed.
 			PMRect box = geo->GetStrokeBoundingBox();
 			::TransformInnerRectToPasteboard(geo, &box);
@@ -2990,8 +2988,8 @@ bool KIDMCPUIUiReader::FindChangeDialog(uint32 button, uint32 tabPanel, std::str
 	if (current >= 0 && current < tabs)
 	{
 		o << "@tab " << TrimmedCaption(captions[current]) << "\n";
-		// ...and the panel it is (2026-10-28, proposal 8 of KFC's QR run): InDesign's own tabs are its kFindChangePrefix
-		// panels, a plug-in's tab (KFC's QR Code) is not - and under one, InDesign's search kind stays the tab shown before.
+		// ...and the panel it is (2026-10-28, proposal 8 of another plug-in's QR run): InDesign's own tabs are its kFindChangePrefix
+		// panels, a plug-in's tab (another plug-in's QR Code) is not - and under one, InDesign's search kind stays the tab shown before.
 		InterfacePtr<ISelectableDialogSwitcher> shown(panelView, UseDefaultIID());
 		if (shown != nil)
 			o << "@tabpanel " << Hex(shown->GetPanelWidgetID(current).Get()) << "\n";
@@ -3678,7 +3676,7 @@ bool KIDMCPUIUiReader::WhatIsAt(int32 x, int32 y, std::string& out, const KIDMCP
 			IControlView* const primary = (windowPanel != nil) ? windowPanel->FindWidget(kLayoutWidgetID) : nil;
 			if (primary != nil)
 			{
-				// As KCM's KCMQueryViewUnderMouse: the primary view converts the point, FindWidget answers which widget - the view (of either pane of a split window),
+				// As another plug-in's code: the primary view converts the point, FindWidget answers which widget - the view (of either pane of a split window),
 				// the second pane's panel (whose view is inside it), or a ruler or a scroll bar, which are widgets like any other.
 				start = primary;
 				const PMPoint inWindow = primary->GlobalToWindow(PMPoint((PMReal)x, (PMReal)y));
@@ -3789,7 +3787,7 @@ bool KIDMCPUIUiReader::MeasureText(const std::string& text, const std::string& f
 	dots.Translate();
 	const PMPoint plain = StringUtils::PMMeasureString(str, info, kFalse);
 	const PMPoint drover = StringUtils::PMMeasureStringDroverized(str, info, kFalse);
-	// The two PMEllipsizeString measures its band with - convertAmpersand on, as it measures them (KCMEllipsize).
+	// The two PMEllipsizeString measures its band with - convertAmpersand on, as it measures them.
 	const PMReal dotsW = StringUtils::PMMeasureString(dots, info, kTrue).X();
 	const PMReal emptyW = StringUtils::PMMeasureString(PMString(), info, kTrue).X();
 
@@ -3904,7 +3902,7 @@ bool KIDMCPUIUiReader::DialogDefault(const std::string& dialogHwnd, bool press, 
 
 	dialog->PressDefaultButton();
 	out = "pressed its default button \"" + label + "\" through IDialog::PressDefaultButton - the dialog manager's own press, "
-		  "what Return stands for in a one-line field (not a Return posted to the window: that hid KCM's cat paw box without "
+		  "what Return stands for in a one-line field (not a Return posted to the window: that hid another plug-in's dialog without "
 		  "closing it, 2026-10-27)";
 	return true;
 }
@@ -4268,7 +4266,7 @@ namespace
 /* The panorama of a scripting LayoutWindow's first layout view, addref'd, or nil (2026-11-03, layoutWindow.kesViewCenter /
    kesViewOrigin). The window's IPanelControlData finds the view (kLayoutWidgetID - KESLVL's KESLVLScriptProvider.cpp, and
    PointOnLayout here, find it the same way); a split pane holds no panorama of its own and its parent does (KIDMCPUIWindows'
-   QueryPanoramaOf, KCM's KCMViewLookup). */
+   QueryPanoramaOf, another plug-in's code). */
 IPanorama* QueryWindowPanorama(IPMUnknown* layoutWindowScript)
 {
 	InterfacePtr<IPanelControlData> window(layoutWindowScript, UseDefaultIID());
@@ -5155,7 +5153,7 @@ bool KIDMCPUIUiReader::LooksWrong(const std::string& target, const unsigned char
 		//  over its box by more than a pixel (in Japanese: the Pages panel's " 1 Page in 1 Spread" 158 in 139, the Links panel's
 		//  "0 Links" 76 in 33 - both "..." on screen; the Info panel's "Y :" 19 in 18 whole); a label that is not shortened is
 		//  drawn whole PAST its box (the Transform panel's "W :" 24 in 20, right-aligned, whole on screen) - wrong only where the
-		//  words run into something or out of the panel; words two lines high or more wrap (KFC's 321 x 72 note).
+		//  words run into something or out of the panel; words two lines high or more wrap (another plug-in's 321 x 72 note).
 		const int32 have = w.fRight - w.fLeft - (w.fBoxed ? kToggleBoxRoom : 0);
 		if (w.fField)
 		{
@@ -5296,7 +5294,7 @@ bool KIDMCPUIUiReader::FrontWindowsSplit(std::string& out)
 	if (active == nil || activated == nil || active == activated)
 		return false;
 	// NOT A PICTURE'S FACT: a floating window stays in front either way, and nothing on screen tells them apart - the
-	//  12-01 run of KFC found it only by reading app.activeWindow after a test left the story editor so.
+	//  12-01 run of another plug-in found it only by reading app.activeWindow after a test left the story editor so.
 	out = "[!] TWO FRONT WINDOWS: scripts and menu commands act on \"" + WindowTitle(active)
 		+ "\" (app.activeWindow); a key goes to \"" + WindowTitle(activated) + "\", the window Windows activated.";
 	return true;

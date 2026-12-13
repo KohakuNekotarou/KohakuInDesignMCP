@@ -1,7 +1,6 @@
 ﻿//========================================================================================
 //
-//  KIDMCPMasterOverride.h - pageItem.kesOverride(page) (2026-11-07 - UserVoice 38904757 "Bug When Overriding
-//  Master Page Items: Unexpected Shift of Master Page Objects"). A master
+//  KIDMCPMasterOverride.h - pageItem.kesOverride(page) (2026-11-07). A master
 //  page item overridden onto a page the way InDesign's own UI does it: where the master shows it.
 //
 //  MEASURED FIRST (2026-11-07, InDesign 21.0.2, a probe):

@@ -22,7 +22,7 @@
 //  THREE PARTS, AND WHY EACH:
 //   1. THE OBSERVER - regular, on each document's subject, protocol IID_ICOMMANDMGR: the CommandMgr tells every command's Before Do
 //      and After Do there, nested ones too, with the command itself as changedBy (
-//      KT's docnotify, 2026-11-09: 220 calls for three plain jobs, never lazy). Before Do counts the document's depth up, After
+//      a test plug-in's docnotify, 2026-11-09: 220 calls for three plain jobs, never lazy). Before Do counts the document's depth up, After
 //      Do down - "is a command running" by public means (ICommandProcessor::IsProcessorStackEmpty is for internal use only).
 //      Recorded at its After Do, so told in the order the commands FINISHED: one inside another before it (a new frame's
 //      default object style, applied inside kNewPageItemCmdBoss, comes first).
@@ -37,7 +37,7 @@
 //
 //  THE REST (2026-11-16):
 //   - UNDO AND REDO are names to watch: each step undone or redone is told on its document as [undo / redo, the step's name, [],
-//     [], [], [undo / redo]]. Measured with KT's observer on the command processor's subject (IID_ICMDHISTORY): every step's undo
+//     [], [], [undo / redo]]. Measured with a test plug-in's observer on the command processor's subject (IID_ICMDHISTORY): every step's undo
 //     ends in kUndoHistoryItemMessage, its redo in kRedoHistoryItemMessage (a redo's step back only in a push after it) - which
 //     document is read from each document's undo history (KIDMCPHistorySeal::StepMoved) against its seal taken where the
 //     operation before ended (+31 Enable: inside an undo or a redo the newest step's name is not yet right), the message
@@ -51,7 +51,7 @@
 //   - Who watches: each watch keeps the caller's engine and script file; kesUnwatchCommand takes the caller's own first.
 //
 //  A STEP THROWN AWAY IS NOT TOLD (2026-11-17 - until then a rectangle made in an ENTIRE_SCRIPT step that threw was told as
-//   "kNewPageItemCmdBoss, made nothing", and the rectangle never stood). Measured with KT's observer on the command processor's
+//   "kNewPageItemCmdBoss, made nothing", and the rectangle never stood). Measured with a test plug-in's observer on the command processor's
 //   subject: every step that stands ends in +30 Disable, something (+32 AddUndo, +29 Remove, +27 / +28), +31 Enable; a step
 //   InDesign rolls back as it ends - ENTIRE_SCRIPT or FAST_ENTIRE_SCRIPT that throws, an abortable sequence aborted, a Python
 //   undo_step that raises - in +30 and +31 with NOTHING between. The commands recorded since the last end are then not told.

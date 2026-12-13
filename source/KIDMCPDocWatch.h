@@ -57,12 +57,12 @@
 //
 //  ***** A NAME IS NOT A DOCUMENT (2026-09-20, measured) *****
 //
-//  An import run by KCM printed, truthfully:
+//  An import run by another plug-in printed, truthfully:
 //
 //      documents: +0 created "Untitled-4", closed "tcy.indd"
 //
 //  while tcy.indd - the reader's own document - stayed open throughout. ONE document was created
-//  unnamed, RENAMED to the origin document's name (KCM's NameCopyAfterOrigin, kSetDocNameCmdBoss,
+//  unnamed, RENAMED to the origin document's name (another plug-in's NameCopyAfterOrigin, kSetDocNameCmdBoss,
 //  so that a File Name variable in the copy answers as the original), and closed again. Two names,
 //  one document; and the reader, holding a document of that name, read it as "mine was closed" and
 //  spent a call proving otherwise.
@@ -71,7 +71,7 @@
 //  never dereferenced - and Since() pairs a close with the create that it ended. **A REPORT THAT
 //  IS TRUE AND READS AS FALSE COSTS WHAT A WRONG ONE COSTS.** The names could not say this; only
 //  the identity could.
-//  (KCM stopped renaming its copy when its Task Start became a file on disk - KCM 21287fe. The
+//  (another plug-in stopped renaming its copy when its Task Start became a file on disk. The
 //   lesson stands for any plug-in that renames a document it made.)
 //
 //  AND IT IS ON BY DEFAULT, unlike the command watcher. That is a decision, not an oversight:
@@ -122,6 +122,8 @@ namespace KIDMCPDocWatch
 		FOR read_extendscript (2026-10-11), which promises not to change a document and has no copy to compare: any of
 		 these is a change the call made to the documents themselves. An export is not one (it writes a file from the
 		 document and leaves the document as it was), and neither is a script's start or end.
+		 In the scripts-only edition, which keeps no record, Mark and this read a count of those - for a Python step
+		 (KIDMCPDomRequest's: a step a document came, went or was saved in is not taken back).
 		@param sinceMark IN a mark from Mark(). */
 	bool DocumentsChangedSince(size_t sinceMark);
 
@@ -170,10 +172,10 @@ namespace KIDMCPDocWatch
 	std::string ActiveLine();
 
 	/** "" - or, when documents a tool call made or opened are open still, one line naming them, with how long ago
-		(2026-11-03, KCM's M9 round: a script cut off before its clean-up left its test
+		(2026-11-03, another plug-in's M9 round: a script cut off before its clean-up left its test
 		document open, and ping said only how many were open). A document that came while any call ran counts - a person's
 		opened in the same moment would too, which the line's last words allow for. For ping.
-		EACH WITH WHEN AND HOW IT CAME (2026-11-30, KFC's regression): the clock time, the
+		EACH WITH WHEN AND HOW IT CAME (2026-11-30, another plug-in's regression): the clock time, the
 		 call it came during, and whether it came inside that call's own work (its script, or what the script asked of
 		 InDesign) or on InDesign's own turn while calls ran off the main thread - then with the person's and this server's
 		 last input before it - and NO WINDOW for one open with none. Main thread (it asks the UI half about windows). */

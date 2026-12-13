@@ -31,21 +31,21 @@
 //   scripting DOM has no stream form (measured, and recorded in verify's own description).
 //
 //  THE XML BACKING STORE MUST NOT BE EXPORTED. Asking the snippet API for it crashed
-//   InDesign outright the first time it was tried - in KohakuTest, whose KTStoryDiff.h carried
-//   the record (it went with KT's experiments on 2026-10-05; tag kt-experiments-2026-10-05) and
+//   InDesign outright the first time it was tried - in a test plug-in, whose code carried
+//   the record (it went with that plug-in's experiments on 2026-10-05) and
 //   named ISnippetExport.h:73-76 as the gentler warning ("returns kFailure"). IStoryList's
 //   GetNthUserAccessibleStoryUID does not include the backing store, which is why the walk goes
 //   through that and not through GetNthTextModelUID.
-//   This used to say "when KCM first tried it" and to send the reader to
-//   KCM/source/KCMStoryXml.h. Both halves were wrong: KT ran the experiment that crashed, KCM
-//   ported the export from KT the day AFTER (KCM 63345a4, 2026-08-20, whose subject line calls
-//   it a port), and KCM then deleted its copy on 2026-09-03 (KCM 4d5e0ba) when it dropped
+//   This used to say "when another plug-in first tried it" and to send the reader to
+//   another plug-in's source. Both halves were wrong: a test plug-in ran the experiment that crashed, another plug-in
+//   ported the export from a test plug-in the day AFTER (2026-08-20, whose subject line calls
+//   it a port), and another plug-in then deleted its copy on 2026-09-03 when it dropped
 //   the snippet route.
 //
-//  THE EXPORT ITSELF IS KTStoryXml::ExportStory's shape, re-implemented rather than shared:
-//   KT, KCM and this are separate plug-ins, so there is nothing to share across. KCM held the
-//   middle copy (KCMStoryXml::ExportStory) from 2026-08-20 until it dropped the snippet route on
-//   2026-09-03, and KT's went on 2026-10-05 - so this is the one standing now. The one choice that
+//  THE EXPORT ITSELF IS a test plug-in's shape, re-implemented rather than shared:
+//   a test plug-in, another plug-in and this are separate plug-ins, so there is nothing to share across. Another plug-in held the
+//   middle copy from 2026-08-20 until it dropped the snippet route on
+//   2026-09-03, and a test plug-in's went on 2026-10-05 - so this is the one standing now. The one choice that
 //   came with the shape is ExportInCopyInterchange rather than ExportPageitems - the InCopy form is
 //   the one that gives a story's text as <Content> elements.
 //
@@ -81,8 +81,8 @@ namespace KIDMCPTextAttr
 
 
 	/** One story's CHARACTERS, one line each - index, code point, the character, and what an invisible one is by what the
-		text owns at that index (KIDMCPTextRead::OwnedName) - text_attributes chars= (2026-10-28, proposal 4 of KCM's page
-		tables and notes run of 10-26: KCM took an endnote's reference for U+0005 and missed it; the DOM says
+		text owns at that index (KIDMCPTextRead::OwnedName) - text_attributes chars= (2026-10-28, proposal 4 of another plug-in's page
+		tables and notes run of 10-26: another plug-in took an endnote's reference for U+0005 and missed it; the DOM says
 		FOOTNOTE_SYMBOL for a footnote's and an endnote's alike, and the answer - U+0004 and what is owned there - was found
 		by reading this plug-in's source). Main thread; nothing is written.
 		@param storyId IN as Read's - only a story of the user-accessible list.

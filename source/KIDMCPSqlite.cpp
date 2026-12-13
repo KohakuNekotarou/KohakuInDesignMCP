@@ -275,23 +275,6 @@ KIDMCPSqlite::Value KIDMCPSqlite::Value::Text(const std::string& v)
 }
 
 
-std::wstring KIDMCPSqlite::OwnFolder()
-{
-	HMODULE self = nullptr;
-	if (!::GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-							  reinterpret_cast<LPCWSTR>(&KIDMCPSqlite::OwnFolder), &self) || self == nullptr)
-		return std::wstring();
-	std::vector<wchar_t> path(32768);
-	const DWORD length = ::GetModuleFileNameW(self, path.data(), static_cast<DWORD>(path.size()));
-	if (length == 0 || length >= path.size())
-		return std::wstring();
-	std::wstring folder(path.data(), length);
-	const size_t slash = folder.find_last_of(L'\\');
-	if (slash == std::wstring::npos)
-		return std::wstring();
-	return folder.substr(0, slash + 1) + L"KohakuInDesignMCP-sqlite";
-}
-
 
 // ---- the library
 

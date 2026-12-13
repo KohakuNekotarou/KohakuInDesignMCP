@@ -9,8 +9,7 @@
 //  So they live here, and both ID headers include this file.
 //
 //  KIDMCPUI including a header out of the model half IS the dependency direction: UI -> model,
-//  never the other way. Same arrangement as KCM's
-//  KCMBoundaryID.h.
+//  never the other way. Same arrangement as another plug-in's code.
 //
 //========================================================================================
 
@@ -20,7 +19,7 @@
 #include "SDKDef.h"
 
 // Company:
-#define kKIDMCPCompanyKey	"KohakuNekotarou"	// Internal key used to build menu paths. This is a string-table KEY, not what a person sees: both tables map it to "Kohaku Plug-Ins", so the group reads Plug-Ins > Kohaku Plug-Ins > ... . KFC/KESCL/KCM/KT use the same key, which is what puts every Kohaku plug-in in one group.
+#define kKIDMCPCompanyKey	"KohakuNekotarou"	// Internal key used to build menu paths. This is a string-table KEY, not what a person sees: both tables map it to "Kohaku Plug-Ins", so the group reads Plug-Ins > Kohaku Plug-Ins > ... . Another plug-in/another plug-in/another plug-in/a test plug-in use the same key, which is what puts every Kohaku plug-in in one group.
 #define kKIDMCPCompanyValue	"KohakuNekotarou"	// Company name displayed externally (the Missing Plug-in dialog).
 
 // The product:
@@ -35,7 +34,7 @@
 //  name, so both halves have to agree on the name, so it belongs in the file they share.
 #define kKIDMCPEngineName	"KohakuInDesignMCP"
 
-#define kKIDMCPVersion		"0.1.2.7"		// The PRODUCT's version - the same number in both halves. It shows up in the About box, in both .rc FileVersion fields and in both PluginVersion resources. Not kSDKDefPluginVersionString: that is the SDK's own version (21.0.0.192), it says nothing about this plug-in, and rc.exe renders it as 21".0".0".192 because the macro carries quoting of its own. Measured on the first build, 2026-08-24. 0.1.0 = the first scripts-only prototype (2026-12-10); 0.1.1 = that edition after its bug and security review; 0.1.1.5 = the edition whose source was published (2026-12-11); 0.1.2 = text.kesPageReferences, missing glyphs judged as InDesign draws them, scraps that leave no file behind (2026-12-12); 0.1.2.5 = overset text InDesign must set to judge read in a copy of the database with everything of it set there, a trial that leaves every open document's modified state as it was (2026-12-12); 0.1.2.6 = kesMissingGlyphs a story's alone, read from the text set in its frames, a story that does not fit refused - built, not released (2026-12-13); 0.1.2.7 = that, with what the re-reading of the script functions' files found put right (2026-12-13).
+#define kKIDMCPVersion		"0.2.0"		// The PRODUCT's version - the same number in both halves. It shows up in the About box, in both .rc FileVersion fields and in both PluginVersion resources. Not kSDKDefPluginVersionString: that is the SDK's own version (21.0.0.192), it says nothing about this plug-in, and rc.exe renders it as 21".0".0".192 because the macro carries quoting of its own. Measured on the first build, 2026-08-24. 0.1.0 = the first scripts-only prototype (2026-12-10); 0.1.1 = that edition after its bug and security review; 0.1.1.5 = the edition whose source was published (2026-12-11); 0.1.2 = text.kesPageReferences, missing glyphs judged as InDesign draws them, scraps that leave no file behind (2026-12-12); 0.1.2.5 = overset text InDesign must set to judge read in a copy of the database with everything of it set there, a trial that leaves every open document's modified state as it was (2026-12-12); 0.1.2.6 = kesMissingGlyphs a story's alone, read from the text set in its frames, a story that does not fit refused - built, not released (2026-12-13); 0.1.2.7 = that, with what the re-reading of the script functions' files found put right (2026-12-13); 0.2.0 = Python in the scripts-only edition (the language, app.kesDoPython - app.kmcpDoPython until then - and kesOnCommand), the command log there too and app.kesShowCommandLog() to open it (2026-12-13).
 #define kKIDMCPAuthor		"KohakuNekotarou"	// Author, for the About box.
 
 // The model half's internal name and PluginID.
@@ -45,7 +44,7 @@
 //  without - by ID and by name. Both halves therefore have to know the same two values, so they
 //  are defined once, here.
 // The dependency is ONE-WAY: UI -> model. The model half must never name KIDMCPUI's PluginID.
-#define kKIDMCPPluginName	"KohakuInDesignMCP"		// Internal name. It reaches exactly two places - the .rc InternalName, and the name half of KIDMCPUI.fr's PluginDependency, where kKIDMCPPluginID does the matching and this string is only what a person reads in the Missing Plug-in dialog. Renaming it is therefore safe HERE, and only here: this plug-in declares no PluginName resource and keeps no persistent data of its own in documents, so no saved file remembers the old spelling. A plug-in that persists data into documents (KCM does) must not follow this. Not the name of the file on disk - that is kKIDMCPFileName in KIDMCPID.h.
+#define kKIDMCPPluginName	"KohakuInDesignMCP"		// Internal name. It reaches exactly two places - the .rc InternalName, and the name half of KIDMCPUI.fr's PluginDependency, where kKIDMCPPluginID does the matching and this string is only what a person reads in the Missing Plug-in dialog. Renaming it is therefore safe HERE, and only here: this plug-in declares no PluginName resource and keeps no persistent data of its own in documents, so no saved file remembers the old spelling. A plug-in that persists data into documents (another plug-in does) must not follow this. Not the name of the file on disk - that is kKIDMCPFileName in KIDMCPID.h.
 
 #define kKIDMCPPrefixNumber	0x1EA800			// Adobe registered the band 0x1EA800-0x1EA8FF to this product = 256 slots in every ID space, all the model half's (KIDMCPUI has a band of its own, 0x1EB700-0x1EB7FF). +128 to +255 held KIDMCPUI's IDs until 2026-11-06: the model declares no ActionIDs, so the old ones there (2009216 + N) stay unused - a keyboard shortcut set may still name them.
 #define kKIDMCPPrefix		RezLong(kKIDMCPPrefixNumber)			// The unique numeric prefix for all object model IDs for the model half.
@@ -104,7 +103,7 @@ DECLARE_PMID(kPlugInIDSpace, kKIDMCPPluginID, kKIDMCPPrefix + 0)
 #define kKIDMCPMenuBarNotConnectedTitle	kKIDMCPMenuBarName "_NotConnected"
 #define kKIDMCPMenuBarConnectedTitle	kKIDMCPMenuBarName "_Connected"
 
-//  THE TITLE WHILE CLAUDE IS DRIVING INDESIGN ("Operating"):
+//  THE TITLE WHILE THE CLIENT IS DRIVING INDESIGN ("Operating"):
 //   a tool call is running, or one ended less than KIDMCPMenuBar::kTestingWindowMs
 //   ago. No ":" and no "&" in it (the rule above). It changes when the testing STARTS and when it ENDS, never per call
 //   or per second - the 08-30 "_Working_<N>s" record (KIDMCPMenuBar.h) is why.

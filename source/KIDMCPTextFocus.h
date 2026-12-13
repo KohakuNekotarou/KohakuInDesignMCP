@@ -4,10 +4,10 @@
 //
 //  Kohaku InDesign MCP (KIDMCP) - A text_focus MARK'S TEXT FOCUS, OF KIDMCP'S OWN CLASS (2026-10-28 - the C++ strengths
 //  plan):
-//  a focus the person's Undo and Redo put back. KCM's KCMRecordFocus (2026-10-26), itself KFC's KFCRowFocus (2026-10-14),
+//  a focus the person's Undo and Redo put back. Another plug-in's code (2026-10-26), itself another plug-in's code (2026-10-14),
 //  copied. InDesign's own focus (kTextFocusBoss) follows typing and deleting but not an Undo or a Redo (measured); a focus
 //  whose range is a snapshot VIEW interface, marked dirty before every change and targeting its document's database,
-//  follows both (measured in KT: four Undos and four Redos, a
+//  follows both (measured in a test plug-in: four Undos and four Redos, a
 //  paragraph pasted and undone, a Change All). kKIDMCPTextFocusBoss is kTextFocusBoss with IID_ITEXTFOCUS replaced and
 //  nothing else - the shape of InDesign's own selection and walker foci. Made by ITextFocusManager::NewFocus(range,
 //  kKIDMCPTextFocusBoss) - KIDMCPTextFoci, which also sets and clears its target database.

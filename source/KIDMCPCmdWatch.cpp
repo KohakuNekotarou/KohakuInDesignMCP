@@ -67,6 +67,7 @@
 // Project includes:
 #include "KIDMCPID.h"
 #include "KIDMCPCmdWatch.h"
+#include "KIDMCPLog.h"				// AddCommand - the command log (2026-11-08)
 // THE ONE DEPENDENCY THAT RUNS "UPWARDS", AND IT IS DELIBERATE. This file is a low-level resident
 // instrument and KIDMCPTouchedPages is a consumer of it, so an include in this direction deserves an
 // explanation: PageOfItem is called from HERE because here is the only place where an object a
@@ -203,7 +204,7 @@ int64					gLost          = 0;		///< objects a command named that were NOT rememb
 
 /** THE LAYOUT VIEW ASKED TO MOVE (2026-11-26): every kSetSpreadCmdBoss (the page a layout view shows) and kZoomToCmdBoss (its zoom, or
 	the point it stands on - IZoomCmdData) the command processor was asked for since the previous answer - recorder armed or not - so an
-	answer can say the view was moved even where it came back to where it stood (ViewMovesSince). KFC's colour search showed its walk on
+	answer can say the view was moved even where it came back to where it stood (ViewMovesSince). Another plug-in's colour search showed its walk on
 	screen this way and nothing here said so: the answer before and the answer after read the same view. The database and the spread
 	are only kept, never followed here (a document may be gone by the answer - ViewMovesSince checks). Bounded. */
 struct ViewMove
@@ -1117,7 +1118,7 @@ public:
 		// A TOOL CALL RUNNING, OR NOT (2026-11-26): a command with none running is a person's, or InDesign's own - the record says so
 		//  row by row (Touch::fInCall), and so does the line about the layout view (ViewMovesSince). Asked BEFORE the record's lock:
 		//  KIDMCPMenuBar takes a lock of its own, and the two are never held together this way round.
-	const bool inCall = false;		// no tool call in the scripts-only edition
+		const bool inCall = false;		// no tool call in the scripts-only edition
 		try
 		{
 			std::lock_guard<std::mutex> lock(gMutex);
@@ -1160,6 +1161,13 @@ public:
 		catch (...)
 		{
 		}
+
+
+		// THE COMMAND LOG (2026-11-08 - KIDMCPLog.h): every command but our own housekeeping, recorder armed or not - the log
+		//  is always there. OUTSIDE the record's lock (it has a lock of its own and calls nothing back), it reads
+		//  the command's name and class and nothing else, logs only the main thread's, and never throws.
+		if (logIt)
+			KIDMCPLog::AddCommand(cmd);
 
 		if (onMain)
 		{
@@ -1524,7 +1532,7 @@ bool KIDMCPCmdWatch::Report(int32 maxRows, std::string& out)
 		for (std::map<uint32, PMString>::iterator it = gClassNames.begin(); it != gClassNames.end(); ++it)
 			names[it->first] = it->second.GetUTF8String();
 	}
-	// THE BOSS'S NAME BESIDE IT (2026-11-26): most of InDesign's commands have no name of their own on the UI - KFC's colour walk read
+	// THE BOSS'S NAME BESIDE IT (2026-11-26): most of InDesign's commands have no name of their own on the UI - another plug-in's colour walk read
 	// as bare numbers, 0x50b and 0x647, which were kSetSpreadCmdBoss and kZoomToCmdBoss: the page and the zoom changing under the
 	// person's eyes. KIDMCPCmdNames' table (the Debug build's dump - a binary search, no object model: safe on this thread) names
 	// them; a localised name keeps its place and the boss's follows it.

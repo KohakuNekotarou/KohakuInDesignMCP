@@ -5,7 +5,7 @@
 //  Kohaku InDesign MCP (KIDMCP) - page / spread / pageItem .kesExportTIFF(to, [options], [colorSpace], [bounds]) and
 //  .kesExportWebP(to, [options], [quality], [lossless], [bounds]) (2026-11-10; bounds, a page's part, 2026-11-13).
 //
-//  WHY. A script's exportFile writes JPEG, PNG, PDF and EPS and no TIFF (UserVoice 31242415 asks for one). InDesign's own
+//  WHY. A script's exportFile writes JPEG, PNG, PDF and EPS and no TIFF (a feature request asks for one). InDesign's own
 //   snapshot writes a TIFF - SnapshotUtilsEx::ExportImageToTIFF, as the SDK's snapshot sample does
 //   (sdksamples/snapshot/SnapTracker.cpp: a file stream opened kOpenOut | kOpenTrunc, the snapshot exported into it).
 //  WHAT IS DRAWN. A page: the page's own box (with useDocumentBleeds, out to the document's bleed), or the part of it

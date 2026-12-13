@@ -197,15 +197,20 @@
   .k-ja { background: #fff; color: #B3261E; border: 1px solid #B3261E; font-weight: 700; }
   .whats-new { margin: 10px 0 0; font-size: 14px; line-height: 1.9; }
   .whats-new a { white-space: nowrap; margin-right: 10px; }
+  .py-intro { max-width: 1000px; margin: 20px 0 6px; font-size: 15.5px; line-height: 1.8; color: var(--ink-2); }
+  .py-intro p { margin: 0 0 12px; }
+  .py-intro p.trust { padding: 10px 16px; border-left: 3px solid var(--shu); background: var(--surface-2); color: var(--ink); }
+  .py-intro pre.code { margin: 4px 0 14px; }
+  .py-samples details.sample { margin-top: 12px; }
 </style>
 </head><body>
 <div class="wrap">
 <header class="hero">
-<p class="eyebrow">Kohaku InDesign MCP (Scripts only) / Windows, Adobe InDesign 2026 (21.x) / <a href="https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases">Download</a></p>
+<p class="eyebrow">Kohaku InDesign MCP (Scripts only) / Windows, Adobe InDesign 2026 (21.x) / <a href="python.html">Python</a> / <a href="https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases">Download</a></p>
 <h1>Script Reference</h1>
 <div class="hero-grid">
-<p class="lede">The 227 names <strong>Kohaku InDesign MCP (Scripts only)</strong> adds to InDesign's scripting DOM, on 44 kinds of object. ExtendScript calls them as it calls InDesign's own (Read 116, Method 119, Read/write 47, Event 7, Collection 1).</p>
-<div class="quote">Every name <b>starts with <code>kes</code></b> (Kohaku ExtendScript), so none can meet one of InDesign's. In an InDesign without the plug-in they read <code>undefined</code>. Arguments in <code>[ ]</code> may be left out. Events are heard with <code>addEventListener</code>, as InDesign's own are.</div>
+<p class="lede">The 231 names <strong>Kohaku InDesign MCP (Scripts only)</strong> adds to InDesign's scripting DOM, on 44 kinds of object. ExtendScript calls them as it calls InDesign's own (Read 117, Method 122, Read/write 47, Event 7, Collection 1). And <a href="python.html">Python</a>, on a page of its own: a <code>.py</code> in the Scripts panel runs as a <code>.jsx</code> does.</p>
+<div class="quote">Every name <b>starts with <code>kes</code></b> (Kohaku ExtendScript), so none can meet one of InDesign's. In an InDesign without the plug-in they read <code>undefined</code>. Arguments in <code>[ ]</code> may be left out. Events are heard with <code>addEventListener</code>, as InDesign's own are. The command log - the commands InDesign runs as they run, what Python prints, and a line to run Python in - opens with <code>app.kesShowCommandLog()</code>: this edition has no menu for it.</div>
 </div>
 <div class="legend">
 <span class="item"><span class="badge k-r">Read</span> a property to read</span>
@@ -213,12 +218,14 @@
 <span class="item"><span class="badge k-m">Method</span> a method to call</span>
 <span class="item"><span class="badge k-e">Event</span> an event to listen for</span>
 <span class="item"><span class="badge k-c">Collection</span> a collection of objects</span>
-<span class="item"><span class="badge k-s">SAMPLE</span> Has a sample script (173; 172 run on InDesign)</span>
+<span class="item"><span class="badge k-s">SAMPLE</span> Has a sample script (177; 176 run on InDesign)</span>
 <span class="item"><span class="badge k-new" title="Added in 0.1.1">NEW 0.1.1</span> Added in 0.1.1 (13)</span>
 <span class="item"><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span> Added in 0.1.2 (16)</span>
+<span class="item"><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span> Added in 0.2.0 (4)</span>
 <span class="item"><span class="badge k-ja" title="For Japanese typesetting only">JAPANESE ONLY</span> For Japanese typesetting only (10)</span>
-</div><p class="whats-new"><span class="badge k-new" title="Added in 0.1.1">NEW 0.1.1</span> <a href="#application-kesDropKept">app.kesDropKept([kesName])</a> <a href="#application-kesKeep">app.kesKeep(kesName, kesWhat)</a> <a href="#application-kesKept">app.kesKept</a> <a href="#application-kesPinned">app.kesPinned(kesName)</a> <a href="#application-kesPins">app.kesPins</a> <a href="#application-kesPutBack">app.kesPutBack(kesName, [kesTo], [kesLayer])</a> <a href="#application-kesTaskChanges">app.kesTaskChanges()</a> <a href="#application-kesTaskEnd">app.kesTaskEnd()</a> <a href="#application-kesTaskStart">app.kesTaskStart([undoName])</a> <a href="#application-kesTrial">app.kesTrial(kesJob)</a> <a href="#application-kesUnpin">app.kesUnpin([kesName])</a> <a href="#story-kesTaskStartContents">story.kesTaskStartContents</a> <a href="#text-kesPin">text.kesPin(kesName)</a></p><p class="whats-new"><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span> <a href="#application-kesAddRecentFiles">app.kesAddRecentFiles(kesFiles)</a> <a href="#application-kesAfterDoubleClick">app.kesAfterDoubleClick</a> <a href="#application-kesAfterMiddleClick">app.kesAfterMiddleClick</a> <a href="#application-kesLastClick">app.kesLastClick</a> <a href="#application-kesRecentFiles">app.kesRecentFiles</a> <a href="#application-kesRemoveRecentFiles">app.kesRemoveRecentFiles(kesFiles)</a> <a href="#pageitem-kesMoveInto">pageItem.kesMoveInto(kesInto)</a> <a href="#story-kesAki">story.kesAki</a> <a href="#story-kesPageReferences">story.kesPageReferences</a> <a href="#text-kesAki">text.kesAki</a> <a href="#text-kesPageReferences">text.kesPageReferences</a> <a href="#line-kesKinsoku">line.kesKinsoku</a> <a href="#line-kesOverhang">line.kesOverhang</a> <a href="#textstylerange-kesPageReferences">textStyleRange.kesPageReferences</a> <a href="#font-kesUnderlineOffset">font.kesUnderlineOffset</a> <a href="#font-kesUnderlineWeight">font.kesUnderlineWeight</a></p><nav class="toc">
-<a href="#application"><span class="rank">Application</span><span class="what">57</span></a>
+</div><p class="whats-new"><span class="badge k-new" title="Added in 0.1.1">NEW 0.1.1</span> <a href="#application-kesDropKept">app.kesDropKept([kesName])</a> <a href="#application-kesKeep">app.kesKeep(kesName, kesWhat)</a> <a href="#application-kesKept">app.kesKept</a> <a href="#application-kesPinned">app.kesPinned(kesName)</a> <a href="#application-kesPins">app.kesPins</a> <a href="#application-kesPutBack">app.kesPutBack(kesName, [kesTo], [kesLayer])</a> <a href="#application-kesTaskChanges">app.kesTaskChanges()</a> <a href="#application-kesTaskEnd">app.kesTaskEnd()</a> <a href="#application-kesTaskStart">app.kesTaskStart([undoName])</a> <a href="#application-kesTrial">app.kesTrial(kesJob)</a> <a href="#application-kesUnpin">app.kesUnpin([kesName])</a> <a href="#story-kesTaskStartContents">story.kesTaskStartContents</a> <a href="#text-kesPin">text.kesPin(kesName)</a></p><p class="whats-new"><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span> <a href="#application-kesAddRecentFiles">app.kesAddRecentFiles(kesFiles)</a> <a href="#application-kesAfterDoubleClick">app.kesAfterDoubleClick</a> <a href="#application-kesAfterMiddleClick">app.kesAfterMiddleClick</a> <a href="#application-kesLastClick">app.kesLastClick</a> <a href="#application-kesRecentFiles">app.kesRecentFiles</a> <a href="#application-kesRemoveRecentFiles">app.kesRemoveRecentFiles(kesFiles)</a> <a href="#pageitem-kesMoveInto">pageItem.kesMoveInto(kesInto)</a> <a href="#story-kesAki">story.kesAki</a> <a href="#story-kesPageReferences">story.kesPageReferences</a> <a href="#text-kesAki">text.kesAki</a> <a href="#text-kesPageReferences">text.kesPageReferences</a> <a href="#line-kesKinsoku">line.kesKinsoku</a> <a href="#line-kesOverhang">line.kesOverhang</a> <a href="#textstylerange-kesPageReferences">textStyleRange.kesPageReferences</a> <a href="#font-kesUnderlineOffset">font.kesUnderlineOffset</a> <a href="#font-kesUnderlineWeight">font.kesUnderlineWeight</a></p><p class="whats-new"><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span> <a href="#application-kesDoPython">app.kesDoPython(kesScript, [withArguments], [undoMode], [undoName])</a> <a href="#application-kesOnCommand">app.kesOnCommand(kesNames, kesHandler)</a> <a href="#application-kesShowCommandLog">app.kesShowCommandLog()</a> <a href="#story-kesMissingMarkGlyphs">story.kesMissingMarkGlyphs</a></p><nav class="toc">
+<a href="python.html"><span class="rank">Python</span><span class="what">its own page - 7 samples</span></a>
+<a href="#application"><span class="rank">Application</span><span class="what">60</span></a>
 <a href="#document"><span class="rank">Document</span><span class="what">30</span></a>
 <a href="#book"><span class="rank">Book</span><span class="what">2</span></a>
 <a href="#page"><span class="rank">Page</span><span class="what">10</span></a>
@@ -229,7 +236,7 @@
 <a href="#image"><span class="rank">Image</span><span class="what">5</span></a>
 <a href="#svg"><span class="rank">SVG</span><span class="what">1</span></a>
 <a href="#pdf"><span class="rank">PDF</span><span class="what">2</span></a>
-<a href="#story"><span class="rank">Story</span><span class="what">20</span></a>
+<a href="#story"><span class="rank">Story</span><span class="what">21</span></a>
 <a href="#text"><span class="rank">Text</span><span class="what">15</span></a>
 <a href="#character"><span class="rank">Character</span><span class="what">4</span></a>
 <a href="#line"><span class="rank">Line</span><span class="what">7</span></a>
@@ -263,7 +270,7 @@
 <a href="#kescaptionlines"><span class="rank">KesCaptionLines</span><span class="what">1</span></a>
 <a href="#uidbased"><span class="rank">UIDBased</span><span class="what">1</span></a>
 </nav></header>
-<section class="rank" id="application"><div class="rank-head"><h2>Application</h2><span class="sub">app - 57</span></div>
+<section class="rank" id="application"><div class="rank-head"><h2>Application</h2><span class="sub">app - 60</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
 <tr id="application-kesActionIDForShortcut" class="has-sample"><td class="nm"><span class="sig">kesActionIDForShortcut(kesShortcut, [kesContext])</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">The id of the menu action a keyboard shortcut runs - what Edit &gt; Keyboard Shortcuts shows as Currently Assigned to - or 0 when none has it: in the context given, or, with none, as the keys would run now (the selection&#x27;s context, then the ones it falls back to). app.menuActions.itemByID(id) is the action.<details class="en"><summary>Details</summary><p><code>kesShortcut</code> (String): The keys, read as kesAddShortcut reads them: Ctrl+N, shift+ctrl+alt+f11, Ctrl+Space.<br><code>kesContext</code> (String, optional): A context&#x27;s name (app.kesShortcutContexts); default: as the keys would run now.<br>Returns: the action&#x27;s id, or 0</p></details></td><td class="ty">Number</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Keys of your own for one job, kept apart from your usual ones.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Keys of your own for one job, kept apart from your usual ones. The first run makes a keyboard shortcut set of your own - a copy
@@ -351,7 +358,7 @@ if (open.length &amp;&amp; confirm(&quot;Put the &quot; + open.length + &quot; s
 alert(said.length ? said.join(&quot; &quot;) + &quot;\nFile &gt; Open Recent now lists &quot; + app.kesRecentFiles.length + &quot; file(s).&quot;
                   : (gone.length || open.length ? &quot;Nothing changed.&quot; : &quot;Nothing to tidy: every file in the list is on disk, and no saved document is open.&quot;));
 </code></pre></details></td></tr>
-<tr id="application-kesAfterCommand" class="has-sample"><td class="nm"><span class="sig">kesAfterCommand</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-e">Event</span></td><td class="what">Dispatched after a command named with app.kesWatchCommand has run on this document - once it and every command inside it are done and InDesign is idle again, never in the middle of a command: after a person&#x27;s action at once, a script&#x27;s own commands when the script ends (never in the middle of a script), and while a dialog, a menu, a drag or a progress bar stands, once it is gone - in the order they finished (a command inside another before it).<details class="en"><summary>Details</summary><p>The undo and the redo of a step are told too while undo or redo is watched: one event a step, on the document undone, in its order among the commands (Edit &gt; Undo, document.undo() and their like alike). A MutationEvent: event.target is the document, event.attributeName is kesLastCommand and event.attributeValue is [the command&#x27;s class name (kNewPageItemCmdBoss) - undo or redo for those, InDesign&#x27;s own name for it (Add New Item - English, as InDesign has it; the step&#x27;s for an undo or a redo), [the objects it named that are still there], [those objects as they were when it began, [id, kind, name, label, page] each - what a Delete took away], [the objects made while it ran and still there], [the watched names it was told for]] - see Document.kesLastCommand. It bubbles to the application. Commands a listener runs are not told, nor its undo or redo. A document a listener closes is closed before the next event, and nothing more is told of it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.</p></details></td><td class="ty"></td></tr>
+<tr id="application-kesAfterCommand" class="has-sample"><td class="nm"><span class="sig">kesAfterCommand</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-e">Event</span></td><td class="what">Dispatched after a command named with app.kesWatchCommand (or app.kesOnCommand) has run on this document - once it and every command inside it are done and InDesign is idle again, never in the middle of a command: after a person&#x27;s action at once, a script&#x27;s own commands when the script ends (never in the middle of a script), and while a dialog, a menu, a drag or a progress bar stands, once it is gone - in the order they finished (a command inside another before it).<details class="en"><summary>Details</summary><p>The undo and the redo of a step are told too while undo or redo is watched: one event a step, on the document undone, in its order among the commands (Edit &gt; Undo, document.undo() and their like alike). A MutationEvent: event.target is the document, event.attributeName is kesLastCommand and event.attributeValue is [the command&#x27;s class name (kNewPageItemCmdBoss) - undo or redo for those, InDesign&#x27;s own name for it (Add New Item - English, as InDesign has it; the step&#x27;s for an undo or a redo), [the objects it named that are still there], [those objects as they were when it began, [id, kind, name, label, page] each - what a Delete took away], [the objects made while it ran and still there], [the watched names it was told for]] - see Document.kesLastCommand. It bubbles to the application. Commands a listener runs are not told, nor its undo or redo. A document a listener closes is closed before the next event, and nothing more is told of it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.
 
 #targetengine &quot;kesSampleCountWhatYouDid&quot;
@@ -1120,6 +1127,96 @@ if (sets(SET)) {
           &quot;.\rRun this script again to go back to \&quot;&quot; + app.extractLabel(&quot;kesSampleJobKeysBefore&quot;) + &quot;\&quot;.&quot;);
 }
 </code></pre></details></td></tr>
+<tr id="application-kesDoPython" class="has-sample"><td class="nm"><span class="sig">kesDoPython(kesScript, [withArguments], [undoMode], [undoName])</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Runs a Python script from a script of another language, as app.doScript runs one of InDesign&#x27;s own languages - its arguments are app.doScript&#x27;s without the language: app.kesDoPython(script, withArguments, undoMode, undoName).<details class="en"><summary>Details</summary><p>The script is its text or its file (a File whose name ends in .py). It is a program of its own, with app, the enumerations and the module indesign as every Python script here has them, and what it is handed it reads as the list arguments. Returns what the script&#x27;s last line gave when that line is an expression: a number (a whole number past 32 bits as a real), a string, true or false, a list (an array, lists inside it too), a date, a file, an enumerator, an object of InDesign&#x27;s (a page item made in Python comes back as that page item), a dict whose keys are properties&#x27; names - and anything else as the text Python shows for it (its repr()); nothing for None, or for a last line that is no expression. Undo is app.doScript&#x27;s: UndoModes.SCRIPT_REQUEST (each change a step - the default), ENTIRE_SCRIPT or FAST_ENTIRE_SCRIPT (one step, named undoName), AUTO_UNDO. A script that fails throws here, with the last line of Python&#x27;s error and the script&#x27;s line, and what it changed before it failed is taken back - in every undo mode, with no step left in the undo history, as a failing script run by app.doScript is. No alert is raised. While it runs a document it closes is closed only when this call has returned, and no idle task runs. Refused in words: no Python beside the plug-in (the folder KohakuInDesignMCP-python), a script that is neither a string nor a .py File, and a call made while a Python script is running already - Python here runs one script at a time, so a Python script cannot run ExtendScript that runs Python.<br><code>kesScript</code> (File or String): The Python script: its text, or its file (a File whose name ends in .py).<br><code>withArguments</code> (Any, optional): What the script is handed - it reads them as the list arguments. An array, or one value (handed as a list of one).<br><code>undoMode</code> (EnumDefaultType( kUndoModeEnumScriptElement, en_UndoScriptRequest ), optional): How the script&#x27;s changes are undone, as app.doScript&#x27;s undoMode.<br><code>undoName</code> (StringDefaultType( &quot;Script&quot; ), optional): The name of the undo step, for the modes that make the script one step.<br>Returns: what the script&#x27;s last line gave, when that line is an expression</p></details></td><td class="ty">Any</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Place a JSON file as a table, in a new text frame on the page in front: a list of objects becomes one column a key with a header row of the keys, a list of lists one row a list.</summary><span class="needs">Needs: Kohaku InDesign MCP, Python, a document in front</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Place a JSON file as a table, in a new text frame on the page in front: a list of objects becomes one column a key with a
+// header row of the keys, a list of lists one row a list. ExtendScript has no JSON reader of its own - a script either carries
+// one or parses the text itself - so this hands the file to Python&#x27;s json module with app.kesDoPython and gets the rows back
+// as an array. The frame and the table are one undo step.
+
+(function () {
+    var MOST_ROWS = 2000;                   // what one table takes here - a bigger file is cut, and said
+    if (app.documents.length == 0) {
+        alert(&quot;Open a document first.&quot;, &quot;JSON to Table&quot;);
+        return;
+    }
+    var file = File.openDialog(&quot;Choose a JSON file&quot;, &quot;JSON:*.json,All files:*.*&quot;);
+    if (!file)
+        return;
+    // Python reads the file and squares it: the keys of every object in order of first sight, or the longest list&#x27;s width;
+    // a value that is itself a list or an object goes into its cell as JSON text.
+    var py = [
+        &quot;import json&quot;,
+        &quot;with open(arguments[0], encoding=&#x27;utf-8-sig&#x27;) as f:&quot;,
+        &quot;    data = json.load(f)&quot;,
+        &quot;if isinstance(data, dict):&quot;,
+        &quot;    lists = [v for v in data.values() if isinstance(v, list)]&quot;,
+        &quot;    data = lists[0] if len(lists) == 1 else [data]&quot;,
+        &quot;if not isinstance(data, list):&quot;,
+        &quot;    data = [data]&quot;,
+        &quot;def cell(v):&quot;,
+        &quot;    if v is None:&quot;,
+        &quot;        return &#x27;&#x27;&quot;,
+        &quot;    if isinstance(v, bool):&quot;,
+        &quot;        return &#x27;true&#x27; if v else &#x27;false&#x27;&quot;,
+        &quot;    if isinstance(v, (dict, list)):&quot;,
+        &quot;        return json.dumps(v, ensure_ascii=False)&quot;,
+        &quot;    return str(v)&quot;,
+        &quot;keys = []&quot;,
+        &quot;for row in data:&quot;,
+        &quot;    if isinstance(row, dict):&quot;,
+        &quot;        for k in row:&quot;,
+        &quot;            if k not in keys:&quot;,
+        &quot;                keys.append(k)&quot;,
+        &quot;rows = []&quot;,
+        &quot;if keys:&quot;,
+        &quot;    rows.append([str(k) for k in keys])&quot;,
+        &quot;    for row in data:&quot;,
+        &quot;        rows.append([cell(row.get(k)) for k in keys] if isinstance(row, dict) else [cell(row)] + [&#x27;&#x27;] * (len(keys) - 1))&quot;,
+        &quot;else:&quot;,
+        &quot;    width = max([len(r) if isinstance(r, list) else 1 for r in data] or [0])&quot;,
+        &quot;    for row in data:&quot;,
+        &quot;        r = [cell(v) for v in row] if isinstance(row, list) else [cell(row)]&quot;,
+        &quot;        rows.append(r + [&#x27;&#x27;] * (width - len(r)))&quot;,
+        &quot;[len(keys) &gt; 0, rows]&quot;
+    ].join(&quot;\n&quot;);
+    var got;
+    try {
+        got = app.kesDoPython(py, [file.fsName]);
+    } catch (e) {
+        alert(&quot;The file could not be read as JSON:\r&quot; + e.message, &quot;JSON to Table&quot;);
+        return;
+    }
+    var header = got[0], rows = got[1];
+    if (!rows || rows.length == 0 || rows[0].length == 0) {
+        alert(&quot;The file holds nothing to put in a table.&quot;, &quot;JSON to Table&quot;);
+        return;
+    }
+    var cut = rows.length &gt; MOST_ROWS;
+    if (cut)
+        rows = rows.slice(0, MOST_ROWS);
+    var columns = rows[0].length, cells = [];
+    for (var r = 0; r &lt; rows.length; r++)
+        for (var c = 0; c &lt; columns; c++)
+            cells.push(c &lt; rows[r].length ? String(rows[r][c]) : &quot;&quot;);
+    var doc = app.activeDocument, page = app.activeWindow.activePage, m = page.marginPreferences, b = page.bounds;
+    var left = (page.side == PageSideOptions.LEFT_HAND) ? m.right : m.left, right = (page.side == PageSideOptions.LEFT_HAND) ? m.left : m.right;
+    var made = null;
+    app.doScript(function () {
+        var frame = page.textFrames.add({ geometricBounds: [b[0] + m.top, b[1] + left, b[2] - m.bottom, b[3] - right] });
+        var table = frame.insertionPoints[0].tables.add({ bodyRowCount: rows.length, columnCount: columns });
+        table.contents = cells;
+        if (header &amp;&amp; rows.length &gt; 1)
+            table.rows[0].rowType = RowTypes.HEADER_ROW;    // the keys&#x27; row, repeated where the table breaks
+        made = table;
+    }, ScriptLanguage.JAVASCRIPT, undefined, UndoModes.ENTIRE_SCRIPT, &quot;JSON to Table&quot;);
+    var over = false;
+    try { over = made.parent.overflows; } catch (e) {}
+    alert(rows.length + &quot; row(s) of &quot; + columns + &quot; column(s) from &quot; + file.name + (header ? &quot;, the first the keys&quot; : &quot;&quot;) +
+          (cut ? &quot; - the first &quot; + MOST_ROWS + &quot; of the file&#x27;s rows&quot; : &quot;&quot;) + &quot;.&quot; +
+          (over ? &quot;\r\rThe table runs past its frame: thread the frame on, or make it bigger.&quot; : &quot;&quot;),
+          &quot;JSON to Table&quot;);
+})();
+</code></pre></details></td></tr>
 <tr id="application-kesDropKept" class="has-sample"><td class="nm"><span class="sig">kesDropKept([kesName])</span><span class="own">app</span><span class="badge k-new" title="Added in 0.1.1">NEW 0.1.1</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Lets go of the copy of this name, or of every copy when no name is given (an empty string names none, and throws).<details class="en"><summary>Details</summary><p>Returns how many went.<br><code>kesName</code> (String, optional): The copy&#x27;s name; left out for all of them.<br>Returns: how many copies went</p></details></td><td class="ty">Number</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.</summary><span class="needs">Needs: Kohaku InDesign MCP, page items selected, a document with two or more pages</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Keep the selected page items aside (not on the clipboard), then put them back onto the next page - in one undo step.
 
@@ -1783,6 +1880,48 @@ if (sets(SET)) {
     var spelled = fit.kesAddShortcut(KEYS);         // DefaultContext - anywhere; returns the keys as InDesign spells them
     alert(&quot;\&quot;&quot; + SET + &quot;\&quot; is in use: &quot; + fit.name + &quot; has &quot; + spelled + &quot; too&quot; + (took ? &quot; (taken from &quot; + took + &quot;)&quot; : &quot;&quot;) +
           &quot;.\rRun this script again to go back to \&quot;&quot; + app.extractLabel(&quot;kesSampleJobKeysBefore&quot;) + &quot;\&quot;.&quot;);
+}
+</code></pre></details></td></tr>
+<tr id="application-kesOnCommand" class="has-sample"><td class="nm"><span class="sig">kesOnCommand(kesNames, kesHandler)</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Watches commands and listens for them in one call: returns an EventListener of the application&#x27;s for kesAfterCommand whose function is called only for the commands named here - the words kesWatchCommand takes (a class name, InDesign&#x27;s own name for it, *, undo, redo), an array for several - and is handed the event, as any listener is.<details class="en"><summary>Details</summary><p>Its watch is counted with kesWatchCommand&#x27;s and goes with the listener: listener.remove() takes it back (until then kesWatchedCommands lists it as kesOnCommand&#x27;s). A function of ExtendScript&#x27;s or of Python&#x27;s; it must stay alive for as long as it is to be called (an ExtendScript function in a persistent engine - #targetengine).<br><code>kesNames</code> (String or Array of String): A name, or an array of names.<br><code>kesHandler</code> (Function): The function to call for them: it is handed the event.<br>Returns: the listener</p></details></td><td class="ty">EventListener</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Asks before a big delete stands: when one Delete takes away 10 or more objects at once - a Select All and a slip of the key - it says how many and of what kinds, and takes the Delete back unless you keep it.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Asks before a big delete stands: when one Delete takes away 10 or more objects at once - a Select All and a slip of the
+// key - it says how many and of what kinds, and takes the Delete back unless you keep it. Run once to start; run again to stop.
+// app.kesOnCommand watches a command and listens for it in one call, and the listener it returns takes its watch away with it
+// when it is removed - no kesWatchCommand or kesUnwatchCommand to pair.
+
+#targetengine &quot;kesSampleAskBigDelete&quot;
+
+var MOST = 10;                                              // a Delete of this many objects or more is asked about
+
+if (typeof askBigDelete != &quot;undefined&quot; &amp;&amp; askBigDelete != null) {
+    askBigDelete.remove();                                  // the listener goes, and its watch of kDeleteCmdBoss with it
+    askBigDelete = null;
+    alert(&quot;A big delete is no longer asked about.&quot;, &quot;Ask Before a Big Delete&quot;);
+} else {
+    // kDeleteCmdBoss: Delete - Edit &gt; Clear and a script&#x27;s remove() alike. The function is called after the command.
+    askBigDelete = app.kesOnCommand(&quot;kDeleteCmdBoss&quot;, function (e) {
+        try {
+            var went = e.attributeValue[3];                 // the objects as they were when it began: [id, kind, name, label, page]
+            if (went.length &lt; MOST)
+                return;
+            var kinds = {}, order = [], i;
+            for (i = 0; i &lt; went.length; i++) {
+                var kind = went[i][1] || &quot;Object&quot;;
+                if (!kinds[kind]) {
+                    kinds[kind] = 0;
+                    order.push(kind);
+                }
+                kinds[kind]++;
+            }
+            var said = [];
+            for (i = 0; i &lt; order.length; i++)
+                said.push(order[i] + &quot; x &quot; + kinds[order[i]]);
+            if (!confirm(went.length + &quot; objects were deleted at once from &quot; + e.target.name + &quot;:\n&quot; + said.join(&quot;, &quot;)
+                    + &quot;\n\nKeep the delete? No takes it back.&quot;, false, &quot;Ask Before a Big Delete&quot;))
+                e.target.undo();                            // the Delete&#x27;s own step - the objects come back
+        } catch (x) {}
+    });
+    alert(&quot;A Delete of &quot; + MOST + &quot; or more objects at once is asked about now. Run this script again to stop.&quot;,
+          &quot;Ask Before a Big Delete&quot;);
 }
 </code></pre></details></td></tr>
 <tr id="application-kesPDFPageBoxes" class="has-sample"><td class="nm"><span class="sig">kesPDFPageBoxes(kesFile, kesPageNumber)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">The boxes of one page of a PDF file, read from the file&#x27;s own structure - nothing is placed: [mediaBox, cropBox, trimBox, bleedBox, artBox, rotation, userUnit].<details class="en"><summary>Details</summary><p>A box is its four numbers as the file states them, in PDF units (points times userUnit, measured from the lower left) - usually left, bottom, right, top, and not put in order here - or an empty array when the page states no such box. The media box, the crop box and the rotation are inherited down the page tree, as the format has it; nothing is filled in for a box that is not stated (a viewer takes the media box for a missing crop box, and the crop box for the others). rotation is 0, 90, 180 or 270, as a viewer takes /Rotate; userUnit is 1 unless the page states another. Throws, saying why, where kesPDFPageCount does, for a page the file does not have, and for a box that is not four numbers.<br><code>kesFile</code> (File or String): The PDF: a File, or its full Windows path as a string.<br><code>kesPageNumber</code> (Number (1-2147483647)): Which page, counting from 1.<br>Returns: the five boxes, the rotation and the user unit</p></details></td><td class="ty">Array of (Array of (Number) | Number) (7)</td></tr>
@@ -3272,6 +3411,14 @@ if (sets(SET)) {
     alert(&quot;\&quot;&quot; + SET + &quot;\&quot; is in use: &quot; + fit.name + &quot; has &quot; + spelled + &quot; too&quot; + (took ? &quot; (taken from &quot; + took + &quot;)&quot; : &quot;&quot;) +
           &quot;.\rRun this script again to go back to \&quot;&quot; + app.extractLabel(&quot;kesSampleJobKeysBefore&quot;) + &quot;\&quot;.&quot;);
 }
+</code></pre></details></td></tr>
+<tr id="application-kesShowCommandLog" class="has-sample"><td class="nm"><span class="sig">kesShowCommandLog()</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Opens the command log, or brings it to the front when it is open: the commands InDesign runs as they run (a person&#x27;s and a script&#x27;s alike), what Python scripts printed where no caller reads it (a .py run from the Scripts panel, a function an event called), and a line where Python is typed and run with Enter.<details class="en"><summary>Details</summary><p>The log is kept whether or not its window is open - in memory only, the last 2,000 lines - and nothing of it is written to a file unless Save... in the window is pressed. Throws in words when there is no window to open it in (InDesign without its user interface, or this plug-in&#x27;s UI half not loaded) or when its window is closing at that moment.</p></details></td><td class="ty"></td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Opens the command log: the commands InDesign runs scroll past in it as they run - yours and a script&#x27;s alike - what a Python script prints shows there, and a line of Python typed at its foot runs with Enter.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Opens the command log: the commands InDesign runs scroll past in it as they run - yours and a script&#x27;s alike - what a
+// Python script prints shows there, and a line of Python typed at its foot runs with Enter. The scripts-only edition has no
+// menu for it, so give this script a keyboard shortcut (Edit &gt; Keyboard Shortcuts..., Product Area: Scripts) and the log is
+// one key away. When the log is open already, it comes to the front.
+
+app.kesShowCommandLog();
 </code></pre></details></td></tr>
 <tr id="application-kesShowNow" class="has-sample"><td class="nm"><span class="sig">kesShowNow([kesMilliseconds])</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Draws the front layout window now, in the middle of a script - composed first, so text just changed stands as it will.<details class="en"><summary>Details</summary><p>A script&#x27;s changes are otherwise not seen until it ends. With milliseconds it first waits until that long has gone by since it last drew: called once in every turn of a loop, the loop runs at that pace whatever each turn&#x27;s own work takes (40 is 25 pictures a second) - what a screen recording of something moving needs: a path drawn little by little (kesDrawPart), a shape changing with a number (kesPlot, kesShape), text typed a letter at a time. InDesign answers nothing while it waits, so keep a frame short. Returns the milliseconds it waited. Refused when no layout window is in front.<br><code>kesMilliseconds</code> (Number, optional): How long a frame lasts, 0 to 10000: the window is drawn once this long has gone by since kesShowNow last drew it. Left out or 0: drawn at once.<br>Returns: the milliseconds it waited before drawing</p></details></td><td class="ty">Number</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A demo that moves: a picture typed in characters - ASCII art that follows its picture.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A demo that moves: a picture typed in characters - ASCII art that follows its picture. At the top of the page stands a
@@ -6281,7 +6428,7 @@ if (!pinned) {
     app.kesUnpin(NAME);
 }
 </code></pre></details></td></tr>
-<tr id="application-kesUnwatchCommand" class="has-sample"><td class="nm"><span class="sig">kesUnwatchCommand(kesNames)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Takes back one kesWatchCommand of each name given - the calling script&#x27;s own when it has one (the same engine and script file), else the newest - so a name watched twice is still watched once.<details class="en"><summary>Details</summary><p>A name not watched is let pass.<br><code>kesNames</code> (String or Array of String): A name, or an array of names.</p></details></td><td class="ty"></td></tr>
+<tr id="application-kesUnwatchCommand" class="has-sample"><td class="nm"><span class="sig">kesUnwatchCommand(kesNames)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Takes back one kesWatchCommand of each name given - the calling script&#x27;s own when it has one (the same engine and script file), else the newest - so a name watched twice is still watched once.<details class="en"><summary>Details</summary><p>A name not watched is let pass, and so is a name only kesOnCommand watches: that watch goes with its listener (listener.remove()).<br><code>kesNames</code> (String or Array of String): A name, or an array of names.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.
 
 #targetengine &quot;kesSampleCountWhatYouDid&quot;
@@ -6643,7 +6790,7 @@ if (typeof tellDeleted != &quot;undefined&quot; &amp;&amp; tellDeleted != null) 
     alert(&quot;Telling what is deleted. Run this script again to stop.&quot;);
 }
 </code></pre></details></td></tr>
-<tr id="application-kesWatchedCommands" class="has-sample"><td class="nm"><span class="sig">kesWatchedCommands</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Every name watched and not taken back, with how many times and by whom: [[name, count, [[engine, script file, how], ...]], ...] - the engine&#x27;s name (main, a #targetengine&#x27;s), the full path of the script file that watched it (&quot;&quot; for a script with no file: a doScript of a string).<details class="en"><summary>Details</summary><p>Read-only.</p></details></td><td class="ty">Array of (Array of (String | Number | Array of (Array of String)) (3))</td></tr>
+<tr id="application-kesWatchedCommands" class="has-sample"><td class="nm"><span class="sig">kesWatchedCommands</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Every name watched and not taken back, with how many times and by whom: [[name, count, [[engine, script file, how], ...]], ...] - the engine&#x27;s name (main, a #targetengine&#x27;s), the full path of the script file that watched it (&quot;&quot; for a script with no file: a doScript of a string) and how: kesWatchCommand or kesOnCommand.<details class="en"><summary>Details</summary><p>A kesOnCommand whose listener has been removed is gone from it. Read-only.</p></details></td><td class="ty">Array of (Array of (String | Number | Array of (Array of String)) (3))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Say which of InDesign&#x27;s commands scripts have asked to be told of (app.kesWatchCommand, for the kesAfterCommand event), each with how many times it was named.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Say which of InDesign&#x27;s commands scripts have asked to be told of (app.kesWatchCommand, for the kesAfterCommand
 // event), each with how many times it was named.
 
@@ -6976,7 +7123,7 @@ try {
 </tbody></table></div></section>
 <section class="rank" id="document"><div class="rank-head"><h2>Document</h2><span class="sub">30</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
-<tr id="document-kesAfterCommand" class="has-sample"><td class="nm"><span class="sig">kesAfterCommand</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-e">Event</span></td><td class="what">Dispatched after a command named with app.kesWatchCommand has run on this document - once it and every command inside it are done and InDesign is idle again, never in the middle of a command: after a person&#x27;s action at once, a script&#x27;s own commands when the script ends (never in the middle of a script), and while a dialog, a menu, a drag or a progress bar stands, once it is gone - in the order they finished (a command inside another before it).<details class="en"><summary>Details</summary><p>The undo and the redo of a step are told too while undo or redo is watched: one event a step, on the document undone, in its order among the commands (Edit &gt; Undo, document.undo() and their like alike). A MutationEvent: event.target is the document, event.attributeName is kesLastCommand and event.attributeValue is [the command&#x27;s class name (kNewPageItemCmdBoss) - undo or redo for those, InDesign&#x27;s own name for it (Add New Item - English, as InDesign has it; the step&#x27;s for an undo or a redo), [the objects it named that are still there], [those objects as they were when it began, [id, kind, name, label, page] each - what a Delete took away], [the objects made while it ran and still there], [the watched names it was told for]] - see Document.kesLastCommand. It bubbles to the application. Commands a listener runs are not told, nor its undo or redo. A document a listener closes is closed before the next event, and nothing more is told of it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.</p></details></td><td class="ty"></td></tr>
+<tr id="document-kesAfterCommand" class="has-sample"><td class="nm"><span class="sig">kesAfterCommand</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-e">Event</span></td><td class="what">Dispatched after a command named with app.kesWatchCommand (or app.kesOnCommand) has run on this document - once it and every command inside it are done and InDesign is idle again, never in the middle of a command: after a person&#x27;s action at once, a script&#x27;s own commands when the script ends (never in the middle of a script), and while a dialog, a menu, a drag or a progress bar stands, once it is gone - in the order they finished (a command inside another before it).<details class="en"><summary>Details</summary><p>The undo and the redo of a step are told too while undo or redo is watched: one event a step, on the document undone, in its order among the commands (Edit &gt; Undo, document.undo() and their like alike). A MutationEvent: event.target is the document, event.attributeName is kesLastCommand and event.attributeValue is [the command&#x27;s class name (kNewPageItemCmdBoss) - undo or redo for those, InDesign&#x27;s own name for it (Add New Item - English, as InDesign has it; the step&#x27;s for an undo or a redo), [the objects it named that are still there], [those objects as they were when it began, [id, kind, name, label, page] each - what a Delete took away], [the objects made while it ran and still there], [the watched names it was told for]] - see Document.kesLastCommand. It bubbles to the application. Commands a listener runs are not told, nor its undo or redo. A document a listener closes is closed before the next event, and nothing more is told of it. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.
 
 #targetengine &quot;kesSampleCountWhatYouDid&quot;
@@ -11665,7 +11812,7 @@ for (var k = 0; k &lt; stories.length &amp;&amp; k &lt; 5; k++)
 alert(&quot;Composed: &quot; + set.join(&quot;, &quot;) + &quot;\rOverset: &quot; + over.join(&quot;, &quot;) +
       &quot;\r\rWords in all, the overset ones too: &quot; + doc.kesWordCount + &quot;\r&quot; + most.join(&quot;\r&quot;));
 </code></pre></details></td></tr>
-<tr id="document-kesXPath" class="has-sample"><td class="nm"><span class="sig">kesXPath(kesExpression)</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Asks this document an XPath 3.1 expression over the document&#x27;s tree (the one Kohaku Find/Change&#x27;s Find: XPath reads - spread &gt; page &gt; item &gt; image, pasteboard; story &gt; paragraph &gt; span &gt; run; styles by untranslated path) and returns what it finds as the document&#x27;s objects, each once, in the order the expression gives them: a paragraph (without its return), a span, a run or a text node as a Text; a story, a spread, a page, a page item or an image as itself; a pasteboard as its spread.<details class="en"><summary>Details</summary><p>Then the values it gives (numbers, strings, booleans) as strings. An attribute comes back as its element - its value: ! string(), as //paragraph[1]/@style ! string(). Change them back to front: a Text stands where it starts, and an edit before it moves it. At most 20000 objects and 16 values (more is refused with the count - narrow it, or take them in parts with position()). The tables it reads are read again first when the document changed; it stops after 20 s. It only reads. Without this plug-in there is no such method.<br><code>kesExpression</code> (String): The expression - //paragraph[@page = &#x27;2&#x27;][@style = &#x27;Heading 1&#x27;].<br>Returns: the objects found, then the values</p></details></td><td class="ty">Array of (Any | String | NothingEnum)</td></tr>
+<tr id="document-kesXPath" class="has-sample"><td class="nm"><span class="sig">kesXPath(kesExpression)</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Asks this document an XPath 3.1 expression over the document&#x27;s tree (spread &gt; page &gt; item &gt; image, pasteboard; story &gt; paragraph &gt; span &gt; run; styles by untranslated path) and returns what it finds as the document&#x27;s objects, each once, in the order the expression gives them: a paragraph (without its return), a span, a run or a text node as a Text; a story, a spread, a page, a page item or an image as itself; a pasteboard as its spread.<details class="en"><summary>Details</summary><p>Then the values it gives (numbers, strings, booleans) as strings. An attribute comes back as its element - its value: ! string(), as //paragraph[1]/@style ! string(). Change them back to front: a Text stands where it starts, and an edit before it moves it. At most 20000 objects and 16 values (more is refused with the count - narrow it, or take them in parts with position()). The tables it reads are read again first when the document changed; it stops after 20 s. It only reads. Without this plug-in there is no such method.<br><code>kesExpression</code> (String): The expression - //paragraph[@page = &#x27;2&#x27;][@style = &#x27;Heading 1&#x27;].<br>Returns: the objects found, then the values</p></details></td><td class="ty">Array of (Any | String | NothingEnum)</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Ask the front document with XPath 3.1: the paragraphs that start on page 2, and - as values - how many stories and pages it has.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document with text</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Ask the front document with XPath 3.1: the paragraphs that start on page 2, and - as values - how many stories and pages
 // it has. Objects come back first (a paragraph as a Text), then the values, as strings.
 
@@ -11777,7 +11924,7 @@ var page = app.activeWindow.activePage;
 alert(&quot;Page &quot; + page.name + (page.kesUseMasterGrid ? &quot; follows its master&#x27;s layout grid.&quot; : &quot; has a layout grid of its own.&quot;) +
       &quot;\rThe grid starts: &quot; + page.kesGridStartingPoint, &quot;Layout Grid&quot;);
 </code></pre></details></td></tr>
-<tr id="page-kesInksAt" class="has-sample"><td class="nm"><span class="sig">kesInksAt(kesPoint)</span><span class="own">page</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">The CMYK this point of the page prints, [C, M, Y, K] in whole percents - a placed image&#x27;s own values, overprints and transparency put together - read as Kohaku Change Marker&#x27;s Alt read reads it (a 2 pt square at 300 dpi, its middle), so the two give one number for one point.<details class="en"><summary>Details</summary><p>What does not print is not read: non-printing items, and hidden or non-printing layers. Nothing in the document changes.<br><code>kesPoint</code> (Any): [x, y] where geometricBounds measures - the rulers&#x27; coordinates, in the script&#x27;s units (or strings with a unit, &quot;20mm&quot;); or [page, x, y] from that page&#x27;s top-left, with this page - app.kesPointer&#x27;s answer as it is, or app.kesLastClick&#x27;s.<br>Returns: [C, M, Y, K]</p></details></td><td class="ty">Array of Number (4)</td></tr>
+<tr id="page-kesInksAt" class="has-sample"><td class="nm"><span class="sig">kesInksAt(kesPoint)</span><span class="own">page</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">The CMYK this point of the page prints, [C, M, Y, K] in whole percents - a placed image&#x27;s own values, overprints and transparency put together - read as a 2 pt square drawn at 300 dpi gives it, at its middle.<details class="en"><summary>Details</summary><p>What does not print is not read: non-printing items, and hidden or non-printing layers. Nothing in the document changes.<br><code>kesPoint</code> (Any): [x, y] where geometricBounds measures - the rulers&#x27; coordinates, in the script&#x27;s units (or strings with a unit, &quot;20mm&quot;); or [page, x, y] from that page&#x27;s top-left, with this page - app.kesPointer&#x27;s answer as it is, or app.kesLastClick&#x27;s.<br>Returns: [C, M, Y, K]</p></details></td><td class="ty">Array of Number (4)</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A demo: a new document of overlapping colours - an overprint, a multiply blend, a tint over black, a rich black - with the ink each point prints written beside a cross at it (kesInksAt: overprints and transparency put together, as printed).</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A demo: a new document of overlapping colours - an overprint, a multiply blend, a tint over black, a rich black - with the ink
 // each point prints written beside a cross at it (kesInksAt: overprints and transparency put together, as printed). InDesign
 // shows these only in Separations Preview, one point at a time under the pointer; Inks Under the Pointer reads any point of a
@@ -14784,7 +14931,7 @@ if (app.selection.length != 2) {
     alert(&quot;Bounding boxes overlap: &quot; + boxes + &quot;\nShapes overlap: &quot; + a.kesOverlaps(b));
 }
 </code></pre></details></td></tr>
-<tr id="pageitem-kesOverride" class="has-sample"><td class="nm"><span class="sig">kesOverride(kesPage)</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Overrides this master page item onto a page as InDesign&#x27;s own Override All Master Page Items (the Pages panel menu) does - where the master shows it on that page.<details class="en"><summary>Details</summary><p>The DOM&#x27;s override() lands off by the page&#x27;s masterPageTransform&#x27;s translation in some documents (one made in Letter and turned A4, facing pages: 5.9 mm, -8.8 mm), a bug reported in 2019 (UserVoice 38904757) and still there in 21.0.2. Returns the new page item, in one undo step. Refused in words where override() refuses: an item overridden on that page already, a group&#x27;s child (override the group), an item that does not allow overrides, a page another master draws, an item that is not a master&#x27;s. An item on a hidden or a locked layer is overridden; a threaded frame is overridden alone - as override() does.<br><code>kesPage</code> (Page): The page to override it onto - a page of this document (document.pages[n]).<br>Returns: the new page item</p></details></td><td class="ty">PageItem</td></tr>
+<tr id="pageitem-kesOverride" class="has-sample"><td class="nm"><span class="sig">kesOverride(kesPage)</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Overrides this master page item onto a page as InDesign&#x27;s own Override All Master Page Items (the Pages panel menu) does - where the master shows it on that page.<details class="en"><summary>Details</summary><p>The DOM&#x27;s override() lands off by the page&#x27;s masterPageTransform&#x27;s translation in some documents (one made in Letter and turned A4, facing pages: 5.9 mm, -8.8 mm), a bug reported in 2019 and still there in 21.0.2. Returns the new page item, in one undo step. Refused in words where override() refuses: an item overridden on that page already, a group&#x27;s child (override the group), an item that does not allow overrides, a page another master draws, an item that is not a master&#x27;s. An item on a hidden or a locked layer is overridden; a threaded frame is overridden alone - as override() does.<br><code>kesPage</code> (Page): The page to override it onto - a page of this document (document.pages[n]).<br>Returns: the new page item</p></details></td><td class="ty">PageItem</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Override every master page item shown on the active page, each where the master shows it - InDesign&#x27;s own Override All Master Page Items puts them there, and the DOM&#x27;s override() can land them off (a document made in one page size and tu...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document in front whose active page shows master page items</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Override every master page item shown on the active page, each where the master shows it - InDesign&#x27;s own Override All
 // Master Page Items puts them there, and the DOM&#x27;s override() can land them off (a document made in one page size and turned
 // another, facing pages: UserVoice 38904757). Items that cannot be overridden are counted, not stopped at.
@@ -18237,7 +18384,7 @@ if (app.documents.length == 0) {
 }
 </code></pre></details></td></tr>
 </tbody></table></div></section>
-<section class="rank" id="story"><div class="rank-head"><h2>Story</h2><span class="sub">20</span></div>
+<section class="rank" id="story"><div class="rank-head"><h2>Story</h2><span class="sub">21</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
 <tr id="story-kesAfterTextChange" class="has-sample"><td class="nm"><span class="sig">kesAfterTextChange</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-e">Event</span></td><td class="what">Dispatched after a story&#x27;s text or formatting changed through InDesign&#x27;s text commands - typing, a script, a paste, find/change, a style - and after an undo or a redo of any of them, once the change is complete, never in the middle of a command.<details class="en"><summary>Details</summary><p>A MutationEvent: event.target is the story, event.attributeName is kesLastChange and event.attributeValue is [how, start, end, removed] (see Story.kesLastChange). It bubbles to the document and the application, so one listener there hears every story. A listener that changes the text gets an event for that too: change only what needs it. What a listener changes while it is told of an undo or a redo is no step of its own - InDesign makes it part of that undo or redo, and the redo or undo after it takes it back. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A log of the text changes in every open document, story by story - typing, a paste, Find/Change, a style, an undo or a redo: run once to start, run it again to stop and see the log.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A log of the text changes in every open document, story by story - typing, a paste, Find/Change, a style, an undo or a redo:
@@ -19383,7 +19530,7 @@ if (stories.length == 0) {
     alert((all ? &quot;Unlocked &quot; : &quot;Locked &quot;) + done + &quot; story(ies).&quot; + (refused.length ? &quot;\r&quot; + refused.join(&quot;\r&quot;) : &quot;&quot;));
 }
 </code></pre></details></td></tr>
-<tr id="story-kesMissingGlyphs" class="has-sample"><td class="nm"><span class="sig">kesMissingGlyphs</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The characters whose glyph the font lacks - the ones InDesign draws as a pink box and the Missing Glyph preflight check lists - as Character objects in text order.<details class="en"><summary>Details</summary><p>They are read from what InDesign drew, as the pink box is. Every character of the story is judged, so an empty array says that no glyph is missing - and so a story with text that does not fit is refused with an error: overset text, a table cell with overset text (a nested table&#x27;s too), a footnote that does not fit. Read it in try / catch, or see overflows first. A note&#x27;s text, hidden conditional text and text deleted with Track Changes on are drawn nowhere and are not read. A glyph put in by its ID (the Glyphs panel, kesInsertGlyph) is judged by that glyph in the font applied now. Text whose font is not installed is judged in the font InDesign sets it in instead (the preflight check lists none of it: it lists the font). Not in it: the glyphs of a bullet or a paragraph number, of ruby and of kenten (the preflight check lists those). A story in no text frame (an XML story not placed yet) is refused. An empty array when none is missing. Read-only.</p></details></td><td class="ty">Array of Character</td></tr>
+<tr id="story-kesMissingGlyphs" class="has-sample"><td class="nm"><span class="sig">kesMissingGlyphs</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The characters whose glyph the font lacks - the ones InDesign draws as a pink box and the Missing Glyph preflight check lists - as Character objects in text order.<details class="en"><summary>Details</summary><p>They are read from what InDesign drew, as the pink box is. Every character of the story is judged, so an empty array says that no glyph is missing - and so a story with text that does not fit is refused with an error: overset text, a table cell with overset text (a nested table&#x27;s too), a footnote that does not fit. Read it in try / catch, or see overflows first. A note&#x27;s text, hidden conditional text and text deleted with Track Changes on are drawn nowhere and are not read. A glyph put in by its ID (the Glyphs panel, kesInsertGlyph) is judged by that glyph in the font applied now. Text whose font is not installed is judged in the font InDesign sets it in instead (the preflight check lists none of it: it lists the font). Not in it: the glyphs of a bullet or a paragraph number, of ruby and of kenten (the preflight check lists those; kesMissingMarkGlyphs answers them). A story in no text frame (an XML story not placed yet) is refused. Read-only.</p></details></td><td class="ty">Array of Character</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Type a picture in characters - ASCII art, in any characters: select a picture (a frame with an image, a shape, a group) and a text frame is made over it, filled with characters whose ink is as dense as the picture is dark there.</summary><span class="needs">Needs: Kohaku InDesign MCP, a picture selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Type a picture in characters - ASCII art, in any characters: select a picture (a frame with an image, a shape, a group)
 // and a text frame is made over it, filled with characters whose ink is as dense as the picture is dark there. WHICH
 // characters is said by a regular expression for one character - kanji only (~K), hiragana, katakana, the alphabet, your
@@ -19837,7 +19984,7 @@ try {
 }
 if (written != &quot;&quot;) alert(written, &quot;ASCII Art Demo&quot;);
 </code></pre></details><details class="sample"><summary>Sample: Find the characters the font cannot show - the pink boxes - in every story of the document, and select the first one.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Find the characters the font cannot show - the pink boxes - in every story of the document, and select the first one.
-// A story with text that does not fit (overset text, or an overset table cell) is not answered for - kesMissingGlyphs fails on
+// A story with text that does not fit (overset text, an overset table cell, a footnote that does not fit) is not answered for - kesMissingGlyphs fails on
 // it, so that an answer is always the whole story&#x27;s - and is counted instead.
 
 if (app.documents.length == 0) {
@@ -19848,7 +19995,7 @@ if (app.documents.length == 0) {
         try {
             found = found.concat(doc.stories[n].kesMissingGlyphs);
         } catch (e) {
-            overset++;                      // text that does not fit: overset text, or an overset table cell
+            overset++;                      // text that does not fit: overset text, an overset table cell, a footnote
         }
     }
     if (found.length == 0) {
@@ -19862,11 +20009,97 @@ if (app.documents.length == 0) {
             code = &quot;0&quot; + code;
         var selected = true;
         try { app.select(first); } catch (e) { selected = false; }          // one on a hidden or locked layer is not selected
-        said.push(found.length + &quot; character(s) the font cannot show; the first&quot; + (selected ? &quot; is selected&quot; : &quot;&quot;) + &quot;: U+&quot; + code + &quot; in &quot; + first.appliedFont.name + &quot;.&quot;);
+        said.push(found.length + &quot; character(s) the font cannot show; the first&quot; + (selected ? &quot; is selected&quot; : &quot;&quot;) + &quot;: U+&quot; + code + &quot; in &quot; + String(first.appliedFont.name).replace(&quot;\t&quot;, &quot; &quot;) + &quot;.&quot;);
     }
     if (overset &gt; 0)
-        said.push(overset + (overset == 1 ? &quot; story has&quot; : &quot; stories have&quot;) + &quot; text that does not fit (overset text, or an overset table cell) and &quot; + (overset == 1 ? &quot;was&quot; : &quot;were&quot;) + &quot; not looked at: fit the text and run this again.&quot;);
+        said.push(overset + (overset == 1 ? &quot; story has&quot; : &quot; stories have&quot;) + &quot; text that does not fit (overset text, an overset table cell, a footnote) and &quot; + (overset == 1 ? &quot;was&quot; : &quot;were&quot;) + &quot; not looked at: fit the text and run this again.&quot;);
     alert(said.join(&quot;\r&quot;));
+}
+</code></pre></details></td></tr>
+<tr id="story-kesMissingMarkGlyphs" class="has-sample"><td class="nm"><span class="sig">kesMissingMarkGlyphs</span><span class="own">story</span><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The ruby, kenten, bullets and paragraph numbers of this story drawn with a glyph their font lacks - the ones InDesign draws as a pink box, which the Missing Glyph preflight check lists by kind and page alone - as [kind, text] pairs in text order. kind is ruby, kenten, bullet or number. text is what the mark stands on: for ruby, the text the ruby is set on (a group ruby&#x27;s whole base text, a per-character ruby&#x27;s one character); for kenten, the character under the missing mark; for a bullet or a paragraph number, the paragraph.<details class="en"><summary>Details</summary><p>Where it is: text.parentTextFrames[0] - for a paragraph, its first frame, where its bullet or number is drawn - and that frame&#x27;s parentPage. What to change is that text&#x27;s: rubyString and rubyFont; kentenKind, kentenCustomCharacter and kentenFont; bulletChar and its bulletsFont; numberingFormat. None of them is a character of the text, and kesMissingGlyphs answers none of them; a footnote&#x27;s or an endnote&#x27;s reference number set as ruby is kesMissingGlyphs&#x27; (its marker). Read from what InDesign drew and refused as kesMissingGlyphs is: a story in no text frame (an XML story not placed yet), and a story with text that does not fit - overset text, a table cell with overset text, a footnote that does not fit. Read it in try / catch, or see overflows first. A note&#x27;s text, hidden conditional text and text deleted with Track Changes on are drawn nowhere and are not read. An empty array when none is missing. Read-only.</p></details></td><td class="ty">Array of (Array of (String | Text) (2))</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Find the ruby, kenten, bullets and paragraph numbers drawn with a glyph their font lacks - the pink boxes the preflight&#x27;s Missing Glyph check lists by kind and page alone - say where each one stands and what it is drawn with, and select...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document open</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Find the ruby, kenten, bullets and paragraph numbers drawn with a glyph their font lacks - the pink boxes the preflight&#x27;s
+// Missing Glyph check lists by kind and page alone - say where each one stands and what it is drawn with, and select the first.
+// story.kesMissingMarkGlyphs answers [kind, text] pairs. kind is &quot;ruby&quot;, &quot;kenten&quot;, &quot;bullet&quot; or &quot;number&quot;; text is what the mark
+// stands on: the text a ruby is set on, the character under a kenten, the paragraph a bullet or a number is drawn before.
+// A story with text that does not fit (overset text, an overset table cell, a footnote that does not fit) is not answered for -
+// kesMissingMarkGlyphs fails on it, so that an answer is always the whole story&#x27;s - and is counted instead.
+
+// A number as 4 or more hexadecimal digits.
+function hex(n) {
+    var s = Number(n).toString(16).toUpperCase();
+    while (s.length &lt; 4)
+        s = &quot;0&quot; + s;
+    return s;
+}
+
+// A font as its name - the property may hold a Font or a font&#x27;s name.
+function fontName(f) {
+    try {
+        if (f &amp;&amp; f.name)
+            return String(f.name).replace(&quot;\t&quot;, &quot; &quot;);
+    } catch (e) {}
+    return String(f);
+}
+
+// What a text says, on one line and short.
+function shown(text) {
+    var s = String(text.contents).replace(/\r/g, &quot; &quot;);
+    return s.length &gt; 24 ? s.substring(0, 24) + &quot;...&quot; : s;
+}
+
+// WHERE IT IS: the frame the text stands in and that frame&#x27;s page. For a paragraph, its first frame - where its bullet or
+// number is drawn. Text in a table cell stands in the frame that holds the table; a frame on the pasteboard is on no page.
+function whereIs(text) {
+    var frames = text.parentTextFrames;
+    if (frames.length == 0)
+        return &quot;in no frame&quot;;
+    var frame = frames[0], page = null;
+    try { page = frame.parentPage; } catch (e) {}
+    return (page ? &quot;page &quot; + page.name : &quot;the pasteboard&quot;) + &quot;, &quot; + (frame.name ? &quot;frame \&quot;&quot; + frame.name + &quot;\&quot;&quot; : &quot;frame id &quot; + frame.id);
+}
+
+// WHAT IS DRAWN THERE, by kind - the values to change so that the font has the glyph.
+function drawnWith(kind, text) {
+    if (kind == &quot;ruby&quot;)                         // the ruby set on this text: its reading and its font
+        return &quot;ruby \&quot;&quot; + text.rubyString + &quot;\&quot; in &quot; + fontName(text.rubyFont);
+    if (kind == &quot;kenten&quot;)                       // the kenten over this character: its kind (or own character) and its font
+        return &quot;kenten &quot; + (text.kentenKind == KentenCharacter.CUSTOM ? &quot;\&quot;&quot; + text.kentenCustomCharacter + &quot;\&quot;&quot; : String(text.kentenKind)) + &quot; in &quot; + fontName(text.kentenFont);
+    if (kind == &quot;bullet&quot;) {                     // the paragraph&#x27;s bullet: its character, and its own font or the paragraph&#x27;s
+        var b = text.bulletChar, font = b.bulletsFont;
+        var what = (b.characterType == BulletCharacterType.GLYPH_WITH_FONT) ? &quot;glyph &quot; + b.characterValue : &quot;U+&quot; + hex(b.characterValue);
+        return &quot;bullet &quot; + what + &quot; in &quot; + (font == AutoEnum.AUTO_VALUE ? fontName(text.appliedFont) : fontName(font));
+    }
+    var style = text.numberingCharacterStyle;   // the paragraph&#x27;s number: its format, drawn in its character style&#x27;s font or the paragraph&#x27;s
+    return &quot;number &quot; + String(text.numberingFormat) + &quot; in &quot; + fontName(text.appliedFont) + &quot;, character style &quot; + (style &amp;&amp; style.name ? style.name : String(style));
+}
+
+if (app.documents.length == 0) {
+    alert(&quot;Open a document first.&quot;);
+} else {
+    var doc = app.activeDocument, found = [], overset = 0, lines = [];
+    for (var n = 0; n &lt; doc.stories.length; n++) {
+        try {
+            found = found.concat(doc.stories[n].kesMissingMarkGlyphs);
+        } catch (e) {
+            overset++;                          // text that does not fit: overset text, an overset table cell, a footnote
+        }
+    }
+    for (var i = 0; i &lt; found.length &amp;&amp; i &lt; 20; i++) {
+        var kind = found[i][0], text = found[i][1];
+        lines.push(kind + &quot; - &quot; + whereIs(text) + &quot;: \&quot;&quot; + shown(text) + &quot;\&quot; - &quot; + drawnWith(kind, text));
+    }
+    if (found.length &gt; 20)
+        lines.push(&quot;... and &quot; + (found.length - 20) + &quot; more.&quot;);
+    if (found.length == 0) {
+        lines.push(overset &gt; 0 ? &quot;No missing glyph in the ruby, kenten, bullets or numbers of the stories looked at.&quot; : &quot;No missing glyph in the ruby, kenten, bullets or numbers of this document.&quot;);
+    } else {
+        var selected = true;
+        try { app.select(found[0][1]); } catch (e) { selected = false; }   // one on a hidden or locked layer is not selected
+        lines.unshift(found.length + &quot; mark(s) drawn with a glyph the font lacks&quot; + (selected ? &quot;; the first is selected&quot; : &quot;&quot;) + &quot;:&quot;);
+    }
+    if (overset &gt; 0)
+        lines.push(overset + (overset == 1 ? &quot; story has&quot; : &quot; stories have&quot;) + &quot; text that does not fit (overset text, an overset table cell, a footnote) and &quot; + (overset == 1 ? &quot;was&quot; : &quot;were&quot;) + &quot; not looked at: fit the text and run this again.&quot;);
+    alert(lines.join(&quot;\r&quot;));
 }
 </code></pre></details></td></tr>
 <tr id="story-kesOverrides" class="has-sample"><td class="nm"><span class="sig">kesOverrides</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">What of this text&#x27;s formatting is its own - the local overrides the Paragraph Styles and Character Styles panels mark with a &quot;+&quot;: [[text, {property: value, ...}], ...], each run of the text with overrides of its own or of its paragraph, as a Text object, with the overridden properties by the DOM&#x27;s own names and their values now, as text.properties gives them - so other.properties = run[1] puts the same overrides on other text; [] when it has none. styleOverridden says only whether there are any; a script finds which by comparing every property with its styles&#x27;.<details class="en"><summary>Details</summary><p>Read from the text&#x27;s own attribute runs (IAttributeStrand) and the DOM&#x27;s map from an attribute to its properties; an override no DOM property stands for is not listed. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | Object (Text properties)) (2))</td></tr>
@@ -29079,7 +29312,7 @@ if (!o) {
 </tbody></table></div></section>
 <footer><h3>About this page</h3><ul>
 <li><b>Source</b>: the plug-in's own scripting resource - the text under Details is its own description.</li>
-<li><b>Samples</b>: ExtendScript (.jsx) for InDesign 2026 with Kohaku InDesign MCP (Scripts only) installed. Copy one into a .jsx file in the Scripts panel's folder and double-click it in the panel. Each says above its code what it needs (a document, a selection).</li>
+<li><b>Samples</b>: ExtendScript (.jsx) for InDesign 2026 with Kohaku InDesign MCP (Scripts only) installed. Copy one into a .jsx file in the Scripts panel's folder and double-click it in the panel. Each says above its code what it needs (a document, a selection). The Python samples are on <a href="python.html">Python</a>'s page.</li>
 <li><b>NEW</b>: a name added after the first prototype (0.1.0), with the version it came in.</li>
 <li><b>JAPANESE ONLY</b>: of use only where text is set the Japanese way - ruby, kinsoku, aki, vertical text, the layout grid, the era calendar. The other names work on any text.</li>
 <li><b>Questions and ideas</b>: <a href="https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions">Discussions</a>.</li>

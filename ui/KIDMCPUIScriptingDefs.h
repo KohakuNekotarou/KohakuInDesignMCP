@@ -9,7 +9,7 @@
 //  and what lets a script select it. That is the tool's identity, not a scripting API - this
 //  plug-in's DOM (app.kes*) stays in the model half's KIDMCPScriptingDefs.h.
 //
-//  HERE AND NOT THERE, for the reason KCM split its own: the tool is a UI boss
+//  HERE AND NOT THERE, for the reason another plug-in split its own: the tool is a UI boss
 //  (kGenericToolBoss cannot live in a kModelPlugIn), so its enumerator is published by the UI
 //  half's own VersionedScriptElementInfo (KIDMCPUI.fr).
 //
