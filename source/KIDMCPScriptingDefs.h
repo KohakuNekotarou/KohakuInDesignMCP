@@ -147,7 +147,13 @@ enum KIDMCPScriptEnumerators
 	en_KIDMCPKinsokuPushedIn                = 'nKDi',	//   KesKinsoku.PUSHED_IN
 	en_KIDMCPKinsokuPushedOut               = 'nKDo',	//   KesKinsoku.PUSHED_OUT
 	en_KIDMCPKinsokuHanging                 = 'nKDh',	//   KesKinsoku.HANGING
-	en_KIDMCPKinsokuUnknown                 = 'nKDu'	//   KesKinsoku.UNKNOWN - not judged (2026-12-10, the use-it round: an error stopped a whole everyItem)
+	en_KIDMCPKinsokuUnknown                 = 'nKDu',	//   KesKinsoku.UNKNOWN - not judged (2026-12-10, the use-it round: an error stopped a whole everyItem)
+	// 2026-12-11 - InDesign's own window (KIDMCPAppWindow), tag E. kes words for the values: InDesign's own "normal" ('norm') is a
+	//  word of many enumerations, and InDesign has no enumerator for a maximized or a minimized window.
+	en_KIDMCPWindowStateKind                = 'nKEK',	// KesWindowStateKind - the type
+	en_KIDMCPWindowStateNormal              = 'nKEn',	//   KesWindowStateKind.KES_NORMAL - neither maximized nor minimized
+	en_KIDMCPWindowStateMaximized           = 'nKEx',	//   KesWindowStateKind.KES_MAXIMIZED
+	en_KIDMCPWindowStateMinimized           = 'nKEi'	//   KesWindowStateKind.KES_MINIMIZED
 };
 
 // Method IDs
@@ -661,7 +667,17 @@ enum KIDMCPScriptProperties
 	e_KIDMCPAddRecentFiles			= 'eKEa',	// a=add - app.kesAddRecentFiles(files)
 	e_KIDMCPRemoveRecentFiles		= 'eKEr',	// r=remove - app.kesRemoveRecentFiles(files)
 	p_KIDMCPRecentFilesFiles		= 'pKEF',	// F=Files - the files (an argument of both, "kes files"; the list itself is p_KIDMCPRecentFiles)
-	p_KIDMCPPageReferences			= 'pKER' 	// R=References - story / text .kesPageReferences (2026-12-11)
+	p_KIDMCPPageReferences			= 'pKER',	// R=References - story / text .kesPageReferences (2026-12-11)
+	// 2026-12-11 - InDesign's own window (KIDMCPAppWindow), tag E.
+	p_KIDMCPWindowBounds			= 'pKEB',	// B=Bounds - app.kesWindowBounds
+	p_KIDMCPWindowState				= 'pKES',	// S=State - app.kesWindowState
+	p_KIDMCPRememberWindowPlace		= 'pKEP',	// P=Place - app.kesRememberWindowPlace
+	// 2026-12-13 - the person's recent actions (KIDMCPRecentActions), tag E. kesRepeatAction's argument is "kes number" with
+	//  p_KIDMCPNoteNumber's code: one name, one code.
+	p_KIDMCPWatchActions			= 'pKEW',	// W=Watch - app.kesWatchActions
+	p_KIDMCPRecentActions			= 'pKEA',	// A=Actions - app.kesRecentActions
+	e_KIDMCPRepeatAction			= 'eKEp',	// p=Perform - app.kesRepeatAction([number]) ('eKEg' was kesMissingCharacters' - retired, never reused)
+	e_KIDMCPAfterRecentActionsChange	= 'eKEv'	// v=eVent - the event kesAfterRecentActionsChange
 };
 
 // RETIRED, AND STILL SPELLED OUT SO THAT NOBODY TAKES IT BACK (see the registry,

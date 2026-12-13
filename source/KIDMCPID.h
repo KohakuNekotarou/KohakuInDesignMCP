@@ -733,12 +733,19 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPMoveIntoMethodScriptElement, kKIDMCPBand
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRecentFilesPropertyScriptElement, kKIDMCPBand2Prefix + 3)		// app.kesRecentFiles (2026-12-11, KIDMCPRecentFiles)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPAddRecentFilesMethodScriptElement, kKIDMCPBand2Prefix + 4)		// app.kesAddRecentFiles
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRemoveRecentFilesMethodScriptElement, kKIDMCPBand2Prefix + 5)	// app.kesRemoveRecentFiles
-// + 6 to + 9: the app window's (kesWindowBounds, kesWindowState, KesWindowStateKind, kesRememberWindowPlace - branch feat/2026-12-11-app-window)
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPWindowBoundsPropertyScriptElement, kKIDMCPBand2Prefix + 6)		// app.kesWindowBounds (2026-12-11, KIDMCPAppWindow)
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPWindowStatePropertyScriptElement, kKIDMCPBand2Prefix + 7)		// app.kesWindowState
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPWindowStateKindEnumScriptElement, kKIDMCPBand2Prefix + 8)		// KesWindowStateKind
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRememberWindowPlacePropertyScriptElement, kKIDMCPBand2Prefix + 9)	// app.kesRememberWindowPlace
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPPageReferencesPropertyScriptElement, kKIDMCPBand2Prefix + 10)	// story / text .kesPageReferences (2026-12-11, KIDMCPPageReferences)
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPMissingMarkGlyphsPropertyScriptElement, kKIDMCPBand2Prefix + 12)	// story.kesMissingMarkGlyphs (2026-12-13, KIDMCPMissingGlyphs)
 // + 11 was two properties' in turn (font.kesMissingCharacters, then kesMissingGlyphsUnsure - 2026-12-11 to 2026-12-12). RETIRED, NOT FREE.
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPShowCommandLogMethodScriptElement, kKIDMCPBand2Prefix + 13)	// app.kesShowCommandLog (2026-12-13, KIDMCPUILogDialog)
-// next free ScriptInfoID: kKIDMCPBand2Prefix + 14
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPWatchActionsPropertyScriptElement, kKIDMCPBand2Prefix + 14)	// app.kesWatchActions (2026-12-13, KIDMCPRecentActions)
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRecentActionsPropertyScriptElement, kKIDMCPBand2Prefix + 15)	// app.kesRecentActions
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRepeatActionMethodScriptElement, kKIDMCPBand2Prefix + 16)	// app.kesRepeatAction
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPAfterRecentActionsChangeEventScriptElement, kKIDMCPBand2Prefix + 17)	// the event kesAfterRecentActionsChange
+// next free ScriptInfoID: kKIDMCPBand2Prefix + 18
 
 // InvalHandlerIDs: none.
 // kKIDMCPPencilUndoInvalHandlerID (kKIDMCPPrefix + 0) was the Blue Pencil's modified-flag inval

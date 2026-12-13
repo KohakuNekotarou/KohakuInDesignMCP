@@ -58,24 +58,8 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		kKIDMCPUIUsingPythonMenuKey,		"Using Python in InDesign...",
 		// (2026-11-10) What it does, in the words of the tool it is about: the Blue Pencil's marks (and the client's) into print and PDF.
 		kKIDMCPUIPrintPencilMenuKey,	"Print Blue Pencil Marks",
-		// (2026-11-17, back 2026-11-18) The windows' places and whether the Last Action windows are open, kept for the next start.
+		// (2026-11-17, back 2026-11-18) The command log's place, kept for the next start.
 		kKIDMCPUIRememberPlacesMenuKey,	"Remember KIDMCP Dialogs",
-		// (2026-11-17) Repeat Last Action (KIDMCPUIRepeat.h): the switch that shows the Last column beside KMCP; the column's first
-		// item, named once for good (a person gives it a key); the ten recent items' registered name - each shows what it repeats.
-		kKIDMCPUIShowLastActionMenuKey,		"Show Last Action Window",
-		kKIDMCPUILastActionSubmenuKey,		"Last Action",
-		kKIDMCPUIShowRecentActionsMenuKey,	"Show Recent Actions Window",
-		kKIDMCPUITranslucentWindowsMenuKey,	"Translucent Windows",		kKIDMCPUIRepeatLastActionMenuKey,	"Repeat Last Action",
-		kKIDMCPUIRecentActionMenuKey,		"Recent Action",
-		kKIDMCPUIRepeatLastAction2MenuKey,	"Repeat Last Action 2",
-		kKIDMCPUIRepeatLastAction3MenuKey,	"Repeat Last Action 3",
-		kKIDMCPUIRepeatLastAction4MenuKey,	"Repeat Last Action 4",
-		kKIDMCPUIRepeatLastAction5MenuKey,	"Repeat Last Action 5",
-		kKIDMCPUIRepeatLastAction6MenuKey,	"Repeat Last Action 6",
-		kKIDMCPUIRepeatLastAction7MenuKey,	"Repeat Last Action 7",
-		kKIDMCPUIRepeatLastAction8MenuKey,	"Repeat Last Action 8",
-		kKIDMCPUIRepeatLastAction9MenuKey,	"Repeat Last Action 9",
-		kKIDMCPUIRepeatLastAction10MenuKey,	"Repeat Last Action 10",
 		// (2026-11-05) The key the person gives the window that stops a script holding InDesign (KIDMCPScriptStop) - in
 		// Keyboard Shortcuts only. Words a person who has never used AI reads as what the key does.
 		kKIDMCPUIStopScriptMenuKey,		"Stop the Running Script",
@@ -93,6 +77,7 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		kKIDMCPUIPyPieChartMenuKey,				"Pie Chart from the Selected Table",
 		kKIDMCPUIPyNameCharactersMenuKey,		"Name the Selected Characters",
 		kKIDMCPUIPyDictionarySortMenuKey,		"Sort Selected Paragraphs in Dictionary Order",
+		kKIDMCPUIPyDllFunctionsMenuKey,			"List Functions in DLLs...",
 		kKIDMCPUIPyHowToMenuKey,				"How to Use",
 		// (2026-11-15) On InDesign's own Scripts panel's menus, under its Edit Script: Windows' "Open with" chooser for the selected script.
 		kKIDMCPUIOpenScriptWithMenuKey,			"Open With...",
@@ -202,16 +187,13 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		//  title, so a debugging suffix would be permanently on screen.
 		kKIDMCPMenuBarTitleKey,			kKIDMCPMenuBarName "_OFF",
 
-		// Keyboard Shortcuts editor's Product Areas (2026-11-17 - KIDMCPUIID.h says why): KMCP's commands
-		// under "KIDMCP Menu", the Last column's under "Last Action Menu" - no colon, so no prefix.
+		// Keyboard Shortcuts editor's Product Areas (2026-11-17 - KIDMCPUIID.h says why): KMCP's commands under "KIDMCP Menu" - no
+		// colon, so no prefix.
 		kKIDMCPUIMenuActionArea,		kKIDMCPUIMenuActionAreaValue,
-		kKIDMCPUILastActionArea,		kKIDMCPUILastActionAreaValue,
 
 
 		// ----- The command log's dialog (2026-11-08): the layout is drawn at KIDMCPUILogDialog.cpp's head.
 		kKIDMCPUILogDialogTitleKey,		"Kohaku InDesign MCP Log",
-		kKIDMCPUILastActionTitleKey,	"Last Action",			// the Last Action window (2026-11-17)
-		kKIDMCPUIRecentActionsTitleKey,	"Recent Actions",		// the Recent Actions window (2026-11-17)
 		kKIDMCPUILogShowKey,			"Show:",
 		kKIDMCPUILogCommandsKey,		"Commands",
 		kKIDMCPUILogInnerKey,			"All commands",		// (2026-11-08: all, or the main ones - KIDMCPLog::Flag)

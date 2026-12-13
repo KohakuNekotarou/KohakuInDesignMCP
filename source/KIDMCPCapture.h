@@ -209,6 +209,19 @@ namespace KIDMCPCapture
 		says by how much. @return true when out holds pixels. */
 	bool Grab(const std::string& target, const Crop& crop, Bits& out, std::string& note);
 
+	/** (2026-12-13) The part of a rectangle on the SCREEN that no monitor shows, in words ("12% of it is on no monitor - 212 px
+		past the bottom edge (y 1040)") - "" when all of it is on one. Windows has nothing to draw there, so a window's picture is
+		BLACK where it stands off the screen, and a person cannot see that part either (measured 2026-12-13: a window made 1000x788
+		ran past the bottom, and its lower band was photographed four ways before the black was understood).
+		@param window IN the window the rectangle is of, or null: only its visible frame counts (Windows 10 keeps an invisible
+		       border round a window, which may stand off the screen), and a maximised window, whose frame overhangs its monitor
+		       by design, is never off it. */
+	std::string OffScreenWords(int left, int top, int right, int bottom, void* window);
+
+	/** (2026-12-13) The line a picture of a window carries when part of it stood off the screen (OffScreenWords) - "" otherwise,
+		and for bits that are no window's (a page drawn from the document). One wording for capture and its glance. */
+	std::string OffScreenLine(const Bits& bits);
+
 	/** Step three: scales to maxPixels, greys, encodes as PNG within maxBytes (0 = no budget) -
 		exactly Capture's own loop - and writes the "captured at WxH, sent at WxH (N base64 chars)"
 		line and the shrink notice into `note`. @return true when pngBase64 holds an image.

@@ -66,6 +66,16 @@ struct KIDMCPWin32Kit
 	KIDMCPWin32Kit() : fDialogWalk(nil), fTextOf(nil), fClassOf(nil), fFrontmost(nil), fResolve(nil) {}
 };
 
+/** One of the person's recent actions as a script reads it (app.kesRecentActions - 2026-12-13). */
+struct KIDMCPRecentAction
+{
+	std::string	fName;				///< as the menu says it (no & or trailing ...), or the style's name with its group, UTF-8
+	std::string	fKind;				///< "action", "paragraphStyle", "characterStyle", "objectStyle", "tableStyle", "cellStyle", "condition"
+	bool		fEnabled = false;	///< whether RepeatRecentAction would do it now
+	std::string	fShortcut;			///< the action's own shortcut as the menu shows it; "" for none, and for a style
+	int32		fNumber = 0;		///< the row's, from 1 - kept while it is in the list
+};
+
 /** Reading InDesign's user interface for the model half. Queried from kSessionBoss; nil when the UI plug-in is absent
 	or off the main thread. What each of the first eight answers, and the measurements behind it, is in KIDMCPUiRead.h -
 	the model half's functions of the same names forward here, and hand the answer back unchanged. */
@@ -538,6 +548,43 @@ public:
 		@param panelScript IN the scripting Panel, handed over unread: the boss is the UI's.
 		@return 0 when it names no panel. */
 	virtual uint32 PanelWidgetOfScript(IPMUnknown* panelScript) = 0;
+
+	// ---- INDESIGN'S OWN WINDOW (2026-12-11, app.kesWindowBounds / kesWindowState / kesRememberWindowPlace - KIDMCPAppWindow;
+	//      the UI half's KIDMCPUIMainWindow). APPENDED LAST.
+
+	/** InDesign's main window as it stands: its box in SCREEN pixels (GetWindowRect) and kKIDMCPWindowNormal / Maximized /
+		Minimized. Minimized, the box is the one it comes back to (GetWindowPlacement's normal place, in screen pixels). Main
+		thread only.
+		@return false with `why` when no main window is found. */
+	virtual bool AppWindow(int32& left, int32& top, int32& right, int32& bottom, int32& state, std::string& why) = 0;
+
+	/** InDesign's main window put at a box in screen pixels, neither maximized nor minimized: from either it is restored first
+		(WM_SYSCOMMAND SC_RESTORE, as the title bar's button). The caller checks the numbers; this refuses a box on none of the
+		screens. Main thread only.
+		@return false with `why` when it was not placed. */
+	virtual bool SetAppWindowBounds(int32 left, int32 top, int32 right, int32 bottom, std::string& why) = 0;
+
+	/** InDesign's main window maximized, minimized or restored (kKIDMCPWindowNormal / Maximized / Minimized) by WM_SYSCOMMAND, as
+		the title bar's buttons do; normal from a minimized window that was maximized takes both off. Main thread only.
+		@return false with `why` when the window did not come to that state. */
+	virtual bool SetAppWindowState(int32 state, std::string& why) = 0;
+
+	// ---- THE PERSON'S RECENT ACTIONS FOR SCRIPTS (2026-12-13, app.kesRecentActions / kesRepeatAction / kesWatchActions -
+	//      KIDMCPRecentActions; the UI half's KIDMCPUIRepeat). APPENDED LAST.
+
+	/** The recent ones, newest first (at most ten), each asked whether it can be done now as it is read. Empty while the watch
+		is off. A closed document's styles are gone first. Main thread only. */
+	virtual void RecentActions(std::vector<KIDMCPRecentAction>& out) = 0;
+
+	/** The row of that number done again - 0: the newest - as a press of its row did, and moved to the top keeping its number.
+		Main thread only.
+		@return false with `why` when the watch is off, no row has that number, or it cannot be done now (nothing done). */
+	virtual bool RepeatRecentAction(int32 number, std::string& why) = 0;
+
+	/** The watch turned on or off: the choice kept (IKIDMCPRepeatControl::SetOn - the application label kesWatchActions), every
+		action watched or none, the recent ones forgotten when off. Main thread only.
+		@return false with `why` when the choice could not be kept - the watch has turned all the same. */
+	virtual bool WatchActions(bool on, std::string& why) = 0;
 };
 
 /** ShortcutSets' flags (2026-11-03). */
@@ -547,6 +594,11 @@ const int32 kKIDMCPSetInUse = 2;		// the set the shortcut manager uses now
 /** How DialogDefault's answer begins when the window is not a dialog of InDesign's dialog manager - the one answer the
 	caller does not report but answers another way (2026-10-27). */
 const char* const kKIDMCPNotTheDialogManagers = "not a dialog of InDesign's dialog manager";
+
+/** How InDesign's own window stands - AppWindow / SetAppWindowState (2026-12-11). */
+const int32 kKIDMCPWindowNormal = 0;
+const int32 kKIDMCPWindowMaximized = 1;
+const int32 kKIDMCPWindowMinimized = 2;
 
 #endif // __IKIDMCPUiReader__
 

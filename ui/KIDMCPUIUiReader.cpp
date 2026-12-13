@@ -124,6 +124,8 @@
 #include "IStringData.h"			// PanelPlacement - the name a scripting Panel (kPanelScriptBoss) carries
 #include "KIDMCPUIBookPanel.h"		// FrontBookFile / BookSelection - the Book panel's walk
 #include "KIDMCPUIShortcuts.h"		// the Keyboard Shortcuts dialog's work (ActionShortcuts ... DeleteShortcutSet forward there)
+#include "KIDMCPUIMainWindow.h"		// InDesign's own window (AppWindow ... SetAppWindowState forward there)
+#include "KIDMCPUIRepeat.h"			// the person's recent actions (RecentActions ... WatchActions forward there)
 #include "ILayoutViewUtils.h"		// IsSplitLayoutViewShown / ToggleSplitLayoutView - SplitView
 #include "IPresentationList.h"		// a document's windows in the order opened - QueryLayoutWindowInOrder
 #include "IScript.h"				// a window's scripting object - QueryLayoutWindowInOrder
@@ -1413,6 +1415,12 @@ public:
 	virtual bool FrontWindowsSplit(std::string& out);
 	virtual bool FrontViewPlace(std::string& handle, int32& left, int32& top, int32& right, int32& bottom, std::string& why);
 	virtual uint32 PanelWidgetOfScript(IPMUnknown* panelScript);
+	virtual bool AppWindow(int32& left, int32& top, int32& right, int32& bottom, int32& state, std::string& why);
+	virtual bool SetAppWindowBounds(int32 left, int32 top, int32 right, int32 bottom, std::string& why);
+	virtual bool SetAppWindowState(int32 state, std::string& why);
+	virtual void RecentActions(std::vector<KIDMCPRecentAction>& out);
+	virtual bool RepeatRecentAction(int32 number, std::string& why);
+	virtual bool WatchActions(bool on, std::string& why);
 
 private:
 	/** PointOnLayout's reading; `covered` - a pretend pointer's - skips the question of whose window is in front. */
@@ -5373,6 +5381,37 @@ uint32 KIDMCPUIUiReader::PanelWidgetOfScript(IPMUnknown* panelScript)
 			return widgetID.Get();
 	}
 	return panel->GetWidgetID().Get();
+}
+
+/* InDesign's own window (2026-12-11) - KIDMCPUIMainWindow.cpp does the work. */
+bool KIDMCPUIUiReader::AppWindow(int32& left, int32& top, int32& right, int32& bottom, int32& state, std::string& why)
+{
+	return KIDMCPUIMainWindow::Read(left, top, right, bottom, state, why);
+}
+
+bool KIDMCPUIUiReader::SetAppWindowBounds(int32 left, int32 top, int32 right, int32 bottom, std::string& why)
+{
+	return KIDMCPUIMainWindow::SetBounds(left, top, right, bottom, why);
+}
+
+bool KIDMCPUIUiReader::SetAppWindowState(int32 state, std::string& why)
+{
+	return KIDMCPUIMainWindow::SetState(state, why);
+}
+
+void KIDMCPUIUiReader::RecentActions(std::vector<KIDMCPRecentAction>& out)
+{
+	KIDMCPUIRepeat::Recent(out);
+}
+
+bool KIDMCPUIUiReader::RepeatRecentAction(int32 number, std::string& why)
+{
+	return KIDMCPUIRepeat::RepeatNumber(number, why);
+}
+
+bool KIDMCPUIUiReader::WatchActions(bool on, std::string& why)
+{
+	return KIDMCPUIRepeat::Turn(on, why);
 }
 
 // End, KIDMCPUIUiReader.cpp.

@@ -33,6 +33,7 @@
 #include "KIDMCPID.h"
 #include "KIDMCPCmdWatch.h"
 #include "KIDMCPClickEvents.h"			// Shutdown - the click events' timer (2026-12-11)
+#include "KIDMCPRecentActions.h"		// Shutdown - the recent actions' event timer (2026-12-13)
 #include "KIDMCPCommandEvents.h"		// Shutdown - the command event's timer (2026-11-09)
 #include "KIDMCPLog.h"			// Shutdown - the command log's held command (2026-11-08)
 #include "KIDMCPValuesTool.h"	// Shutdown / TaskReleased - what the values tool and the task start hold
@@ -110,6 +111,7 @@ public:
 		KIDMCPLog::Shutdown();			// the command log's held outer command (2026-11-08) - after the interceptor is gone
 		KIDMCPCommandEvents::Shutdown();	// the command event's timer (2026-11-09) - it holds a function of this DLL's
 		KIDMCPClickEvents::Shutdown();		// the click events' timer (2026-12-11) - the same
+		KIDMCPRecentActions::Shutdown();	// the recent actions' event timer (2026-12-13) - the same
 		KIDMCPPurgeWatch::Shutdown();	// before this DLL goes: InDesign's next purge would call into it
 		KIDMCPClipboard::Shutdown();	// a kept clipboard (2026-10-28) - its bytes are this DLL's
 		KIDMCPTextFoci::Shutdown();		// text_focus's marks (2026-10-28) - a focus of this DLL's class must not outlive it

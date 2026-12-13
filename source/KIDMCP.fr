@@ -271,6 +271,19 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 	},
 
 
+	/** Repeat Last Action's model half (2026-11-17): Show Last Action on Menu Bar's kept state, whether a tool call is running,
+		and the last style a person applied - asked by the UI half with CreateObject2, like the input switch above
+		(IKIDMCPRepeatControl.h). */
+	Class
+	{
+		kKIDMCPRepeatControlBoss,
+		kInvalidClass,
+		{
+			IID_IKIDMCPREPEATCONTROL,	kKIDMCPRepeatControlImpl,
+		}
+	},
+
+
 	/** The click events' door for the UI half (2026-12-11, KIDMCPClickEvents.cpp - IKIDMCPClickControl): the UI's watcher hands a
 		person's double click and middle click on the layout here, and this half tells the script. Both editions.
 	*/
@@ -1004,6 +1017,14 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPRecentFilesPropertyScriptElement, kReadOnly },
 				Method{ kKIDMCPAddRecentFilesMethodScriptElement },
 				Method{ kKIDMCPRemoveRecentFilesMethodScriptElement },
+				// 2026-12-11 - InDesign's own window (KIDMCPAppWindow)
+				Property{ kKIDMCPWindowBoundsPropertyScriptElement, kReadWrite },
+				Property{ kKIDMCPWindowStatePropertyScriptElement, kReadWrite },
+				Property{ kKIDMCPRememberWindowPlacePropertyScriptElement, kReadWrite },
+				// 2026-12-13 - the person's recent actions (KIDMCPRecentActions)
+				Property{ kKIDMCPWatchActionsPropertyScriptElement, kReadWrite },
+				Property{ kKIDMCPRecentActionsPropertyScriptElement, kReadOnly },
+				Method{ kKIDMCPRepeatActionMethodScriptElement },
 			}
 		}
 
@@ -2841,7 +2862,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPAddRecentFilesMethodScriptElement,
 			e_KIDMCPAddRecentFiles,
 			"kes add recent files",				// name -> app.kesAddRecentFiles([File("C:\\work\\a.indd")])
-			"Puts files at the top of InDesign's list of recent files (File > Open Recent), in the order given: the first ends on top. Each is a file on disk, or one in the list already - that one moves up, and is not listed twice: app.kesAddRecentFiles(app.kesRecentFiles) changes nothing. The list holds as many as InDesign's preferences say (Number of Recent Items to Display); past that, the oldest drop off. Refused in words, with nothing added, for a file neither on disk nor in the list, for a folder, and when Windows' policy allows no such list. Not a change to a document: nothing to undo. Without this plug-in it is undefined.",
+			"Puts files at the top of InDesign's list of recent files (File > Open Recent), in the order given: the first ends on top. Each is a file on disk, or one in the list already - that one moves up, and is not listed twice: app.kesAddRecentFiles(app.kesRecentFiles) changes nothing. The list holds as many as InDesign's preferences say (Number of Recent Items to Display - app.generalPreferences.openRecentLength); past that, the oldest drop off: compare app.kesRecentFiles.length with it first. Refused in words, with nothing added, for a file neither on disk nor in the list, for a folder, and when Windows' policy allows no such list. Not a change to a document: nothing to undo. Without this plug-in it is undefined.",
 			VoidType,
 			{
 				p_KIDMCPRecentFilesFiles, "kes files", "The files: a File, or its full Windows path as a string, or an array of them (an empty array does nothing).", VariableType{ FileType, StringType, VariableArrayType( kVariableLength ){ VariableType{ FileType, StringType } } }, kRequired,
@@ -2857,6 +2878,90 @@ resource VersionedScriptElementInfo(1)
 			{
 				p_KIDMCPRecentFilesFiles, "kes files", "The files: a File, or its full Windows path as a string, or an array of them (an empty array does nothing).", VariableType{ FileType, StringType, VariableArrayType( kVariableLength ){ VariableType{ FileType, StringType } } }, kRequired,
 			}
+		}
+		// INDESIGN'S OWN WINDOW (2026-12-11, KIDMCPAppWindow): the DOM has none - layoutWindow.bounds is a document's window,
+		// panel.kesScreenBounds a panel's.
+		Property
+		{
+			kKIDMCPWindowBoundsPropertyScriptElement,
+			p_KIDMCPWindowBounds,
+			"kes window bounds",				// name -> app.kesWindowBounds
+			"InDesign's own window on the screen, [top, left, bottom, right] in screen pixels - the order a window's bounds reads. Maximized, the maximized window's box; minimized, the box it comes back to. Set it to put the window there, neither maximized nor minimized: from maximized or minimized it is restored first. Refused in words, with nothing moved, for a box upside down, out of Windows' reach (each edge within +-32000 px, at most 32000 px wide and high) or on none of the screens. Not a change to a document: nothing to undo. Without this plug-in it is undefined.",
+			Int32ArrayType( 4 ),
+			{}
+			kNoAttributeClass,
+		}
+		Property
+		{
+			kKIDMCPWindowStatePropertyScriptElement,
+			p_KIDMCPWindowState,
+			"kes window state",				// name -> app.kesWindowState
+			"Whether InDesign's own window is maximized, minimized or neither (KES_NORMAL). Set it to change that as the title bar's buttons do; KES_NORMAL from a minimized window that was maximized takes both off. Not a change to a document: nothing to undo. Without this plug-in it is undefined.",
+			EnumType( kKIDMCPWindowStateKindEnumScriptElement ),
+			{}
+			kNoAttributeClass,
+		}
+		Property
+		{
+			kKIDMCPRememberWindowPlacePropertyScriptElement,
+			p_KIDMCPRememberWindowPlace,
+			"kes remember window place",				// name -> app.kesRememberWindowPlace
+			"True to have InDesign's own window come back where it was: at each quit, the box it is restored to and whether it was maximized are written to the application label kesWindowPlace (app.extractLabel - it reads \"on\" until the first quit), and at the next start the window is put there - unless that box is then on none of the screens, or InDesign starts minimized. False (the default) takes the label away. Kept with InDesign's defaults. Without this plug-in it is undefined.",
+			BoolType,
+			{}
+			kNoAttributeClass,
+		}
+		// THE PERSON'S RECENT ACTIONS (2026-12-13, KIDMCPRecentActions): which menu item, shortcut or style a person used last is in
+		// no DOM; the UI half hears them (KIDMCPUIRepeat) while app.kesWatchActions is true.
+		Property
+		{
+			kKIDMCPWatchActionsPropertyScriptElement,
+			p_KIDMCPWatchActions,
+			"kes watch actions",				// name -> app.kesWatchActions
+			"True to have the person's actions recorded, as app.kesRecentActions lists them: what a person chose from a menu, with a shortcut or from a context menu, when it changed a document, and the paragraph, character, object, table and cell styles and the conditions they applied. Not recorded: typing and moving about, what a script or KIDMCP did, and a script run from the Scripts panel (so a script given a shortcut that calls app.kesRepeatAction() never repeats itself). False (the default) watches nothing at all and forgets what was recorded. The choice is kept with InDesign's defaults (the application label kesWatchActions) for the next start; what was recorded is not. Not a change to a document: nothing to undo. Without this plug-in it is undefined.",
+			BoolType,
+			{}
+			kNoAttributeClass,
+		}
+		Property
+		{
+			kKIDMCPRecentActionsPropertyScriptElement,
+			p_KIDMCPRecentActions,
+			"kes recent actions",				// name -> app.kesRecentActions
+			"The person's recent actions, newest first, at most ten: [name, kind, enabled, shortcut, number] each. name is as the menu says it (without & and a trailing ...), or the style's name. kind is 'action', 'paragraphStyle', 'characterStyle', 'objectStyle', 'tableStyle', 'cellStyle' or 'condition'. enabled is whether app.kesRepeatAction(number) would do it now - asked as the list is read (the action enabled, with the selection it needs; for a style, the front document has one of that kind and name, and the selection takes it). shortcut is the action's keyboard shortcut as the menu shows it ('' for none, and for a style). number is the row's while it is in the list: a row done again moves to the top and keeps it, so a number read earlier still names the same row. A closed document's styles go. An empty array while app.kesWatchActions is false. Read-only. Without this plug-in it is undefined.",
+			VariableArrayType( kVariableLength ){ VariableArrayType( 5 ){ StringType, StringType, BoolType, StringType, Int32Type } },
+			{}
+			kNoAttributeClass,
+		}
+		Method
+		{
+			kKIDMCPRepeatActionMethodScriptElement,
+			e_KIDMCPRepeatAction,
+			"kes repeat action",				// name -> app.kesRepeatAction([number])
+			"Does a row of app.kesRecentActions again, as the person's choosing it did: the action through InDesign's action manager, a style or a condition applied to the selection as its panel applies it. Left out, the newest - Repeat Last Action. Returns true when it was done (the row then moves to the top, keeping its number); false, with nothing done, when app.kesWatchActions is false, no row has that number now, or the row cannot be done now (its enabled is false). A script given a keyboard shortcut (Edit > Keyboard Shortcuts, Product Area: Scripts) that calls it is not recorded itself. Without this plug-in it is undefined.",
+			BoolType, "true when it was done",
+			{
+				p_KIDMCPNoteNumber, "kes number", "The row's number - the last item of a row of app.kesRecentActions. Left out: the newest.", Int32Type, kOptional,
+			}
+		}
+		Provider
+		{
+			kBaseObjectScriptProviderBoss,
+			{
+				Object{ kApplicationObjectScriptElement },
+				Event{ kKIDMCPAfterRecentActionsChangeEventScriptElement },
+			}
+		}
+		Event
+		{
+			kKIDMCPAfterRecentActionsChangeEventScriptElement,
+			e_KIDMCPAfterRecentActionsChange,
+			"kes after recent actions change",
+			"Dispatched when app.kesRecentActions changed - a row recorded, a row done again moved to the top, a closed document's styles gone, the list emptied by app.kesWatchActions = false - once InDesign is idle again (a dialog, a menu or a running script gone first); however many changes come before it, it is told once. A MutationEvent on the application: event.attributeName is kesRecentActions and event.attributeValue is the list as it reads then. Not told when only whether a row can be done now changed (the selection): read the list again on afterSelectionChanged. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.",
+			kFalse,		// the application: nothing above it to bubble to
+			kFalse,		// not cancelable
+			kMutationScriptEventBoss,
+			c_MutationEvent
 		}
 		// EVERY OBJECT OF A DOCUMENT'S DATABASE (2026-11-21, capability catalogue B-265 - KIDMCPPlugIns): what the DOM shows and what it
 		// never does, by class and by the plug-in that owns it.
@@ -4217,6 +4322,18 @@ resource VersionedScriptElementInfo(1)
 				en_KIDMCPPlugInKindAdobe, "adobe", "Adobe's (.apln): InDesign warns at its start when one is left out.",
 				en_KIDMCPPlugInKindOther, "other", "A third party's, or your own (.pln).",
 				en_KIDMCPPlugInKindThis, "this", "Kohaku InDesign MCP's own two."
+			}
+		}
+		Enum
+		{
+			kKIDMCPWindowStateKindEnumScriptElement,
+			en_KIDMCPWindowStateKind,
+			"kes window state kind",				// name -> KesWindowStateKind
+			"How InDesign's own window stands (app.kesWindowState).",
+			{
+				en_KIDMCPWindowStateNormal, "kes normal", "Neither maximized nor minimized.",
+				en_KIDMCPWindowStateMaximized, "kes maximized", "Maximized.",
+				en_KIDMCPWindowStateMinimized, "kes minimized", "Minimized."
 			}
 		}
 		Enum

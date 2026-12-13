@@ -112,6 +112,32 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 {{{
 
 
+	/** Repeat Last Action's watch (2026-11-17, KIDMCPUIRepeatWatch.cpp): while Show Last Action on Menu Bar is on, every action
+		InDesign knows gets this component as its kPostNotify at run time (IActionManager::AddAction - ActionDefs.h: called
+		after the action's own component), so its DoAction hears each action a person does. The parent as above: without
+		kBaseActionComponentBoss DoAction is never entered (measured on the component above, 2026-08-24). */
+	Class
+	{
+		kKIDMCPUIRepeatWatchBoss,
+		kBaseActionComponentBoss,
+		{
+			IID_IACTIONCOMPONENT, kKIDMCPUIRepeatWatchImpl,
+		}
+	},
+
+	/** (2026-11-17) The same component on a boss of its own, given to every watched action as its kPreNotify - called before
+		the action's own component (ActionDefs.h); its DoAction tells the two apart by its boss's class. It reads the front
+		document's undo history before the action, so only what changed the document is recorded (a save, a copy, a window
+		opened is not). kBaseActionComponentBoss for the same reason as above. */
+	Class
+	{
+		kKIDMCPUIRepeatPreWatchBoss,
+		kBaseActionComponentBoss,
+		{
+			IID_IACTIONCOMPONENT, kKIDMCPUIRepeatWatchImpl,
+		}
+	},
+
 	// TWO BOSSES STOOD HERE - the console dialog (kDialogBoss + our controller) and the empty
 	//  panel inside it - until 2026-09-02, when the console feature was removed (it was no longer
 	//  used). Their ClassIDs are retired, not reused; see KIDMCPUIID.h.
@@ -149,6 +175,44 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		}
 	},
 
+	/** The person's recent actions' palette manager service (2026-12-13, KIDMCPUIRepeatWatch.cpp): every action's watch taken back
+		just before the palettes close at quit - the application still stands there; the UI half's Shutdown is too late - and put
+		back when they are laid out again. Both editions (app.kesWatchActions is in both); kInvalidClass because a service is found
+		by its ID.
+	*/
+	Class
+	{
+		kKIDMCPUIRepeatPaletteServiceBoss,
+		kInvalidClass,
+		{
+			IID_IK2SERVICEPROVIDER,	kKIDMCPUIRepeatPaletteServiceProviderImpl,
+			IID_IPALETTEMGRSERVICE,	kKIDMCPUIRepeatPaletteServiceImpl,
+		}
+	},
+
+	/** InDesign's own window (2026-12-11, KIDMCPUIMainWindow.cpp): its place written to the application label at the palette
+		manager's shutdown and put back at its start (another plug-in's code); and, for a window not shown yet then, a
+		lazy startup service that puts it back at the first idle. Both editions: app.kesRememberWindowPlace is in both.
+	*/
+	Class
+	{
+		kKIDMCPUIMainWindowServiceBoss,
+		kInvalidClass,
+		{
+			IID_IK2SERVICEPROVIDER,	kKIDMCPUIMainWindowServiceProviderImpl,
+			IID_IPALETTEMGRSERVICE,	kKIDMCPUIMainWindowServiceImpl,
+		}
+	},
+	Class
+	{
+		kKIDMCPUIMainWindowStartupBoss,
+		kInvalidClass,
+		{
+			IID_ISTARTUPSHUTDOWN,	kKIDMCPUIMainWindowStartupImpl,
+			IID_IK2SERVICEPROVIDER,	kLazyStartupShutdownProviderImpl,
+		}
+	},
+
 	// kKIDMCPUIAlertHandlerBoss STOOD HERE until 2026-10-11 - an IAlertHandler registered as a service
 	//  (kAlertHandlerService), which intercepted CAlert alerts while the model half's app.kmcpAlertAnswer had armed it.
 	//  Retired with the interception in the tidy-up: nothing had
@@ -174,6 +238,8 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		kSessionBoss,
 		kInvalidClass,
 		{
+			// Repeat Last Action (2026-11-17): hears the model half's kKIDMCPRepeatChangedMessage - a style a person applied.
+			IID_IKIDMCPUIREPEATOBSERVER,	kKIDMCPUIRepeatObserverImpl,
 
 			/** Reading and firing menu actions, for the model half which may not do it itself.
 
@@ -239,7 +305,6 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		}
 	},
 
-
 	/** The log's rows panel (2026-11-08): the wheel over the rows scrolls them. The rows are static texts, which hear no mouse.
 		the panel that holds them does - another plug-in's code. */
 	Class
@@ -266,9 +331,6 @@ resource FactoryList (kSDKDefFactoryListResourceID)
 
 // The MCP Settings sub-menu's path (2026-11-10): under the column - the four switches of the MCP side stand in it.
 #define kKIDMCPUISettingsPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUISettingsMenuKey
-
-// The Last Action sub-menu's path (2026-11-17): under the column - Repeat Last Action's windows' three switches.
-#define kKIDMCPUILastActionPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUILastActionSubmenuKey
 
 // The ExtendScript Samples sub-menu's paths (2026-11-07): under the column, and its two sub-menus under it.
 #define kKIDMCPUISamplesPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUISamplesMenuKey
@@ -632,56 +694,8 @@ resource LocaleIndex (kSDKDefStringsResourceID)
 	}
 };
 
-/*
- * The Last Action window (2026-11-17 - KIDMCPUIRepeatWindow.cpp): the recent ones, the newest first, a list as a style panel's -
- *  a click on a row does it again. MODELESS, and as InDesign makes a modeless dialog: a tool window, no minimize box, its size
- *  fixed. The rows are made at run time (KIDMCPUILastActionList.cpp); one that cannot be done now is greyed.
- */
-type KIDMCPUILastActionDialogWidget(kViewRsrcType) : DialogBoss(ClassID = kKIDMCPUILastActionDialogBoss)
-{
-};
-
-// The list: the stock tree view's type on our boss (another plug-in's lists' shape).
-type KIDMCPUILastActionListWidget(kViewRsrcType) : TreeViewWidget(ClassID = kKIDMCPUILastActionListWidgetBoss)
-{
-};
-
-// A row: the stock tree node boss, a panel holding its words.
-type KIDMCPUILastActionRowWidget(kViewRsrcType) : PrimaryResourcePanelWidget(ClassID = kTreeNodeWidgetBoss)
-{
-};
-
-// The windows' width - each window's, its list's and its rows' (2026-11-17: 300 before).
-#define KIDMCPUI_LAST_ACTION_WIDTH	240
-
-// A list of rows high, the window's width. Its fields in order: WidgetId, RsrcId; Frame binding; Frame (rows of 24); Visible,
-// Enabled; EraseBeforeDraw; InterfaceColor; Panel name; Options (the root is not a row); H and V scroll bars (none: the window
-// holds as many rows as it ever shows); the four scroll increments (one row); Items selectable (one at a time); children of more
-// than one parent selected; discontiguous selection; no children of its own (another plug-in's lists, field for field).
-#define KIDMCPUI_LAST_ACTION_LIST(id, rows)						\
-		KIDMCPUILastActionListWidget								\
-		(															\
-			id, kPMRsrcID_None,										\
-			kBindNone,												\
-			Frame(0, 0, KIDMCPUI_LAST_ACTION_WIDTH, (rows) * 24)	\
-			kTrue, kTrue,											\
-			kTrue,													\
-			kInterfacePaletteFill,									\
-			"",														\
-			kHideRootNode,											\
-			kFalse,													\
-			kFalse,													\
-			24,														\
-			24,														\
-			24,														\
-			24,														\
-			1,														\
-			kFalse,													\
-			kFalse,													\
-			{														\
-			},														\
-		),
-
+// (2026-12-13) The Last Action and Recent Actions windows' types and resources stood here from 2026-11-17 - gone with the windows:
+// the person's recent actions are a script's now (app.kesRecentActions).
 
 #include "KIDMCPUI_enUS.fr"
 

@@ -147,9 +147,12 @@ namespace KIDMCPCrossing
 		       asked for longer - wait_s on run_python, read_python, run_extendscript, read_extendscript - because its client
 		       waits that long (a batch of another plug-in's import cases ran just past 50 s on 2026-11-26 and was answered "busy").
 		       The dialog check is not moved by it: a dialog still ends the wait within seconds.
+		@param keepLate IN (2026-12-13) false for a read that only adds to the answer of the call in hand (a stopped dialog's
+		       words): it carries no request's number, and when it is given up on nothing of it is kept - neither for
+		       wait_for until=call, which would hand it back as that call's answer, nor for the next call.
 		@return the response, in fValue.
 	*/
-	KIDMCPCrossing::Result RunMcp(const std::string& request, unsigned long giveUpMs = 0);
+	KIDMCPCrossing::Result RunMcp(const std::string& request, unsigned long giveUpMs = 0, bool keepLate = true);
 
 	/** How many requests are running on the main thread right now, this one included. MAIN THREAD ONLY.
 

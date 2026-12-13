@@ -1,7 +1,9 @@
 //========================================================================================
 //
 //  KIDMCPRecentFiles.h - app.kesRecentFiles, kesAddRecentFiles(files) and kesRemoveRecentFiles(files) (2026-12-11): the list
-//  behind File > Open Recent, read, added to and taken from by a script. The DOM has none (its type library holds no "recent").
+//  behind File > Open Recent, read, added to and taken from by a script. InDesign's own scripting reads none and adds none: it has
+//  app.removeFileFromRecentFiles(file) - one file, answering false whether it took the file out or not (measured 2026-12-13) - and
+//  the maximum, app.generalPreferences.openRecentLength.
 //  Through InDesign's own Facade::IRecentFileListFacade (kUtilsBoss) - InCopy's recent-documents menu reads the list the same
 //  way (open/components/incopyfileactionsui/InCopyRecentDocsComponent.cpp). Not a change to a document: nothing is undone.
 //  Nothing is reordered but what a script names: the list keeps what InDesign holds for each file (the Home screen's picture).

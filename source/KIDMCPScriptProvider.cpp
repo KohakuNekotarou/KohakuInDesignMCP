@@ -100,6 +100,8 @@
 #include "KIDMCPUnicode.h"			// app.kesUnicodeName / kesGuessEncoding (2026-11-10)
 #include "KIDMCPPlugIns.h"			// app.kesPlugIns / document.kesPlugInsWithData (2026-11-10)
 #include "KIDMCPRecentFiles.h"		// app.kesRecentFiles / kesAddRecentFiles / kesRemoveRecentFiles - File > Open Recent (2026-12-11)
+#include "KIDMCPAppWindow.h"		// app.kesWindowBounds / kesWindowState / kesRememberWindowPlace - InDesign's own window (2026-12-11)
+#include "KIDMCPRecentActions.h"	// app.kesWatchActions / kesRecentActions / kesRepeatAction - the person's recent actions (2026-12-13)
 #include "KIDMCPPlugInManager.h"	// app.kesPlugInList / kesPlugInDetails (2026-11-25)
 #include "KIDMCPSvgExport.h"		// pageItem.kesExportSVG (2026-11-10)
 #include "KIDMCPSvgPlace.h"		// page.kesPlaceSVG (2026-11-16)
@@ -646,6 +648,46 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			KIDMCPPlugInManager::List(out);
 			data->AppendReturnData(script, propID, out);
 			return kSuccess;
+		}
+
+		case p_KIDMCPWatchActions:
+		case p_KIDMCPRecentActions:
+		{
+			// app.kesWatchActions / kesRecentActions (2026-12-13 - KIDMCPRecentActions: the person's recent actions; the recording is
+			//  the UI half's).
+			if (propID.Get() == p_KIDMCPRecentActions && data->IsPropertyPut())
+				return RefuseWrite(data, propID);
+			if (!data->IsPropertyGet() && !data->IsPropertyPut())
+				return CScriptProvider::AccessProperty(propID, data, script);
+			std::string why;
+			const ErrorCode result = KIDMCPRecentActions::Access(propID, data, script, why);
+			if (result != kSuccess && !why.empty())
+			{
+				PMString text;
+				text.SetUTF8String(std::string("kes: ") + why);
+				text.SetTranslatable(kFalse);
+				ErrorUtils::PMSetGlobalErrorCode(result, &text);
+			}
+			return result;
+		}
+
+		case p_KIDMCPWindowBounds:
+		case p_KIDMCPWindowState:
+		case p_KIDMCPRememberWindowPlace:
+		{
+			// app.kesWindowBounds / kesWindowState / kesRememberWindowPlace (2026-12-11 - KIDMCPAppWindow: InDesign's own window).
+			if (!data->IsPropertyGet() && !data->IsPropertyPut())
+				return CScriptProvider::AccessProperty(propID, data, script);
+			std::string why;
+			const ErrorCode result = KIDMCPAppWindow::Access(propID, data, script, why);
+			if (result != kSuccess && !why.empty())
+			{
+				PMString text;
+				text.SetUTF8String(std::string("kes: ") + why);
+				text.SetTranslatable(kFalse);
+				ErrorUtils::PMSetGlobalErrorCode(result, &text);
+			}
+			return result;
 		}
 
 		case p_KIDMCPRecentFiles:
@@ -1246,6 +1288,17 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		std::string why;
 		if (!ui->SendSelection(why))
 			return Throw(kFailure, why);
+		return kSuccess;
+	}
+
+	if (methodID.Get() == e_KIDMCPRepeatAction)
+	{
+		// app.kesRepeatAction([number]) (2026-12-13 - KIDMCPRecentActions): a row of the person's recent actions done again by the UI
+		//  half, as a press of its row did. false, not an error, for a row that cannot be done: a key's script would warn each time.
+		std::string why;
+		const ErrorCode result = KIDMCPRecentActions::Repeat(data, script, why);
+		if (result != kSuccess)
+			return Throw(result, why.empty() ? std::string("the recent action could not be asked for") : why);
 		return kSuccess;
 	}
 

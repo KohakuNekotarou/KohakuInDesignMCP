@@ -209,7 +209,7 @@
 <p class="eyebrow">Kohaku InDesign MCP (Scripts only) / Windows, Adobe InDesign 2026 (21.x) / <a href="python.html">Python</a> / <a href="https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases">Download</a></p>
 <h1>Script Reference</h1>
 <div class="hero-grid">
-<p class="lede">The 231 names <strong>Kohaku InDesign MCP (Scripts only)</strong> adds to InDesign's scripting DOM, on 44 kinds of object. ExtendScript calls them as it calls InDesign's own (Read 117, Method 122, Read/write 47, Event 7, Collection 1). And <a href="python.html">Python</a>, on a page of its own: a <code>.py</code> in the Scripts panel runs as a <code>.jsx</code> does.</p>
+<p class="lede">The 238 names <strong>Kohaku InDesign MCP (Scripts only)</strong> adds to InDesign's scripting DOM, on 44 kinds of object. ExtendScript calls them as it calls InDesign's own (Read 118, Method 123, Read/write 51, Event 8, Collection 1). And <a href="python.html">Python</a>, on a page of its own: a <code>.py</code> in the Scripts panel runs as a <code>.jsx</code> does.</p>
 <div class="quote">Every name <b>starts with <code>kes</code></b> (Kohaku ExtendScript), so none can meet one of InDesign's. In an InDesign without the plug-in they read <code>undefined</code>. Arguments in <code>[ ]</code> may be left out. Events are heard with <code>addEventListener</code>, as InDesign's own are. The command log - the commands InDesign runs as they run, what Python prints, and a line to run Python in - opens with <code>app.kesShowCommandLog()</code>: this edition has no menu for it.</div>
 </div>
 <div class="legend">
@@ -218,14 +218,15 @@
 <span class="item"><span class="badge k-m">Method</span> a method to call</span>
 <span class="item"><span class="badge k-e">Event</span> an event to listen for</span>
 <span class="item"><span class="badge k-c">Collection</span> a collection of objects</span>
-<span class="item"><span class="badge k-s">SAMPLE</span> Has a sample script (177; 176 run on InDesign)</span>
+<span class="item"><span class="badge k-s">SAMPLE</span> Has a sample script (180; 179 run on InDesign)</span>
 <span class="item"><span class="badge k-new" title="Added in 0.1.1">NEW 0.1.1</span> Added in 0.1.1 (13)</span>
 <span class="item"><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span> Added in 0.1.2 (16)</span>
 <span class="item"><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span> Added in 0.2.0 (4)</span>
+<span class="item"><span class="badge k-new" title="Added in 0.2.1">NEW 0.2.1</span> Added in 0.2.1 (7)</span>
 <span class="item"><span class="badge k-ja" title="For Japanese typesetting only">JAPANESE ONLY</span> For Japanese typesetting only (10)</span>
-</div><p class="whats-new"><span class="badge k-new" title="Added in 0.1.1">NEW 0.1.1</span> <a href="#application-kesDropKept">app.kesDropKept([kesName])</a> <a href="#application-kesKeep">app.kesKeep(kesName, kesWhat)</a> <a href="#application-kesKept">app.kesKept</a> <a href="#application-kesPinned">app.kesPinned(kesName)</a> <a href="#application-kesPins">app.kesPins</a> <a href="#application-kesPutBack">app.kesPutBack(kesName, [kesTo], [kesLayer])</a> <a href="#application-kesTaskChanges">app.kesTaskChanges()</a> <a href="#application-kesTaskEnd">app.kesTaskEnd()</a> <a href="#application-kesTaskStart">app.kesTaskStart([undoName])</a> <a href="#application-kesTrial">app.kesTrial(kesJob)</a> <a href="#application-kesUnpin">app.kesUnpin([kesName])</a> <a href="#story-kesTaskStartContents">story.kesTaskStartContents</a> <a href="#text-kesPin">text.kesPin(kesName)</a></p><p class="whats-new"><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span> <a href="#application-kesAddRecentFiles">app.kesAddRecentFiles(kesFiles)</a> <a href="#application-kesAfterDoubleClick">app.kesAfterDoubleClick</a> <a href="#application-kesAfterMiddleClick">app.kesAfterMiddleClick</a> <a href="#application-kesLastClick">app.kesLastClick</a> <a href="#application-kesRecentFiles">app.kesRecentFiles</a> <a href="#application-kesRemoveRecentFiles">app.kesRemoveRecentFiles(kesFiles)</a> <a href="#pageitem-kesMoveInto">pageItem.kesMoveInto(kesInto)</a> <a href="#story-kesAki">story.kesAki</a> <a href="#story-kesPageReferences">story.kesPageReferences</a> <a href="#text-kesAki">text.kesAki</a> <a href="#text-kesPageReferences">text.kesPageReferences</a> <a href="#line-kesKinsoku">line.kesKinsoku</a> <a href="#line-kesOverhang">line.kesOverhang</a> <a href="#textstylerange-kesPageReferences">textStyleRange.kesPageReferences</a> <a href="#font-kesUnderlineOffset">font.kesUnderlineOffset</a> <a href="#font-kesUnderlineWeight">font.kesUnderlineWeight</a></p><p class="whats-new"><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span> <a href="#application-kesDoPython">app.kesDoPython(kesScript, [withArguments], [undoMode], [undoName])</a> <a href="#application-kesOnCommand">app.kesOnCommand(kesNames, kesHandler)</a> <a href="#application-kesShowCommandLog">app.kesShowCommandLog()</a> <a href="#story-kesMissingMarkGlyphs">story.kesMissingMarkGlyphs</a></p><nav class="toc">
+</div><p class="whats-new"><span class="badge k-new" title="Added in 0.1.1">NEW 0.1.1</span> <a href="#application-kesDropKept">app.kesDropKept([kesName])</a> <a href="#application-kesKeep">app.kesKeep(kesName, kesWhat)</a> <a href="#application-kesKept">app.kesKept</a> <a href="#application-kesPinned">app.kesPinned(kesName)</a> <a href="#application-kesPins">app.kesPins</a> <a href="#application-kesPutBack">app.kesPutBack(kesName, [kesTo], [kesLayer])</a> <a href="#application-kesTaskChanges">app.kesTaskChanges()</a> <a href="#application-kesTaskEnd">app.kesTaskEnd()</a> <a href="#application-kesTaskStart">app.kesTaskStart([undoName])</a> <a href="#application-kesTrial">app.kesTrial(kesJob)</a> <a href="#application-kesUnpin">app.kesUnpin([kesName])</a> <a href="#story-kesTaskStartContents">story.kesTaskStartContents</a> <a href="#text-kesPin">text.kesPin(kesName)</a></p><p class="whats-new"><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span> <a href="#application-kesAddRecentFiles">app.kesAddRecentFiles(kesFiles)</a> <a href="#application-kesAfterDoubleClick">app.kesAfterDoubleClick</a> <a href="#application-kesAfterMiddleClick">app.kesAfterMiddleClick</a> <a href="#application-kesLastClick">app.kesLastClick</a> <a href="#application-kesRecentFiles">app.kesRecentFiles</a> <a href="#application-kesRemoveRecentFiles">app.kesRemoveRecentFiles(kesFiles)</a> <a href="#pageitem-kesMoveInto">pageItem.kesMoveInto(kesInto)</a> <a href="#story-kesAki">story.kesAki</a> <a href="#story-kesPageReferences">story.kesPageReferences</a> <a href="#text-kesAki">text.kesAki</a> <a href="#text-kesPageReferences">text.kesPageReferences</a> <a href="#line-kesKinsoku">line.kesKinsoku</a> <a href="#line-kesOverhang">line.kesOverhang</a> <a href="#textstylerange-kesPageReferences">textStyleRange.kesPageReferences</a> <a href="#font-kesUnderlineOffset">font.kesUnderlineOffset</a> <a href="#font-kesUnderlineWeight">font.kesUnderlineWeight</a></p><p class="whats-new"><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span> <a href="#application-kesDoPython">app.kesDoPython(kesScript, [withArguments], [undoMode], [undoName])</a> <a href="#application-kesOnCommand">app.kesOnCommand(kesNames, kesHandler)</a> <a href="#application-kesShowCommandLog">app.kesShowCommandLog()</a> <a href="#story-kesMissingMarkGlyphs">story.kesMissingMarkGlyphs</a></p><p class="whats-new"><span class="badge k-new" title="Added in 0.2.1">NEW 0.2.1</span> <a href="#application-kesAfterRecentActionsChange">app.kesAfterRecentActionsChange</a> <a href="#application-kesRecentActions">app.kesRecentActions</a> <a href="#application-kesRememberWindowPlace">app.kesRememberWindowPlace</a> <a href="#application-kesRepeatAction">app.kesRepeatAction([kesNumber])</a> <a href="#application-kesWatchActions">app.kesWatchActions</a> <a href="#application-kesWindowBounds">app.kesWindowBounds</a> <a href="#application-kesWindowState">app.kesWindowState</a></p><nav class="toc">
 <a href="python.html"><span class="rank">Python</span><span class="what">its own page - 8 samples</span></a>
-<a href="#application"><span class="rank">Application</span><span class="what">60</span></a>
+<a href="#application"><span class="rank">Application</span><span class="what">67</span></a>
 <a href="#document"><span class="rank">Document</span><span class="what">30</span></a>
 <a href="#book"><span class="rank">Book</span><span class="what">2</span></a>
 <a href="#page"><span class="rank">Page</span><span class="what">10</span></a>
@@ -270,7 +271,7 @@
 <a href="#kescaptionlines"><span class="rank">KesCaptionLines</span><span class="what">1</span></a>
 <a href="#uidbased"><span class="rank">UIDBased</span><span class="what">1</span></a>
 </nav></header>
-<section class="rank" id="application"><div class="rank-head"><h2>Application</h2><span class="sub">app - 60</span></div>
+<section class="rank" id="application"><div class="rank-head"><h2>Application</h2><span class="sub">app - 67</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
 <tr id="application-kesActionIDForShortcut" class="has-sample"><td class="nm"><span class="sig">kesActionIDForShortcut(kesShortcut, [kesContext])</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">The id of the menu action a keyboard shortcut runs - what Edit &gt; Keyboard Shortcuts shows as Currently Assigned to - or 0 when none has it: in the context given, or, with none, as the keys would run now (the selection&#x27;s context, then the ones it falls back to). app.menuActions.itemByID(id) is the action.<details class="en"><summary>Details</summary><p><code>kesShortcut</code> (String): The keys, read as kesAddShortcut reads them: Ctrl+N, shift+ctrl+alt+f11, Ctrl+Space.<br><code>kesContext</code> (String, optional): A context&#x27;s name (app.kesShortcutContexts); default: as the keys would run now.<br>Returns: the action&#x27;s id, or 0</p></details></td><td class="ty">Number</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Keys of your own for one job, kept apart from your usual ones.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Keys of your own for one job, kept apart from your usual ones. The first run makes a keyboard shortcut set of your own - a copy
@@ -327,7 +328,7 @@ if (id == 0) {
           &quot;\n\nThe set in use has &quot; + app.kesAllShortcuts.length + &quot; shortcut(s) in all.&quot;);
 }
 </code></pre></details></td></tr>
-<tr id="application-kesAddRecentFiles" class="has-sample"><td class="nm"><span class="sig">kesAddRecentFiles(kesFiles)</span><span class="own">app</span><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Puts files at the top of InDesign&#x27;s list of recent files (File &gt; Open Recent), in the order given: the first ends on top.<details class="en"><summary>Details</summary><p>Each is a file on disk, or one in the list already - that one moves up, and is not listed twice: app.kesAddRecentFiles(app.kesRecentFiles) changes nothing. The list holds as many as InDesign&#x27;s preferences say (Number of Recent Items to Display); past that, the oldest drop off. Refused in words, with nothing added, for a file neither on disk nor in the list, for a folder, and when Windows&#x27; policy allows no such list. Not a change to a document: nothing to undo.<br><code>kesFiles</code> (File or String or Array of (File or String)): The files: a File, or its full Windows path as a string, or an array of them (an empty array does nothing).</p></details></td><td class="ty"></td></tr>
+<tr id="application-kesAddRecentFiles" class="has-sample"><td class="nm"><span class="sig">kesAddRecentFiles(kesFiles)</span><span class="own">app</span><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Puts files at the top of InDesign&#x27;s list of recent files (File &gt; Open Recent), in the order given: the first ends on top.<details class="en"><summary>Details</summary><p>Each is a file on disk, or one in the list already - that one moves up, and is not listed twice: app.kesAddRecentFiles(app.kesRecentFiles) changes nothing. The list holds as many as InDesign&#x27;s preferences say (Number of Recent Items to Display - app.generalPreferences.openRecentLength); past that, the oldest drop off: compare app.kesRecentFiles.length with it first. Refused in words, with nothing added, for a file neither on disk nor in the list, for a folder, and when Windows&#x27; policy allows no such list. Not a change to a document: nothing to undo.<br><code>kesFiles</code> (File or String or Array of (File or String)): The files: a File, or its full Windows path as a string, or an array of them (an empty array does nothing).</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Tidy File &gt; Open Recent.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Tidy File &gt; Open Recent. The files that are no longer on disk are taken out of the list, and - if you like - the saved documents
 // open now are put at the top, the front one first. (A file on a drive that is not connected now reads as gone too: the names
 // are shown before anything is taken out.)
@@ -613,6 +614,94 @@ if (typeof middleClickRuns != &quot;undefined&quot; &amp;&amp; middleClickRuns !
             startWith(chosen);
     }
 }
+</code></pre></details></td></tr>
+<tr id="application-kesAfterRecentActionsChange" class="has-sample"><td class="nm"><span class="sig">kesAfterRecentActionsChange</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.1">NEW 0.2.1</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-e">Event</span></td><td class="what">Dispatched when app.kesRecentActions changed - a row recorded, a row done again moved to the top, a closed document&#x27;s styles gone, the list emptied by app.kesWatchActions = false - once InDesign is idle again (a dialog, a menu or a running script gone first); however many changes come before it, it is told once.<details class="en"><summary>Details</summary><p>A MutationEvent on the application: event.attributeName is kesRecentActions and event.attributeValue is the list as it reads then. Not told when only whether a row can be done now changed (the selection): read the list again on afterSelectionChanged. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.</p></details></td><td class="ty"></td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A palette of your recent actions, newest first: click one to do it again.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A palette of your recent actions, newest first: click one to do it again. A row is greyed while it cannot be done (it needs
+// something else selected, or its style is not in the front document); beside it, its shortcut. Run it again to bring the palette
+// to the front. Closed, it stops listening.
+
+#targetengine &quot;kesSampleRecentActions&quot;
+
+(function () {
+    if (typeof recentActionsPalette != &quot;undefined&quot; &amp;&amp; recentActionsPalette != null) {
+        recentActionsPalette.show();                      // already open: to the front
+        app.activate();
+        return;
+    }
+    if (!app.kesWatchActions) {
+        if (!confirm(&quot;Your recent actions are not being recorded.\nRecord them from now on?&quot;)) return;
+        app.kesWatchActions = true;                       // stays on at the next start too
+    }
+
+    var w = new Window(&quot;palette&quot;, &quot;Recent Actions&quot;);
+    w.orientation = &quot;column&quot;;
+    w.alignChildren = [&quot;fill&quot;, &quot;top&quot;];
+    var head = w.add(&quot;statictext&quot;, undefined, &quot;&quot;);      // its words change; ScriptUI does not grow a shown text again
+    var list = w.add(&quot;group&quot;);                            // no spacing here: a hidden row adds none
+    list.orientation = &quot;column&quot;;
+    list.alignChildren = [&quot;fill&quot;, &quot;top&quot;];
+    list.spacing = 0;
+    var rows = [];
+    for (var i = 0; i &lt; 10; i++) {                        // app.kesRecentActions holds 10 at most
+        var g = list.add(&quot;group&quot;);
+        g.margins = [0, 2, 0, 2];
+        g.alignChildren = [&quot;left&quot;, &quot;center&quot;];
+        var row = { group: g, number: 0 };
+        row.button = g.add(&quot;button&quot;, undefined, &quot;&quot;);
+        row.button.preferredSize = [260, 24];
+        row.key = g.add(&quot;statictext&quot;, undefined, &quot;&quot;);
+        row.key.preferredSize = [130, 18];
+        row.button.onClick = (function (r) {
+            return function () {
+                // by its number: the row clicked, even when the list has moved on since it was drawn - false when it is gone
+                // or cannot be done now
+                if (r.number == 0 || !app.kesRepeatAction(r.number)) fill();
+                app.activate();                           // a palette keeps the keys it was clicked with: back to the document,
+            };                                            // so the next shortcut (Ctrl+Z to take it back) reaches it
+        })(row);
+        rows.push(row);
+    }
+
+    function shown(c, yes) {                              // a hidden control keeps its room in ScriptUI: take the room too
+        c.visible = yes;
+        c.maximumSize.height = yes ? 1000 : 0;
+    }
+
+    function fill() {
+        var recent = app.kesRecentActions;                // [name, kind, can be done now, shortcut, number]
+        head.text = recent.length == 0 ? &quot;Nothing recorded yet: do something - a menu item, a key, a style.&quot;
+                                       : &quot;Newest first. Click one to do it again; greyed: not here and now.&quot;;
+        for (var i = 0; i &lt; rows.length; i++) {
+            var r = rows[i];
+            var a = i &lt; recent.length ? recent[i] : null;
+            shown(r.group, a != null);
+            r.number = a != null ? a[4] : 0;
+            if (a != null) {
+                r.button.text = a[0];
+                r.button.helpTip = a[0];                  // the whole name, when it is longer than the button
+                r.button.enabled = a[2];
+                r.key.text = a[3];
+            }
+        }
+        w.layout.layout(true);                            // the window to the rows it has now
+    }
+
+    // The list changed (something recorded, done again, or a closed document&#x27;s style gone); what can be done changes with the
+    // selection and the front document.
+    var listeners = [
+        app.addEventListener(&quot;kesAfterRecentActionsChange&quot;, fill),
+        app.addEventListener(&quot;afterSelectionChanged&quot;, fill),
+        app.addEventListener(&quot;afterContextChanged&quot;, fill)
+    ];
+    w.onClose = function () {
+        for (var i = 0; i &lt; listeners.length; i++) if (listeners[i].isValid) listeners[i].remove();
+        recentActionsPalette = null;
+    };
+    recentActionsPalette = w;
+    fill();
+    w.show();
+    app.activate();                                       // and the keys stay with the document when it opens
+})();
 </code></pre></details></td></tr>
 <tr id="application-kesAfterTextChange" class="has-sample"><td class="nm"><span class="sig">kesAfterTextChange</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-e">Event</span></td><td class="what">Dispatched after a story&#x27;s text or formatting changed through InDesign&#x27;s text commands - typing, a script, a paste, find/change, a style - and after an undo or a redo of any of them, once the change is complete, never in the middle of a command.<details class="en"><summary>Details</summary><p>A MutationEvent: event.target is the story, event.attributeName is kesLastChange and event.attributeValue is [how, start, end, removed] (see Story.kesLastChange). It bubbles to the document and the application, so one listener there hears every story. A listener that changes the text gets an event for that too: change only what needs it. What a listener changes while it is told of an undo or a redo is no step of its own - InDesign makes it part of that undo or redo, and the redo or undo after it takes it back. Listeners must live in a persistent engine (#targetengine). Not cancelable. Without this plug-in no such event comes.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A log of the text changes in every open document, story by story - typing, a paste, Find/Change, a style, an undo or a redo: run once to start, run it again to stop and see the log.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A log of the text changes in every open document, story by story - typing, a paste, Find/Change, a style, an undo or a redo:
@@ -2158,7 +2247,7 @@ if (!pinned) {
     w.show();
 })();
 </code></pre></details></td></tr>
-<tr id="application-kesPlugInList" class="has-sample"><td class="nm"><span class="sig">kesPlugInList</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Every plug-in there is - those PluginConfig.txt leaves out at the next start too, which InDesign&#x27;s own list no longer holds: [[name, file, kind, nextStart, loadedNow, summary], ...]. kind is KesPlugInKind.REQUIRED (InDesign&#x27;s own, .rpln), ADOBE (.apln), OTHER (.pln, a third party&#x27;s or your own) or THIS (Kohaku InDesign MCP&#x27;s two). nextStart: InDesign loads it at its next start - PluginConfig.txt, a text file in the folder above the Scripts folder (File(app.scriptPreferences.scriptsFolder.parent.parent + &quot;/PluginConfig.txt&quot;)), does not leave it out; a plug-in is left out by its full path in double quotes on a line under =Exclude. loadedNow: it is loaded in this run. summary says in a line what it does (menu items, panels, scripting, data it keeps, what it works on), and begins with [!] when nextStart and loadedNow differ.<details class="en"><summary>Details</summary><p>Read each time from InDesign, the disk and the file: nothing is changed. Read-only.</p></details></td><td class="ty">Array of (Array of (String | KIDMCPPlugInKind | Boolean) (6))</td></tr>
+<tr id="application-kesPlugInList" class="has-sample"><td class="nm"><span class="sig">kesPlugInList</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Every plug-in there is - those PluginConfig.txt leaves out at the next start too, which InDesign&#x27;s own list no longer holds: [[name, file, kind, nextStart, loadedNow, summary], ...]. kind is KesPlugInKind.REQUIRED (InDesign&#x27;s own, .rpln), ADOBE (.apln), OTHER (.pln, a third party&#x27;s or your own) or THIS (Kohaku InDesign MCP&#x27;s two). nextStart: InDesign loads it at its next start - PluginConfig.txt, a text file in the folder above the Scripts folder (File(app.scriptPreferences.scriptsFolder.parent.parent + &quot;/PluginConfig.txt&quot;)), does not leave it out; a plug-in is left out by its full path in double quotes on a line under =Exclude. loadedNow: it is loaded in this run. summary says in a line what it does (menu items, panels, scripting, data it keeps, what it works on), and begins with [!] when nextStart and loadedNow differ.<details class="en"><summary>Details</summary><p>Read each time from InDesign, the disk and the file: nothing is changed. Read-only.</p></details></td><td class="ty">Array of (Array of (String | KesPlugInKind | Boolean) (6))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Inspect Plug-Ins: every plug-in this InDesign has, what each one does, and whether InDesign loads it at its next start.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Inspect Plug-Ins: every plug-in this InDesign has, what each one does, and whether InDesign loads it at its next start.
 // What a plug-in does is read from inside InDesign without taking it out: its menu items, panels, scripting, the data it keeps,
 // its services, what it needs and what needs it - a plug-in not loaded now cannot be read. Find narrows the list to the
@@ -2276,7 +2365,7 @@ if (!pinned) {
     w.show();
 })();
 </code></pre></details></td></tr>
-<tr id="application-kesPlugIns" class="has-sample"><td class="nm"><span class="sig">kesPlugIns</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Every plug-in InDesign knows of: [[name, version, file, state, company, why], ...]. state is KesPlugInState.LOADED, or why not - NOT_FOR_THIS_PRODUCT, NOT_FOR_THIS_FEATURE_SET, FAILED or NOT_LOADED; why is what InDesign says of it (&quot;&quot; when nothing). company is &quot;&quot; for Adobe&#x27;s own - and for every plug-in in a run where InDesign started from its plug-in cache: it holds the companies only in a run that read the plug-ins anew, after one was installed or changed.<details class="en"><summary>Details</summary><p>Read-only.</p></details></td><td class="ty">Array of (Array of (String | KIDMCPPlugInState) (6))</td></tr>
+<tr id="application-kesPlugIns" class="has-sample"><td class="nm"><span class="sig">kesPlugIns</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Every plug-in InDesign knows of: [[name, version, file, state, company, why], ...]. state is KesPlugInState.LOADED, or why not - NOT_FOR_THIS_PRODUCT, NOT_FOR_THIS_FEATURE_SET, FAILED or NOT_LOADED; why is what InDesign says of it (&quot;&quot; when nothing). company is &quot;&quot; for Adobe&#x27;s own - and for every plug-in in a run where InDesign started from its plug-in cache: it holds the companies only in a run that read the plug-ins anew, after one was installed or changed.<details class="en"><summary>Details</summary><p>Read-only.</p></details></td><td class="ty">Array of (Array of (String | KesPlugInState) (6))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Say what plug-ins this InDesign has and how many of them run: every plug-in InDesign knows of is loaded, or is not for a reason - not for this product, not for this feature set (a Japanese InDesign leaves some out, a Roman one others), f...</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Say what plug-ins this InDesign has and how many of them run: every plug-in InDesign knows of is loaded, or is not for a
 // reason - not for this product, not for this feature set (a Japanese InDesign leaves some out, a Roman one others),
 // failed. Then the plug-ins that have written into the front document, with whether each is here and whether InDesign
@@ -2771,6 +2860,115 @@ try {
     win.screenMode = mode;
 }
 </code></pre></details></td></tr>
+<tr id="application-kesRecentActions" class="has-sample"><td class="nm"><span class="sig">kesRecentActions</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.1">NEW 0.2.1</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The person&#x27;s recent actions, newest first, at most ten: [name, kind, enabled, shortcut, number] each. name is as the menu says it (without &amp; and a trailing ...), or the style&#x27;s name. kind is &#x27;action&#x27;, &#x27;paragraphStyle&#x27;, &#x27;characterStyle&#x27;, &#x27;objectStyle&#x27;, &#x27;tableStyle&#x27;, &#x27;cellStyle&#x27; or &#x27;condition&#x27;. enabled is whether app.kesRepeatAction(number) would do it now - asked as the list is read (the action enabled, with the selection it needs; for a style, the front document has one of that kind and name, and the selection takes it). shortcut is the action&#x27;s keyboard shortcut as the menu shows it (&#x27;&#x27; for none, and for a style). number is the row&#x27;s while it is in the list: a row done again moves to the top and keeps it, so a number read earlier still names the same row.<details class="en"><summary>Details</summary><p>A closed document&#x27;s styles go. An empty array while app.kesWatchActions is false. Read-only.</p></details></td><td class="ty">Array of (Array of (String | String | Boolean | String | Number) (5))</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A palette of your recent actions, newest first: click one to do it again.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A palette of your recent actions, newest first: click one to do it again. A row is greyed while it cannot be done (it needs
+// something else selected, or its style is not in the front document); beside it, its shortcut. Run it again to bring the palette
+// to the front. Closed, it stops listening.
+
+#targetengine &quot;kesSampleRecentActions&quot;
+
+(function () {
+    if (typeof recentActionsPalette != &quot;undefined&quot; &amp;&amp; recentActionsPalette != null) {
+        recentActionsPalette.show();                      // already open: to the front
+        app.activate();
+        return;
+    }
+    if (!app.kesWatchActions) {
+        if (!confirm(&quot;Your recent actions are not being recorded.\nRecord them from now on?&quot;)) return;
+        app.kesWatchActions = true;                       // stays on at the next start too
+    }
+
+    var w = new Window(&quot;palette&quot;, &quot;Recent Actions&quot;);
+    w.orientation = &quot;column&quot;;
+    w.alignChildren = [&quot;fill&quot;, &quot;top&quot;];
+    var head = w.add(&quot;statictext&quot;, undefined, &quot;&quot;);      // its words change; ScriptUI does not grow a shown text again
+    var list = w.add(&quot;group&quot;);                            // no spacing here: a hidden row adds none
+    list.orientation = &quot;column&quot;;
+    list.alignChildren = [&quot;fill&quot;, &quot;top&quot;];
+    list.spacing = 0;
+    var rows = [];
+    for (var i = 0; i &lt; 10; i++) {                        // app.kesRecentActions holds 10 at most
+        var g = list.add(&quot;group&quot;);
+        g.margins = [0, 2, 0, 2];
+        g.alignChildren = [&quot;left&quot;, &quot;center&quot;];
+        var row = { group: g, number: 0 };
+        row.button = g.add(&quot;button&quot;, undefined, &quot;&quot;);
+        row.button.preferredSize = [260, 24];
+        row.key = g.add(&quot;statictext&quot;, undefined, &quot;&quot;);
+        row.key.preferredSize = [130, 18];
+        row.button.onClick = (function (r) {
+            return function () {
+                // by its number: the row clicked, even when the list has moved on since it was drawn - false when it is gone
+                // or cannot be done now
+                if (r.number == 0 || !app.kesRepeatAction(r.number)) fill();
+                app.activate();                           // a palette keeps the keys it was clicked with: back to the document,
+            };                                            // so the next shortcut (Ctrl+Z to take it back) reaches it
+        })(row);
+        rows.push(row);
+    }
+
+    function shown(c, yes) {                              // a hidden control keeps its room in ScriptUI: take the room too
+        c.visible = yes;
+        c.maximumSize.height = yes ? 1000 : 0;
+    }
+
+    function fill() {
+        var recent = app.kesRecentActions;                // [name, kind, can be done now, shortcut, number]
+        head.text = recent.length == 0 ? &quot;Nothing recorded yet: do something - a menu item, a key, a style.&quot;
+                                       : &quot;Newest first. Click one to do it again; greyed: not here and now.&quot;;
+        for (var i = 0; i &lt; rows.length; i++) {
+            var r = rows[i];
+            var a = i &lt; recent.length ? recent[i] : null;
+            shown(r.group, a != null);
+            r.number = a != null ? a[4] : 0;
+            if (a != null) {
+                r.button.text = a[0];
+                r.button.helpTip = a[0];                  // the whole name, when it is longer than the button
+                r.button.enabled = a[2];
+                r.key.text = a[3];
+            }
+        }
+        w.layout.layout(true);                            // the window to the rows it has now
+    }
+
+    // The list changed (something recorded, done again, or a closed document&#x27;s style gone); what can be done changes with the
+    // selection and the front document.
+    var listeners = [
+        app.addEventListener(&quot;kesAfterRecentActionsChange&quot;, fill),
+        app.addEventListener(&quot;afterSelectionChanged&quot;, fill),
+        app.addEventListener(&quot;afterContextChanged&quot;, fill)
+    ];
+    w.onClose = function () {
+        for (var i = 0; i &lt; listeners.length; i++) if (listeners[i].isValid) listeners[i].remove();
+        recentActionsPalette = null;
+    };
+    recentActionsPalette = w;
+    fill();
+    w.show();
+    app.activate();                                       // and the keys stay with the document when it opens
+})();
+</code></pre></details><details class="sample"><summary>Sample: Does the newest of your recent actions again - your own Repeat Last Action.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Does the newest of your recent actions again - your own Repeat Last Action. Put this file in the Scripts panel and give it a key:
+// Edit &gt; Keyboard Shortcuts..., Product Area: Scripts. A script is never recorded, so the key never repeats itself.
+
+(function () {
+    if (!app.kesWatchActions) {
+        // Off: nothing is recorded (and InDesign watches nothing). On, it stays on at the next start too.
+        if (confirm(&quot;Your recent actions are not being recorded.\nRecord them from now on?&quot;)) {
+            app.kesWatchActions = true;
+            alert(&quot;Recording. Do something - a menu item, a key, a style from its panel - then run this again.&quot;);
+        }
+        return;
+    }
+    var recent = app.kesRecentActions;                    // newest first: [name, kind, can be done now, shortcut, number]
+    if (recent.length == 0) {
+        alert(&quot;Nothing recorded yet. Do something - a menu item, a key, a style from its panel - then run this again.&quot;);
+        return;
+    }
+    if (!app.kesRepeatAction()) {                         // false: it cannot be done here and now, and nothing was done
+        alert(&quot;\&quot;&quot; + recent[0][0] + &quot;\&quot; cannot be done now - it needs something else selected, or its style is not in this document.&quot;);
+    }
+})();
+</code></pre></details></td></tr>
 <tr id="application-kesRecentFiles" class="has-sample"><td class="nm"><span class="sig">kesRecentFiles</span><span class="own">app</span><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The files in InDesign&#x27;s list of recent files - File &gt; Open Recent - as full paths, in the menu&#x27;s order: the top first.<details class="en"><summary>Details</summary><p>Files no longer on disk are there too, as the menu has them. An empty array when Windows&#x27; policy allows no such list. Read each time from InDesign. Read-only: app.kesAddRecentFiles and app.kesRemoveRecentFiles change it.</p></details></td><td class="ty">Array of (String)</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Tidy File &gt; Open Recent.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Tidy File &gt; Open Recent. The files that are no longer on disk are taken out of the list, and - if you like - the saved documents
 // open now are put at the top, the front one first. (A file on a drive that is not connected now reads as gone too: the names
@@ -3037,6 +3235,22 @@ try {
 }
 alert(written != null ? &quot;Written:\r&quot; + written.fsName + &quot;\r\rDrop it on a browser to see it move.&quot; : said, &quot;A Moving Picture&quot;);
 </code></pre></details></td></tr>
+<tr id="application-kesRememberWindowPlace" class="has-sample"><td class="nm"><span class="sig">kesRememberWindowPlace</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.1">NEW 0.2.1</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">True to have InDesign&#x27;s own window come back where it was: at each quit, the box it is restored to and whether it was maximized are written to the application label kesWindowPlace (app.extractLabel - it reads &quot;on&quot; until the first quit), and at the next start the window is put there - unless that box is then on none of the screens, or InDesign starts minimized.<details class="en"><summary>Details</summary><p>False (the default) takes the label away. Kept with InDesign&#x27;s defaults.</p></details></td><td class="ty">Boolean</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Have InDesign&#x27;s window come back where it was.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Have InDesign&#x27;s window come back where it was. InDesign keeps whether its window is maximized over a restart, but not
+// where the window stands: with this switch on, the window comes back at each start to the place it had when InDesign quit.
+// Run it again to turn the switch off.
+
+var b = app.kesWindowBounds;                                       // [top, left, bottom, right] in screen pixels
+var s = app.kesWindowState;                                        // minimized: the box it comes back to
+var state = (s == KesWindowStateKind.KES_MAXIMIZED) ? &quot;maximized&quot; : ((s == KesWindowStateKind.KES_MINIMIZED) ? &quot;minimized&quot; : &quot;not maximized&quot;);
+var where = &quot;InDesign&#x27;s window is &quot; + state + &quot;, &quot; + (b[3] - b[1]) + &quot; x &quot; + (b[2] - b[0]) + &quot; pixels at &quot; + b[1] + &quot;, &quot; + b[0] + &quot;.&quot;;
+if (app.kesRememberWindowPlace) {
+    if (confirm(where + &quot;\n\nIt comes back to its place at each start. Stop that?&quot;))
+        app.kesRememberWindowPlace = false;
+} else if (confirm(where + &quot;\n\nHave it come back to the place it has when InDesign quits, at the next start?&quot;)) {
+    app.kesRememberWindowPlace = true;
+}
+</code></pre></details></td></tr>
 <tr id="application-kesRemoveRecentFiles" class="has-sample"><td class="nm"><span class="sig">kesRemoveRecentFiles(kesFiles)</span><span class="own">app</span><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Takes files out of InDesign&#x27;s list of recent files (File &gt; Open Recent); the others keep their order.<details class="en"><summary>Details</summary><p>Each must be in the list, on disk or not - give the paths as app.kesRecentFiles gives them. Refused in words, with nothing taken out, for a file not in the list, and when Windows&#x27; policy allows no such list. app.kesRemoveRecentFiles(app.kesRecentFiles) empties it. Not a change to a document: nothing to undo.<br><code>kesFiles</code> (File or String or Array of (File or String)): The files: a File, or its full Windows path as a string, or an array of them (an empty array does nothing).</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Tidy File &gt; Open Recent.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Tidy File &gt; Open Recent. The files that are no longer on disk are taken out of the list, and - if you like - the saved documents
 // open now are put at the top, the front one first. (A file on a drive that is not connected now reads as gone too: the names
@@ -3067,6 +3281,115 @@ if (open.length &amp;&amp; confirm(&quot;Put the &quot; + open.length + &quot; s
 }
 alert(said.length ? said.join(&quot; &quot;) + &quot;\nFile &gt; Open Recent now lists &quot; + app.kesRecentFiles.length + &quot; file(s).&quot;
                   : (gone.length || open.length ? &quot;Nothing changed.&quot; : &quot;Nothing to tidy: every file in the list is on disk, and no saved document is open.&quot;));
+</code></pre></details></td></tr>
+<tr id="application-kesRepeatAction" class="has-sample"><td class="nm"><span class="sig">kesRepeatAction([kesNumber])</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.1">NEW 0.2.1</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Does a row of app.kesRecentActions again, as the person&#x27;s choosing it did: the action through InDesign&#x27;s action manager, a style or a condition applied to the selection as its panel applies it.<details class="en"><summary>Details</summary><p>Left out, the newest - Repeat Last Action. Returns true when it was done (the row then moves to the top, keeping its number); false, with nothing done, when app.kesWatchActions is false, no row has that number now, or the row cannot be done now (its enabled is false). A script given a keyboard shortcut (Edit &gt; Keyboard Shortcuts, Product Area: Scripts) that calls it is not recorded itself.<br><code>kesNumber</code> (Number, optional): The row&#x27;s number - the last item of a row of app.kesRecentActions. Left out: the newest.<br>Returns: true when it was done</p></details></td><td class="ty">Boolean</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A palette of your recent actions, newest first: click one to do it again.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A palette of your recent actions, newest first: click one to do it again. A row is greyed while it cannot be done (it needs
+// something else selected, or its style is not in the front document); beside it, its shortcut. Run it again to bring the palette
+// to the front. Closed, it stops listening.
+
+#targetengine &quot;kesSampleRecentActions&quot;
+
+(function () {
+    if (typeof recentActionsPalette != &quot;undefined&quot; &amp;&amp; recentActionsPalette != null) {
+        recentActionsPalette.show();                      // already open: to the front
+        app.activate();
+        return;
+    }
+    if (!app.kesWatchActions) {
+        if (!confirm(&quot;Your recent actions are not being recorded.\nRecord them from now on?&quot;)) return;
+        app.kesWatchActions = true;                       // stays on at the next start too
+    }
+
+    var w = new Window(&quot;palette&quot;, &quot;Recent Actions&quot;);
+    w.orientation = &quot;column&quot;;
+    w.alignChildren = [&quot;fill&quot;, &quot;top&quot;];
+    var head = w.add(&quot;statictext&quot;, undefined, &quot;&quot;);      // its words change; ScriptUI does not grow a shown text again
+    var list = w.add(&quot;group&quot;);                            // no spacing here: a hidden row adds none
+    list.orientation = &quot;column&quot;;
+    list.alignChildren = [&quot;fill&quot;, &quot;top&quot;];
+    list.spacing = 0;
+    var rows = [];
+    for (var i = 0; i &lt; 10; i++) {                        // app.kesRecentActions holds 10 at most
+        var g = list.add(&quot;group&quot;);
+        g.margins = [0, 2, 0, 2];
+        g.alignChildren = [&quot;left&quot;, &quot;center&quot;];
+        var row = { group: g, number: 0 };
+        row.button = g.add(&quot;button&quot;, undefined, &quot;&quot;);
+        row.button.preferredSize = [260, 24];
+        row.key = g.add(&quot;statictext&quot;, undefined, &quot;&quot;);
+        row.key.preferredSize = [130, 18];
+        row.button.onClick = (function (r) {
+            return function () {
+                // by its number: the row clicked, even when the list has moved on since it was drawn - false when it is gone
+                // or cannot be done now
+                if (r.number == 0 || !app.kesRepeatAction(r.number)) fill();
+                app.activate();                           // a palette keeps the keys it was clicked with: back to the document,
+            };                                            // so the next shortcut (Ctrl+Z to take it back) reaches it
+        })(row);
+        rows.push(row);
+    }
+
+    function shown(c, yes) {                              // a hidden control keeps its room in ScriptUI: take the room too
+        c.visible = yes;
+        c.maximumSize.height = yes ? 1000 : 0;
+    }
+
+    function fill() {
+        var recent = app.kesRecentActions;                // [name, kind, can be done now, shortcut, number]
+        head.text = recent.length == 0 ? &quot;Nothing recorded yet: do something - a menu item, a key, a style.&quot;
+                                       : &quot;Newest first. Click one to do it again; greyed: not here and now.&quot;;
+        for (var i = 0; i &lt; rows.length; i++) {
+            var r = rows[i];
+            var a = i &lt; recent.length ? recent[i] : null;
+            shown(r.group, a != null);
+            r.number = a != null ? a[4] : 0;
+            if (a != null) {
+                r.button.text = a[0];
+                r.button.helpTip = a[0];                  // the whole name, when it is longer than the button
+                r.button.enabled = a[2];
+                r.key.text = a[3];
+            }
+        }
+        w.layout.layout(true);                            // the window to the rows it has now
+    }
+
+    // The list changed (something recorded, done again, or a closed document&#x27;s style gone); what can be done changes with the
+    // selection and the front document.
+    var listeners = [
+        app.addEventListener(&quot;kesAfterRecentActionsChange&quot;, fill),
+        app.addEventListener(&quot;afterSelectionChanged&quot;, fill),
+        app.addEventListener(&quot;afterContextChanged&quot;, fill)
+    ];
+    w.onClose = function () {
+        for (var i = 0; i &lt; listeners.length; i++) if (listeners[i].isValid) listeners[i].remove();
+        recentActionsPalette = null;
+    };
+    recentActionsPalette = w;
+    fill();
+    w.show();
+    app.activate();                                       // and the keys stay with the document when it opens
+})();
+</code></pre></details><details class="sample"><summary>Sample: Does the newest of your recent actions again - your own Repeat Last Action.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Does the newest of your recent actions again - your own Repeat Last Action. Put this file in the Scripts panel and give it a key:
+// Edit &gt; Keyboard Shortcuts..., Product Area: Scripts. A script is never recorded, so the key never repeats itself.
+
+(function () {
+    if (!app.kesWatchActions) {
+        // Off: nothing is recorded (and InDesign watches nothing). On, it stays on at the next start too.
+        if (confirm(&quot;Your recent actions are not being recorded.\nRecord them from now on?&quot;)) {
+            app.kesWatchActions = true;
+            alert(&quot;Recording. Do something - a menu item, a key, a style from its panel - then run this again.&quot;);
+        }
+        return;
+    }
+    var recent = app.kesRecentActions;                    // newest first: [name, kind, can be done now, shortcut, number]
+    if (recent.length == 0) {
+        alert(&quot;Nothing recorded yet. Do something - a menu item, a key, a style from its panel - then run this again.&quot;);
+        return;
+    }
+    if (!app.kesRepeatAction()) {                         // false: it cannot be done here and now, and nothing was done
+        alert(&quot;\&quot;&quot; + recent[0][0] + &quot;\&quot; cannot be done now - it needs something else selected, or its style is not in this document.&quot;);
+    }
+})();
 </code></pre></details></td></tr>
 <tr id="application-kesResetWarningDialogs" class="has-sample"><td class="nm"><span class="sig">kesResetWarningDialogs()</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Shows again every warning a person turned off with &quot;Don&#x27;t show again&quot; - InDesign&#x27;s own and plug-ins&#x27; alike - as Preferences &gt; General &gt; Reset All Warning Dialogs does.<details class="en"><summary>Details</summary><p>It changes the application&#x27;s settings, not a document&#x27;s; not undoable.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Bring back every warning dialog whose &quot;Don&#x27;t show again&quot; was ticked - Preferences &gt; General &gt; Reset All Warning Dialogs, from a script (for a startup script, or before handing a machine to someone new).</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Bring back every warning dialog whose &quot;Don&#x27;t show again&quot; was ticked - Preferences &gt; General &gt; Reset All Warning Dialogs, from a
@@ -6609,6 +6932,115 @@ if (typeof tellDeleted != &quot;undefined&quot; &amp;&amp; tellDeleted != null) 
     alert(&quot;Telling what is deleted. Run this script again to stop.&quot;);
 }
 </code></pre></details></td></tr>
+<tr id="application-kesWatchActions" class="has-sample"><td class="nm"><span class="sig">kesWatchActions</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.1">NEW 0.2.1</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">True to have the person&#x27;s actions recorded, as app.kesRecentActions lists them: what a person chose from a menu, with a shortcut or from a context menu, when it changed a document, and the paragraph, character, object, table and cell styles and the conditions they applied.<details class="en"><summary>Details</summary><p>Not recorded: typing and moving about, what a script or KIDMCP did, and a script run from the Scripts panel (so a script given a shortcut that calls app.kesRepeatAction() never repeats itself). False (the default) watches nothing at all and forgets what was recorded. The choice is kept with InDesign&#x27;s defaults (the application label kesWatchActions) for the next start; what was recorded is not. Not a change to a document: nothing to undo.</p></details></td><td class="ty">Boolean</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A palette of your recent actions, newest first: click one to do it again.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A palette of your recent actions, newest first: click one to do it again. A row is greyed while it cannot be done (it needs
+// something else selected, or its style is not in the front document); beside it, its shortcut. Run it again to bring the palette
+// to the front. Closed, it stops listening.
+
+#targetengine &quot;kesSampleRecentActions&quot;
+
+(function () {
+    if (typeof recentActionsPalette != &quot;undefined&quot; &amp;&amp; recentActionsPalette != null) {
+        recentActionsPalette.show();                      // already open: to the front
+        app.activate();
+        return;
+    }
+    if (!app.kesWatchActions) {
+        if (!confirm(&quot;Your recent actions are not being recorded.\nRecord them from now on?&quot;)) return;
+        app.kesWatchActions = true;                       // stays on at the next start too
+    }
+
+    var w = new Window(&quot;palette&quot;, &quot;Recent Actions&quot;);
+    w.orientation = &quot;column&quot;;
+    w.alignChildren = [&quot;fill&quot;, &quot;top&quot;];
+    var head = w.add(&quot;statictext&quot;, undefined, &quot;&quot;);      // its words change; ScriptUI does not grow a shown text again
+    var list = w.add(&quot;group&quot;);                            // no spacing here: a hidden row adds none
+    list.orientation = &quot;column&quot;;
+    list.alignChildren = [&quot;fill&quot;, &quot;top&quot;];
+    list.spacing = 0;
+    var rows = [];
+    for (var i = 0; i &lt; 10; i++) {                        // app.kesRecentActions holds 10 at most
+        var g = list.add(&quot;group&quot;);
+        g.margins = [0, 2, 0, 2];
+        g.alignChildren = [&quot;left&quot;, &quot;center&quot;];
+        var row = { group: g, number: 0 };
+        row.button = g.add(&quot;button&quot;, undefined, &quot;&quot;);
+        row.button.preferredSize = [260, 24];
+        row.key = g.add(&quot;statictext&quot;, undefined, &quot;&quot;);
+        row.key.preferredSize = [130, 18];
+        row.button.onClick = (function (r) {
+            return function () {
+                // by its number: the row clicked, even when the list has moved on since it was drawn - false when it is gone
+                // or cannot be done now
+                if (r.number == 0 || !app.kesRepeatAction(r.number)) fill();
+                app.activate();                           // a palette keeps the keys it was clicked with: back to the document,
+            };                                            // so the next shortcut (Ctrl+Z to take it back) reaches it
+        })(row);
+        rows.push(row);
+    }
+
+    function shown(c, yes) {                              // a hidden control keeps its room in ScriptUI: take the room too
+        c.visible = yes;
+        c.maximumSize.height = yes ? 1000 : 0;
+    }
+
+    function fill() {
+        var recent = app.kesRecentActions;                // [name, kind, can be done now, shortcut, number]
+        head.text = recent.length == 0 ? &quot;Nothing recorded yet: do something - a menu item, a key, a style.&quot;
+                                       : &quot;Newest first. Click one to do it again; greyed: not here and now.&quot;;
+        for (var i = 0; i &lt; rows.length; i++) {
+            var r = rows[i];
+            var a = i &lt; recent.length ? recent[i] : null;
+            shown(r.group, a != null);
+            r.number = a != null ? a[4] : 0;
+            if (a != null) {
+                r.button.text = a[0];
+                r.button.helpTip = a[0];                  // the whole name, when it is longer than the button
+                r.button.enabled = a[2];
+                r.key.text = a[3];
+            }
+        }
+        w.layout.layout(true);                            // the window to the rows it has now
+    }
+
+    // The list changed (something recorded, done again, or a closed document&#x27;s style gone); what can be done changes with the
+    // selection and the front document.
+    var listeners = [
+        app.addEventListener(&quot;kesAfterRecentActionsChange&quot;, fill),
+        app.addEventListener(&quot;afterSelectionChanged&quot;, fill),
+        app.addEventListener(&quot;afterContextChanged&quot;, fill)
+    ];
+    w.onClose = function () {
+        for (var i = 0; i &lt; listeners.length; i++) if (listeners[i].isValid) listeners[i].remove();
+        recentActionsPalette = null;
+    };
+    recentActionsPalette = w;
+    fill();
+    w.show();
+    app.activate();                                       // and the keys stay with the document when it opens
+})();
+</code></pre></details><details class="sample"><summary>Sample: Does the newest of your recent actions again - your own Repeat Last Action.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Does the newest of your recent actions again - your own Repeat Last Action. Put this file in the Scripts panel and give it a key:
+// Edit &gt; Keyboard Shortcuts..., Product Area: Scripts. A script is never recorded, so the key never repeats itself.
+
+(function () {
+    if (!app.kesWatchActions) {
+        // Off: nothing is recorded (and InDesign watches nothing). On, it stays on at the next start too.
+        if (confirm(&quot;Your recent actions are not being recorded.\nRecord them from now on?&quot;)) {
+            app.kesWatchActions = true;
+            alert(&quot;Recording. Do something - a menu item, a key, a style from its panel - then run this again.&quot;);
+        }
+        return;
+    }
+    var recent = app.kesRecentActions;                    // newest first: [name, kind, can be done now, shortcut, number]
+    if (recent.length == 0) {
+        alert(&quot;Nothing recorded yet. Do something - a menu item, a key, a style from its panel - then run this again.&quot;);
+        return;
+    }
+    if (!app.kesRepeatAction()) {                         // false: it cannot be done here and now, and nothing was done
+        alert(&quot;\&quot;&quot; + recent[0][0] + &quot;\&quot; cannot be done now - it needs something else selected, or its style is not in this document.&quot;);
+    }
+})();
+</code></pre></details></td></tr>
 <tr id="application-kesWatchCommand" class="has-sample"><td class="nm"><span class="sig">kesWatchCommand(kesNames)</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Names a command for kesAfterCommand to tell of: its class name as the command log writes it (kApplyObjectStyleCmdBoss), InDesign&#x27;s own name for it (Add New Item - English, as InDesign has it), or * for every command not inside another that makes an undo step of its own and has a name for it (what Edit &gt; Undo can name - InDesign&#x27;s own bookkeeping, undone with another step, and its nameless commands are left out; one statement of a script can still run several). undo and redo name the undo and the redo of a step - each step told, on its document (* does not take them: an undo is no command).<details class="en"><summary>Details</summary><p>A watched name is told wherever it runs, inside another command too. An array names several. Counted, and who watched is kept: two scripts that watch the same name each take theirs back with kesUnwatchCommand, and neither takes away the other&#x27;s (kesWatchedCommands lists them).<br><code>kesNames</code> (String or Array of String): A name, or an array of names.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Counts what you do - every undo step, by the name InDesign gives it - until you run it again, which shows the tally and stops.
 
@@ -6797,6 +7229,38 @@ if (typeof tellDeleted != &quot;undefined&quot; &amp;&amp; tellDeleted != null) 
 var watched = app.kesWatchedCommands, lines = [];
 for (var i = 0; i &lt; watched.length; i++) lines.push(watched[i][0] + &quot;  x &quot; + watched[i][1]);
 alert(watched.length ? lines.join(&quot;\r&quot;) : &quot;No command is watched.&quot;, &quot;Watched Commands&quot;);
+</code></pre></details></td></tr>
+<tr id="application-kesWindowBounds" class="has-sample"><td class="nm"><span class="sig">kesWindowBounds</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.1">NEW 0.2.1</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">InDesign&#x27;s own window on the screen, [top, left, bottom, right] in screen pixels - the order a window&#x27;s bounds reads.<details class="en"><summary>Details</summary><p>Maximized, the maximized window&#x27;s box; minimized, the box it comes back to. Set it to put the window there, neither maximized nor minimized: from maximized or minimized it is restored first. Refused in words, with nothing moved, for a box upside down, out of Windows&#x27; reach (each edge within +-32000 px, at most 32000 px wide and high) or on none of the screens. Not a change to a document: nothing to undo.</p></details></td><td class="ty">Array of Number (4)</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Have InDesign&#x27;s window come back where it was.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Have InDesign&#x27;s window come back where it was. InDesign keeps whether its window is maximized over a restart, but not
+// where the window stands: with this switch on, the window comes back at each start to the place it had when InDesign quit.
+// Run it again to turn the switch off.
+
+var b = app.kesWindowBounds;                                       // [top, left, bottom, right] in screen pixels
+var s = app.kesWindowState;                                        // minimized: the box it comes back to
+var state = (s == KesWindowStateKind.KES_MAXIMIZED) ? &quot;maximized&quot; : ((s == KesWindowStateKind.KES_MINIMIZED) ? &quot;minimized&quot; : &quot;not maximized&quot;);
+var where = &quot;InDesign&#x27;s window is &quot; + state + &quot;, &quot; + (b[3] - b[1]) + &quot; x &quot; + (b[2] - b[0]) + &quot; pixels at &quot; + b[1] + &quot;, &quot; + b[0] + &quot;.&quot;;
+if (app.kesRememberWindowPlace) {
+    if (confirm(where + &quot;\n\nIt comes back to its place at each start. Stop that?&quot;))
+        app.kesRememberWindowPlace = false;
+} else if (confirm(where + &quot;\n\nHave it come back to the place it has when InDesign quits, at the next start?&quot;)) {
+    app.kesRememberWindowPlace = true;
+}
+</code></pre></details></td></tr>
+<tr id="application-kesWindowState" class="has-sample"><td class="nm"><span class="sig">kesWindowState</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.1">NEW 0.2.1</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">Whether InDesign&#x27;s own window is maximized, minimized or neither (KES_NORMAL).<details class="en"><summary>Details</summary><p>Set it to change that as the title bar&#x27;s buttons do; KES_NORMAL from a minimized window that was maximized takes both off. Not a change to a document: nothing to undo.</p></details></td><td class="ty">KesWindowStateKind</td></tr>
+<tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Have InDesign&#x27;s window come back where it was.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Have InDesign&#x27;s window come back where it was. InDesign keeps whether its window is maximized over a restart, but not
+// where the window stands: with this switch on, the window comes back at each start to the place it had when InDesign quit.
+// Run it again to turn the switch off.
+
+var b = app.kesWindowBounds;                                       // [top, left, bottom, right] in screen pixels
+var s = app.kesWindowState;                                        // minimized: the box it comes back to
+var state = (s == KesWindowStateKind.KES_MAXIMIZED) ? &quot;maximized&quot; : ((s == KesWindowStateKind.KES_MINIMIZED) ? &quot;minimized&quot; : &quot;not maximized&quot;);
+var where = &quot;InDesign&#x27;s window is &quot; + state + &quot;, &quot; + (b[3] - b[1]) + &quot; x &quot; + (b[2] - b[0]) + &quot; pixels at &quot; + b[1] + &quot;, &quot; + b[0] + &quot;.&quot;;
+if (app.kesRememberWindowPlace) {
+    if (confirm(where + &quot;\n\nIt comes back to its place at each start. Stop that?&quot;))
+        app.kesRememberWindowPlace = false;
+} else if (confirm(where + &quot;\n\nHave it come back to the place it has when InDesign quits, at the next start?&quot;)) {
+    app.kesRememberWindowPlace = true;
+}
 </code></pre></details></td></tr>
 <tr id="application-kesWithViewsHeld" class="has-sample"><td class="nm"><span class="sig">kesWithViewsHeld(kesJob, [undoName])</span><span class="own">app</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Runs a function (or a script&#x27;s text) with every layout window told not to draw, and puts each one back where it was looking: a person sees no page turning, no zoom, no scrolling, no selection flashing, nothing half done - when the function ends every layout window open when it began shows the page, the zoom and the place it showed before, drawn once as the document then stands.<details class="en"><summary>Details</summary><p>To leave a window on something the function did, move it after this call: one move a person sees. Which document is in front is not put back (set app.activeDocument again if the function changed it); a window opened inside is not held and is left as the function left it. Returns what the function returned. The function&#x27;s changes are one undo step, named undoName; a function that throws throws here too, and everything it changed is undone. The windows are let go whatever happens. One held inside another draws with the outer one. Panels, dialogs and alerts draw as ever - a dialog opened inside is shown, over windows that stay still until it ends. For long work a person watches: many changes, a walk through pages. Windows only.<br><code>kesJob</code> (Function or String): The function to run (or a script&#x27;s text), in the engine of the script calling.<br><code>undoName</code> (StringDefaultType( &quot;Script&quot; ), optional): The name of the undo step the function&#x27;s changes make.<br>Returns: what the function returned</p></details></td><td class="ty">Any</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Fit every placed graphic of the front document into its frame, proportionally and centred - with the windows held still: nothing flashes or moves while it works, each window shows what it showed before, drawn once at the end, and the who...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document with placed graphics</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Fit every placed graphic of the front document into its frame, proportionally and centred - with the windows held still:
@@ -7726,7 +8190,7 @@ doc.kesEpubPageBreakSourceText = SOURCE_TEXT;
 alert(&quot;Cover&#x27;s alternative text: &quot; + doc.kesEpubCoverAltText + &quot;\rPage breaks from: &quot; + String(doc.kesEpubPageBreakSource) + &quot; &quot; + doc.kesEpubPageBreakSourceText,
       &quot;EPUB Settings of &quot; + doc.name);
 </code></pre></details></td></tr>
-<tr id="document-kesEpubPageBreakSource" class="has-sample"><td class="nm"><span class="sig">kesEpubPageBreakSource</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">Where the page breaks an exported EPUB tells of come from - the print edition they are the pages of: KesEpubPageBreakSource.NONE, ISBN or OTHER; NothingEnum.NOTHING while it has not been set, as in a new document (and NothingEnum.NOTHING, or &quot;&quot;, sets it back to that).<details class="en"><summary>Details</summary><p>The words &quot;none&quot;, &quot;isbn&quot; and &quot;other&quot; are taken too. A setting of the EPUB export that document.epubExportPreferences has no name for; the ISBN or the other source itself is kesEpubPageBreakSourceText. Setting it is one undo step, InDesign&#x27;s own. Any other word is refused with the three named. It is not written into IDML.</p></details></td><td class="ty">KIDMCPEpubPageBreakSource</td></tr>
+<tr id="document-kesEpubPageBreakSource" class="has-sample"><td class="nm"><span class="sig">kesEpubPageBreakSource</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-rw">Read/write</span></td><td class="what">Where the page breaks an exported EPUB tells of come from - the print edition they are the pages of: KesEpubPageBreakSource.NONE, ISBN or OTHER; NothingEnum.NOTHING while it has not been set, as in a new document (and NothingEnum.NOTHING, or &quot;&quot;, sets it back to that).<details class="en"><summary>Details</summary><p>The words &quot;none&quot;, &quot;isbn&quot; and &quot;other&quot; are taken too. A setting of the EPUB export that document.epubExportPreferences has no name for; the ISBN or the other source itself is kesEpubPageBreakSourceText. Setting it is one undo step, InDesign&#x27;s own. Any other word is refused with the three named. It is not written into IDML.</p></details></td><td class="ty">KesEpubPageBreakSource</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Set three things the EPUB export keeps with the document and scripting has no name for: the alternative text of the cover picture, where the EPUB&#x27;s page breaks come from (KesEpubPageBreakSource.NONE, ISBN or OTHER) and that source itself...</summary><span class="needs">Needs: Kohaku InDesign MCP, a document</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Set three things the EPUB export keeps with the document and scripting has no name for: the alternative text of the cover
 // picture, where the EPUB&#x27;s page breaks come from (KesEpubPageBreakSource.NONE, ISBN or OTHER) and that source itself - the
 // print edition&#x27;s ISBN.
@@ -11381,7 +11845,7 @@ if (first.length) {
 alert(list(&quot;Stacked in the same place&quot;, dupeLines) + &quot;\r\r&quot; + list(&quot;Crossing the bleed&quot;, leavingLines) + &quot;\r\r&quot; +
       list(&quot;Text frames overlapping&quot;, textLines), &quot;Layout check&quot;);
 </code></pre></details></td></tr>
-<tr id="document-kesPlugInsWithData" class="has-sample"><td class="nm"><span class="sig">kesPlugInsWithData</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The plug-ins that have written into this document: [[name, version, missing, importance, company], ...]. missing is true when the plug-in is not running here. importance is KesPlugInImportance.CRITICAL (InDesign will not open the document without it), DEFAULT_VALUE (it warns) or IGNORE. version is the format of the plug-in&#x27;s data in the document, not the plug-in&#x27;s own.<details class="en"><summary>Details</summary><p>Read-only.</p></details></td><td class="ty">Array of (Array of (String | Boolean | KIDMCPPlugInImportance) (5))</td></tr>
+<tr id="document-kesPlugInsWithData" class="has-sample"><td class="nm"><span class="sig">kesPlugInsWithData</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The plug-ins that have written into this document: [[name, version, missing, importance, company], ...]. missing is true when the plug-in is not running here. importance is KesPlugInImportance.CRITICAL (InDesign will not open the document without it), DEFAULT_VALUE (it warns) or IGNORE. version is the format of the plug-in&#x27;s data in the document, not the plug-in&#x27;s own.<details class="en"><summary>Details</summary><p>Read-only.</p></details></td><td class="ty">Array of (Array of (String | Boolean | KesPlugInImportance) (5))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Say what plug-ins this InDesign has and how many of them run: every plug-in InDesign knows of is loaded, or is not for a reason - not for this product, not for this feature set (a Japanese InDesign leaves some out, a Roman one others), f...</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Say what plug-ins this InDesign has and how many of them run: every plug-in InDesign knows of is loaded, or is not for a
 // reason - not for this product, not for this feature set (a Japanese InDesign leaves some out, a Roman one others),
 // failed. Then the plug-ins that have written into the front document, with whether each is here and whether InDesign
@@ -11564,7 +12028,7 @@ var now = doc.kesSelectedPages, names = [];            // read back: what the pa
 for (var j = 0; j &lt; now.length; j++) names.push(now[j].name);
 alert(&quot;Based on &quot; + (parent ? parent.name : &quot;[None]&quot;) + &quot;, selected in the Pages panel: page(s) &quot; + names.join(&quot;, &quot;));
 </code></pre></details></td></tr>
-<tr id="document-kesSpellingErrors" class="has-sample"><td class="nm"><span class="sig">kesSpellingErrors</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words InDesign&#x27;s spelling record marks - those Dynamic Spelling draws a wavy line under - as [text, kind] pairs in text order: of this story (its tables and footnotes too; notes, hidden conditional text and text deleted with Track Changes on left out), of every story of this document, or of this text (a word it touches counts whole: an insertion point inside a word gives the word; a text frame - read its texts[0], or its parentStory). kind is KesSpellingErrorKind.MISSPELLED, REPEATED (the two words as one), UNCAPITALIZED or UNCAPITALIZED_SENTENCE - each word checked in its own language&#x27;s dictionary, as InDesign does (Japanese is recorded correct) - or UNCHECKED for text InDesign has not checked yet: it checks when it is idle, never while a script runs, and keeps no record at all of a story made while Edit &gt; Spelling &gt; Dynamic Spelling is off (app.spellPreferences.dynamicSpellCheck - turned on, it checks every open document within seconds).<details class="en"><summary>Details</summary><p>Each text keeps to its words when text before it is edited, so the entries can be fixed in any order. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | KIDMCPSpellingErrorKind) (2))</td></tr>
+<tr id="document-kesSpellingErrors" class="has-sample"><td class="nm"><span class="sig">kesSpellingErrors</span><span class="own">document</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words InDesign&#x27;s spelling record marks - those Dynamic Spelling draws a wavy line under - as [text, kind] pairs in text order: of this story (its tables and footnotes too; notes, hidden conditional text and text deleted with Track Changes on left out), of every story of this document, or of this text (a word it touches counts whole: an insertion point inside a word gives the word; a text frame - read its texts[0], or its parentStory). kind is KesSpellingErrorKind.MISSPELLED, REPEATED (the two words as one), UNCAPITALIZED or UNCAPITALIZED_SENTENCE - each word checked in its own language&#x27;s dictionary, as InDesign does (Japanese is recorded correct) - or UNCHECKED for text InDesign has not checked yet: it checks when it is idle, never while a script runs, and keeps no record at all of a story made while Edit &gt; Spelling &gt; Dynamic Spelling is off (app.spellPreferences.dynamicSpellCheck - turned on, it checks every open document within seconds).<details class="en"><summary>Details</summary><p>Each text keeps to its words when text before it is edited, so the entries can be fixed in any order. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | KesSpellingErrorKind) (2))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: List the words InDesign marks with a wavy line in the front document - each with its kind and page - then offer to fix every repeated pair (&quot;the the&quot; -&gt; &quot;the&quot;).</summary><span class="needs">Needs: Kohaku InDesign MCP, a document in front, Edit &gt; Spelling &gt; Dynamic Spelling on a moment before</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// List the words InDesign marks with a wavy line in the front document - each with its kind and page - then offer to fix
 // every repeated pair (&quot;the the&quot; -&gt; &quot;the&quot;). The list is InDesign&#x27;s own spelling record, as fresh as InDesign&#x27;s last look: it
 // checks when it is idle (never while a script runs), and keeps no record while Dynamic Spelling is off.
@@ -13452,7 +13916,7 @@ if (picture == null || !picture.hasOwnProperty(&quot;geometricBounds&quot;)) {
     alert(said, &quot;Wave Lines from Picture&quot;);
 }
 </code></pre></details></td></tr>
-<tr id="pageitem-kesContains" class="has-sample"><td class="nm"><span class="sig">kesContains(kesPoint, [kesPart])</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Whether a point is inside this item&#x27;s shape, from its path as it stands on the spread - exactly: the selection tool&#x27;s hit test (layoutWindow.kesItemAt) takes a pixel or two around, and the bounding boxes nothing of the shape. part &quot;fill&quot;: in the area the path encloses, filled or not (a compound path&#x27;s holes by the nonzero rule InDesign fills with; an open path closed by a straight line, as InDesign fills it); &quot;stroke&quot;: in the band its stroke paints, as its weight, alignment and end cap place it (a stroke of None paints none; joins taken round; a dash&#x27;s gaps, arrowheads and effects not counted); &quot;any&quot; (default): either.<details class="en"><summary>Details</summary><p>A group: any item in it. A frame of text: its frame&#x27;s path, not its text. A graphic in a frame (an image, an EPS - a QR code&#x27;s): its own box, as far as its frame shows it. No window needed.<br><code>kesPoint</code> (Any): [x, y] in pasteboard points (what resolve(..., CoordinateSpaces.PASTEBOARD_COORDINATES) gives), or [page, x, y] from that page&#x27;s top-left in the script&#x27;s units, as geometricBounds is written (app.kesPointer&#x27;s [page, x, y, item] as it is, or app.kesLastClick&#x27;s).<br><code>kesPart</code> (KIDMCPItemPart or String, optional): KesItemPart.FILL, STROKE or ANY (default) - or the words &quot;fill&quot;, &quot;stroke&quot; or &quot;any&quot;.<br>Returns: true when the point is inside</p></details></td><td class="ty">Boolean</td></tr>
+<tr id="pageitem-kesContains" class="has-sample"><td class="nm"><span class="sig">kesContains(kesPoint, [kesPart])</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Whether a point is inside this item&#x27;s shape, from its path as it stands on the spread - exactly: the selection tool&#x27;s hit test (layoutWindow.kesItemAt) takes a pixel or two around, and the bounding boxes nothing of the shape. part &quot;fill&quot;: in the area the path encloses, filled or not (a compound path&#x27;s holes by the nonzero rule InDesign fills with; an open path closed by a straight line, as InDesign fills it); &quot;stroke&quot;: in the band its stroke paints, as its weight, alignment and end cap place it (a stroke of None paints none; joins taken round; a dash&#x27;s gaps, arrowheads and effects not counted); &quot;any&quot; (default): either.<details class="en"><summary>Details</summary><p>A group: any item in it. A frame of text: its frame&#x27;s path, not its text. A graphic in a frame (an image, an EPS - a QR code&#x27;s): its own box, as far as its frame shows it. No window needed.<br><code>kesPoint</code> (Any): [x, y] in pasteboard points (what resolve(..., CoordinateSpaces.PASTEBOARD_COORDINATES) gives), or [page, x, y] from that page&#x27;s top-left in the script&#x27;s units, as geometricBounds is written (app.kesPointer&#x27;s [page, x, y, item] as it is, or app.kesLastClick&#x27;s).<br><code>kesPart</code> (KesItemPart or String, optional): KesItemPart.FILL, STROKE or ANY (default) - or the words &quot;fill&quot;, &quot;stroke&quot; or &quot;any&quot;.<br>Returns: true when the point is inside</p></details></td><td class="ty">Boolean</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: What is under the mouse pointer - run it from a keyboard shortcut.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document in front</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// What is under the mouse pointer - run it from a keyboard shortcut. Off the layout, the page&#x27;s centre is asked instead.
 
 var doc = app.activeDocument;
@@ -16803,7 +17267,7 @@ try {
     win.screenMode = mode;
 }
 </code></pre></details></td></tr>
-<tr id="pageitem-kesShape" class="has-sample"><td class="nm"><span class="sig">kesShape(kesShapeName, [kesValues], [kesScale], [kesStretch], [kesBack])</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Gives the item&#x27;s path a named shape - kesPlot with a formula that is already written. app.kesShapes lists the shapes, each with its values and its formula; among them circle, polygon, star, rose, spirograph, lissajous, superformula, superellipse, heart, butterfly, spiral, helix (a spring in space), harmonograph, gear, blob and guilloche.<details class="en"><summary>Details</summary><p>The values are what a caller changes, as a string of name = value parted by ;: frame.kesShape(&quot;rose&quot;, &quot;n = 7&quot;) is a rose of seven petals, frame.kesShape(&quot;spirograph&quot;, &quot;a = 8; b = 3; d = 5&quot;) a Spirograph&#x27;s curve. A value may be worked out (&quot;n = 3 + 2&quot;), and one that changes from call to call changes the shape in its place - with app.kesShowNow, an animation. Everything else is kesPlot&#x27;s: the box, the fit, what is refused, the undo step and the formula the item remembers (the shape&#x27;s, written out).<br><code>kesShapeName</code> (KIDMCPShapeName or String): The shape: a KesShapeName member (KesShapeName.ROSE), or its name as app.kesShapes gives it - capitals do not matter.<br><code>kesValues</code> (String, optional): The values to change, name = value parted by ; or a comma - &quot;n = 7; d = 2&quot;. Left out: the values app.kesShapes shows.<br><code>kesScale</code> (Measurement, optional): How long one unit of the formula is, in the script&#x27;s units (a string such as &quot;10mm&quot; too): the shape is drawn at that size with the formula&#x27;s 0, 0 in the middle of the box, and is not fitted. Left out: fitted into the box.<br><code>kesStretch</code> (Boolean, optional): true: the shape fills the box both ways. false (when left out): its proportions are kept.<br><code>kesBack</code> (Boolean or Number or Array of Number or Swatch or String, optional): A shape in space&#x27;s far part (helix&#x27;s far halves) in another colour - kesPlot&#x27;s back: false (when left out) off; true on, at 35% of the item&#x27;s stroke colour; a tint from 0 to 100; a Swatch, or its name; or [the farthest tint, steps] for a gradient by depth.<br>Returns: the number of points the path has afterwards</p></details></td><td class="ty">Number</td></tr>
+<tr id="pageitem-kesShape" class="has-sample"><td class="nm"><span class="sig">kesShape(kesShapeName, [kesValues], [kesScale], [kesStretch], [kesBack])</span><span class="own">pageItem</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Gives the item&#x27;s path a named shape - kesPlot with a formula that is already written. app.kesShapes lists the shapes, each with its values and its formula; among them circle, polygon, star, rose, spirograph, lissajous, superformula, superellipse, heart, butterfly, spiral, helix (a spring in space), harmonograph, gear, blob and guilloche.<details class="en"><summary>Details</summary><p>The values are what a caller changes, as a string of name = value parted by ;: frame.kesShape(&quot;rose&quot;, &quot;n = 7&quot;) is a rose of seven petals, frame.kesShape(&quot;spirograph&quot;, &quot;a = 8; b = 3; d = 5&quot;) a Spirograph&#x27;s curve. A value may be worked out (&quot;n = 3 + 2&quot;), and one that changes from call to call changes the shape in its place - with app.kesShowNow, an animation. Everything else is kesPlot&#x27;s: the box, the fit, what is refused, the undo step and the formula the item remembers (the shape&#x27;s, written out).<br><code>kesShapeName</code> (KesShapeName or String): The shape: a KesShapeName member (KesShapeName.ROSE), or its name as app.kesShapes gives it - capitals do not matter.<br><code>kesValues</code> (String, optional): The values to change, name = value parted by ; or a comma - &quot;n = 7; d = 2&quot;. Left out: the values app.kesShapes shows.<br><code>kesScale</code> (Measurement, optional): How long one unit of the formula is, in the script&#x27;s units (a string such as &quot;10mm&quot; too): the shape is drawn at that size with the formula&#x27;s 0, 0 in the middle of the box, and is not fitted. Left out: fitted into the box.<br><code>kesStretch</code> (Boolean, optional): true: the shape fills the box both ways. false (when left out): its proportions are kept.<br><code>kesBack</code> (Boolean or Number or Array of Number or Swatch or String, optional): A shape in space&#x27;s far part (helix&#x27;s far halves) in another colour - kesPlot&#x27;s back: false (when left out) off; true on, at 35% of the item&#x27;s stroke colour; a tint from 0 to 100; a Swatch, or its name; or [the farthest tint, steps] for a gradient by depth.<br>Returns: the number of points the path has afterwards</p></details></td><td class="ty">Number</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: A demo that moves: a new document where a Spirograph&#x27;s curve is drawn little by little, as a pen would draw it, and a line of text is set along a spiral as the spiral grows - on the page itself, in Preview, while the script runs.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// A demo that moves: a new document where a Spirograph&#x27;s curve is drawn little by little, as a pen would draw it, and a
 // line of text is set along a spiral as the spiral grows - on the page itself, in Preview, while the script runs.
 // pageItem.kesDrawPart(0, part) leaves the part of a path up to a fraction of its length (the whole path is kept with the
@@ -20214,7 +20678,7 @@ if (!text) {
     alert(said.join(&quot;\r&quot;));
 }
 </code></pre></details></td></tr>
-<tr id="story-kesSpellingErrors" class="has-sample"><td class="nm"><span class="sig">kesSpellingErrors</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words InDesign&#x27;s spelling record marks - those Dynamic Spelling draws a wavy line under - as [text, kind] pairs in text order: of this story (its tables and footnotes too; notes, hidden conditional text and text deleted with Track Changes on left out), of every story of this document, or of this text (a word it touches counts whole: an insertion point inside a word gives the word; a text frame - read its texts[0], or its parentStory). kind is KesSpellingErrorKind.MISSPELLED, REPEATED (the two words as one), UNCAPITALIZED or UNCAPITALIZED_SENTENCE - each word checked in its own language&#x27;s dictionary, as InDesign does (Japanese is recorded correct) - or UNCHECKED for text InDesign has not checked yet: it checks when it is idle, never while a script runs, and keeps no record at all of a story made while Edit &gt; Spelling &gt; Dynamic Spelling is off (app.spellPreferences.dynamicSpellCheck - turned on, it checks every open document within seconds).<details class="en"><summary>Details</summary><p>Each text keeps to its words when text before it is edited, so the entries can be fixed in any order. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | KIDMCPSpellingErrorKind) (2))</td></tr>
+<tr id="story-kesSpellingErrors" class="has-sample"><td class="nm"><span class="sig">kesSpellingErrors</span><span class="own">story</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words InDesign&#x27;s spelling record marks - those Dynamic Spelling draws a wavy line under - as [text, kind] pairs in text order: of this story (its tables and footnotes too; notes, hidden conditional text and text deleted with Track Changes on left out), of every story of this document, or of this text (a word it touches counts whole: an insertion point inside a word gives the word; a text frame - read its texts[0], or its parentStory). kind is KesSpellingErrorKind.MISSPELLED, REPEATED (the two words as one), UNCAPITALIZED or UNCAPITALIZED_SENTENCE - each word checked in its own language&#x27;s dictionary, as InDesign does (Japanese is recorded correct) - or UNCHECKED for text InDesign has not checked yet: it checks when it is idle, never while a script runs, and keeps no record at all of a story made while Edit &gt; Spelling &gt; Dynamic Spelling is off (app.spellPreferences.dynamicSpellCheck - turned on, it checks every open document within seconds).<details class="en"><summary>Details</summary><p>Each text keeps to its words when text before it is edited, so the entries can be fixed in any order. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | KesSpellingErrorKind) (2))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: List the words InDesign marks with a wavy line in the front document - each with its kind and page - then offer to fix every repeated pair (&quot;the the&quot; -&gt; &quot;the&quot;).</summary><span class="needs">Needs: Kohaku InDesign MCP, a document in front, Edit &gt; Spelling &gt; Dynamic Spelling on a moment before</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// List the words InDesign marks with a wavy line in the front document - each with its kind and page - then offer to fix
 // every repeated pair (&quot;the the&quot; -&gt; &quot;the&quot;). The list is InDesign&#x27;s own spelling record, as fresh as InDesign&#x27;s last look: it
 // checks when it is idle (never while a script runs), and keeps no record while Dynamic Spelling is off.
@@ -23300,7 +23764,7 @@ if (!text) {
     alert(said.join(&quot;\r&quot;));
 }
 </code></pre></details></td></tr>
-<tr id="text-kesSpellingErrors" class="has-sample"><td class="nm"><span class="sig">kesSpellingErrors</span><span class="own">text</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words InDesign&#x27;s spelling record marks - those Dynamic Spelling draws a wavy line under - as [text, kind] pairs in text order: of this story (its tables and footnotes too; notes, hidden conditional text and text deleted with Track Changes on left out), of every story of this document, or of this text (a word it touches counts whole: an insertion point inside a word gives the word; a text frame - read its texts[0], or its parentStory). kind is KesSpellingErrorKind.MISSPELLED, REPEATED (the two words as one), UNCAPITALIZED or UNCAPITALIZED_SENTENCE - each word checked in its own language&#x27;s dictionary, as InDesign does (Japanese is recorded correct) - or UNCHECKED for text InDesign has not checked yet: it checks when it is idle, never while a script runs, and keeps no record at all of a story made while Edit &gt; Spelling &gt; Dynamic Spelling is off (app.spellPreferences.dynamicSpellCheck - turned on, it checks every open document within seconds).<details class="en"><summary>Details</summary><p>Each text keeps to its words when text before it is edited, so the entries can be fixed in any order. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | KIDMCPSpellingErrorKind) (2))</td></tr>
+<tr id="text-kesSpellingErrors" class="has-sample"><td class="nm"><span class="sig">kesSpellingErrors</span><span class="own">text</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words InDesign&#x27;s spelling record marks - those Dynamic Spelling draws a wavy line under - as [text, kind] pairs in text order: of this story (its tables and footnotes too; notes, hidden conditional text and text deleted with Track Changes on left out), of every story of this document, or of this text (a word it touches counts whole: an insertion point inside a word gives the word; a text frame - read its texts[0], or its parentStory). kind is KesSpellingErrorKind.MISSPELLED, REPEATED (the two words as one), UNCAPITALIZED or UNCAPITALIZED_SENTENCE - each word checked in its own language&#x27;s dictionary, as InDesign does (Japanese is recorded correct) - or UNCHECKED for text InDesign has not checked yet: it checks when it is idle, never while a script runs, and keeps no record at all of a story made while Edit &gt; Spelling &gt; Dynamic Spelling is off (app.spellPreferences.dynamicSpellCheck - turned on, it checks every open document within seconds).<details class="en"><summary>Details</summary><p>Each text keeps to its words when text before it is edited, so the entries can be fixed in any order. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | KesSpellingErrorKind) (2))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: List the words InDesign marks with a wavy line in the front document - each with its kind and page - then offer to fix every repeated pair (&quot;the the&quot; -&gt; &quot;the&quot;).</summary><span class="needs">Needs: Kohaku InDesign MCP, a document in front, Edit &gt; Spelling &gt; Dynamic Spelling on a moment before</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// List the words InDesign marks with a wavy line in the front document - each with its kind and page - then offer to fix
 // every repeated pair (&quot;the the&quot; -&gt; &quot;the&quot;). The list is InDesign&#x27;s own spelling record, as fresh as InDesign&#x27;s last look: it
 // checks when it is idle (never while a script runs), and keeps no record while Dynamic Spelling is off.
@@ -24917,7 +25381,7 @@ if (!sel || !sel.hasOwnProperty(&quot;parentStory&quot;)) {
     alert(found.length ? found.slice(0, 30).join(&quot;\n&quot;) : &quot;All &quot; + lines.length + &quot; line(s) are fine.&quot;);
 }
 </code></pre></details></td></tr>
-<tr id="line-kesKinsoku" class="has-sample"><td class="nm"><span class="sig">kesKinsoku</span><span class="own">line</span><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span><span class="badge k-s">SAMPLE</span><span class="badge k-ja" title="For Japanese typesetting only">JAPANESE ONLY</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">What kinsoku did to this line: KesKinsoku.PUSHED_IN - set tighter than its natural width, ending in a character that may not start a line (or a pair that may not be parted); PUSHED_OUT - set looser, the next line opening with a kinsoku unit whose first character would have fitted here; HANGING - its last character, one the kinsoku set lets hang, set past the measure; NONE - none of these (a natural break, a forced line break, or the kinsoku set None).<details class="en"><summary>Details</summary><p>Read from the line as composed now: its natural width against the measure and the paragraph&#x27;s kinsoku set at the break. InDesign&#x27;s own kinsoku highlight colours a unit by where it stands, not by what the composer did, so the two can differ. UNKNOWN - not judged: a line set in more than one tile (a drop cap beside it, a text wrap splitting it), overset text past the first overset line (InDesign does not compose it), and the last line before overset text when the next line opens with a kinsoku unit (InDesign keeps no character widths for the first overset line). UNKNOWN is an answer, not an error, so lines.everyItem().kesKinsoku reads a whole story. Read-only.</p></details></td><td class="ty">KIDMCPKinsoku</td></tr>
+<tr id="line-kesKinsoku" class="has-sample"><td class="nm"><span class="sig">kesKinsoku</span><span class="own">line</span><span class="badge k-new" title="Added in 0.1.2">NEW 0.1.2</span><span class="badge k-s">SAMPLE</span><span class="badge k-ja" title="For Japanese typesetting only">JAPANESE ONLY</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">What kinsoku did to this line: KesKinsoku.PUSHED_IN - set tighter than its natural width, ending in a character that may not start a line (or a pair that may not be parted); PUSHED_OUT - set looser, the next line opening with a kinsoku unit whose first character would have fitted here; HANGING - its last character, one the kinsoku set lets hang, set past the measure; NONE - none of these (a natural break, a forced line break, or the kinsoku set None).<details class="en"><summary>Details</summary><p>Read from the line as composed now: its natural width against the measure and the paragraph&#x27;s kinsoku set at the break. InDesign&#x27;s own kinsoku highlight colours a unit by where it stands, not by what the composer did, so the two can differ. UNKNOWN - not judged: a line set in more than one tile (a drop cap beside it, a text wrap splitting it), overset text past the first overset line (InDesign does not compose it), and the last line before overset text when the next line opens with a kinsoku unit (InDesign keeps no character widths for the first overset line). UNKNOWN is an answer, not an error, so lines.everyItem().kesKinsoku reads a whole story. Read-only.</p></details></td><td class="ty">KesKinsoku</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Count what kinsoku (Japanese line breaking) did to the lines of the selected story.</summary><span class="needs">Needs: Kohaku InDesign MCP, a text frame or text selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Count what kinsoku (Japanese line breaking) did to the lines of the selected story. How many lines the composer pushed in (set
 // tighter, to take one more character in), pushed out (set looser, a character sent on to the next line) or ended on a hanging
 // mark - and how many stand outside their column, and how far. The first pushed line is selected.
@@ -24985,7 +25449,7 @@ if (!sel || !sel.hasOwnProperty(&quot;parentStory&quot;)) {
           (first &gt;= 0 ? &quot;\nLine &quot; + (first + 1) + &quot;, the first pushed one, is selected.&quot; : &quot;&quot;));
 }
 </code></pre></details></td></tr>
-<tr id="line-kesTightness" class="has-sample"><td class="nm"><span class="sig">kesTightness</span><span class="own">line</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">How tight the composer set this line&#x27;s spacing: KesTightness.VERY_LOOSE, LOOSE, NORMAL, TIGHT, VERY_TIGHT, or UNKNOWN - the rating the paragraph composer weighs to keep neighbouring lines alike.<details class="en"><summary>Details</summary><p>A line InDesign has not composed again since its text changed - overset text past the first overset line, read in the script that changed it - answers KesTightness.UNKNOWN. Read-only.</p></details></td><td class="ty">KIDMCPTightness</td></tr>
+<tr id="line-kesTightness" class="has-sample"><td class="nm"><span class="sig">kesTightness</span><span class="own">line</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">How tight the composer set this line&#x27;s spacing: KesTightness.VERY_LOOSE, LOOSE, NORMAL, TIGHT, VERY_TIGHT, or UNKNOWN - the rating the paragraph composer weighs to keep neighbouring lines alike.<details class="en"><summary>Details</summary><p>A line InDesign has not composed again since its text changed - overset text past the first overset line, read in the script that changed it - answers KesTightness.UNKNOWN. Read-only.</p></details></td><td class="ty">KesTightness</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Check every line of the selected story as the composer set it: justification, hyphens, keeps and spacing.</summary><span class="needs">Needs: Kohaku InDesign MCP, a text frame or text selected</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Check every line of the selected story as the composer set it: justification, hyphens, keeps and spacing.
 
 var sel = app.selection[0];
@@ -25121,7 +25585,7 @@ if (!text) {
     alert(said.join(&quot;\r&quot;));
 }
 </code></pre></details></td></tr>
-<tr id="textstylerange-kesSpellingErrors" class="has-sample"><td class="nm"><span class="sig">kesSpellingErrors</span><span class="own">textStyleRange</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words InDesign&#x27;s spelling record marks - those Dynamic Spelling draws a wavy line under - as [text, kind] pairs in text order: of this story (its tables and footnotes too; notes, hidden conditional text and text deleted with Track Changes on left out), of every story of this document, or of this text (a word it touches counts whole: an insertion point inside a word gives the word; a text frame - read its texts[0], or its parentStory). kind is KesSpellingErrorKind.MISSPELLED, REPEATED (the two words as one), UNCAPITALIZED or UNCAPITALIZED_SENTENCE - each word checked in its own language&#x27;s dictionary, as InDesign does (Japanese is recorded correct) - or UNCHECKED for text InDesign has not checked yet: it checks when it is idle, never while a script runs, and keeps no record at all of a story made while Edit &gt; Spelling &gt; Dynamic Spelling is off (app.spellPreferences.dynamicSpellCheck - turned on, it checks every open document within seconds).<details class="en"><summary>Details</summary><p>Each text keeps to its words when text before it is edited, so the entries can be fixed in any order. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | KIDMCPSpellingErrorKind) (2))</td></tr>
+<tr id="textstylerange-kesSpellingErrors" class="has-sample"><td class="nm"><span class="sig">kesSpellingErrors</span><span class="own">textStyleRange</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">The words InDesign&#x27;s spelling record marks - those Dynamic Spelling draws a wavy line under - as [text, kind] pairs in text order: of this story (its tables and footnotes too; notes, hidden conditional text and text deleted with Track Changes on left out), of every story of this document, or of this text (a word it touches counts whole: an insertion point inside a word gives the word; a text frame - read its texts[0], or its parentStory). kind is KesSpellingErrorKind.MISSPELLED, REPEATED (the two words as one), UNCAPITALIZED or UNCAPITALIZED_SENTENCE - each word checked in its own language&#x27;s dictionary, as InDesign does (Japanese is recorded correct) - or UNCHECKED for text InDesign has not checked yet: it checks when it is idle, never while a script runs, and keeps no record at all of a story made while Edit &gt; Spelling &gt; Dynamic Spelling is off (app.spellPreferences.dynamicSpellCheck - turned on, it checks every open document within seconds).<details class="en"><summary>Details</summary><p>Each text keeps to its words when text before it is edited, so the entries can be fixed in any order. Read-only.</p></details></td><td class="ty">Array of (Array of (Text | KesSpellingErrorKind) (2))</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: List the words InDesign marks with a wavy line in the front document - each with its kind and page - then offer to fix every repeated pair (&quot;the the&quot; -&gt; &quot;the&quot;).</summary><span class="needs">Needs: Kohaku InDesign MCP, a document in front, Edit &gt; Spelling &gt; Dynamic Spelling on a moment before</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// List the words InDesign marks with a wavy line in the front document - each with its kind and page - then offer to fix
 // every repeated pair (&quot;the the&quot; -&gt; &quot;the&quot;). The list is InDesign&#x27;s own spelling record, as fresh as InDesign&#x27;s last look: it
 // checks when it is idle (never while a script runs), and keeps no record while Dynamic Spelling is off.
@@ -28120,7 +28584,7 @@ alert(done.length ? done.length + &quot; hyperlink(s) given alt text:\n&quot; + 
 </tbody></table></div></section>
 <section class="rank" id="xrefsource"><div class="rank-head"><h2>XRefSource</h2><span class="sub">3</span></div>
 <div class="table-scroll"><table><thead><tr><th>Name (on)</th><th>Kind</th><th>What it does</th><th>Type</th></tr></thead><tbody>
-<tr id="xrefsource-kesDestinationState" class="has-sample"><td class="nm"><span class="sig">kesDestinationState</span><span class="own">xRefSource</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Where this cross-reference&#x27;s destination stands: KesDestinationState.OK, or why its page number would not be valid - MISSING (deleted, or in a document not found), HIDDEN_LAYER, HIDDEN_CONDITION (in hidden conditional text), HIDDEN_ITEM, MASTER_PAGE, PASTEBOARD, OVERSET, DELETED (text deleted with Track Changes on), NOTE, OTHER_LOCATION - or UNKNOWN, a state a later InDesign has.</td><td class="ty">KIDMCPDestinationState</td></tr>
+<tr id="xrefsource-kesDestinationState" class="has-sample"><td class="nm"><span class="sig">kesDestinationState</span><span class="own">xRefSource</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-r">Read</span></td><td class="what">Where this cross-reference&#x27;s destination stands: KesDestinationState.OK, or why its page number would not be valid - MISSING (deleted, or in a document not found), HIDDEN_LAYER, HIDDEN_CONDITION (in hidden conditional text), HIDDEN_ITEM, MASTER_PAGE, PASTEBOARD, OVERSET, DELETED (text deleted with Track Changes on), NOTE, OTHER_LOCATION - or UNKNOWN, a state a later InDesign has.</td><td class="ty">KesDestinationState</td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: List the front document&#x27;s cross-references that are out of date - and what each would read after updating - without updating any of them: update() changes the document, and a check before export should not.</summary><span class="needs">Needs: Kohaku InDesign MCP, a document with cross-references in front</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// List the front document&#x27;s cross-references that are out of date - and what each would read after updating - without updating
 // any of them: update() changes the document, and a check before export should not. The page each source is on and where its
 // destination stands (KesDestinationState.OK, MISSING, HIDDEN_LAYER...) are listed too.

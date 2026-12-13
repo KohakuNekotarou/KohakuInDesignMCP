@@ -117,6 +117,8 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMasterOverride.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMoveInto.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRecentFiles.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRecentActions.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAppWindow.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStoryLock.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStoryVertical.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPictureRaster.cpp" />
@@ -169,6 +171,7 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPClickEvents.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPOverrides.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTextEvents.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRepeatControl.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStartupShutdown.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDomRequest.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPython.cpp" />
@@ -259,6 +262,10 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMasterOverride.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMoveInto.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRecentFiles.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRecentActions.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAppLabel.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAppWindow.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAppWindowLabel.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStoryLock.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStoryVertical.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPictureRaster.h" />
@@ -324,6 +331,8 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMarkStore.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\IKIDMCPPencilUndo.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\IKIDMCPUiReader.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRepeatControl.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\IKIDMCPRepeatControl.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDomRequest.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPython.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPythonBootstrap.h" />

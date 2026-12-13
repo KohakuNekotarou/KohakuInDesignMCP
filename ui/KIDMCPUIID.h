@@ -79,16 +79,19 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPUIRepeatWatchBoss, kKIDMCPUIPrefix + 12)
 // (2026-11-17) The same component given to every watched action as its kPreNotify: the front document's undo history read
 //  before the action, so only an action that changed the document is recorded.
 DECLARE_PMID(kClassIDSpace, kKIDMCPUIRepeatPreWatchBoss, kKIDMCPUIPrefix + 13)
-// (2026-11-17) The Last Action window - the recent ones in a list, MODELESS (KIDMCPUIRepeatWindow.cpp): the stock kDialogBoss with
-//  our observer and a selection observer of an id of its own (the grey follows the selection).
-DECLARE_PMID(kClassIDSpace, kKIDMCPUILastActionDialogBoss, kKIDMCPUIPrefix + 14)
-// ...and its list (the same evening - the rows as a style panel shows its styles, ten buttons before): the stock tree view with our
-//  adapter and widget manager (KIDMCPUILastActionList.cpp - the paneltreeview sample's shape). Its rows' NodeID's type, too.
-DECLARE_PMID(kClassIDSpace, kKIDMCPUILastActionListWidgetBoss, kKIDMCPUIPrefix + 15)
+// +14 and +15 were the Last Action window's boss and its list's (2026-11-17 to 2026-12-13) - retired, not reused.
 // The click events' watcher (2026-12-11, KIDMCPUIClicks.cpp): an IEventWatcher of the application's event dispatcher that is its
 //  own startup service - outside the scripts-only cut, which has no other startup service in this half.
 DECLARE_PMID(kClassIDSpace, kKIDMCPUIClickWatchBoss, kKIDMCPUIPrefix + 16)
-// next free ClassID: kKIDMCPUIPrefix + 17
+// InDesign's own window (2026-12-11, KIDMCPUIMainWindow.cpp): the palette manager's service - the window's place written at the
+//  quit and put back at the start - and a lazy startup service for a window not shown yet at the palette manager's start. Both
+//  editions.
+DECLARE_PMID(kClassIDSpace, kKIDMCPUIMainWindowServiceBoss, kKIDMCPUIPrefix + 17)
+DECLARE_PMID(kClassIDSpace, kKIDMCPUIMainWindowStartupBoss, kKIDMCPUIPrefix + 18)
+// (2026-12-13, KIDMCPUIRepeatWatch.cpp) The recent actions' palette manager service: every action's watch taken back before the
+//  palettes close at quit, and put back when they are laid out again - both editions (the menu bar's service is the MCP edition's).
+DECLARE_PMID(kClassIDSpace, kKIDMCPUIRepeatPaletteServiceBoss, kKIDMCPUIPrefix + 19)
+// next free ClassID: kKIDMCPUIPrefix + 20
 
 // InterfaceIDs:
 // The observer that keeps the menu-bar column up to date. It is added to kSessionBoss under an
@@ -101,8 +104,7 @@ DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPUIPRESSWATCH, kKIDMCPUIPrefix + 1)
 // Repeat Last Action (2026-11-17): the session's observer that hears the model half's kKIDMCPRepeatChangedMessage (a style a
 // person applied) - an id of its own, as the menu-bar observer's.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPUIREPEATOBSERVER, kKIDMCPUIPrefix + 2)
-// (2026-11-17) The Last Action window's selection observer: beside the dialog's own IID_IOBSERVER on its boss, an id of its own.
-DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPUILASTACTIONSELECTIONOBSERVER, kKIDMCPUIPrefix + 3)
+// +3 was the Last Action window's selection observer (2026-11-17 to 2026-12-13) - retired, not reused.
 // next free InterfaceID: kKIDMCPUIPrefix + 4
 
 // ImplementationIDs:
@@ -153,15 +155,16 @@ DECLARE_PMID(kImplementationIDSpace, kKIDMCPUILogRowsEHImpl, kKIDMCPUIPrefix + 2
 // Repeat Last Action (2026-11-17, KIDMCPUIRepeatWatch.cpp): the post-notify IActionComponent, and the session's observer.
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIRepeatWatchImpl, kKIDMCPUIPrefix + 23)
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIRepeatObserverImpl, kKIDMCPUIPrefix + 24)
-// (2026-11-17, KIDMCPUIRepeatWindow.cpp) The Last Action window's observer (its buttons, its close box) and its selection observer.
-DECLARE_PMID(kImplementationIDSpace, kKIDMCPUILastActionObserverImpl, kKIDMCPUIPrefix + 25)
-DECLARE_PMID(kImplementationIDSpace, kKIDMCPUILastActionSelectionObserverImpl, kKIDMCPUIPrefix + 26)
-DECLARE_PMID(kImplementationIDSpace, kKIDMCPUILastActionListAdapterImpl, kKIDMCPUIPrefix + 27)		// ITreeViewHierarchyAdapter: KIDMCPUILastActionList.cpp
-DECLARE_PMID(kImplementationIDSpace, kKIDMCPUILastActionListWidgetMgrImpl, kKIDMCPUIPrefix + 28)	// ITreeViewWidgetMgr: the same file
-DECLARE_PMID(kImplementationIDSpace, kKIDMCPUILastActionListEHImpl, kKIDMCPUIPrefix + 29)		// IEventHandler (TreeViewEventHandler subclass): the same file - the list never takes the keyboard
+// +25 to +29 were the Last Action windows' observers and their lists' three (2026-11-17 to 2026-12-13) - retired, not reused.
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIClickWatchImpl, kKIDMCPUIPrefix + 30)		// IEventWatcher: KIDMCPUIClicks.cpp (2026-12-11)
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIClickStartupImpl, kKIDMCPUIPrefix + 31)		// IStartupShutdownService: the same file
-// next free ImplementationID: kKIDMCPUIPrefix + 32
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIMainWindowServiceProviderImpl, kKIDMCPUIPrefix + 32)	// IK2ServiceProvider: KIDMCPUIMainWindow.cpp (2026-12-11)
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIMainWindowServiceImpl, kKIDMCPUIPrefix + 33)		// IPaletteMgrService: the same file
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIMainWindowStartupImpl, kKIDMCPUIPrefix + 34)		// IStartupShutdownService: the same file
+// (2026-12-13, KIDMCPUIRepeatWatch.cpp) ...and its provider and its service.
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIRepeatPaletteServiceProviderImpl, kKIDMCPUIPrefix + 35)
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIRepeatPaletteServiceImpl, kKIDMCPUIPrefix + 36)
+// next free ImplementationID: kKIDMCPUIPrefix + 37
 
 // ActionIDs:
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIAboutActionID, kKIDMCPUIPrefix + 0)
@@ -394,32 +397,12 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIDemoTurningShapesActionID,	kKIDMCPUIPrefix
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIDemoSolidLettersActionID,	kKIDMCPUIPrefix + 118)	// demo-solid-letters.jsx
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleConvertSvgActionID,	kKIDMCPUIPrefix + 119)	// convert-svg-to-paths.jsx (2026-11-16)
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIDemoHelixActionID,	kKIDMCPUIPrefix + 120)	// demo-helix.jsx (2026-11-16)
-/** Repeat Last Action (2026-11-17, KIDMCPUIRepeat.h):
-	the switch under MCP Settings (Show Last Action on Menu Bar - off unless a person turned it on); Repeat Last Action itself,
-	whose name never changes - a keyboard shortcut is given to this id (on no menu since the same day's evening: it was always
-	the Last column's first item again); the column's ten recent items, named by what they repeat. */
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIShowLastActionActionID,	kKIDMCPUIPrefix + 121)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRepeatLastActionActionID,	kKIDMCPUIPrefix + 122)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction0ActionID,	kKIDMCPUIPrefix + 123)	// slot n = +123 + n (KIDMCPUIRepeat::kSlots = 10)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction1ActionID,	kKIDMCPUIPrefix + 124)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction2ActionID,	kKIDMCPUIPrefix + 125)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction3ActionID,	kKIDMCPUIPrefix + 126)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction4ActionID,	kKIDMCPUIPrefix + 127)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction5ActionID,	kKIDMCPUIPrefix + 128)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction6ActionID,	kKIDMCPUIPrefix + 129)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction7ActionID,	kKIDMCPUIPrefix + 130)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction8ActionID,	kKIDMCPUIPrefix + 131)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIRecentAction9ActionID,	kKIDMCPUIPrefix + 132)
-// kKIDMCPUIPrefix + 133 was the Last column's separator (registered nowhere, as a separator's must not be), removed 2026-11-17
-//  with Repeat Last Action's item above it - not reused.
-// (2026-11-17) KMCP > Last Action's other two switches: the window of the ten, and the two windows made faint (Show Last Action
-//  Window is kKIDMCPUIShowLastActionActionID above, the switch it was before the windows).
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIShowRecentActionsActionID,	kKIDMCPUIPrefix + 134)
-DECLARE_PMID(kActionIDSpace, kKIDMCPUITranslucentWindowsActionID,	kKIDMCPUIPrefix + 135)
-// (2026-11-17, back 2026-11-18) Remember KIDMCP Dialogs - on the KMCP column under Last Action (under MCP Settings at first): the
-//  windows' places and whether the Last Action windows are open, kept for the next start - default off. Off for a few hours that
-//  night (a window kept its place without a switch), back on the same id: its own item again, the one that says where it is
-//  kept (the windows' switches say nothing now).
+// kKIDMCPUIPrefix + 121 to +135 were Repeat Last Action's (2026-11-17 to 2026-12-13): Show Last Action Window (+121), Repeat Last
+//  Action (+122), the rows 1 to 10 (+123 to +132; +133 the Last column's separator, registered nowhere), Show Recent Actions Window
+//  (+134), Translucent Windows (+135) - retired with the windows (the recent actions are a script's now: app.kesRecentActions), not
+//  reused. A shortcut a person gave one went with it.
+// (2026-11-17, back 2026-11-18) Remember KIDMCP Dialogs - on the KMCP column: the command log's place kept for the next start -
+//  default off (the Last Action windows' places too, until 2026-12-13).
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIRememberPlacesActionID,	kKIDMCPUIPrefix + 136)
 // (2026-11-18) Six Actions of a sweep of feature requests, run for real before they went on the menu (each with its NEW mark).
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleCheckAccessibilityActionID,	kKIDMCPUIPrefix + 137)	// check-accessibility.jsx
@@ -432,7 +415,8 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleInspectPlugInsActionID,		kKIDMCPUIPr
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleMarkKinsokuActionID,		kKIDMCPUIPrefix + 145)	// mark-kinsoku-lines.jsx (2026-12-10)
 // (kKIDMCPUIPrefix + 143 was Allow Screen Capture - 2026-11-23 to 11-24, retired with the screen copy: the screen is never
 //  copied now. Not given again: a keyboard shortcut set may still name it.)
-// next free ActionID: kKIDMCPUIPrefix + 146
+DECLARE_PMID(kActionIDSpace, kKIDMCPUIPyDllFunctionsActionID,	kKIDMCPUIPrefix + 146)	// list-dll-functions.py (2026-12-13)
+// next free ActionID: kKIDMCPUIPrefix + 147
 
 // WidgetIDs:
 // kKIDMCPUIPrefix + 0 and + 1 (WidgetIDSpace) were the console dialog and its body, removed 2026-09-02.
@@ -464,17 +448,8 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogOutputWidgetID,    kKIDMCPUIPrefix + 20
 DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogAnswersWidgetID,   kKIDMCPUIPrefix + 21)
 // The line of Python under the log (2026-11-15): Enter runs it, and what it gave is the log's output.
 DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22)
-// (2026-11-17) The Last Action window, and the windows' lists and their rows (KIDMCPUIRepeatWindow.cpp, KIDMCPUILastActionList.cpp):
-//  which window a list is in, its id says. +28 to +33 are free again - the ten buttons' ids, the same evening.
-DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionDialogWidgetID, kKIDMCPUIPrefix + 23)
-DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionListWidgetID, kKIDMCPUIPrefix + 24)		// the Last Action window's list
-DECLARE_PMID(kWidgetIDSpace, kKIDMCPUIRecentActionsListWidgetID, kKIDMCPUIPrefix + 25)	// the Recent Actions window's
-DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowWidgetID, kKIDMCPUIPrefix + 26)		// a row of either
-DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowTextWidgetID, kKIDMCPUIPrefix + 27)	// ...and its words
-// ...and the window of the ten.
-DECLARE_PMID(kWidgetIDSpace, kKIDMCPUIRecentActionsDialogWidgetID, kKIDMCPUIPrefix + 34)
-// ...and a row's key on its right (2026-11-17 - the shortcut of the row's action; KIDMCPUILastActionList.cpp).
-DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix + 35)
+// +23 to +27, +34 and +35 were the Last Action and Recent Actions windows, their lists and their rows (2026-11-17 to 2026-12-13;
+//  +28 to +33 were free since that evening) - retired, not reused.
 // next free WidgetID: kKIDMCPUIPrefix + 36
 
 // Menu positions:
@@ -504,15 +479,9 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 //  A new item goes where its name puts it.
 #define kKIDMCPUIPrintPencilMenuItemPosition	3.5	// (2026-11-10) the marks into print and PDF - the one of the six that is not kept
 #define kKIDMCPUIFileSwitchMenuItemPosition	3.7	// (2026-11-07) files of this plug-in's own on the PC
-// (2026-11-17) KMCP > Last Action - Repeat Last Action's windows' three switches, a sub-menu of their own under Command Log...
-//  (no MCP setting; Show Last Action Window stood under MCP Settings until this evening, as Show Last Action on Menu Bar).
-#define kKIDMCPUILastActionMenuPosition				1.7
-// (2026-11-18) Remember KIDMCP Dialogs - on the column itself, under the Last Action sub-menu (not in a sub-menu: under MCP
-//  Settings for its first hour, on the person's word).
+// (2026-11-18) Remember KIDMCP Dialogs - on the column itself (under MCP Settings for its first hour, on the person's word). 1.7
+//  was the Last Action sub-menu's (2026-11-17 to 2026-12-13).
 #define kKIDMCPUIRememberPlacesMenuItemPosition		1.8
-#define kKIDMCPUIShowLastActionMenuItemPosition		1.0		// within it
-#define kKIDMCPUIShowRecentActionsMenuItemPosition	2.0
-#define kKIDMCPUITranslucentWindowsMenuItemPosition	3.0
 #define kKIDMCPUIVerifyEveryChangeMenuItemPosition	4.0	// last: the one switch a person should almost never need to touch
 // Position 4.0 was the Diff Method sub-menu (retired 2026-09-02, see the ActionIDs above).
 // (2026-11-10) Last, under ExtendScript Samples (10.0, below): the two items about scripting stand together under the separator.
@@ -531,6 +500,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 #define kKIDMCPUIPySamplesSeparator1Position	3.5
 #define kKIDMCPUIPyNameCharactersPosition		5.0		// Name the Selected Characters
 #define kKIDMCPUIPySortParagraphsPosition		6.0		// Sort Selected Paragraphs in Dictionary Order
+#define kKIDMCPUIPyDllFunctionsPosition			7.0		// List Functions in DLLs... (2026-12-13)
 #define kKIDMCPUIPySamplesSeparator2Position	8.5
 #define kKIDMCPUIPyHowToPosition				9.0		// How to Use - last, as in the ExtendScript Actions
 #define kKIDMCPUIPyDemoCalendarPosition			1.0		// Calendar Demo
@@ -660,34 +630,11 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 // (2026-11-10) "Print Blue Pencil Marks" - its length and character sum are no other own key's (the key check).
 #define kKIDMCPUIPrintPencilMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIPrintPencilMenuKey"
 #define kKIDMCPUIVerifyEveryChangeMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIVerifyEveryChangeMenuKey"
-// (2026-11-17) Repeat Last Action's three: "Show Last Action on Menu Bar" (the switch), "Repeat Last Action" (its name never
-//  changes - a shortcut is given to it), "Recent Action" (the ten recent items' registered name - each is renamed to what it
-//  repeats when the column is built). No other own key shares the length and character sum of any of them (the key check).
-#define kKIDMCPUIShowLastActionMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIShowLastActionMenuKey"
-// (2026-11-17) KMCP > Last Action: the sub-menu's name, its two other switches, and the window of the ten's title. No other own
-//  key shares the length and character sum of any of them (the key check, 2026-11-17).
-#define kKIDMCPUILastActionSubmenuKey		kKIDMCPUIStringPrefix "kKIDMCPUILastActionSubmenuKey"
-#define kKIDMCPUIShowRecentActionsMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIShowRecentActionsMenuKey"
-#define kKIDMCPUITranslucentWindowsMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUITranslucentWindowsMenuKey"
-#define kKIDMCPUIRecentActionsTitleKey		kKIDMCPUIStringPrefix "kKIDMCPUIRecentActionsTitleKey"
-#define kKIDMCPUIRepeatLastActionMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastActionMenuKey"
-#define kKIDMCPUIRecentActionMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIRecentActionMenuKey"
+// Repeat Last Action's keys (2026-11-17 to 2026-12-13: its switches, its sub-menu, the windows' titles, "Repeat Last Action"
+//  and its 2 to 10, "Recent Action") are retired with the windows - not reused.
 // (2026-11-17, back 2026-11-18) "Remember KIDMCP Dialogs" ("Remember Window Places" until the small hours of 2026-11-18 - the key
 //  kept) - the key it had that evening; no other own key shares its length and character sum (the key check, 2026-11-18).
 #define kKIDMCPUIRememberPlacesMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIRememberPlacesMenuKey"
-// (2026-11-17) The Last Action window's rows 2 to 10 as actions of their own, a key given each in Keyboard Shortcuts: their
-//  names never change ("Repeat Last Action 2" ...). No other own key shares the length and character sum of any of these or
-//  the window's title (the key check, 2026-11-17).
-#define kKIDMCPUIRepeatLastAction2MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastAction2MenuKey"
-#define kKIDMCPUIRepeatLastAction3MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastAction3MenuKey"
-#define kKIDMCPUIRepeatLastAction4MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastAction4MenuKey"
-#define kKIDMCPUIRepeatLastAction5MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastAction5MenuKey"
-#define kKIDMCPUIRepeatLastAction6MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastAction6MenuKey"
-#define kKIDMCPUIRepeatLastAction7MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastAction7MenuKey"
-#define kKIDMCPUIRepeatLastAction8MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastAction8MenuKey"
-#define kKIDMCPUIRepeatLastAction9MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastAction9MenuKey"
-#define kKIDMCPUIRepeatLastAction10MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIRepeatLastAction10MenuKey"
-#define kKIDMCPUILastActionTitleKey			kKIDMCPUIStringPrefix "kKIDMCPUILastActionTitleKey"
 // (2026-11-10) "MCP Settings" - the sub-menu of the five switches. A PATH COMPONENT, as the ExtendScript Samples sub-menu's key is:
 //  KIDMCPUIMenuBar.cpp builds it translated. Neither key shares its length and character sum with an own key (the key check).
 #define kKIDMCPUISettingsMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUISettingsMenuKey"
@@ -721,6 +668,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 #define kKIDMCPUIPyPieChartMenuKey				kKIDMCPUIStringPrefix "kKIDMCPUIPyPieChartMenuKey"
 #define kKIDMCPUIPyNameCharactersMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIPyNameCharactersMenuKey"
 #define kKIDMCPUIPyDictionarySortMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIPyDictionarySortMenuKey"
+#define kKIDMCPUIPyDllFunctionsMenuKey			kKIDMCPUIStringPrefix "kKIDMCPUIPyDllFunctionsMenuKey"
 #define kKIDMCPUIPyHowToMenuKey					kKIDMCPUIStringPrefix "kKIDMCPUIPyHowToMenuKey"
 #define kKIDMCPUIPyDemoCalendarMenuKey			kKIDMCPUIStringPrefix "kKIDMCPUIPyDemoCalendarMenuKey"
 #define kKIDMCPUIPyDemoChartsMenuKey			kKIDMCPUIStringPrefix "kKIDMCPUIPyDemoChartsMenuKey"
@@ -824,8 +772,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 // only the area it is listed under moved.
 #define kKIDMCPUIMenuActionArea		"KBSCE KIDMCP menu"
 #define kKIDMCPUIMenuActionAreaValue	"KIDMCP Menu"
-#define kKIDMCPUILastActionArea			"KBSCE Last Action menu"		// the key stays: the area's name is the value
-#define kKIDMCPUILastActionAreaValue	"Last Action"					// (no menu since the window - 2026-11-17)
+// "KBSCE Last Action menu" ("Last Action") was Repeat Last Action's area, 2026-11-17 to 2026-12-13 - retired with its actions.
 // kKIDMCPUIPluginsMenuPath is gone (2026-08-27): both commands moved to the plug-in's own
 //  menu-bar column below, so nothing built that path any more. The keys above are still used -
 //  they name the ITEMS, wherever those items happen to hang.
@@ -855,8 +802,8 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 //    and below the sentinel. Do not reach for 999999 to be safe: it means something else.
 #define kKIDMCPUIMenuBarPath			"Main:" kKIDMCPMenuBarTitleKey
 #define kKIDMCPUIMenuBarPosition		32000.0
-// (2026-11-17) The Last column (Repeat Last Action's, to the right of KMCP, 32001.0) is gone the same evening: two windows stand
-//  in its place (KIDMCPUIRepeatWindow.h) - each new title had made a new column to InDesign, an empty row in Edit > Menus.
+// (2026-11-17) The Last column (Repeat Last Action's, to the right of KMCP, 32001.0) went the same evening, and the windows that
+//  stood in its place went 2026-12-13 - the recent actions are a script's now (app.kesRecentActions).
 
 // Other StringKeys:
 #define kKIDMCPUIAboutBoxStringKey		kKIDMCPUIStringPrefix "kKIDMCPUIAboutBoxStringKey"
@@ -891,9 +838,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILastActionRowKeyWidgetID, kKIDMCPUIPrefix 
 // distinct from each other and from the retired ones above.
 #define kKIDMCPUIPencilDialogRsrcID		900		// the note dialog's view: LocaleIndex + KIDMCPUIPencilDialogWidget
 #define kKIDMCPUILogDialogRsrcID		910		// the command log's dialog (2026-11-08): LocaleIndex + KIDMCPUILogDialogWidget
-#define kKIDMCPUILastActionDialogRsrcID	920		// the Last Action window (2026-11-17): LocaleIndex + KIDMCPUILastActionDialogWidget
-#define kKIDMCPUIRecentActionsDialogRsrcID	930		// the Recent Actions window (2026-11-17): the same type, ten rows
-#define kKIDMCPUILastActionRowRsrcID		940		// a row of the windows' lists (2026-11-17): LocaleIndex + KIDMCPUILastActionRowWidget
+// 920, 930, 940 were the Last Action and Recent Actions windows and their rows (2026-11-17 to 2026-12-13) - retired, not reused.
 #define kKIDMCPUIPencilCursorResID		1020	// PNGC (1x / +kHIDPICrsrOffset / +kHIDPI150CrsrOffset) and HOTC {2, 29} - the pencil's tip
 #define kKIDMCPUIPencilToolIconResID	1030	// PNGA / PNGAD at 32, +kHIDPIIconOffset at 64, +kHIDPIIconOffset150 (the toolbox slot)
 #define kKIDMCPUINewMarkIconResID		1050	// (2026-11-16) the NEW mark of a lately added menu item: PNGA / PNGAD at 16, +kHIDPIIconOffset at

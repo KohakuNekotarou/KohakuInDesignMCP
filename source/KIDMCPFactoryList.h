@@ -14,6 +14,7 @@ REGISTER_PMINTERFACE(KIDMCPCmdWatchImpl, kKIDMCPCmdWatchImpl)
 REGISTER_PMINTERFACE(KIDMCPDocWatchServiceProvider, kKIDMCPDocWatchServiceProviderImpl)
 REGISTER_PMINTERFACE(KIDMCPDocWatchResponder, kKIDMCPDocWatchResponderImpl)
 REGISTER_PMINTERFACE(KIDMCPClickControlImpl, kKIDMCPClickControlImpl)	// the click events' door for the UI half (2026-12-11) - both editions
+REGISTER_PMINTERFACE(KIDMCPRepeatControlImpl, kKIDMCPRepeatControlImpl)	// Repeat Last Action's model half (2026-11-17)
 REGISTER_PMINTERFACE(KIDMCPLogReader, kKIDMCPLogReaderImpl)		// the command log, for the UI half's dialog (2026-11-08)
 // A text_focus mark's text focus (2026-10-28, KIDMCPTextFocus.cpp) - a snapshot view interface.
 REGISTER_PMINTERFACE(KIDMCPTextFocusImpl, kKIDMCPTextFocusImpl)

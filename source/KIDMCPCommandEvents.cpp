@@ -51,6 +51,7 @@
 #include "ScriptingID.h"			// e_AddEventListener / p_EventType / p_Handler
 #include "TextID.h"					// IID_INEWLYCREATEDSTYLE - a new paragraph or character style (Made)
 #include "CmdUtils.h"				// ProcessScheduledCmds - what a listener asked for, done before the next event
+#include "KIDMCPRepeatControl.h"	// NoteCommandEnded - a style a person applied, for the recent actions (2026-11-17; both editions since 2026-12-13)
 #include "CommandID.h"				// IID_ICOMMANDMGR, kBeforeDoMessageBoss, kAfterDoMessageBoss
 #include "CreateObject.h"			// ::CreateObject - the timer
 #include "ErrorUtils.h"
@@ -737,6 +738,15 @@ void Heard(IDataBase* db, bool before, void* changedBy)
 	}
 	if (st->fDepth > 0)
 		--st->fDepth;
+	// THE PERSON'S RECENT ACTIONS (2026-11-17 - KIDMCPRepeatControl.h; app.kesRecentActions since 2026-12-13): a document's OUTERMOST command just ended - where a person's
+	//  application of a style is recorded (the command's own data only; a listener's own commands are not a person's).
+	//  (The Paragraph Styles panel's click is one such command: kUserApplyAttrCmdBoss, a child of kApplyTextStyleCmdBoss.)
+	if (st->fDepth == 0 && !gDispatching && changedBy != nil)
+	{
+		InterfacePtr<ICommand> ended(static_cast<IPMUnknown*>(changedBy), UseDefaultIID());
+		if (ended != nil)
+			KIDMCPRepeat::NoteCommandEnded(db, ended);
+	}
 	// A LISTENER'S OWN COMMANDS ARE NOT RECORDED (no loop) - their depth is still counted above.
 	if (!gWatched.empty() && !gDispatching && changedBy != nil)
 	{
@@ -1127,6 +1137,7 @@ void KIDMCPCommandEvents::Forget(IDataBase* db)
 	if (db == nil)
 		return;
 	gDocs.erase(db);
+	KIDMCPRepeat::ForgetDocument(db);		// the recent actions' last style, if it was this document's (2026-11-17)
 	InterfacePtr<ISubject> subject(db, db->GetRootUID(), IID_ISUBJECT);
 	InterfacePtr<IObserver> observer(db, db->GetRootUID(), IID_IKIDMCPCOMMANDEVENTSOBSERVER);
 	if (subject != nil && observer != nil

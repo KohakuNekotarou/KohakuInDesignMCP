@@ -339,6 +339,12 @@ namespace KIDMCPModals
 		 thread", never "InDesign has crashed". */
 	bool MustReadWithoutMainThread(HWND dialog);
 
+	/** (2026-12-13) Whether InDesign builds this dialog of its own widgets: a child answers with one of the names InDesign gives the
+		windows it builds its dialogs from ("OS_ViewContainer", "OS_EditTextContainer" - IsInDesignContainerName in the .cpp). Such a
+		dialog keeps its words in widgets, which the window listing cannot read: its text: line is then a field's value (Margins and
+		Columns was listed "text: 457.2 Q") or a remark that inspect_ui reads them. Sends each child WM_GETTEXT, timed (TextOf). */
+	bool BuiltOfWidgets(HWND dialog);
+
 	/** The dialogs themselves, in the order the desktop enumerates them - which puts the topmost
 		first, so the last one raised is at index 0.
 

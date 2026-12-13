@@ -86,6 +86,7 @@
 #include "KIDMCPUIID.h"			// kKIDMCPUIActionQueryImpl
 #include "KIDMCPBoundaryID.h"	// kKIDMCPPrefixNumber - the model half's band (the UI's, kKIDMCPUIPrefixNumber, is KIDMCPUIID.h's)
 #include "KIDMCPUIRepeatRules.h"	// IsMinedAction - the seven ids whose state read crashes InDesign (one definition, 2026-11-17)
+#include "KIDMCPUIRepeat.h"			// Heard - what the record of the person's recent actions heard (inspect_ui heard=true)
 
 
 namespace
@@ -370,6 +371,7 @@ public:
 	virtual bool Match(const std::string& words, std::string& out);
 	virtual bool Heard(std::string& out)
 	{
+		KIDMCPUIRepeat::Heard(out);		// the recent actions' own listing (2026-11-17) - main thread, as every call here
 		return true;
 	}
 	virtual bool ListIds(const std::vector<int32>& ids, std::string& out);
