@@ -126,7 +126,8 @@ namespace KIDMCPUIRepeatRules
 		std::int32_t	fActionId;		///< an action's id (fKind 0)
 		std::uintptr_t	fDb;			///< a style's document: its IDataBase*'s address - compared, never followed (fKind 1)
 		std::uint32_t	fStyleUid;		///< a style's UID (fKind 1)
-		std::int32_t	fStyleKind;		///< 0 paragraph, 1 character, 2 object, 3 table, 4 cell (fKind 1)
+		std::int32_t	fStyleKind;		///< 0 paragraph, 1 character, 2 object, 3 table, 4 cell; 5 a condition added to the text's, 6 a
+									///< condition with the others taken off (fKind 1)
 		bool			fOnASelection;	///< something was selected when it was done (MayDoAgain)
 		std::string		fStyleKey;		///< a style's full path, untranslated (IStyleGroupHierarchy::GetFullPath(kFalse) - a group's
 										///<  name, U+E00B, the style's), UTF-8: THE SAME STYLE IN EVERY DOCUMENT (2026-11-17). Empty until

@@ -251,7 +251,8 @@ pub struct Record {
     pub db: u64,
     /// A style's UID (kind 1).
     pub style_uid: u32,
-    /// 0 paragraph, 1 character, 2 object, 3 table, 4 cell (kind 1).
+    /// 0 paragraph, 1 character, 2 object, 3 table, 4 cell; 5 a condition added to the text's, 6 a condition with the others
+    /// taken off (kind 1).
     pub style_kind: i32,
     /// Something was selected when it was done.
     pub on_a_selection: bool,

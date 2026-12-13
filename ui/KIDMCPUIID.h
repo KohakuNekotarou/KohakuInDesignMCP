@@ -646,7 +646,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 //  NOT "...PythonGuideMenuKey": that one shares its length and character sum (35, 3046) with kKIDMCPUISamplesCopyMenuKey, and one
 //   of the two would show its internal name (the key check; this one: 35, 3070, no other key).
 #define kKIDMCPUIUsingPythonMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIUsingPythonMenuKey"
-#define kKIDMCPUIPythonGuideURL			"https://kohakunekotarou.github.io/KohakuInDesignMCP/#python"	// that page's Python part
+#define kKIDMCPUIPythonGuideURL			"https://kohakunekotarou.github.io/KohakuInDesignMCP/python.html"	// (2026-12-14) the public repository's Python page
 #define kKIDMCPUIStopScriptMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIStopScriptMenuKey"	// the action's name in Keyboard Shortcuts (2026-11-05)
 #define kKIDMCPUICommandLogMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUICommandLogMenuKey"	// "Command Log..." (2026-11-08)
 // (2026-11-08) "History: Go to Start Task" - shares its length and character sum with no own plug-in's key

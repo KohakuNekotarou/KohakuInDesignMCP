@@ -22,7 +22,7 @@ What differs from ExtendScript:
     - the function is called with the event, for as long as Python runs.
   - One step of undo for several changes: with indesign.undo_step('Number the pages'): ... - and a block that raises
     is taken back, all of it. app.doScript(function, undoMode=UndoModes.ENTIRE_SCRIPT, undoName='...') is the same,
-    written as a script in ExtendScript writes it.
+    written as a script in ExtendScript writes it - InDesign's own doScript runs the function, with every UndoModes.
   - alert('Done.'), confirm('Go on?') and prompt('Name?', 'Untitled') are there as in ExtendScript, with nothing to
     import: confirm answers True or False, prompt the text or None. Python's input('Name?') asks in the same prompt
     (EOFError when it is cancelled).
@@ -268,6 +268,9 @@ def _invoke(number, *wires):
     # InDesign calls a function it was handed: by its number, with what it hands the function (an event's listener gets
     # the event), each as it crosses. What the function returns is the call's value.
     number = number[1]
+    if number == 0:
+        # The module's own caller for app.doScript(function, ...) (_do_call) - what InDesign hands it is not the function's.
+        return _do_call()
     if not 1 <= number <= len(_functions):
         raise Error(0, 'the function InDesign called is not there any more (number %d)' % number)
     return _functions[number - 1](*[_value(wire) for wire in wires])
@@ -539,10 +542,10 @@ class _Method:
     def __call__(self, *args, **kwargs):
         params = self._params
         where = self._where()
-        # app.doScript(function, ...): a Python function is run here, as a script in ExtendScript hands doScript one of its
-        # own - InDesign's doScript takes a text or a file of the languages it names.
+        # app.doScript(function, ...): a Python function, as a script in ExtendScript hands doScript one of its own - run by
+        # InDesign's own doScript in ScriptLanguage.KES_PYTHON (_do_function), the function itself kept here.
         if self._name == 'doScript' and not self._collection and (callable(args[0]) if args else callable(kwargs.get('script'))):
-            return _do_function(params, args, kwargs)
+            return _do_function(self, args, kwargs)
         if len(args) > len(params):
             raise TypeError('%s() takes %d argument(s) at most (%s) and got %d' % (where, len(params), ', '.join(params) or 'it has none', len(args)))
         named = dict(zip(params, args))
@@ -1301,10 +1304,30 @@ builtins.input = _input
 session = types.SimpleNamespace()
 
 
-def _do_function(params, args, kwargs):
+# app.doScript(function, ...) at work, the innermost last: (the function, its arguments, what came of it). InDesign's own
+# doScript calls the module's caller back - number 0, which no function of a script's has (_number counts from 1) - and the
+# caller calls the innermost: the function, its arguments, its value and what it raised stay Python's, and no function is
+# kept in _functions for a call.
+_doing = []
+
+
+def _do_call():
+    function, given, came = _doing[-1]
+    try:
+        came['value'] = function(*given)
+    except BaseException as error:
+        came['error'] = error
+        raise
+
+
+def _do_function(method, args, kwargs):
     # app.doScript(function, language, withArguments, undoMode, undoName), by the names and the order InDesign's own
-    # doScript has: the function called with withArguments - and under ENTIRE_SCRIPT (or FAST_ENTIRE_SCRIPT) what it does
-    # is one step of undo called undoName, taken back whole when it raises. Its value is the call's.
+    # doScript has: the function called with withArguments, run by InDesign's own doScript in ScriptLanguage.KES_PYTHON
+    # (2026-12-14) - so every UndoModes is InDesign's, as it is for a function of ExtendScript's: AUTO_UNDO melts into the
+    # step before; under SCRIPT_REQUEST a function that raises has its last request taken back; ENTIRE_SCRIPT (or
+    # FAST_ENTIRE_SCRIPT) is one step called undoName, or nothing when it raises. Its value is the call's; what it raised
+    # is raised again, itself (not InDesign's error that carried it).
+    params = method._params
     if len(args) > len(params):
         raise TypeError('app.doScript() takes %d argument(s) at most and got %d' % (len(params), len(args)))
     named = dict(zip(params, args))
@@ -1319,16 +1342,23 @@ def _do_function(params, args, kwargs):
     given = () if given is None else given
     if not isinstance(given, (list, tuple)):
         raise TypeError('app.doScript(): withArguments is a list of what the function is called with')
-    mode = named.get('undoMode')
-    kind = mode._name.rpartition('.')[2] if isinstance(mode, _Enumerator) else ('SCRIPT_REQUEST' if mode is None else '?')
-    if kind in ('ENTIRE_SCRIPT', 'FAST_ENTIRE_SCRIPT'):
-        name = named.get('undoName')
-        with undo_step('Script' if name is None else name):
-            return function(*given)
-    if kind != 'SCRIPT_REQUEST':
-        raise TypeError('app.doScript() of a Python function takes UndoModes.SCRIPT_REQUEST, ENTIRE_SCRIPT or '
-                        'FAST_ENTIRE_SCRIPT, not %s' % (kind if kind != '?' else repr(mode)))
-    return function(*given)
+    record = [('script', ('c', 0)), ('language', _wire(__getattr__('ScriptLanguage').KES_PYTHON))]
+    for key in ('undoMode', 'undoName'):
+        if named.get(key) is not None:
+            record.append((key, _wire(named[key])))
+    came = {}
+    _doing.append((function, tuple(given), came))
+    try:
+        try:
+            _ask_of(method._target, 'doScript', ('s', 'call'), _asked(method._target), ('s', 'doScript'), ('r', tuple(record)))
+        except Error:
+            if 'error' not in came:
+                raise
+    finally:
+        _doing.pop()
+    if 'error' in came:
+        raise came['error']
+    return came.get('value')
 
 
 def _apart(error):

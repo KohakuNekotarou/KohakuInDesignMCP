@@ -248,6 +248,12 @@ namespace
 	}
 
 
+	// (2026-12-14) The number of the module "indesign"'s own caller for a Python script's app.doScript(function, ...) - no
+	// function of a script's has it (the module counts them from 1). InDesign's own doScript calls it back
+	// (ScriptLanguage.KES_PYTHON), and the caller calls the script's function: called for its value, as kesTrial's function
+	// is, so that its failure goes back to the doScript waiting for it and InDesign takes back what the undo mode says.
+	const long long kDoScriptCaller = 0;
+
 	// The number of a function of this language's, read from the functor InDesign holds it as - false for a function of
 	// another language's (its boss is another).
 	bool FunctionNumber(const IScriptCoreFunctor* function, long long& number)
@@ -273,7 +279,7 @@ namespace
 	// this language's runner, InvokeFunction, for a listener handed over that way.)
 	IScriptCoreFunctor* MakeFunctor(long long number)
 	{
-		if (gEnded || number < 1 || number > 0x7fffffff)
+		if (gEnded || number < kDoScriptCaller || number > 0x7fffffff)
 			return nil;
 		// (The language's one engine is on its manager's boss - the one ScriptActive counts a run on.)
 		Utils<IScriptUtils> utils;
@@ -465,11 +471,21 @@ namespace
 		return gTool != nullptr && (gTool->own || gTool->typed);
 	}
 
-	void WantValue(KIDMCPPython::Given& given)
+	// A RUN A SCRIPT ASKED FOR WITH INDESIGN'S OWN app.doScript (ScriptLanguage.KES_PYTHON, 2026-12-14): what its last
+	//  expression gave goes back to that script as a value of the DOM's, as JavaScript's does (until then 6 * 7 came back
+	//  as the text "42"). Told apart by where its failure goes: doScript has it go back to the script that asked - no alert
+	//  (RunScriptParams::GetShowErrorAlert false); the Scripts panel and a menu's sample show one. This plug-in's own callers
+	//  are tool calls (gTool), which decide for themselves; a listener's run is InDesign's, and nobody takes its value.
+	bool AskedByScript(const RunScriptParams& params, bool listener)
+	{
+		return gTool == nullptr && !listener && !params.GetShowErrorAlert();
+	}
+
+	void WantValue(KIDMCPPython::Given& given, bool askedByScript)
 	{
 		gHasResult = false;
 		gResult = KIDMCPWire();
-		if (WantsValue())
+		if (WantsValue() || askedByScript)
 			given.emplace_back(std::string(kValueMark), KIDMCPWire());
 	}
 
@@ -787,7 +803,7 @@ public:
 			listener = HandedEvent(given);
 			// (A run app.kesDoPython made is, as a listener's, in the middle of what InDesign is doing - the caller's request.)
 			const Calling calling(listener || OwnCall());
-			WantValue(given);
+			WantValue(given, AskedByScript(params, listener));
 			// (Python runs one script at a time: a .py listener whose event happens inside a Python script's run is not
 			//  run - a function is called there, KIDMCPPython::Call - and that is said.)
 			if (listener && KIDMCPPython::Running())
@@ -815,7 +831,7 @@ public:
 			listener = HandedEvent(given);
 			// (A run app.kesDoPython made is, as a listener's, in the middle of what InDesign is doing - the caller's request.)
 			const Calling calling(listener || OwnCall());
-			WantValue(given);
+			WantValue(given, AskedByScript(params, listener));
 			if (gTool != nullptr && gTool->text != nullptr)
 				ran.ran = KIDMCPPython::RunText(*gTool->text, gTool->label, gTool->fresh, ran.out, ran.why, &given, gTool->asText);
 			else
@@ -851,11 +867,13 @@ public:
 		if (function != nil && ::GetClass(function) == kKIDMCPCommandJobBoss)
 			return KIDMCPCommandEvents::CallJob(function, params);
 		// (2026-11-22, D11) Called for its value - kesTrial's call (KIDMCPPythonLang::CalledForValue): this call alone.
-		const bool forValue = gForValue > 0;
+		bool forValue = gForValue > 0;
 		const ForValueTaken taken;
 		long long number = 0;
 		if (!FunctionNumber(function, number))
 			return kFailure;		// a function of another language's is not this runner's to call
+		if (number == kDoScriptCaller)
+			forValue = true;		// a Python script's app.doScript(function, ...), through InDesign's own doScript
 		if (gEnded)
 			return kSuccess;		// InDesign is ending (an event of its quitting): not called, no alert, nothing kept
 		// A function that makes its own event happen again is called from inside itself, each call deeper in InDesign's own
@@ -1130,11 +1148,12 @@ private:
 		if (ran.ran && ran.out.error.empty())
 		{
 			// Returned under the id of the request the run was made with (RunScriptParams makes it "do script"): as a value of
-			// the DOM's when the run handed its value over as it crosses (a run app.kesDoPython made - a number, a list, an
-			// object), as the text Python shows for it otherwise - and when it is a value the DOM has no kind for.
+			// the DOM's when the run handed its value over as it crosses (a run app.kesDoPython made, or app.doScript in
+			// KES_PYTHON - a number, a list, an object), as the text Python shows for it otherwise - and when it is a value the
+			// DOM has no kind for.
 			ScriptData value;
 			bool has = false;
-			if (!listener && WantsValue() && gHasResult)
+			if (!listener && (WantsValue() || AskedByScript(params, listener)) && gHasResult)
 			{
 				std::string unsaid;
 				InterfacePtr<IScriptEngine> engine(QueryDomEngine());

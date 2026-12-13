@@ -36,6 +36,9 @@
 //    write-move-in-fails  ...and that move is refused too, so the file replaced is put back (the suite "imageexport").
 //    write-put-back-fails ...and putting it back is refused too: the file replaced is left beside it, and the answer names it
 //                     (.kes-old) - the suite "imageexport".
+//    window-place-fails  KIDMCPUIMainWindow::SetBounds answers that InDesign's window did not stand at the box after it was
+//                     placed there: the window is put back as it was, its box and its state, and the setting is refused in
+//                     words (the suite "appwindow").
 //  And the trace's lines: MAIN begin / end <method> <tool> - every request the main thread takes, how long and how big;
 //  FAULT <name> where a switch was acted on; REPEAT ... - the UI half's Repeat windows (KIDMCPUIRepeat.cpp).
 //

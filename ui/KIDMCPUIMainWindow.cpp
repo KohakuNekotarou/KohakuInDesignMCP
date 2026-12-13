@@ -13,7 +13,9 @@
 //   record of the state unchanged, and SetWindowPos does not size a maximized window). Sent, not posted: the window is this
 //   thread's, so it is handled before the call returns and the answer reads the result.
 //  A BOX IS GIVEN TO A NORMAL WINDOW: from maximized or minimized it is restored first. From a minimized window that was
-//   maximized, the first SC_RESTORE brings it back maximized (Windows keeps which), so up to two are sent.
+//   maximized, the first SC_RESTORE brings it back maximized (Windows keeps which), so up to two are sent. A box the window
+//   cannot have (smaller or larger than it may be) is refused before that, with nothing moved; a placing that does not take
+//   puts the window back as it was - its box, then its state - before the refusal.
 //  MINIMIZED, THE BOX IS THE ONE IT COMES BACK TO: GetWindowPlacement's normal place, which is in workspace coordinates for a
 //   window that is no tool window - moved by the work area's offset on its monitor into screen pixels.
 //  THE PLACE OVER A RESTART (app.kesRememberWindowPlace): at the palette manager's shutdown (IPaletteMgrService - InDesign's
@@ -40,6 +42,7 @@
 // Project includes:
 #include "IKIDMCPUiReader.h"		// kKIDMCPWindowNormal / Maximized / Minimized
 #include "KIDMCPAppWindowLabel.h"	// the label: Read / Write / ParsePlace / FormatPlace / WithinReach
+#include "KIDMCPDiag.h"			// KIDMCP_DIAG_FAULT (the test build's switch window-place-fails)
 #include "KIDMCPUIID.h"
 #include "KIDMCPUIMainWindow.h"
 
@@ -109,6 +112,61 @@ void ToNormal(HWND frame)
 {
 	for (int i = 0; i < 2 && (::IsIconic(frame) || ::IsZoomed(frame)); ++i)
 		SysCommand(frame, SC_RESTORE);
+}
+
+/** A NORMAL window placed at a box until it stands there, four placings at most.
+	FOR A FEW PLACINGS AFTER A RESTORE InDesign HOLDS ITS WINDOW TO ITS OWN RECORD OF THE NORMAL BOX (measured 2026-12-13,
+	a probe) - not Windows' placement (a normal box given by SetWindowPlacement was not
+	the one SC_RESTORE came back to) nor IWindowSettings' frame (it kept the maximized one throughout). After SC_RESTORE the
+	first SetWindowPos kept the old size and the second took; just after the start the first put the window back to the
+	record whole (0,0 at 584 x 281 - not even where the window stood), the second kept that size and the third took. Between
+	two NORMAL boxes the first took.
+	@return true when it stands at the box; else `now` is where it stands, and `windowsRefused` whether SetWindowPos failed. */
+bool PlaceAt(HWND frame, const RECT& box, RECT& now, bool& windowsRefused)
+{
+	windowsRefused = false;
+	for (int i = 0; i < 4; ++i)
+	{
+		if (!::SetWindowPos(frame, nil, box.left, box.top, box.right - box.left, box.bottom - box.top,
+				SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE))
+		{
+			windowsRefused = true;
+			break;
+		}
+		if (::GetWindowRect(frame, &now) && ::EqualRect(&now, &box))
+			return true;
+	}
+	::GetWindowRect(frame, &now);
+	return false;
+}
+
+/** The window put back as it was before a placing that did not take - `before` is a normal window's box, else the box it
+	comes back to, and `wasMaximized` whether it came back maximized: the box first, then the state, by the title bar's own
+	requests. @return the words that end the refusal - that it was put back, or where it stands when it could not be. */
+std::string PutBack(HWND frame, int32 was, bool wasMaximized, const RECT& before)
+{
+	if (StateOf(frame) == kKIDMCPWindowNormal)
+	{
+		RECT now = { 0, 0, 0, 0 };
+		bool windowsRefused = false;
+		PlaceAt(frame, before, now, windowsRefused);
+	}
+	if ((was == kKIDMCPWindowMaximized || (was == kKIDMCPWindowMinimized && wasMaximized)) && !::IsZoomed(frame) && !::IsIconic(frame))
+		SysCommand(frame, SC_MAXIMIZE);
+	if (was == kKIDMCPWindowMinimized && !::IsIconic(frame))
+		SysCommand(frame, SC_MINIMIZE);
+	bool maximized = false;
+	RECT box = { 0, 0, 0, 0 };
+	if (StateOf(frame) == kKIDMCPWindowNormal)
+		::GetWindowRect(frame, &box);
+	else
+		box = NormalPlace(frame, maximized);
+	if (StateOf(frame) == was && ::EqualRect(&box, &before))
+		return " - the window put back as it was";
+	std::ostringstream o;
+	o << " - and it could not be put back as it was: it is " << StateWord(StateOf(frame)) << ", its box [" << box.top << ", "
+	  << box.left << ", " << box.bottom << ", " << box.right << "]";
+	return o.str();
 }
 
 /** The place put back once a session: true when it is done or there is nothing to do; false to be tried again later (the
@@ -188,50 +246,62 @@ bool KIDMCPUIMainWindow::SetBounds(int32 left, int32 top, int32 right, int32 bot
 		return false;
 	}
 	// A box in the gap between two screens touches the screens' whole rectangle but none of them.
-	RECT box = { left, top, right, bottom };
+	const RECT box = { left, top, right, bottom };
 	if (::MonitorFromRect(&box, MONITOR_DEFAULTTONULL) == nil)
 	{
 		why = "give a box on one of the screens - this one is on none of them";
 		return false;
 	}
+	// A BOX THE WINDOW CANNOT HAVE IS REFUSED BEFORE ANYTHING MOVES: no smaller and no larger than the window may be
+	//  (WM_GETMINMAXINFO, InDesign's answer - 367 x 100 and 10000 x 10000 measured). Windows would size the window to that
+	//  anyway, and it would stand at a box other than the one asked. Asked before a maximized window is restored, so that a
+	//  refusal leaves it maximized.
+	MINMAXINFO limits = {};
+	::SendMessageW(frame, WM_GETMINMAXINFO, 0, reinterpret_cast<LPARAM>(&limits));
+	const int32 wide = right - left, high = bottom - top;
+	const int32 minWide = std::max<int32>(limits.ptMinTrackSize.x, ::GetSystemMetrics(SM_CXMINTRACK));
+	const int32 minHigh = std::max<int32>(limits.ptMinTrackSize.y, ::GetSystemMetrics(SM_CYMINTRACK));
+	const int32 maxWide = limits.ptMaxTrackSize.x > 0 ? std::max<int32>(limits.ptMaxTrackSize.x, minWide) : wide;
+	const int32 maxHigh = limits.ptMaxTrackSize.y > 0 ? std::max<int32>(limits.ptMaxTrackSize.y, minHigh) : high;
+	if (wide < minWide || high < minHigh || wide > maxWide || high > maxHigh)
+	{
+		const bool tooSmall = wide < minWide || high < minHigh;
+		std::ostringstream o;
+		o << "give a box at " << (tooSmall ? "least " : "most ") << (tooSmall ? minWide : maxWide) << " x "
+		  << (tooSmall ? minHigh : maxHigh) << " px - InDesign's window is no " << (tooSmall ? "smaller" : "larger")
+		  << " (this one is " << wide << " x " << high << ")";
+		why = o.str();
+		return false;
+	}
+	// Where the window stands before, to put it back if it cannot be placed: a normal window's box on the screen, else the box
+	//  it comes back to and whether it comes back maximized.
+	const int32 was = StateOf(frame);
+	bool wasMaximized = false;
+	RECT before = { 0, 0, 0, 0 };
+	if (was == kKIDMCPWindowNormal)
+		::GetWindowRect(frame, &before);
+	else
+		before = NormalPlace(frame, wasMaximized);
 	ToNormal(frame);
 	if (StateOf(frame) != kKIDMCPWindowNormal)
 	{
 		why = std::string("InDesign's window did not come back from ") + StateWord(StateOf(frame)) + " to be placed";
+		if (StateOf(frame) != was)
+			why += PutBack(frame, was, wasMaximized, before);
 		return false;
 	}
-	// The box no smaller and no larger than the window may be (WM_GETMINMAXINFO, InDesign's answer - 367 x 100 and 10000 x
-	//  10000 measured): the size Windows would correct it to anyway, so that the placing below waits for a box that can stand.
-	MINMAXINFO limits = {};
-	::SendMessageW(frame, WM_GETMINMAXINFO, 0, reinterpret_cast<LPARAM>(&limits));
-	const int32 minWide = std::max<int32>(limits.ptMinTrackSize.x, ::GetSystemMetrics(SM_CXMINTRACK));
-	const int32 minHigh = std::max<int32>(limits.ptMinTrackSize.y, ::GetSystemMetrics(SM_CYMINTRACK));
-	int32 wide = std::max<int32>(right - left, minWide), high = std::max<int32>(bottom - top, minHigh);
-	if (limits.ptMaxTrackSize.x > 0)
-		wide = std::min<int32>(wide, std::max<int32>(limits.ptMaxTrackSize.x, minWide));
-	if (limits.ptMaxTrackSize.y > 0)
-		high = std::min<int32>(high, std::max<int32>(limits.ptMaxTrackSize.y, minHigh));
-	// FOR A FEW PLACINGS AFTER A RESTORE InDesign HOLDS ITS WINDOW TO ITS OWN RECORD OF THE NORMAL BOX (measured 2026-12-13,
-	//  a probe) - not Windows' placement (a normal box given by SetWindowPlacement was not
-	//  the one SC_RESTORE came back to) nor IWindowSettings' frame (it kept the maximized one throughout). After SC_RESTORE the
-	//  first SetWindowPos kept the old size and the second took; just after the start the first put the window back to the
-	//  record whole (0,0 at 584 x 281 - not even where the window stood), the second kept that size and the third took. Between
-	//  two NORMAL boxes the first took. So the window is placed until it stands at the box, four times at most; a box it still
-	//  does not stand at is refused in words, not answered as if it had been taken.
 	RECT now = { 0, 0, 0, 0 };
-	for (int i = 0; i < 4; ++i)
-	{
-		if (!::SetWindowPos(frame, nil, left, top, wide, high, SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE))
-		{
-			why = "Windows did not place InDesign's window (SetWindowPos)";
-			return false;
-		}
-		if (::GetWindowRect(frame, &now) && now.left == left && now.top == top && now.right == left + wide && now.bottom == top + high)
-			return true;
-	}
+	bool windowsRefused = false;
+	// The test build's switch window-place-fails: the window placed, then answered as not standing there, so that it is put back.
+	if (PlaceAt(frame, box, now, windowsRefused) && !KIDMCP_DIAG_FAULT("window-place-fails"))
+		return true;
 	std::ostringstream o;
-	o << "InDesign kept its window at [" << now.top << ", " << now.left << ", " << now.bottom << ", " << now.right
-	  << "] after four placings at [" << top << ", " << left << ", " << (top + high) << ", " << (left + wide) << "]";
+	if (windowsRefused)
+		o << "Windows did not place InDesign's window (SetWindowPos)";
+	else
+		o << "InDesign kept its window at [" << now.top << ", " << now.left << ", " << now.bottom << ", " << now.right
+		  << "] after four placings at [" << top << ", " << left << ", " << bottom << ", " << right << "]";
+	o << PutBack(frame, was, wasMaximized, before);
 	why = o.str();
 	return false;
 }

@@ -19,7 +19,9 @@ namespace KIDMCPUIMainWindow
 		comes back to. @return false with `why` when InDesign's main window is not found. */
 	bool Read(int32& left, int32& top, int32& right, int32& bottom, int32& state, std::string& why);
 
-	/** The window put at a box in screen pixels, NORMAL - restored first from maximized or minimized. */
+	/** The window put at a box in screen pixels, NORMAL - restored first from maximized or minimized. A box smaller or larger
+		than the window may be is refused with nothing moved; a placing that does not take puts the window back as it was, and
+		the answer is false with `why`. */
 	bool SetBounds(int32 left, int32 top, int32 right, int32 bottom, std::string& why);
 
 	/** The window maximized, minimized or restored (state as Read gives it). */
