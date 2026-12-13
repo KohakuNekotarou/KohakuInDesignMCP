@@ -220,13 +220,14 @@
 <a href="#py-demo-charts"><span class="rank">demo-charts.py</span><span class="what">Sample</span></a>
 <a href="#py-demo-calendar"><span class="rank">demo-calendar.py</span><span class="what">Sample</span></a>
 <a href="#py-demo-icu"><span class="rank">demo-icu.py</span><span class="what">Sample</span></a>
+<a href="#py-list-dll-functions"><span class="rank">list-dll-functions.py</span><span class="what">Sample</span></a>
 </nav></header>
 <section class="rank" id="python"><div class="rank-head"><h2>Python in InDesign</h2><span class="sub"><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span></span></div>
 <div class="py-intro"><p>A <code>.py</code> file in the Scripts panel runs as a <code>.jsx</code> does: double-click it. The Python is CPython 3.14.10 - python.org's Windows embeddable package, with Python's standard library, in the folder <code>KohakuInDesignMCP-python</code> beside the plug-ins. A Python installed on the PC is not used.</p><p>InDesign's objects go by the names ExtendScript uses, with nothing to import: <code>app</code>, every enumeration, and the <code>kes</code> names the plug-in adds. A method takes its arguments by position or by name, a collection is a sequence, and what is read back is Python's own - numbers, lists, text, dates. The module <code>indesign</code> has the rest (<code>indesign.alert</code>, <code>indesign.undo_step</code>, <code>indesign.convert</code>), and <code>help(indesign)</code> says what differs from ExtendScript.</p><pre class="code"><code>doc = app.documents.add()
 frame = doc.pages[0].textFrames.add(geometricBounds=[20, 20, 100, 100], contents='Hello')
 print(frame.contents, len(doc.pages))
 app.kesShowCommandLog()    # the window print() writes to</code></pre><p><code>print()</code> and the traceback of an error go to the command log: <code>app.kesShowCommandLog()</code> opens it, and a line in it runs Python typed there with Enter. From ExtendScript, <code>app.kesDoPython()</code> runs Python and returns the value of its last line.</p><p>Of dialogs, Python has the plain ones - <code>indesign.alert</code>, <code>indesign.confirm</code>, <code>indesign.prompt</code>, <code>indesign.open_dialog</code>, <code>indesign.save_dialog</code>, <code>indesign.folder_dialog</code> and <code>input()</code>, shown as ExtendScript shows them. A dialog of your own (ScriptUI) is ExtendScript's: Python runs it with <code>app.doScript(js, ScriptLanguage.JAVASCRIPT)</code> and gets back the value of its last line - what was typed in it, say.</p><p class="trust"><b>Run only scripts you trust.</b> A Python script can do whatever a program on this PC can - read and write files, reach the network, call Windows - and InDesign runs it without asking, as it runs a <code>.jsx</code>.</p></div></section>
-<section class="rank" id="samples"><div class="rank-head"><h2>Samples</h2><span class="sub">7</span></div>
+<section class="rank" id="samples"><div class="rank-head"><h2>Samples</h2><span class="sub">8</span></div>
 <div class="py-samples"><div id="py-python-first-steps"><details class="sample"><summary>Sample: <code>python-first-steps.py</code> - First steps in Python, as a page that explains itself: a new document where each step stands in a row - on the left the lines of Python, on the right what those lines made.</summary><span class="needs">Needs: Kohaku InDesign MCP (the Python it carries)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code># First steps in Python, as a page that explains itself: a new document where each step stands in a row - on the left the
 # lines of Python, on the right what those lines made. The lines shown are the lines run (step() below puts a step&#x27;s code
 # on the page and then runs it), so the page cannot say one thing and do another.
@@ -964,6 +965,8 @@ doc.layoutWindows[0].zoom(ZoomOptions.FIT_PAGE)
 # Greek, Cyrillic and accented text turned into plain Latin letters. No script language of InDesign&#x27;s has these, and
 # ExtendScript has no way to a DLL&#x27;s functions; Python has ctypes.
 # The same road leads to any DLL in the process (and to Windows&#x27; own): load it, say each function&#x27;s arguments, call it.
+# Say them as the DLL&#x27;s documentation does: ctypes passes what it is told, and a wrong type can stop InDesign - save your
+# work first. What a DLL offers, by name: list-dll-functions.py (Actions &gt; List Functions in DLLs...)
 # To sort paragraphs of a document of your own: the sample sort-paragraphs.py.
 
 import ctypes
@@ -1124,6 +1127,201 @@ for rule, sample in ((&#x27;Any-Latin; Latin-ASCII&#x27;, &#x27;Ελληνικά
     lines.append(&#x27;%s\t%s  -&gt;  %s&#x27; % (rule, sample, transliterated(sample, rule)))
 text(page, [520, 36, 600, 559], lines, font, tab=130)
 doc.layoutWindows[0].zoom(ZoomOptions.FIT_PAGE)
+</code></pre></details></div><div id="py-list-dll-functions"><details class="sample"><summary>Sample: <code>list-dll-functions.py</code> - Lists what DLLs make public - each function&#x27;s name, read from the file itself (nothing is loaded or called) - for a script that would call one through ctypes, as demo-icu.py calls InDesign&#x27;s own ICU.</summary><span class="needs">Needs: Kohaku InDesign MCP, Python</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code># Lists what DLLs make public - each function&#x27;s name, read from the file itself (nothing is loaded or called) - for a script
+# that would call one through ctypes, as demo-icu.py calls InDesign&#x27;s own ICU. Choose one DLL or several (the chooser opens in
+# InDesign&#x27;s folder; Ctrl+click or Shift+click chooses more than one); the list is saved as a text file and opened.
+# A DLL holds its functions&#x27; NAMES only: what a C function takes and gives is not in the file. Read it in the DLL&#x27;s
+# documentation before calling it - ctypes passes what it is told, and a wrong type can stop InDesign: save your work first.
+# A C++ name does carry its types, and Windows reads them back here (dbghelp&#x27;s UnDecorateSymbolName); a member function
+# (Class::name) needs an object of its class, which ctypes cannot make.
+
+import ctypes
+import datetime
+import os
+import struct
+
+import indesign
+
+TITLE = &#x27;List Functions in DLLs&#x27;
+EXECUTE = 0x20000000                # a section&#x27;s flag: it holds code (IMAGE_SCN_MEM_EXECUTE)
+MOST = 1000000                      # more functions than this in one DLL: its table is not read as one
+
+
+class Image:
+    &quot;&quot;&quot;One DLL as its file holds it: its sections, and the bytes an address in it (an RVA) points at.&quot;&quot;&quot;
+
+    def __init__(self, path):
+        self.file = open(path, &#x27;rb&#x27;)
+        self.sections = []          # (address, size, where in the file, bytes in the file, flags)
+        self.loaded = {}            # a section&#x27;s bytes, read once
+
+    def read(self, offset, size):
+        self.file.seek(offset)
+        data = self.file.read(size)
+        if len(data) != size:
+            raise ValueError(&#x27;the file ends early&#x27;)
+        return data
+
+    def section_of(self, rva):
+        for section in self.sections:
+            if section[0] &lt;= rva &lt; section[0] + section[1]:
+                return section
+        return None
+
+    def at(self, rva, size):
+        section = self.section_of(rva)
+        if section is None:
+            raise ValueError(&#x27;address 0x%x is in no section&#x27; % rva)
+        address, length, offset, stored, _ = section
+        if address not in self.loaded:                  # what the file does not hold of a section is zeros in memory
+            self.loaded[address] = (self.read(offset, min(stored, length)) if stored else b&#x27;&#x27;).ljust(length, b&#x27;\0&#x27;)
+        start = rva - address
+        data = self.loaded[address][start:start + size]
+        if len(data) != size:
+            raise ValueError(&#x27;address 0x%x runs past its section&#x27; % rva)
+        return data
+
+    def text(self, rva):
+        section = self.section_of(rva)
+        if section is None:
+            raise ValueError(&#x27;address 0x%x is in no section&#x27; % rva)
+        rest = self.at(rva, section[0] + section[1] - rva)
+        return rest[:rest.find(b&#x27;\0&#x27;) if b&#x27;\0&#x27; in rest else len(rest)].decode(&#x27;latin-1&#x27;)
+
+
+def exports(path):
+    &quot;&quot;&quot;The DLL&#x27;s bits (32 or 64) and what it makes public, by number: (ordinal, name or None, the DLL and function it
+    passes the call on to or None, whether it is code). Raises ValueError for a file that is no DLL.&quot;&quot;&quot;
+    image = Image(path)
+    try:
+        image.file.seek(0)
+        head = image.file.read(64)
+        if len(head) &lt; 64 or head[:2] != b&#x27;MZ&#x27;:
+            raise ValueError(&#x27;not a program file (no MZ header)&#x27;)
+        pe = struct.unpack_from(&#x27;&lt;I&#x27;, head, 0x3C)[0]
+        if image.read(pe, 4) != b&#x27;PE\0\0&#x27;:
+            raise ValueError(&#x27;not a program file (no PE header)&#x27;)
+        count = struct.unpack(&#x27;&lt;H&#x27;, image.read(pe + 6, 2))[0]                  # the sections
+        optional_size = struct.unpack(&#x27;&lt;H&#x27;, image.read(pe + 20, 2))[0]
+        optional = pe + 24
+        magic = struct.unpack(&#x27;&lt;H&#x27;, image.read(optional, 2))[0]
+        if magic == 0x20B:
+            bits, directories = 64, optional + 112
+        elif magic == 0x10B:
+            bits, directories = 32, optional + 96
+        else:
+            raise ValueError(&#x27;a program file of a kind this does not read (0x%x)&#x27; % magic)
+        listed = struct.unpack(&#x27;&lt;I&#x27;, image.read(directories - 4, 4))[0]       # how many directories the file has
+        table = optional + optional_size
+        for i in range(count):
+            raw = image.read(table + 40 * i, 40)
+            size, address, stored, offset = struct.unpack_from(&#x27;&lt;IIII&#x27;, raw, 8)
+            image.sections.append((address, max(size, stored), offset, stored, struct.unpack_from(&#x27;&lt;I&#x27;, raw, 36)[0]))
+        export_rva, export_size = struct.unpack(&#x27;&lt;II&#x27;, image.read(directories, 8)) if listed &gt; 0 else (0, 0)
+        if export_rva == 0:
+            return bits, []
+
+        (_, _, _, _, _, base, functions, names, at_functions, at_names,
+         at_ordinals) = struct.unpack(&#x27;&lt;IIHHIIIIIII&#x27;, image.at(export_rva, 40))
+        if functions &gt; MOST or names &gt; functions:
+            raise ValueError(&#x27;its table of functions does not read as one (%d functions, %d names)&#x27; % (functions, names))
+        addresses = struct.unpack(&#x27;&lt;%dI&#x27; % functions, image.at(at_functions, 4 * functions)) if functions else ()
+        name_of = {}
+        if names:
+            name_rvas = struct.unpack(&#x27;&lt;%dI&#x27; % names, image.at(at_names, 4 * names))
+            for rva, index in zip(name_rvas, struct.unpack(&#x27;&lt;%dH&#x27; % names, image.at(at_ordinals, 2 * names))):
+                name_of.setdefault(index, image.text(rva))
+        found = []
+        for index, rva in enumerate(addresses):
+            if rva == 0:                                    # a number the table leaves unused
+                continue
+            if export_rva &lt;= rva &lt; export_rva + export_size:    # its address is text: &quot;OTHER.Function&quot;, the DLL that has it
+                found.append((base + index, name_of.get(index), image.text(rva), True))
+            else:
+                section = image.section_of(rva)
+                found.append((base + index, name_of.get(index), None, bool(section and section[4] &amp; EXECUTE)))
+        return bits, found
+    finally:
+        image.file.close()
+
+
+def undecorator():
+    &quot;&quot;&quot;Windows&#x27; own reader of C++ names - dbghelp&#x27;s UnDecorateSymbolName, told its arguments as Microsoft documents them - or
+    None when it cannot be had (where a script is kept from Windows&#x27; own DLLs): the names are listed as they are.&quot;&quot;&quot;
+    try:
+        function = ctypes.WinDLL(&#x27;dbghelp&#x27;).UnDecorateSymbolName
+        function.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint32, ctypes.c_uint32)
+        function.restype = ctypes.c_uint32
+    except (OSError, AttributeError):                       # a refusal (PermissionError) is an OSError
+        return None
+    out = ctypes.create_string_buffer(4096)
+
+    def read(name):
+        # 0x0002: without __cdecl and __ptr64; 0x0080: without public: / private:
+        size = function(name.encode(&#x27;latin-1&#x27;), out, len(out), 0x0002 | 0x0080)
+        return out.value.decode(&#x27;latin-1&#x27;) if size else None
+    return read
+
+
+def report(paths):
+    &quot;&quot;&quot;The list, as lines of text, and how many functions it names in all.&quot;&quot;&quot;
+    read_back = undecorator()
+    lines = [&#x27;Functions DLLs make public - %s&#x27; % datetime.datetime.now().strftime(&#x27;%Y-%m-%d %H:%M&#x27;),
+             &#x27;A DLL holds its functions\&#x27; NAMES only: what a C function takes and gives is in its documentation, not here&#x27;,
+             &#x27;(Windows\&#x27; own: learn.microsoft.com). ctypes passes what it is told, and a wrong type can stop InDesign - save first.&#x27;,
+             &#x27;C++: the name read back with its types. A member function (Class::name) needs an object, which ctypes cannot make.&#x27;]
+    if read_back is None:
+        lines.append(&#x27;(C++ names are not read back in this run: Windows\&#x27; reader of them, dbghelp, could not be had.)&#x27;)
+    total = 0
+    for path in paths:
+        lines.append(&#x27;&#x27;)
+        try:
+            bits, found = exports(path)
+        except (OSError, ValueError, struct.error) as why:
+            lines += [str(path), &#x27;  not read: %s&#x27; % why]
+            continue
+        passed = sum(1 for item in found if item[2] is not None)
+        code = sum(1 for item in found if item[2] is None and item[3])
+        lines.append(&#x27;%s  (%d-bit: %d function(s), %d passed on to another DLL, %d data)&#x27;
+                     % (path, bits, code, passed, len(found) - code - passed))
+        if not found:
+            lines.append(&#x27;  makes nothing public&#x27;)
+            continue
+        total += code + passed
+        width = len(str(max(item[0] for item in found)))
+        for ordinal, name, passed_to, is_code in sorted(found, key=lambda item: (item[1] is None, (item[1] or &#x27;&#x27;).lower(), item[0])):
+            line = &#x27;  %*d  %s&#x27; % (width, ordinal, name if name is not None else &#x27;(no name - called by its number)&#x27;)
+            if passed_to is not None:
+                line += &#x27;  -&gt; %s (passed on)&#x27; % passed_to
+            elif not is_code:
+                line += &#x27;  [data, not a function]&#x27;
+            lines.append(line)
+            if read_back is not None and name is not None and name.startswith(&#x27;?&#x27;):
+                readable = read_back(name)
+                if readable and readable != name:
+                    lines.append(&#x27;  %*s    C++: %s&#x27; % (width, &#x27;&#x27;, readable))
+    return lines, total
+
+
+def main():
+    chosen = indesign.open_dialog(&#x27;Choose DLLs to list (Ctrl+click or Shift+click chooses several)&#x27;,
+                                  &#x27;DLLs and plug-ins:*.dll;*.apln;*.pln;*.aip,All files:*.*&#x27;, multiple=True, folder=app.filePath)
+    if not chosen:
+        return
+    lines, total = report(chosen)
+    name = (chosen[0].stem + &#x27; functions.txt&#x27;) if len(chosen) == 1 else &#x27;DLL functions.txt&#x27;
+    where = indesign.save_dialog(&#x27;Save the list of %d function(s) as&#x27; % total, &#x27;Text:*.txt&#x27;, name=name)
+    if where is None:
+        return
+    with open(where, &#x27;w&#x27;, encoding=&#x27;utf-8&#x27;, newline=&#x27;\r\n&#x27;) as out:
+        out.write(&#x27;\n&#x27;.join(lines) + &#x27;\n&#x27;)
+    try:
+        os.startfile(where)                             # in the program Windows opens .txt files with
+    except OSError:
+        indesign.alert(&#x27;The list of %d function(s) is saved as\n%s&#x27; % (total, where), TITLE)
+
+
+main()
 </code></pre></details></div></div></section>
 <footer><h3>About this page</h3><ul>
 <li><b>Samples</b>: Python for InDesign 2026 with Kohaku InDesign MCP (Scripts only) installed. Copy one into a .py file of its name in the Scripts panel's folder and double-click it in the panel. Each says above its code what it needs (a document, a selection).</li>
