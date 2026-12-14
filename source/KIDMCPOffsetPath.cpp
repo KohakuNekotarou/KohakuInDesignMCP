@@ -818,6 +818,19 @@ ErrorCode KIDMCPOffsetPath::Offset(IScriptRequestData* data, IScript* script, st
 		why = "the offset is 0 - give one out from the path (+) or in (-)";
 		return kInvalidParameterError;
 	}
+	// (2026-12-15) GetUnit hands Infinity through, and NaN passed the check above: neither goes on to the offset engine, nor a
+	//  number far past the 1e8 pt it was measured to make nothing at (2026-12-11) - in the words that refusal had.
+	if (!std::isfinite(::ToDouble(amount)))
+	{
+		why = "the offset is a number - Infinity and NaN are no length";
+		return kInvalidParameterError;
+	}
+	if (std::fabs(::ToDouble(amount)) > 1.0e6)
+	{
+		why = (amount < 0) ? "nothing is left of the shape at that offset - it is narrower than twice the offset"
+						   : "an offset this far out is past what InDesign's offset engine is given here - 1,000,000 points at most";
+		return kInvalidParameterError;
+	}
 	StrokeLook look;
 	if (!ReadLook(item, look))
 	{
@@ -850,7 +863,7 @@ ErrorCode KIDMCPOffsetPath::Offset(IScriptRequestData* data, IScript* script, st
 	if (data->ExtractRequestData(p_KIDMCPOffsetMiterLimit, given) == kSuccess)
 	{
 		PMReal limit = 0;
-		if (given.GetPMReal(&limit) != kSuccess || limit < 1 || limit > 500)
+		if (given.GetPMReal(&limit) != kSuccess || !(::ToDouble(limit) >= 1.0 && ::ToDouble(limit) <= 500.0))		// "inside": NaN is refused too (2026-12-15)
 		{
 			why = "miterLimit is a number from 1 to 500, as a stroke's (left out: the item's own)";
 			return kInvalidParameterError;

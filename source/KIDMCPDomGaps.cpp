@@ -1787,6 +1787,13 @@ ErrorCode KIDMCPDomGaps::PointArgument(IScriptRequestData* data, ScriptID param,
 		}
 		where = PMPoint(xy[0], xy[1]);
 	}
+	// (2026-12-15) GetUnit and GetPMReal hand Infinity and NaN through: they point nowhere, so they are refused here
+	//  rather than measured against every item ("inside": NaN is refused too).
+	if (!(::ToDouble(where.X()) >= -1.0e9 && ::ToDouble(where.X()) <= 1.0e9 && ::ToDouble(where.Y()) >= -1.0e9 && ::ToDouble(where.Y()) <= 1.0e9))
+	{
+		why = "x and y are numbers - Infinity and NaN point nowhere";
+		return kInvalidParameterError;
+	}
 	return kSuccess;
 }
 
@@ -1844,6 +1851,12 @@ ErrorCode KIDMCPDomGaps::PutView(ScriptID propID, const ScriptData& value, IScri
 	if (!numbers)
 	{
 		why = "give [x, y] - two numbers, in pasteboard points (what kesViewCenter and kesViewOrigin read)";
+		return kInvalidParameterError;
+	}
+	// (2026-12-15) GetPMReal hands Infinity and NaN through: a view is not scrolled to nowhere ("inside": NaN is refused too).
+	if (!(::ToDouble(xy[0]) >= -1.0e9 && ::ToDouble(xy[0]) <= 1.0e9 && ::ToDouble(xy[1]) >= -1.0e9 && ::ToDouble(xy[1]) <= 1.0e9))
+	{
+		why = "give [x, y] - two numbers, in pasteboard points: Infinity and NaN point nowhere";
 		return kInvalidParameterError;
 	}
 	InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());

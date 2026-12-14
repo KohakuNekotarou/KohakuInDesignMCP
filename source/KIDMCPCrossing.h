@@ -207,6 +207,34 @@ namespace KIDMCPCrossing
 		and ends itself. Any thread. */
 	bool CancelRequested();
 
+	/** (2026-12-15) A PRESS THROUGH THE DOOR, COUNTED UNTIL THE MAIN THREAD HAS TAKEN IT - asked by the person's switches of
+		KMCP > MCP Settings (IKIDMCPInputControl::IsDoorPressPending), which do not give the client more while one is on its way.
+		WHY: a switch refused only a script (IScriptUtils::IsScriptActive), and click_widget opened this plug-in's own menu-bar
+		 column with a posted click and chose MCP Settings > Verify Every Change by name - it went OFF (measured). A posted press
+		 reaches InDesign's menus with no script active, as a person's does.
+		COUNTED UNTIL TAKEN, NOT FOR A TIME: what a call posts waits in the main thread's queue while InDesign is busy - a script
+		 holds it, and its end lets the click and the keys through long after the call has answered. When the call ends, a mark
+		 is posted behind them (kDoorPressMessage in the .cpp), taken after everything the call posted; until it is, the press is
+		 still on its way.
+		AND A LITTLE LONGER (kDoorPressGraceMs in the .cpp): send_input's real input goes to the input queue, which the main
+		 thread reads after its posted messages - the mark can be taken first, and the keys a moment after.
+		Any thread. */
+	class DoorPressScope
+	{
+	public:
+		/** @param on IN false: nothing is counted (one line for the tools that press and those that do not). */
+		explicit DoorPressScope(bool on);
+		~DoorPressScope();
+	private:
+		const bool fOn;
+		DoorPressScope(const DoorPressScope&);
+		DoorPressScope& operator=(const DoorPressScope&);
+	};
+
+	/** Is a press through the door on its way - a call that presses running, a mark of one not yet taken, or one taken a moment
+		ago (DoorPressScope)? Any thread. */
+	bool DoorPressPending();
+
 	/** (2026-10-12) Since when a thread of ours has been waiting in this crossing for the main thread, as a
 		GetTickCount64 value - or 0 when none is. GET /status reports it as inFlight / inFlightMs.
 		ASKED OF THE CROSSING BECAUSE EVERY WAIT GOES THROUGH IT: the worker's whole call (KIDMCPHttp) and the

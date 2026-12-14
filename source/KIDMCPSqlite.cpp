@@ -15,6 +15,7 @@
 #include <cctype>
 #include <chrono>
 #include <cstring>
+#include <utility>
 
 namespace
 {
@@ -29,6 +30,13 @@ namespace
 	const int kOpenReadWrite = 0x00000002;
 	const int kOpenCreate = 0x00000004;
 	const int kLimitAttached = 7;
+	const int kLimitLength = 0;
+	/** WHAT A STATEMENT MAY HOLD (2026-12-15). One value at most (SQLite's own default is 1,000,000,000 bytes - select
+		randomblob(1000000000) was made and answered in InDesign), and the values the rows kept for an answer hold together:
+		they were copied whole, up to 2,000 rows for the tool and 20,000 for a script, so a statement of a few lines could
+		ask InDesign for gigabytes. The index's own values are a document's text, nowhere near either. */
+	const int kMostValueBytes = 256 << 20;
+	const size_t kMostKeptBytes = static_cast<size_t>(256) << 20;
 	// The authorizer's answers and the action codes it is asked about.
 	const int kAuthOk = 0;
 	const int kAuthDeny = 1;
@@ -388,6 +396,7 @@ bool KIDMCPSqlite::Db::Open(std::string& why)
 		return false;
 	}
 	gApi.limit(fDb, kLimitAttached, 2);		// these two and no third, whatever gets past the guard
+	gApi.limit(fDb, kLimitLength, kMostValueBytes);
 	return true;
 }
 
@@ -706,6 +715,8 @@ bool KIDMCPSqlite::Statement::Run(const std::vector<Value>& parameters, int seco
 	clock.fDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(limit);
 	gApi.progress_handler(fDb, 1000, &Progress, &clock);
 	int rc = kOk;
+	size_t kept = 0;			// the bytes of the values the kept rows hold (kMostKeptBytes)
+	bool tooMuch = false;
 	while ((rc = gApi.step(fStmt)) == kRow)
 	{
 		if (rows.size() < maxRows)
@@ -713,14 +724,30 @@ bool KIDMCPSqlite::Statement::Run(const std::vector<Value>& parameters, int seco
 			std::vector<Value> row;
 			row.reserve(static_cast<size_t>(n));
 			for (int i = 0; i < n; ++i)
+			{
 				row.push_back(ColumnValue(fStmt, i));
-			rows.push_back(row);
+				kept += row.back().fText.size();
+			}
+			rows.push_back(std::move(row));
+			if (kept > kMostKeptBytes)
+			{
+				tooMuch = true;
+				break;
+			}
 		}
 		++total;
 	}
 	gApi.progress_handler(fDb, 0, nullptr, nullptr);
 	const std::string error = (rc == kDone) ? std::string() : Error(fDb);
 	gApi.reset(fStmt);
+	if (tooMuch)
+	{
+		const size_t rowsKept = rows.size();
+		rows.clear();
+		why = "the rows held more than " + std::to_string(kMostKeptBytes >> 20) + " MiB of values by row " + std::to_string(rowsKept)
+			+ " and the statement was stopped - ask for fewer rows, or a part of each value: substr(text, 1, 1000), length(text)";
+		return false;
+	}
 	if (rc == kDone)
 		return true;
 	why = clock.fLate ? "the statement took longer than " + std::to_string(limit) + " s and was stopped" : error;

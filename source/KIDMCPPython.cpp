@@ -41,6 +41,7 @@
 #include <initializer_list>
 #include <iterator>
 #include <memory>
+#include <thread>
 #include <vector>
 
 namespace
@@ -53,6 +54,7 @@ namespace
 	const size_t kLargestFile = 64u * 1024u * 1024u;
 	const int kVarArgs = 1;					// METH_VARARGS: the function takes (self, a tuple of the arguments)
 	const int kDeepest = 64;				// how deep a value handed to the host may be nested
+	const DWORD kShutdownMs = 5000;			// what Shutdown gives the functions a session left before it stops them
 
 	// PyMethodDef: what PyCFunction_NewEx makes a function of. Python keeps the pointer, so one never moves or goes.
 	struct MethodDef
@@ -955,9 +957,46 @@ namespace KIDMCPPython
 		if (!gStarted || gShut || gRunning.load() != 0 || ::GetCurrentThreadId() != gThread)
 			return;
 		gShut = true;
+		// A TIME LIMIT (2026-12-15, the review before the MCP edition ships). What runs here - the atexit functions and the
+		//  finalizers the session's scripts left - runs on InDesign's main thread while it quits, and nothing could stop one
+		//  that does not end: StopNow and RequestStop act on a run, and this was none, so InDesign never ended. It is one now:
+		//  after kShutdownMs a stop is asked twice (insisting - StopNow asks again at every safe point), and the function
+		//  running then, and each one after it, is thrown out with KeyboardInterrupt at its next line of Python (atexit and
+		//  the collector say "Exception ignored" and go on). A function waiting inside C - a lock, an Event, a queue,
+		//  a thread's join - is not reached until that wait ends (measured 2026-12-15 on a run: Event.wait(3) and
+		//  Lock.acquire(timeout=3) stopped at 3 s); time.sleep is reached - the bootstrap's sleeps in slices.
+		const uint64_t serial = ++gSerial;
+		gRunning = serial;
+		HANDLE ended = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
+		std::thread watch;
+		if (ended != nullptr)
+		{
+			try
+			{
+				watch = std::thread([ended]()
+					{
+						if (::WaitForSingleObject(ended, kShutdownMs) == WAIT_TIMEOUT)
+						{
+							RequestStop();
+							RequestStop();		// the second insists
+						}
+					});
+			}
+			catch (...)
+			{
+			}
+		}
 		Ref done(gApi.CallObject(gShutdown, nullptr));
 		if (done.p == nullptr)
 			gApi.ErrClear();
+		gRunning = 0;
+		if (ended != nullptr)
+		{
+			::SetEvent(ended);
+			if (watch.joinable())
+				watch.join();
+			::CloseHandle(ended);
+		}
 	}
 
 	bool RunText(const std::string& utf8, const std::string& name, bool fresh, Outcome& out, std::string& why, const Given* given,

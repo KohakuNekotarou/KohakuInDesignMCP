@@ -104,24 +104,27 @@ PMString FromU8(const std::string& s)
 }
 
 
-/** Case-insensitive substring test over ASCII.
+/** ASCII lower case, byte by byte.
 
 	std::tolower TAKES AN int WHOSE VALUE MUST FIT IN unsigned char. Passing a plain (signed)
 	char is undefined for anything above 127, which a UTF-8 name reaches immediately - so the
 	cast is load-bearing rather than tidiness.
 */
+std::string Lowered(const std::string& text)
+{
+	std::string out(text);
+	const auto lower = [](unsigned char c) { return static_cast<char>(std::tolower(c)); };
+	std::transform(out.begin(), out.end(), out.begin(), lower);
+	return out;
+}
+
+/** Case-insensitive substring test over ASCII. */
 bool ContainsNoCase(const std::string& haystack, const std::string& needle)
 {
 	if (needle.empty())
 		return false;
 
-	std::string h(haystack);
-	std::string n(needle);
-	const auto lower = [](unsigned char c) { return static_cast<char>(std::tolower(c)); };
-	std::transform(h.begin(), h.end(), h.begin(), lower);
-	std::transform(n.begin(), n.end(), n.begin(), lower);
-
-	return h.find(n) != std::string::npos;
+	return Lowered(haystack).find(Lowered(needle)) != std::string::npos;
 }
 
 
@@ -171,22 +174,6 @@ bool MatchesAll(const std::string& name, const std::string& help, const std::str
 	}
 	return !anyWord;
 }
-
-/** Case-insensitive prefix test over ASCII. Used to rank suggestions, never to match. */
-bool StartsWithNoCase(const std::string& text, const std::string& prefix)
-{
-	if (prefix.size() > text.size())
-		return false;
-
-	for (size_t i = 0; i < prefix.size(); ++i)
-	{
-		if (std::tolower(static_cast<unsigned char>(text[i])) !=
-			std::tolower(static_cast<unsigned char>(prefix[i])))
-			return false;
-	}
-	return true;
-}
-
 
 /** Strips a name down to what two spellings of it have in common: lower case, no spaces.
 
@@ -1055,10 +1042,85 @@ std::string NearMisses(IScriptInfoManager* info,
 	// Below four characters a prefix stops carrying meaning - "co" matches a third of the DOM,
 	// and a suggestion list that long is noise, not help.
 	const int32 kShortestStem = 4;
+	if (query.size() <= static_cast<size_t>(kShortestStem))
+		return std::string();
 
-	for (int32 length = static_cast<int32>(query.size()) - 1; length >= kShortestStem; --length)
+	// THE NAMES ARE READ ONCE, NOT ONCE PER LENGTH (2026-12-15). The loop below tries every length from the query's
+	//  own down to four, and it used to walk the whole DOM - copying and lower-casing every name - at each one: the cost
+	//  grew with the square of the query, and a find of 20,000 characters held InDesign's main thread for more than ten
+	//  minutes before the process had to be ended. Read once here, in the order the walk always took, a length costs one
+	//  pass over names already lower-cased; and no length is tried that is longer than the longest name, which nothing
+	//  could contain.
+	struct Candidate
+	{
+		std::string	shown;		///< the row as printed
+		std::string	lower;		///< the bare name lower-cased once: what the stem is looked for in, and ranked by
+		std::string	key;		///< Normalized(bare name): ONE ROW PER NAME (see below)
+	};
+	std::vector<Candidate> names;
+	size_t longest = 0;
+	const auto add = [&](const std::string& shown, const std::string& bare)
+	{
+		Candidate c;
+		c.shown = shown;
+		c.lower = Lowered(bare);
+		c.key   = Normalized(bare);
+		longest = std::max(longest, bare.size());
+		names.push_back(c);
+	};
+
+	for (ScriptInfo::ObjectElementIterator it = info->Objects(); it.current() != it.end(); ++it)
+	{
+		const ScriptInfo::ObjectScriptElement* object = it;
+		if (object == nil)
+			continue;
+
+		const std::string objectName = FormattedName(object, context, kObjectElement);
+		add(objectName, objectName);
+
+		for (ScriptInfo::PropertyProviderIterator pit = object->Properties(kFalse);
+			 pit.current() != pit.end(); ++pit)
+		{
+			const ScriptInfo::PropertyScriptElement* property = pit->Element();
+			if (property == nil)
+				continue;
+			const std::string propertyName = FormattedName(property, context, kPropertyElement);
+			add(objectName + "." + propertyName, propertyName);
+		}
+
+		for (ScriptInfo::MethodProviderIterator mit = object->Methods(kFalse);
+			 mit.current() != mit.end(); ++mit)
+		{
+			const ScriptInfo::MethodScriptElement* method = mit->Element();
+			if (method == nil)
+				continue;
+			const std::string methodName = FormattedName(method, context, kMethodElement);
+			add(objectName + "." + methodName + "()", methodName);
+		}
+	}
+
+	for (ScriptInfo::EnumElementIterator it = info->Enums(); it.current() != it.end(); ++it)
+	{
+		const ScriptInfo::EnumScriptElement* enumeration = it;
+		if (enumeration == nil)
+			continue;
+
+		const std::string enumName = FormattedName(enumeration, context, kEnumElement);
+		add(enumName, enumName);
+
+		const ScriptInfo::EnumValueList& values = enumeration->GetValues();
+		for (size_t i = 0; i < values.size(); ++i)
+		{
+			const std::string valueName = FormattedName(&values[i], context, kEnumValueElement);
+			add(enumName + "." + valueName, valueName);
+		}
+	}
+
+	const int32 first = static_cast<int32>(std::min(query.size() - 1, longest));
+	for (int32 length = first; length >= kShortestStem; --length)
 	{
 		const std::string stem = query.substr(0, static_cast<size_t>(length));
+		const std::string stemLower = Lowered(stem);
 
 		// RANKED, NOT JUST COLLECTED, and this is the difference between a suggestion and a
 		// wall of text. Measured 2026-08-26: find="overset" fell back to the stem "over", which
@@ -1070,70 +1132,22 @@ std::string NearMisses(IScriptInfoManager* info,
 		std::vector<std::string> containing;
 		std::set<std::string> seen;
 
-		const auto offer = [&](const std::string& shown, const std::string& bare)
+		for (size_t i = 0; i < names.size(); ++i)
 		{
+			const Candidate& c = names[i];
+			if (c.lower.find(stemLower) == std::string::npos)
+				continue;
 			// ONE ROW PER NAME. overflows is declared on six different objects; a fifteen-slot
 			// list that spends six slots repeating one word has hidden five other ideas to say
 			// nothing new.
-			if (!seen.insert(Normalized(bare)).second)
-				return;
+			if (!seen.insert(c.key).second)
+				continue;
 
-			if (StartsWithNoCase(bare, stem))
-				beginning.push_back(shown);
+			// The name begins with the stem: ranked first. Used to rank suggestions, never to match.
+			if (c.lower.compare(0, stemLower.size(), stemLower) == 0)
+				beginning.push_back(c.shown);
 			else
-				containing.push_back(shown);
-		};
-
-		for (ScriptInfo::ObjectElementIterator it = info->Objects(); it.current() != it.end(); ++it)
-		{
-			const ScriptInfo::ObjectScriptElement* object = it;
-			if (object == nil)
-				continue;
-
-			const std::string objectName = FormattedName(object, context, kObjectElement);
-			if (ContainsNoCase(objectName, stem))
-				offer(objectName, objectName);
-
-			for (ScriptInfo::PropertyProviderIterator pit = object->Properties(kFalse);
-				 pit.current() != pit.end(); ++pit)
-			{
-				const ScriptInfo::PropertyScriptElement* property = pit->Element();
-				if (property == nil)
-					continue;
-				const std::string propertyName = FormattedName(property, context, kPropertyElement);
-				if (ContainsNoCase(propertyName, stem))
-					offer(objectName + "." + propertyName, propertyName);
-			}
-
-			for (ScriptInfo::MethodProviderIterator mit = object->Methods(kFalse);
-				 mit.current() != mit.end(); ++mit)
-			{
-				const ScriptInfo::MethodScriptElement* method = mit->Element();
-				if (method == nil)
-					continue;
-				const std::string methodName = FormattedName(method, context, kMethodElement);
-				if (ContainsNoCase(methodName, stem))
-					offer(objectName + "." + methodName + "()", methodName);
-			}
-		}
-
-		for (ScriptInfo::EnumElementIterator it = info->Enums(); it.current() != it.end(); ++it)
-		{
-			const ScriptInfo::EnumScriptElement* enumeration = it;
-			if (enumeration == nil)
-				continue;
-
-			const std::string enumName = FormattedName(enumeration, context, kEnumElement);
-			if (ContainsNoCase(enumName, stem))
-				offer(enumName, enumName);
-
-			const ScriptInfo::EnumValueList& values = enumeration->GetValues();
-			for (size_t i = 0; i < values.size(); ++i)
-			{
-				const std::string valueName = FormattedName(&values[i], context, kEnumValueElement);
-				if (ContainsNoCase(valueName, stem))
-					offer(enumName + "." + valueName, valueName);
-			}
+				containing.push_back(c.shown);
 		}
 
 		const size_t total = beginning.size() + containing.size();
@@ -1652,6 +1666,25 @@ std::string Trimmed(const std::string& text)
 	return text.substr(first, last - first + 1);
 }
 
+/** How long a question may be, and how many words find may hold - every alternative of a|b counted (see Describe). */
+const size_t kMaxQueryChars = 200;
+const size_t kMaxQueryWords = 16;
+
+/** The words MatchesAll will look for, one by one: runs between spaces and bars. */
+size_t WordsIn(const std::string& query)
+{
+	size_t words = 0;
+	bool inWord = false;
+	for (size_t i = 0; i < query.size(); ++i)
+	{
+		const bool apart = query[i] == ' ' || query[i] == '|';
+		if (!apart && !inWord)
+			++words;
+		inWord = !apart;
+	}
+	return words;
+}
+
 /** The context for the DOM the caller named. See kClients, and "WHOSE DOM" in KIDMCPDom.h.
 
 	BUILT FROM THE MANAGER, NOT BORROWED FROM AN ENGINE (2026-10-26). The ExtendScript context comes from that manager's
@@ -1849,6 +1882,30 @@ bool KIDMCPDom::Describe(const ScriptInfo::RequestContext& extendScript,
 {
 	const std::string object = Trimmed(objectIn);
 	const std::string find   = Trimmed(findIn);
+
+	// A BOUND ON THE QUESTION (2026-12-15). Everything below runs on InDesign's main thread: the whole DOM is walked
+	//  once per word of find (MatchesAll), and a miss is retried once per character (NearMisses) - a find of 20,000
+	//  characters held the main thread for more than ten minutes. No name in the DOM is longer than a few dozen
+	//  characters and no question needs more than a few words, so a longer one is refused before anything is walked.
+	if (object.size() > kMaxQueryChars || find.size() > kMaxQueryChars)
+	{
+		const bool findLonger = find.size() > object.size();
+		std::ostringstream why;
+		why << (findLonger ? "find" : "object") << " is " << (findLonger ? find.size() : object.size())
+			<< " characters long, and the DOM is searched for at most " << kMaxQueryChars
+			<< " - no name in it is longer than a few dozen. Nothing was searched.";
+		out = why.str();
+		return false;
+	}
+	const size_t words = WordsIn(find);
+	if (words > kMaxQueryWords)
+	{
+		std::ostringstream why;
+		why << "find has " << words << " words (every alternative of a|b counted), and the DOM is searched for at most "
+			<< kMaxQueryWords << " - the whole DOM is walked once for each. Nothing was searched.";
+		out = why.str();
+		return false;
+	}
 
 	// The DOM asked for - the ExtendScript one unless the caller named another (see ContextFor).
 	ScriptInfo::RequestContext context;
