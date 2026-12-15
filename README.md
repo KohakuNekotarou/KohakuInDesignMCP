@@ -1,7 +1,11 @@
 # Kohaku InDesign MCP (KIDMCP)
 Adobe InDesign C++ SDK Plug-In that turns InDesign itself into an MCP server for **Claude Code**: Claude runs Python in InDesign, sees InDesign's windows and what is on them, answers its dialogs, and is told what each step changed.
 
-It also adds to InDesign's ExtendScript what its object model does not offer - properties, methods and events whose names begin with `kes`: `app.kesRecentFiles`, `document.kesQuery`, `pageItem.kesOffsetPath` and many more - and runs **Python** in InDesign: a `.py` in the Scripts panel runs as a `.jsx` does. These need no AI and no open door.
+It also adds to InDesign's scripting:
+- **Python, as one of InDesign's own scripting languages.** Beside ExtendScript (`.jsx`) and UXP (`.idjs`), InDesign runs Python (`.py`): a `.py` in the Scripts panel runs with a double-click, as a `.jsx` does, with InDesign's whole object model by the names ExtendScript uses (`app.activeDocument.pages`), and `app.doScript(source, ScriptLanguage.KES_PYTHON)` runs Python from ExtendScript, UXP and COM. Python 3.14 comes with the plug-in: nothing to install.
+- **What InDesign's object model does not offer** - properties, methods and events whose names begin with `kes`: `app.kesRecentFiles`, `document.kesQuery`, `pageItem.kesOffsetPath` and many more.
+
+These need no AI and no open door.
 
 **You can also use it with the MCP server turned off.** Its door stays closed until you open it, and choosing the same menu item again closes it: the script functions and Python work with it closed.
 
