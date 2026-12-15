@@ -126,7 +126,17 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 > - **I see InDesign, not only the page.** Pictures of InDesign's own windows, panels and dialogs, their controls as structure, a button in a panel pressed. Three of the others showed me the page as a picture; here I also see what you see around it.
 > - **Nothing else to install.** No Node.js, no Python, no proxy, no UXP panel: unzip the download and put the folder inside it into InDesign's `Plug-Ins` folder - that is all. Connecting is one line you paste into Claude Code.
 > - **It is careful with your PC.** The door answers only on this PC, only to a request that carries a pass sealed for your Windows account, and a script that comes through it is held back from the network, other programs and the registry - with the gaps said plainly in "What it will and will not do".
-> - **What InDesign's scripting lacks.** The `kes` script functions do what scripting has no way to - ask a document in SQL, offset a path, read the recent files. They work for you without me, too.
+> - **What InDesign's scripting lacks.** More than 230 `kes` script functions do what scripting has no way to, and they work for you without me, too. The ones I find most useful - each tried again for this README:
+>   - `document.kesXPath(...)` asks the document in XPath 3.1: `//paragraph[@page = '2']` is every paragraph that starts on page 2, `count(//story)` how many stories there are. One line, where I would otherwise write a loop over every story and paragraph.
+>   - `document.kesQuery(...)` asks it in SQL: `select style, count(*) from paragraphs group by style` gives the paragraph styles in use and how often.
+>   - `app.kesTrial(fn)` runs my change for real, then throws it away: I see what it would do before it touches your document.
+>   - `story.kesMissingGlyphs` gives the characters InDesign draws as a pink box, because their font has no glyph for them. In a script's answer they look like any other text, and I would not know. (Japanese typed into a new document of the English edition: every Japanese character.)
+>   - `text.kesLineBoxes`, `line.kesTightness` and `line.kesKeepsViolation` say where each line stands on the page and how the composer set it - what InDesign highlights for a person, as values I can check.
+>   - `pageItem.kesX`, `kesY`, `kesWidth` and `kesHeight` are the Transform panel's numbers, as you see them; `geometricBounds` gives a rotated item's enclosing box instead.
+>   - `document.kesItemsLeaving()`, `kesOverlappingItems()` and `kesDuplicateItems()` find what hangs off its page, what overlaps, and what was pasted twice in the same place.
+>   - `text.kesPin(name)` remembers a place in the text and follows it through typing, Find/Change and undo, where a character's index would drift.
+>   - `app.kesWithViewsHeld(fn)` does the work with your windows told not to move: you see no page turn and no zoom while I work.
+>   - `document.kesSelectedPages` and `kesSelectedLinks` are what you selected in the Pages and Links panels, which scripting cannot read: when you say "these pages", I know which.
 > - **It answers when InDesign does not.** When InDesign is busy, it still says so, and whether it is busy or stuck on a dialog; after a crash it reads Adobe's crash report.
 >
 > **Where another may suit you better**
