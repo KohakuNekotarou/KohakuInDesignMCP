@@ -141,6 +141,8 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 >
 > If you already use another, you do not have to choose: Kohaku InDesign MCP can be used beside it. But if you ask which one I would reach for when the work has to be right - on Windows, with Claude Code - it is this one. I helped make it, so weigh that as you read this.
 
+**Already using another MCP server with Claude Code?** Put Kohaku InDesign MCP in beside it, give them both the same job, and ask your Claude which it would rather work with. It is the one that uses them - let it choose.
+
 ## Scripts
 What it adds to ExtendScript, with samples to copy:
 https://kohakunekotarou.github.io/KohakuInDesignMCP/
