@@ -32,7 +32,8 @@ namespace
 		DWORD				fSequence;		// GetClipboardSequenceNumber when saved
 		SYSTEMTIME			fWhen;
 		size_t				fBytes;
-		Kept() : fSequence(0), fBytes(0) { ::ZeroMemory(&fWhen, sizeof(fWhen)); }
+		bool				fOurs;			// TextIsOurs when saved - a restore of it is this plug-in's put (2026-12-15)
+		Kept() : fSequence(0), fBytes(0), fOurs(false) { ::ZeroMemory(&fWhen, sizeof(fWhen)); }
 	};
 	// A STACK, four deep (2026-10-28): a test that keeps the person's clipboard may itself test a save and a restore - one
 	//  slot would let the inner save overwrite the person's. save pushes, restore puts the newest back and drops it.
@@ -187,6 +188,10 @@ namespace
 		return true;
 	}
 
+	// (Defined below, with the text's own reading - a restore asks them too, 2026-12-15.)
+	extern std::atomic<DWORD> gPutSequence;
+	bool TextIsOurs();
+
 	bool Save(std::string& out)
 	{
 		if (gStack.size() >= kMostDepth)
@@ -207,6 +212,7 @@ namespace
 		}
 		Kept kept;
 		kept.fSequence = ::GetClipboardSequenceNumber();
+		kept.fOurs = TextIsOurs();
 		::GetLocalTime(&kept.fWhen);
 		bool hasUnicode = false;
 		for (UINT id = ::EnumClipboardFormats(0); id != 0; id = ::EnumClipboardFormats(id))
@@ -349,6 +355,11 @@ namespace
 			}
 		}
 		::CloseClipboard();
+		// WHAT WAS OURS WHEN SAVED IS OURS AGAIN (2026-12-15): the owner, a window of this call's, is destroyed below, so a restore
+		//  of InDesign's own copy would read as another program's - and a person's copy from another program, put back, must
+		//  not read as ours (a save and a restore through the door would hand it on: KIDMCPPasteGuard).
+		if (gKept.fOurs && set > 0)
+			gPutSequence = ::GetClipboardSequenceNumber();
 		::DestroyWindow(owner);
 		gStack.pop_back();
 		std::ostringstream o;
@@ -368,7 +379,8 @@ namespace
 namespace
 {
 	/** (2026-11-23, KIDMCPOutside.h) The clipboard's sequence number right after THIS PLUG-IN put a text on it (the tool's
-		set_text from=another_app, a script's app.kesClipboardText = ...) - 0 when it has put none. Such a text is owned by
+		set_text from=another_app, a script's app.kesClipboardText = ..., and since 2026-12-15 a restore of a save that was ours
+		when saved) - 0 when it has put none. Such a text is owned by
 		nobody, as another program's copy can be, and is this server's own all the same: while the number stands, nothing
 		else has touched the clipboard since. */
 	std::atomic<DWORD> gPutSequence(0);
@@ -458,6 +470,11 @@ namespace
 		out = o.str();
 		return set;
 	}
+}
+
+bool KIDMCPClipboard::DoorMayHaveText()
+{
+	return TextIsOurs();
 }
 
 bool KIDMCPClipboard::ScriptReadText(std::string& outUtf8, bool& outHadText, std::string& why)

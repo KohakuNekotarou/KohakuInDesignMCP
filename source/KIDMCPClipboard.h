@@ -73,6 +73,12 @@ namespace KIDMCPClipboard
 			it was emptied (why says which). */
 	bool ScriptSetText(const std::string& utf8, std::string& why);
 
+	/** (2026-12-15, KIDMCPPasteGuard) What is on the clipboard now is one a call that came through the door may have: InDesign's
+		own copy (the owner is a window of this process), or what this plug-in put there last - a text it set, or a save that was
+		one of those when it was saved, restored. The one question app.kesClipboardText and a paste both ask. Any thread; asks
+		nothing of the owner. */
+	bool DoorMayHaveText();
+
 	/** Drops a kept clipboard - at shutdown (a static container is emptied before the DLL goes). */
 	void Shutdown();
 }

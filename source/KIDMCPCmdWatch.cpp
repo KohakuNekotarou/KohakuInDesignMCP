@@ -22,7 +22,9 @@
 #include "IScriptManager.h"
 #include "IScriptTagCmdData.h"		// what a label is being set on - ItemsOf (2026-11-01)
 #include "IScriptUtils.h"
-#include "JavaScriptID.h"			// kJavaScriptMgrBoss
+#include "JavaScriptID.h"			// kJavaScriptMgrBoss; kUxpScriptMgrBoss - RunningScripts (2026-12-15)
+#include "IScriptRunner.h"			// IsScriptRunning - RunningScripts
+#include "VisualBasicID.h"			// kOLEAutomationMgrBoss - a COM call's scripting (RunningScripts)
 #include "ScriptData.h"
 #include "PersistUtils.h"			// GetUIDRef - ItemsOf
 #include "ScriptingID.h"			// kSetScriptingTagCmdBoss - ItemsOf
@@ -96,6 +98,7 @@ struct Touch
 	std::vector<UID>	fItems;
 	bool				fMainThread;
 	bool				fInCall = true;		///< a tool call was running (2026-11-26) - else a person's action, or InDesign's own
+	uint8				fScripts = 0;		///< with none running: which scripting ran a script then (RunningScripts, 2026-12-15)
 
 	// A fSeq - which command SEQUENCE this arrived in - stood here until 2026-10-12. It was read with
 	//  ICommandProcessor::GetCurrentCommandSequence, which that header files under "for internal use
@@ -213,12 +216,68 @@ struct ViewMove
 	IDataBase*	fDB;
 	UID			fTarget;		// the spread (kSetSpreadCmdBoss's item list), kInvalidUID when none
 	bool		fInCall;		// a tool call was running (KIDMCPMenuBar::ToolCallRunning) - else a person's action, or InDesign's own
+	uint8		fScripts;		// with none running: which scripting ran a script then (RunningScripts, 2026-12-15)
 };
 std::vector<ViewMove>	gViewMoves;
 size_t					gViewMovesLost = 0;		///< past the bound since the previous answer
 const size_t			kViewMovesKept = 64;
 bool					gRecording     = false;
 bool					gKeep          = false;	///< a task start is held: Start() keeps the record (KeepAcrossCalls)
+
+// (2026-12-15, P4-25) WHICH SCRIPTING RAN A SCRIPT when a command came with no call of this server
+//  running. Another program's scripts moved a layout view between calls, and the answer called it "a person's action, or InDesign's
+//  own": a script of the Scripts panel's or another program's (a DoScript, a UXP script, a COM call) is neither. A bit for each
+//  manager with an engine whose runner says it runs one - what KIDMCPCommandEvents' ScriptRunning reads, for the ExtendScript and
+//  Python managers there. 0 = none of them: a person's action, or InDesign's own. Main thread.
+const uint8 kScriptExtendScript = 1, kScriptUxp = 2, kScriptCom = 4, kScriptPython = 8;
+
+uint8 RunningScripts()
+{
+	Utils<IScriptUtils> utils;
+	if (!utils.Exists())
+		return 0;
+	const ClassID managers[] = { kJavaScriptMgrBoss, kUxpScriptMgrBoss, kOLEAutomationMgrBoss, kKIDMCPPythonMgrBoss };
+	const uint8 bitOf[] = { kScriptExtendScript, kScriptUxp, kScriptCom, kScriptPython };
+	uint8 bits = 0;
+	for (size_t m = 0; m < sizeof(managers) / sizeof(managers[0]); ++m)
+	{
+		InterfacePtr<IScriptManager> manager(utils->QueryScriptManager(managers[m]));
+		if (manager == nil)
+			continue;
+		// A DOM request in progress - IsScriptActive: ActiveScriptState counts one up on its engine for each request, whoever sent
+		// it - or a script running between its requests (IsScriptRunning). MEASURED 2026-12-15: a view zoomed by a COM property set
+		// and by a UXP script DoScript ran from COM read as no script at all by IsScriptRunning alone; with IsScriptActive, "COM"
+		// and "UXP/COM" (an ExtendScript DoScript from COM: "ExtendScript/COM").
+		if (manager->IsScriptActive())
+		{
+			bits |= bitOf[m];
+			continue;
+		}
+		const uint32 count = manager->GetNumEngines();
+		for (uint32 i = 0; i < count; ++i)
+		{
+			InterfacePtr<IScriptEngine> engine(manager->QueryNthEngine(i));
+			InterfacePtr<IScriptRunner> runner(engine, UseDefaultIID());
+			if (runner != nil && runner->IsScriptRunning())
+			{
+				bits |= bitOf[m];
+				break;
+			}
+		}
+	}
+	return bits;
+}
+
+/** The bits in words, "ExtendScript/COM"; "" for none. */
+std::string ScriptsSaid(uint8 bits)
+{
+	std::string o;
+	const char* const names[] = { "ExtendScript", "UXP", "COM", "Python" };
+	for (int i = 0; i < 4; ++i)
+		if (bits & (1 << i))
+			o += (o.empty() ? "" : "/") + std::string(names[i]);
+	return o;
+}
 
 /** How deep we are inside our own work. Guarded by gMutex like everything else here: it is
 	written on the main thread but READ from the command path, which a background export runs on
@@ -787,6 +846,7 @@ void Remember(ICommand* cmd, bool inCall)
 	touch.fClass      = ::GetClass(cmd);
 	touch.fMainThread = IDThreading::IsMainThreadDomain();
 	touch.fInCall     = inCall;
+	touch.fScripts    = (!inCall && touch.fMainThread) ? RunningScripts() : 0;
 
 	// THE ONE COMMAND WHOSE ARGUMENTS WE READ. Why only one, and why this one, is in
 	// Touch::fDetail: a page being inserted is invisible to BOTH other instruments - the snippet
@@ -1094,9 +1154,12 @@ ICommandProcessor* QueryProcessor()
 
 /** The interceptor itself.
 
-	READ THE RETURN VALUE FIRST: it is kCmdNotHandled on every path, without exception. This
-	class is allowed to cancel any command in InDesign and does not, ever. kCmdNotHandled means
-	"pass it on, the others decide", which is what an observer that is not there would produce.
+	READ THE RETURN VALUE FIRST: it is kCmdNotHandled on every path but ONE. This class is allowed
+	to cancel any command in InDesign, and cancels only a paste KIDMCPPasteGuard refuses - another
+	program's text, inside a call that came through the door (2026-12-15, the security review; the MCP
+	edition's alone - the scripts-only edition has no door). Every
+	other command gets kCmdNotHandled - "pass it on, the others decide", which is what an observer that
+	is not there would produce.
 */
 class KIDMCPCmdWatchImpl : public CPMUnknown<ICommandInterceptor>
 {
@@ -1145,6 +1208,7 @@ public:
 						move.fDB = (items != nil) ? items->GetDataBase() : nil;
 						move.fTarget = (items != nil && items->Length() > 0) ? items->At(0) : kInvalidUID;
 						move.fInCall = inCall;
+						move.fScripts = (!inCall && IDThreading::IsMainThreadDomain()) ? RunningScripts() : 0;
 						gViewMoves.push_back(move);
 					}
 					else
@@ -1671,7 +1735,8 @@ bool KIDMCPCmdWatch::Report(int32 maxRows, std::string& out)
 		o << "\nTHE STREAM, newest last";
 		if (from > 0)
 			o << " (" << from << " earlier not shown - raise rows)";
-		o << " - (between calls) = no tool call was running: a person's action, or InDesign's own:\n";
+		o << " - (between calls) = no tool call was running: the script then running named where one was (ExtendScript, UXP, COM, "
+			 "Python - the Scripts panel's or another program's), else a person's action, or InDesign's own:\n";
 
 		for (int32 i = from; i < total; ++i)
 		{
@@ -1682,7 +1747,7 @@ bool KIDMCPCmdWatch::Report(int32 maxRows, std::string& out)
 			if (!copy[i].fMainThread)
 				o << "  (background thread)";
 			if (!copy[i].fInCall)
-				o << "  (between calls)";
+				o << "  (between calls" << (copy[i].fScripts != 0 ? ", " + ScriptsSaid(copy[i].fScripts) + " running" : std::string()) << ")";
 
 			if (copy[i].fItems.empty())
 				o << "  -> (no item list)";
@@ -2088,13 +2153,19 @@ void KIDMCPCmdWatch::ViewMovesSince(bool mainThread, std::string& io)
 			if (IDocument* const doc = docs->GetNthDoc(i))
 				open.insert(::GetDataBase(doc));
 	}
-	int spreads = 0, zooms = 0, inCall = 0;
+	int spreads = 0, zooms = 0, inCall = 0, byScript = 0;
+	uint8 scripts = 0;
 	std::ostringstream pages;
 	for (size_t i = 0; i < moves.size(); ++i)
 	{
 		const ViewMove& m = moves[i];
 		if (m.fInCall)
 			++inCall;
+		else if (m.fScripts != 0)
+		{
+			++byScript;
+			scripts |= m.fScripts;
+		}
 		if (m.fClass != static_cast<uint32>(kSetSpreadCmdBoss))
 		{
 			++zooms;
@@ -2129,9 +2200,14 @@ void KIDMCPCmdWatch::ViewMovesSince(bool mainThread, std::string& io)
 		o << ((spreads > 0) ? ";" : "") << " zoomed or brought to a point " << zooms << " time(s) (kZoomToCmdBoss)";
 	if (lost > 0)
 		o << " (" << lost << " more not kept)";
-	o << ". " << inCall << " of " << all << " during a call of yours, " << (all - inCall)
-	  << " between calls (a person's action, or InDesign's own). Counted as the command processor was asked - another plug-in's "
-		 "interceptor may have stopped one; a scroll within a page is no command and is not counted.";
+	o << ". " << inCall << " of " << all << " during a call of yours, " << (all - inCall) << " between calls";
+	if (byScript > 0)
+		o << " - " << byScript << " while a script ran (" << ScriptsSaid(scripts) << ": the Scripts panel's or another program's), "
+		  << (all - inCall - byScript) << " with none (a person's action, or InDesign's own)";
+	else if (all - inCall > 0)
+		o << " (no script running: a person's action, or InDesign's own)";
+	o << ". Counted as the command processor was asked - another plug-in's interceptor may have stopped one; a scroll within a page "
+		 "is no command and is not counted.";
 	io += o.str();
 }
 

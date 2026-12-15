@@ -104,7 +104,7 @@ IPMUnknown* Queryable(const IPMUnknown* object)
    draws as a pink box - into `at`; empty when every glyph is there. A leaf run holds its glyphs and their font (IWaxGlyphs,
    IWaxRenderData), and so does the data of a ruby, a kenten, a bullet or a paragraph number that adorns it (measured 2026-12-13,
    a probe). */
-void NotDefinedIn(IPMUnknown* object, std::vector<int32>& at)
+void NotDefinedIn(IPMUnknown* object, std::vector<int32>& at, std::string* fontName = nil)
 {
 	at.clear();
 	InterfacePtr<IWaxGlyphs> glyphs(object, UseDefaultIID());
@@ -120,6 +120,12 @@ void NotDefinedIn(IPMUnknown* object, std::vector<int32>& at)
 		int32 charOffset = 0, charCount = 0;
 		glyphs->MapGlyphsToChars(g, 1, &charOffset, &charCount);
 		at.push_back(charOffset);
+	}
+	if (fontName != nil && !at.empty())
+	{
+		PMString name;
+		font->AppendFullName(name);
+		*fontName = name.GetUTF8String();
 	}
 }
 
@@ -154,15 +160,18 @@ bool NumberAsRubyMissing(ITextModel* model, const IWaxRun* run, int32 at)
 }
 
 /* The characters of a leaf run whose glyph is its font's notdef, by text index, into `missing` - and a reference number set as
-   ruby, at its marker (NumberAsRubyMissing). */
-void ReadGlyphs(ITextModel* model, const IWaxRun* run, int32 runFrom, std::set<int32>& missing)
+   ruby, at its marker (NumberAsRubyMissing). `fonts`, when given, gets the run's font's full name once when it lacks one. */
+void ReadGlyphs(ITextModel* model, const IWaxRun* run, int32 runFrom, std::set<int32>& missing, std::vector<std::string>* fonts = nil)
 {
 	if (NumberAsRubyMissing(model, run, runFrom))
 		missing.insert(runFrom);
 	std::vector<int32> at;
-	NotDefinedIn(Queryable(run), at);
+	std::string font;
+	NotDefinedIn(Queryable(run), at, (fonts != nil) ? &font : nil);
 	for (size_t k = 0; k < at.size(); ++k)
 		missing.insert(runFrom + at[k]);
+	if (fonts != nil && !font.empty() && std::find(fonts->begin(), fonts->end(), font) == fonts->end())
+		fonts->push_back(font);
 }
 
 /* One mark kesMissingMarkGlyphs answers: the text it stands on and its kind. Ordered by where it stands - a paragraph's bullet or
@@ -258,9 +267,9 @@ void ReadMarks(ITextModel* model, const IWaxRun* run, int32 runFrom, std::set<Ma
 
 /* The wax of every line set in a frame, as StoryToRead left it composed: every glyph that is its run's font's notdef, by the text
    index of its character (`missing` - ReadGlyphs), and every ruby, kenten, bullet and paragraph number drawn with one (`marks` -
-   ReadMarks); either may be nil. Text drawn nowhere - a note's, hidden conditional text, text deleted with Track Changes on - has
+   ReadMarks); either may be nil, and so may `fonts` - the full names of the fonts lacking a glyph, each once. Text drawn nowhere - a note's, hidden conditional text, text deleted with Track Changes on - has
    no line set in a frame and is not read. */
-void ReadWax(ITextModel* model, std::set<int32>* missing, std::set<Mark>* marks)
+void ReadWax(ITextModel* model, std::set<int32>* missing, std::set<Mark>* marks, std::vector<std::string>* fonts = nil)
 {
 	InterfacePtr<IWaxStrand> strand(static_cast<IWaxStrand*>(model->QueryStrand(kFrameListBoss, IID_IWAXSTRAND)));
 	if (strand == nil)
@@ -290,7 +299,7 @@ void ReadWax(ITextModel* model, std::set<int32>* missing, std::set<Mark>* marks)
 		{
 			const int32 runFrom = line->TextOrigin(run);
 			if (missing != nil)
-				ReadGlyphs(model, run, runFrom, *missing);
+				ReadGlyphs(model, run, runFrom, *missing, fonts);
 			if (marks != nil)
 				ReadMarks(model, run, runFrom, *marks);
 		}
@@ -465,6 +474,17 @@ ErrorCode KIDMCPMissingGlyphs::GetMarks(IScriptRequestData* data, IScript* scrip
 	}
 	data->AppendReturnData(script, ScriptID(p_KIDMCPMissingMarkGlyphs), ScriptData(list));
 	return kSuccess;
+}
+
+void KIDMCPMissingGlyphs::InSetText(ITextModel* model, std::vector<int32>& at, std::vector<std::string>& fonts)
+{
+	at.clear();
+	fonts.clear();
+	if (model == nil)
+		return;
+	std::set<int32> missing;
+	ReadWax(model, &missing, nil, &fonts);
+	at.assign(missing.begin(), missing.end());
 }
 
 // End, KIDMCPMissingGlyphs.cpp.

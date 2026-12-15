@@ -209,7 +209,7 @@ def _wire(value):
         return ('s', value)
     if isinstance(value, _Object):
         if value._spec is None:
-            raise Error(0, 'the %s does not exist (its isValid is False)' % value._kind)
+            raise Error(0, _gone(value))
         return ('o', value._spec, value._kind)
     if isinstance(value, _Enumerator):
         return ('e', value._code, value._name)
@@ -332,6 +332,95 @@ def _value(wire):
     raise Error(wire[1], wire[2])
 
 
+def _no(text):
+    # (2026-12-15) An AttributeError that carries its own hint - "did you mean 'textFrames'?" - with name and obj set, so that
+    # Python 3.14 adds no second one of its own when it prints it ("...'textFrames'?. Did you mean: 'textFrames'?" was
+    # what a .py's error window and the log said). None is set: the interpreter fills in only what is unset.
+    return AttributeError(text, name=None, obj=None)
+
+
+def _placed(value, collection, form, key):
+    # (2026-12-15) What a collection answered, each object that is not there told where it was asked for, and given the
+    # collection's class when InDesign named none - one of app.panels it gives no reference to came as a nameless object,
+    # and reading it said "the  does not exist" with nothing of which one.
+    if isinstance(value, _Object):
+        return _here(value, collection, form, key[1] if len(key) > 1 else None)
+    if isinstance(value, list) and form in ('all', 'range'):
+        first = 0
+        if form == 'range':
+            start = key[1][0] if key[1] else ('n',)
+            first = start[1] if start[0] == 'i' and start[1] >= 0 else None
+        return [_here(one, collection, 'index', None if first is None else first + at) if isinstance(one, _Object) else one
+                for at, one in enumerate(value)]
+    return value
+
+
+def _here(one, collection, form, key):
+    if one._spec is not None:
+        return one
+    kind = one._kind or collection._element
+    return _class(kind)(None, kind, (collection, 'index' if form not in ('name', 'id') else form, key))
+
+
+def _where(one):
+    # How a script would have asked for an object that is not there: Application.panels[25],
+    # Document.swatches.itemByName('Brand Red'), Document.pageItems.itemByID(240).
+    collection, form, key = one._from
+    parent = getattr(collection, '_parent', None)
+    path = '%s.%s' % (parent._kind, collection._name) if parent is not None else collection._name
+    if form == 'name':
+        return '%s.itemByName(%r)' % (path, key)
+    if form == 'id':
+        return '%s.itemByID(%r)' % (path, key)
+    return '%s[%s]' % (path, '?' if key is None else key)
+
+
+def _gone(one):
+    # What is said of an object that is not there, read or set or handed on: where it was asked for, and what the
+    # collection holds instead - the names there, and the nearest, say more than "the Swatch does not exist".
+    kind = one._kind or 'object'
+    if one._from is None:
+        return 'the %s does not exist (its isValid is False)' % kind
+    collection, form, key = one._from
+    said = '%s does not exist (its isValid is False)' % _where(one)
+    if form == 'name':
+        return said + _names_there(collection, key)
+    try:
+        count = len(collection)
+    except Exception:
+        return said
+    if form == 'id':
+        return '%s - it holds %d, none with that id' % (said, count)
+    return '%s - InDesign gives no %s there, one of the %d it holds' % (said, kind, count)
+
+
+def _names_there(collection, key):
+    # The names the collection holds, when its objects have one and it holds few enough to list - the nearest first.
+    try:
+        if _table(collection._element).get('name', ('',))[0] != 'p':
+            return ''
+        count = len(collection)
+        if count == 0:
+            return ' - it holds none'
+        if count > 200:
+            return ' - it holds %d' % count
+        names = []
+        for one in collection._all():
+            if isinstance(one, _Object) and one._spec is not None:
+                try:
+                    names.append(str(one.name))
+                except Exception:
+                    pass
+    except Exception:
+        return ''
+    if not names:
+        return ''
+    near = difflib.get_close_matches(str(key), names, 1)
+    most = 30
+    listed = ', '.join(repr(name) for name in names[:most]) + (', ... (%d in all)' % len(names) if len(names) > most else '')
+    return '%s - the names there: %s' % (' - did you mean %r?' % near[0] if near else '', listed)
+
+
 class _Enumerator:
     """One value of an enumeration (SaveOptions.NO). Two are equal when their codes are.
 
@@ -394,7 +483,7 @@ class _Enumeration:
         most = 30
         near = _close(name, values)
         has = 'Its values: %s%s.' % (', '.join(listed[:most]), ', ... (%d in all - dir(%s) lists them)' % (len(listed), self._name) if len(listed) > most else '')
-        raise AttributeError("%s has no value '%s'%s %s" % (self._name, name, near if near else '.', has))
+        raise _no("%s has no value '%s'%s %s" % (self._name, name, near if near else '.', has))
 
     def __setattr__(self, name, value):
         raise AttributeError('an enumeration of InDesign cannot be changed')
@@ -413,11 +502,12 @@ class _Object:
     """An object of the DOM: its specifier and its class. Every property read or set and every method called is one
     request of InDesign's, made of the object as it is then."""
 
-    __slots__ = ('_spec', '_kind')
+    __slots__ = ('_spec', '_kind', '_from')
 
-    def __init__(self, spec, kind):
+    def __init__(self, spec, kind, where=None):
         object.__setattr__(self, '_spec', spec)
         object.__setattr__(self, '_kind', kind)
+        object.__setattr__(self, '_from', where)       # (collection, form, key) it was asked for by, when it is not there
 
     # isValid, toSpecifier() and getElements() are no members of the DOM's: ExtendScript's engine gives them to its own
     # references, and this module to its own.
@@ -442,11 +532,11 @@ class _Object:
         if name.startswith('__') and name.endswith('__'):
             raise AttributeError(name)
         if self._spec is None:
-            raise Error(0, 'the %s does not exist (its isValid is False)' % self._kind, self, name)
+            raise Error(0, _gone(self), self, name)
         table = _table(self._kind)
         entry = table.get(name)
         if entry is None:
-            raise AttributeError("%s has no '%s'%s" % (self._kind, name, _hint(self._kind, name, table)))
+            raise _no("%s has no '%s'%s" % (self._kind, name, _hint(self._kind, name, table)))
         if entry[0] == 'c':
             return _Collection(self, name, entry[1], entry[2])
         if entry[0] == 'm':
@@ -462,11 +552,11 @@ class _Object:
 
     def __setattr__(self, name, value):
         if self._spec is None:
-            raise Error(0, 'the %s does not exist (its isValid is False)' % self._kind, self, name)
+            raise Error(0, _gone(self), self, name)
         table = _table(self._kind)
         entry = table.get(name)
         if entry is None:
-            raise AttributeError("%s has no '%s'%s" % (self._kind, name, _hint(self._kind, name, table)))
+            raise _no("%s has no '%s'%s" % (self._kind, name, _hint(self._kind, name, table)))
         if entry[0] != 'p':
             raise AttributeError("%s.%s is a %s and cannot be set" % (self._kind, name, 'method' if entry[0] == 'm' else 'collection'))
         if not entry[1]:
@@ -490,7 +580,9 @@ class _Object:
         return self
 
     def __repr__(self):
-        return '<%s %s>' % (self._kind, self._spec if self._spec is not None else '(no such object)')
+        if self._spec is not None:
+            return '<%s %s>' % (self._kind, self._spec)
+        return '<%s (no such object%s)>' % (self._kind or 'object', ': ' + _where(self) if self._from is not None else '')
 
 
 _classes = {}
@@ -599,7 +691,8 @@ class _Collection:
         self._methods = methods
 
     def _item(self, form, key):
-        return _value(_ask_of(self._parent, self._name, ('s', 'item'), _wire(self._parent), ('s', self._name), ('s', form), key))
+        return _placed(_value(_ask_of(self._parent, self._name, ('s', 'item'), _wire(self._parent), ('s', self._name), ('s', form), key)),
+                       self, form, key)
 
     def _all(self):
         return self._item('all', ('n',))
@@ -663,7 +756,7 @@ class _Collection:
         params = self._methods.get(name)
         if params is None:
             own = [one for one in dir(type(self)) if not one.startswith('_')]
-            raise AttributeError("%s.%s has no '%s'%s" % (self._parent._kind, self._name, name, _close(name, list(self._methods) + own)))
+            raise _no("%s.%s has no '%s'%s" % (self._parent._kind, self._name, name, _close(name, list(self._methods) + own)))
         return _Method(self._parent, name, params, self._name, self._element)
 
     @property
@@ -677,14 +770,14 @@ class _Collection:
         try:
             return self._item('name', ('s', name))
         except Error:
-            return _class(self._element)(None, self._element)
+            return _class(self._element)(None, self._element, (self, 'name', name))
 
     def itemByID(self, id):
         id = _whole(id)
         try:
             return self._item('id', ('i', id))
         except Error:
-            return _class(self._element)(None, self._element)
+            return _class(self._element)(None, self._element, (self, 'id', id))
 
     def item(self, key):
         return self[key]
@@ -779,7 +872,7 @@ class _Collections:
         if name.startswith('__') and name.endswith('__'):
             raise AttributeError(name)
         if not self._parts:
-            raise AttributeError("%s of no object has no '%s'" % (self._name, name))
+            raise _no("%s of no object has no '%s'" % (self._name, name))
         methods = [getattr(part, name) for part in self._parts]
         return lambda *args, **kwargs: [method(*args, **kwargs) for method in methods]
 
@@ -797,7 +890,7 @@ class _Collections:
         try:
             return self[name]
         except KeyError:
-            return _class(self._element)(None, self._element)
+            return _class(self._element)(None, self._element, (self, 'name', name))
 
     def itemByID(self, id):
         for part in self._parts:

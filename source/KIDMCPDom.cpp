@@ -240,7 +240,7 @@ std::string TypeName(IScriptManager* manager,
 }
 
 
-/** The type a property reads as, and what it can be set to when that is more (2026-10-31, the comparison with Command Console III, whose inspector shows both:
+/** The type a property reads as, and what it can be set to when that is more (2026-10-31 - an inspector that shows both:
 	fillColor reads as a Swatch and takes a swatch's name). Only the engine's refusal said it until now: "expected Swatch or String".
 	GetStorageType's second argument is the SDK's own (ScriptInfo.h: "any additional types that may be used to set the property"); no sample calls it. */
 std::string PropertyTypeText(IScriptManager* manager,

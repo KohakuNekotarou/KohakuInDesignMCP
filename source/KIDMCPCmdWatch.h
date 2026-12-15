@@ -33,8 +33,10 @@
 //
 //  So:
 //
-//    1. IT NEVER RETURNS ANYTHING BUT kCmdNotHandled. Not on error, not when full, not when
-//       disabled. The one thing worse than a missing record is a command that did not run.
+//    1. IT NEVER RETURNS ANYTHING BUT kCmdNotHandled - with ONE exception in the MCP edition since
+//       2026-12-15: a text another program copied, pasted inside a call that came through the door
+//       (KIDMCPPasteGuard.h), a guard of the outside, not of the record. Not on error, not when full, not when disabled.
+//       The one thing worse than a missing record is a command that did not run.
 //    2. EVERY CALLBACK IS WRAPPED IN try/catch. An exception thrown out of here would travel up
 //       through InDesign's own command processing, which is not a place that expects one.
 //    3. RECORDING IS OFF UNTIL ASKED - AND THE INTERCEPTOR ITSELF IS NOT. Those are two costs,

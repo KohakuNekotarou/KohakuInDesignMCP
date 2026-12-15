@@ -83,9 +83,11 @@
 #include "IPMUnknown.h"
 
 #include <string>
+#include <vector>
 
 class IScript;
 class IScriptRequestData;
+class ITextModel;
 
 namespace KIDMCPMissingGlyphs
 {
@@ -102,6 +104,16 @@ namespace KIDMCPMissingGlyphs
 		read (the wax of the lines set in a frame) and refused as it is refused. Read-only.
 		@return kFailure with why when the object is no story. */
 	ErrorCode GetMarks(IScriptRequestData* data, IScript* script, std::string& why);
+
+	/** The characters of a story drawn NOW with a glyph their font lacks - the pink boxes - read off the wax as it stands,
+		WITHOUT composing (2026-12-15, KIDMCPPageWatch: text a call or a person put in a font that has no glyph for it is said
+		on the answer, where nothing had said it). The caller reads only a story no frame of which waits for composition
+		(IFrameList::GetFirstDamagedFrameIndex): the wax is the composer's last answer, not the text now (StoryToRead's note).
+		Only the lines set in a frame are read, as kesMissingGlyphs reads them; a story with text that does not fit is read for
+		the part that is set - not refused, as the property refuses it: what is said is what a person sees.
+		@param at OUT their text indices, in order.
+		@param fonts OUT the full names of the fonts that lack them, each once, in the order met. */
+	void InSetText(ITextModel* model, std::vector<int32>& at, std::vector<std::string>& fonts);
 }
 
 #endif // __KIDMCPMissingGlyphs_h__
