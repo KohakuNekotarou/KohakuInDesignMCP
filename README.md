@@ -9,7 +9,7 @@ These need no AI and no open door.
 
 **You can also use it with the MCP server turned off.** Its door stays closed until you open it, and choosing the same menu item again closes it: the script functions and Python work with it closed.
 
-This is a test version, before it goes to Adobe Exchange. It will stay free after it is on Adobe Exchange. We look forward to hearing what you think.
+This is a test version, before it goes to Adobe Exchange.
 
 ## Free, and staying free
 Kohaku InDesign MCP is free, and will stay free. It does not set out to compete with paid MCP servers for InDesign over what they can do: it is here for everyone who wants to use an MCP server with InDesign without paying, and we want it to stay here for them. Please help it do so - tell us of the bugs you meet, and what you would like it to do better or to do next, on [Discussions](https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions). (A security problem: please see `SECURITY.md` instead.)
