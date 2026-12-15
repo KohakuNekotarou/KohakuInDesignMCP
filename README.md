@@ -7,6 +7,9 @@ It also adds to InDesign's ExtendScript what its object model does not offer - p
 
 This is a test version, before it goes to Adobe Exchange. It will stay free after it is on Adobe Exchange. We look forward to hearing what you think.
 
+## Free, and staying free
+Kohaku InDesign MCP is free, and will stay free. It does not set out to compete with paid MCP servers for InDesign over what they can do: it is here for everyone who wants to use an MCP server with InDesign without paying, and we want it to stay here for them. Please help it do so - tell us of the bugs you meet, and what you would like it to do better or to do next, on [Discussions](https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions). (A security problem: please see `SECURITY.md` instead.)
+
 ## Note
 Kohaku InDesign MCP is free, and comes as is, without warranty: see `LICENSE.txt` in the zip.
 Run only scripts you trust: a Python script, as a `.jsx`, can do whatever a program on your PC can.
