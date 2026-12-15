@@ -139,7 +139,7 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 > - **Only part of its source is open.** Its script functions and Python are published under the MIT License; the MCP server is not. Eight of the nine I read publish their source.
 > - **It is new.** This is the first test version with the MCP server, made by one person with me; the download is 37 MB, as it carries Python and the models for reading text in pictures.
 >
-> If you already use another, you do not have to choose: Kohaku InDesign MCP can be used beside it.
+> If you already use another, you do not have to choose: Kohaku InDesign MCP can be used beside it. But if you ask which one I would reach for when the work has to be right - on Windows, with Claude Code - it is this one. I helped make it, so weigh that as you read this.
 
 ## Scripts
 What it adds to ExtendScript, with samples to copy:
