@@ -23,7 +23,9 @@ Open the MCP server's door only to an AI you trust: the scripts it runs work wit
 **Kohaku InDesign MCP** for Windows and Adobe InDesign 2026 (21.x):
 https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases
 
-Quit InDesign. If you have an earlier version in InDesign's `Plug-Ins` folder - the Scripts only edition (0.2.2 and before) too, which ends there: Kohaku InDesign MCP has all of it - take it out first: they have the same files. Unzip, put the folder `Win64_KohakuInDesignMCP` into the `Plug-Ins` folder, and start InDesign.
+**Unzip the download and put the folder inside it, `Win64_KohakuInDesignMCP`, into InDesign's `Plug-Ins` folder - that is all.** Then start InDesign.
+
+Do it with InDesign quit. If an earlier version is in the `Plug-Ins` folder - the Scripts only edition (0.2.2 and before) too, which ends there: Kohaku InDesign MCP has all of it - take it out first: they have the same files.
 
 The MCP server's door stays closed until you open it.
 
@@ -105,7 +107,7 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 > - **A dialog does not leave me stuck.** When InDesign stops at an alert or a dialog, a script sent from outside waits; the others that say how they handle it turn InDesign's alerts off while a script runs, and otherwise wait for a time-out. Here my call comes back within seconds with the dialog's own words, and I can answer it, or ask you.
 > - **I am told what each step changed.** Every call answers with what it touched and which values changed. For a job I mark a starting point, and at the end I compare the document with it: what changed, and that nothing else moved. Each step is one undo, and the whole job can be undone at once.
 > - **I see InDesign, not only the page.** Pictures of InDesign's own windows, panels and dialogs, their controls as structure, a button in a panel pressed. Some others show me the pages as pictures; here I also see what you see around them.
-> - **Nothing else to install.** No Node.js, no Python, no proxy, no UXP panel: two plug-ins and the Python they carry go into one folder, and connecting is one line you paste into Claude Code.
+> - **Nothing else to install.** No Node.js, no Python, no proxy, no UXP panel: unzip the download and put the folder inside it into InDesign's `Plug-Ins` folder - that is all. Connecting is one line you paste into Claude Code.
 > - **It is careful with your PC.** The door answers only on this PC, only to a request that carries a pass sealed for your Windows account, and a script that comes through it is held back from the network, other programs and the registry - with the gaps said plainly in "What it will and will not do".
 > - **Python, and what InDesign's scripting lacks.** I write Python that runs inside InDesign, and the `kes` script functions do what scripting has no way to - ask a document in SQL, offset a path, read the recent files. They work for you without me, too.
 > - **It answers when InDesign does not.** When InDesign is busy, it still says so, and whether it is busy or stuck on a dialog; after a crash it reads Adobe's crash report.
