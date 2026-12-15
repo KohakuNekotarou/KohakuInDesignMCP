@@ -1,5 +1,5 @@
 # Kohaku InDesign MCP (KIDMCP)
-Adobe InDesign C++ SDK Plug-In that turns InDesign itself into an MCP server for **Claude Code**: Claude runs Python in InDesign, sees InDesign's windows and what is on them, answers its dialogs, and is told what each step changed.
+Adobe InDesign C++ SDK Plug-In that turns InDesign itself into an MCP server for **Claude Code**: Claude runs Python in InDesign, sees InDesign's windows and what is on them, answers its dialogs, and is told what each step changed - and you can show Claude what you mean by drawing on the layout, without leaving anything in your document.
 
 It also adds to InDesign's scripting:
 - **Python, as one of InDesign's own scripting languages.** Beside ExtendScript (`.jsx`) and UXP (`.idjs`), InDesign runs Python (`.py`): a `.py` in the Scripts panel runs with a double-click, as a `.jsx` does, with InDesign's whole object model by the names ExtendScript uses (`app.activeDocument.pages`), and `app.doScript(source, ScriptLanguage.KES_PYTHON)` runs Python from ExtendScript, UXP and COM. Python 3.14 comes with the plug-in: nothing to install.
@@ -36,6 +36,11 @@ Do it with InDesign quit. If an earlier version is in the `Plug-Ins` folder - th
 3. Once you have opened it, the door is open whenever InDesign is running: quit InDesign and start it again, and the door is open again - the next time and every time after - until you choose the menu item again. So start InDesign first, then Claude Code, and Claude Code connects by itself. If Claude Code was started first, type `/mcp` and reconnect KIDMCP.
 
 The door answers on `127.0.0.1` only, port 8516, and only to a request that carries its pass (64 random hex digits, made the first time the door opens).
+
+### The Blue Pencil: show Claude what you mean, on the layout
+- **Draw on the page to tell Claude something.** InDesign's toolbox gains a tool, *Kohaku Blue Pencil - a note to Claude on the layout*. Circle a word, a picture or a gap, and type a note if you like - "bigger", "this one, not that one" - or leave it empty: the stroke alone says "here". At its next call Claude is told that you drew, and it can see each stroke as a picture, with your note.
+- **Nothing of it goes into your document.** The strokes are drawn over the layout, not into it: they are not saved in the `.indd`, do not mark it as changed, and are neither printed nor exported. Ctrl+Z takes back your last stroke, as it would a change. They go when the document closes or InDesign quits. To put them into print and PDF - a marked proof to hand on - turn on `KMCP` > `MCP Settings` > `Print Blue Pencil Marks`.
+- **Claude points back.** What Claude finds - a doubtful word, a picture out of place - it can mark on the same layout in red, each with a number and a short label, so the #3 of its report is the #3 on the page. Those marks change nothing in the document either.
 
 ### What it will and will not do
 - **Scripts run with your permissions, and the door asks for its pass.** A request without it is
@@ -124,6 +129,7 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 > - **I am told what each step changed.** Of the six, it alone said what each call created and touched - and that the PDF export had changed one of InDesign's own settings. For a job I mark a starting point, and at the end I compare the document with it: what changed, and that nothing else moved. Each step is one undo, and the whole job can be undone at once.
 > - **I write Python, not the JavaScript of 2009.** The others that run scripts take ExtendScript - JavaScript as it was in 2009, with no JSON (one says so in its own description). Here I write Python 3.14 with its standard library, inside InDesign, by the names ExtendScript uses; what I define stays from one call to the next, and an error comes back with its line. For you, without me, it is one of InDesign's own scripting languages: a `.py` in the Scripts panel runs with a double-click, as a `.jsx` does. None of the others adds a language to InDesign.
 > - **I see InDesign, not only the page.** Pictures of InDesign's own windows, panels and dialogs, their controls as structure, a button in a panel pressed. Three of the others showed me the page as a picture; here I also see what you see around it.
+> - **You can show me where, without words.** With the Blue Pencil you circle on the layout what you mean, and at my next call I am told, with a picture of it and your note - and nothing of it goes into your document. What I find I can mark on the same page in red, numbered, so that we point at the same thing.
 > - **Nothing else to install.** No Node.js, no Python, no proxy, no UXP panel: unzip the download and put the folder inside it into InDesign's `Plug-Ins` folder - that is all. Connecting is one line you paste into Claude Code.
 > - **It is careful with your PC.** The door answers only on this PC, only to a request that carries a pass sealed for your Windows account, and a script that comes through it is held back from the network, other programs and the registry - with the gaps said plainly in "What it will and will not do".
 > - **What InDesign's scripting lacks.** More than 230 `kes` script functions do what scripting has no way to, and they work for you without me, too. The ones I find most useful - each tried again for this README:
