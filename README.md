@@ -106,8 +106,9 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 > | The job | The four others | Kohaku InDesign MCP |
 > |---|---|---|
 > | A document, a text frame in English and Japanese (with ①, ㈱ and 𠮷), a PDF | All four | Yes |
-> | Replace "Hello" with "Hi" | Two of the four. One stopped with an error, leaving "Hello" and "Hi" in InDesign's Find/Change fields; one did not find InDesign for it - it looks in Windows' list of running programs, where InDesign is not listed on this PC | Yes, and it said what changed |
-> | One call | 0.1-0.3 s for the fastest two; 1-3 s for the other two | 0.4-0.8 s |
+> | Replace "Hello" with "Hi" | Two of the four. One stopped with an error, leaving "Hello" and "Hi" in InDesign's Find/Change fields; one did not find InDesign for it - it looks in Windows' list of running programs, where InDesign is not listed on this PC | Yes |
+> | **Say what each call changed** | None of the four | **Every call**: what it created, touched and deleted, which values changed, and the undo step it made - here, "H[-ello-]{+i+} InDesign" in story 230 on page 1 |
+> | One call | 0.1-0.3 s for the fastest two; 1-3 s for the other two | 0.3-0.8 s, as it reads the document before and after every call to say what changed. That can be turned off for a call (`observe: false`): 0.05 s |
 > | Ask for a page that is not there | Two said so plainly; two answered "Object is invalid" or "object reference not set to an instance of an object" | "it holds 1", with the line of the script |
 > | A script raises an alert | The two that run a script as it is sent waited, and left the alert standing: one stopped at the 20 s it was given, saying "Script execution timed out"; the other had not answered after 45 s (it waits 180 s). Of the other two, one runs no free script unless you allow it | Back in 2.3 s with the alert's words, and I answered it |
 > | A picture of the page | Two gave it to me; one gave text; one wrote image files | Yes, 0.2 s |
@@ -126,7 +127,7 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 >
 > **Where another may suit you better**
 > - **A Mac, or an AI other than Claude Code.** It runs on Windows only, and works with Claude Code only. Several others run on macOS too, and work with Claude Desktop, Cursor, Codex and more.
-> - **Speed, call by call.** It reads the document before and after every call, to tell me what changed: 0.4-0.8 s a call, where the fastest others took 0.1-0.3 s.
+> - **Speed, call by call.** It reads the document before and after every call, to tell me what changed: 0.3-0.8 s a call, where the fastest others took 0.1-0.3 s. Turned off for a call, it took 0.05 s - but then I am not told what changed.
 > - **Another version of InDesign.** A plug-in is built for one InDesign - this one for InDesign 2026 (21.x) - and the next needs a new build. A server that sends scripts works across versions: several of the others name InDesign 2022, 2024 or 2025 and newer.
 > - **Ready-made tools.** It has 37 tools, most of them general, and I write a script for each job. One of the others has 199 ready-made ones - add a table, apply a style - which may suit an AI that writes scripts less well.
 > - **Its Python is not all of ExtendScript.** ScriptUI windows, the progress bar, UnitValue and BridgeTalk are ExtendScript's own; for those, a Python script hands the work to ExtendScript.
