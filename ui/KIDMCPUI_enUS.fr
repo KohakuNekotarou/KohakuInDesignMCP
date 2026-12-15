@@ -208,7 +208,7 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 
 		// ----- About box
 		// The last line is the notice of a part built in (2026-11-10: libwebp, a BSD licence - its text whole is in THIRD-PARTY-NOTICES.txt).
-		kKIDMCPUIAboutBoxStringKey,		kKIDMCPProductName ", version " kKIDMCPVersion " by " kKIDMCPAuthor "\n\n" kSDKDefCopyrightStandardValue "\n\n" kSDKDefPartnersStandardValue_enUS "\n\nThis product includes libwebp, Copyright (c) 2010, Google Inc., under a BSD license - see THIRD-PARTY-NOTICES.txt.",
+		kKIDMCPUIAboutBoxStringKey,		kKIDMCPProductName ", version " kKIDMCPVersion "\n\n" kKIDMCPCopyright "\n\nFree to use, as is, without warranty - see the LICENSE file that came with it.\n\nIt includes software from others, under their own licenses - see THIRD-PARTY-NOTICES.txt.",
 	}
 };
 
