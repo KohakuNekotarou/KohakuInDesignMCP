@@ -51,7 +51,9 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   - Python (`run_python`) is refused the network, starting or ending another program, a DLL that
     is neither InDesign's nor Python's own, and writing the registry (`PermissionError`).
   - The clipboard's text (`app.kesClipboardText`) is read only when InDesign, or this plug-in, put
-    it there - not what you copied in another program.
+    it there - not what you copied in another program. Nor is that text pasted: `app.paste()` and its
+    kin, Find/Change's `^c` and `~c` and the Paste menu paste none of it (the answer says so). A
+    picture copied in another program can still be pasted.
   - `app.doScript` from such a script: VBScript is refused; UXP runs with `fetch`, `XMLHttpRequest`,
     `WebSocket` and its `shell` turned off; ExtendScript runs with `Socket` and `File.execute()`
     turned off. A hyperlink's `showDestination()` does not open a web address. The same holds for
