@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kohaku InDesign MCP (Scripts only) - Script Reference</title>
+<title>Kohaku InDesign MCP - Script Reference</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -206,10 +206,10 @@
 </head><body>
 <div class="wrap">
 <header class="hero">
-<p class="eyebrow">Kohaku InDesign MCP (Scripts only) / Windows, Adobe InDesign 2026 (21.x) / <a href="python.html">Python</a> / <a href="https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases">Download</a></p>
+<p class="eyebrow">Kohaku InDesign MCP / Windows, Adobe InDesign 2026 (21.x) / <a href="python.html">Python</a> / <a href="https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases">Download</a></p>
 <h1>Script Reference</h1>
 <div class="hero-grid">
-<p class="lede">The 238 names <strong>Kohaku InDesign MCP (Scripts only)</strong> adds to InDesign's scripting DOM, on 44 kinds of object. ExtendScript calls them as it calls InDesign's own (Read 118, Method 123, Read/write 51, Event 8, Collection 1). And <a href="python.html">Python</a>, on a page of its own: a <code>.py</code> in the Scripts panel runs as a <code>.jsx</code> does, and <code>app.doScript(code, ScriptLanguage.KES_PYTHON)</code> runs Python from ExtendScript.</p>
+<p class="lede">The 238 <code>kes</code> names <strong>Kohaku InDesign MCP</strong> adds to InDesign's scripting DOM, on 44 kinds of object. ExtendScript calls them as it calls InDesign's own (Read 118, Method 123, Read/write 51, Event 8, Collection 1). And <a href="python.html">Python</a>, on a page of its own: a <code>.py</code> in the Scripts panel runs as a <code>.jsx</code> does, and <code>app.doScript(code, ScriptLanguage.KES_PYTHON)</code> runs Python from ExtendScript.</p>
 <div class="quote">Every name <b>starts with <code>kes</code></b> (Kohaku ExtendScript), so none can meet one of InDesign's. In an InDesign without the plug-in they read <code>undefined</code>. Arguments in <code>[ ]</code> may be left out. Events are heard with <code>addEventListener</code>, as InDesign's own are. The command log - the commands InDesign runs as they run, what Python prints, and a line to run Python in - opens with <code>app.kesShowCommandLog()</code>: this edition has no menu for it.</div>
 </div>
 <div class="legend">
@@ -3737,9 +3737,9 @@ if (sets(SET)) {
 </code></pre></details></td></tr>
 <tr id="application-kesShowCommandLog" class="has-sample"><td class="nm"><span class="sig">kesShowCommandLog()</span><span class="own">app</span><span class="badge k-new" title="Added in 0.2.0">NEW 0.2.0</span><span class="badge k-s">SAMPLE</span></td><td class="kd"><span class="badge k-m">Method</span></td><td class="what">Opens the command log, or brings it to the front when it is open: the commands InDesign runs as they run (a person&#x27;s and a script&#x27;s alike), what Python scripts printed where no caller reads it (a .py run from the Scripts panel, a function an event called), and a line where Python is typed and run with Enter.<details class="en"><summary>Details</summary><p>The log is kept whether or not its window is open - in memory only, the last 2,000 lines - and nothing of it is written to a file unless Save... in the window is pressed. Throws in words when there is no window to open it in (InDesign without its user interface, or this plug-in&#x27;s UI half not loaded) or when its window is closing at that moment.</p></details></td><td class="ty"></td></tr>
 <tr class="sample-row"><td colspan="4"><details class="sample"><summary>Sample: Opens the command log: the commands InDesign runs scroll past in it as they run - yours and a script&#x27;s alike - what a Python script prints shows there, and a line of Python typed at its foot runs with Enter.</summary><span class="needs">Needs: Kohaku InDesign MCP</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code>// Opens the command log: the commands InDesign runs scroll past in it as they run - yours and a script&#x27;s alike - what a
-// Python script prints shows there, and a line of Python typed at its foot runs with Enter. The scripts-only edition has no
-// menu for it, so give this script a keyboard shortcut (Edit &gt; Keyboard Shortcuts..., Product Area: Scripts) and the log is
-// one key away. When the log is open already, it comes to the front.
+// Python script prints shows there, and a line of Python typed at its foot runs with Enter. Give this script a keyboard
+// shortcut (Edit &gt; Keyboard Shortcuts..., Product Area: Scripts) and the log is one key away. When the log is open
+// already, it comes to the front.
 
 app.kesShowCommandLog();
 </code></pre></details></td></tr>
@@ -29776,7 +29776,7 @@ if (!o) {
 </tbody></table></div></section>
 <footer><h3>About this page</h3><ul>
 <li><b>Source</b>: the plug-in's own scripting resource - the text under Details is its own description.</li>
-<li><b>Samples</b>: ExtendScript (.jsx) for InDesign 2026 with Kohaku InDesign MCP (Scripts only) installed. Copy one into a .jsx file in the Scripts panel's folder and double-click it in the panel. Each says above its code what it needs (a document, a selection). The Python samples are on <a href="python.html">Python</a>'s page.</li>
+<li><b>Samples</b>: ExtendScript (.jsx) for InDesign 2026 with Kohaku InDesign MCP installed. Copy one into a .jsx file in the Scripts panel's folder and double-click it in the panel. Each says above its code what it needs (a document, a selection). The Python samples are on <a href="python.html">Python</a>'s page.</li>
 <li><b>NEW</b>: a name added after the first prototype (0.1.0), with the version it came in.</li>
 <li><b>JAPANESE ONLY</b>: of use only where text is set the Japanese way - ruby, kinsoku, aki, vertical text, the layout grid, the era calendar. The other names work on any text.</li>
 <li><b>Questions and ideas</b>: <a href="https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions">Discussions</a>.</li>
