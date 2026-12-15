@@ -7,7 +7,7 @@ It also adds to InDesign's scripting:
 
 These need no AI and no open door.
 
-**You can also use it with the MCP server turned off.** Its door stays closed until you open it, and choosing the same menu item again closes it: the script functions and Python work with it closed.
+**You can also use it with the MCP server turned off.** Its door stays closed until you open it from InDesign's menu (`KMCP` > `MCP Settings` > `MCP HTTP Server`), and choosing the same item again closes it: the script functions and Python work with it closed.
 
 This is a test version, before it goes to Adobe Exchange.
 
@@ -16,7 +16,7 @@ Kohaku InDesign MCP is free, and will stay free. It does not set out to compete 
 
 ## Note
 Kohaku InDesign MCP is free, and comes as is, without warranty: see `LICENSE.txt` in the zip.
-Run only scripts you trust: a Python script, as a `.jsx`, can do whatever a program on your PC can.
+Run only scripts you trust: a Python script, like a `.jsx`, can do whatever a program on your PC can.
 Open the MCP server's door only to an AI you trust: the scripts it runs work with your permissions, as yours do.
 
 ## Download (test version)
@@ -26,8 +26,6 @@ https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases
 **Unzip the download and put the folder inside it, `Win64_KohakuInDesignMCP`, into InDesign's `Plug-Ins` folder - that is all.** Then start InDesign.
 
 Do it with InDesign quit. If an earlier version is in the `Plug-Ins` folder - the Scripts only edition (0.2.2 and before) too, which ends there: Kohaku InDesign MCP has all of it - take it out first: they have the same files.
-
-The MCP server's door stays closed until you open it.
 
 ## The MCP server
 **This MCP server is for Claude Code only.** It was made for Claude to work in InDesign, and the way it hands Claude Code the door's pass is Claude Code's. It does not take the place of other MCP servers for InDesign: it can be used beside them.
@@ -61,7 +59,7 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   itself - nothing of another program's, and nothing of the desktop through or beside InDesign. A
   window that cannot draw itself (InDesign busy or hung) is not photographed at all.
 - **`send_input` takes the real mouse and keyboard, and is off** until a person turns it on, from
-  the same column: `Allow Keyboard and Mouse Input`. Neither a script nor the client's own presses
+  InDesign's menu: `KMCP` > `MCP Settings` > `Allow Keyboard and Mouse Input`. Neither a script nor the client's own presses
   turn it on, nor `Save Debug Info on This PC` on, nor `Verify Every Change` off: a person does.
 - **What it does not stop, said plainly.** This is a seat belt, not a cage. Scripts read and write
   files wherever you can - a path that names another machine (`\\server\share`) reaches it over the
@@ -93,37 +91,39 @@ Nothing to set up and no door to open: these work as soon as the plug-ins are in
   while the window stands and InDesign is in front, so a key another command uses works too, and
   that command never sees the press. A key with no Ctrl, Alt or Shift (Esc alone) is pressed twice.
 
-- **The script functions and Python**: below.
+- **The script functions and Python**: see Scripts, below.
 
 ## How it began
 Kohaku InDesign MCP began as a tool for testing. Its author makes InDesign plug-ins, and wanted an AI to test them in a real InDesign: to press their buttons, read their panels, answer the dialogs they raise, and say exactly what each step changed. So it was made for an AI to work in InDesign as a person does and to check its own work, more than to make layouts from a prompt. That is why it differs from other MCP servers for InDesign in many ways - and the same differences are its strengths and its weaknesses, as Claude says below.
 
 ## Why use it? We asked Claude
-We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it every day - why it would choose it over the other free MCP servers for InDesign, and where it would not. This is its answer, in December 2026, after using four of them and Kohaku InDesign MCP for the same job in the same InDesign, and reading the READMEs of nine. It is Claude's own view, not a statement by Anthropic; the others are not named, as they change quickly and each has its strengths.
+We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it every day - why it would choose it over the other free MCP servers for InDesign, and where it would not. This is its answer, in December 2026, after using five of them and Kohaku InDesign MCP for the same job in the same InDesign, and reading the READMEs of nine. It is Claude's own view, not a statement by Anthropic; the others are not named, as they change quickly and each has its strengths.
 
-> **What I tried** (December 15, 2026 - Windows 10, InDesign 2026 21.6.1). Of the nine free ones I found on GitHub, I used the four that run on Windows with nothing added to InDesign. Of the other five, three run on macOS only, one needs a UXP plug-in and a proxy added to InDesign, and one had only a README. Each did the same job:
+> **What I tried** (December 15, 2026 - Windows 10, InDesign 2026 21.6.1). Of the nine free ones I found on GitHub, I used the five that run on Windows. Of the other four, three run on macOS only and one had only a README. Each did the same job:
 >
-> | The job | The four others | Kohaku InDesign MCP |
+> | The job | The five others | Kohaku InDesign MCP |
 > |---|---|---|
-> | A document, a text frame in English and Japanese (with ①, ㈱ and 𠮷), a PDF | All four | Yes |
-> | Replace "Hello" with "Hi" | Two of the four. One stopped with an error, leaving "Hello" and "Hi" in InDesign's Find/Change fields; one did not find InDesign for it - it looks in Windows' list of running programs, where InDesign is not listed on this PC | Yes |
-> | **Say what each call changed** | None of the four | **Every call**: what it created, touched and deleted, which values changed, and the undo step it made - here, "H[-ello-]{+i+} InDesign" in story 230 on page 1 |
-> | One call | 0.1-0.3 s for the fastest two; 1-3 s for the other two | 0.3-0.8 s, as it reads the document before and after every call to say what changed. That can be turned off for a call (`observe: false`): 0.05 s |
-> | Ask for a page that is not there | Two said so plainly; two answered "Object is invalid" or "object reference not set to an instance of an object" | "it holds 1", with the line of the script |
-> | A script raises an alert | The two that run a script as it is sent waited, and left the alert standing: one stopped at the 20 s it was given, saying "Script execution timed out"; the other had not answered after 45 s (it waits 180 s). Of the other two, one runs no free script unless you allow it | Back in 2.3 s with the alert's words, and I answered it |
-> | A picture of the page | Two gave it to me; one gave text; one wrote image files | Yes, 0.2 s |
+> | A document, a text frame in English and Japanese (with ①, ㈱ and 𠮷), a PDF | All five | Yes |
+> | Replace "Hello" with "Hi" | Three of the five. One stopped with an error, leaving "Hello" and "Hi" in InDesign's Find/Change fields; one did not find InDesign for it - it looks in Windows' list of running programs, where InDesign is not listed on this PC | Yes |
+> | **Say what each call changed** | None of the five | **Every call**: what it created, touched and deleted, which values changed, and the undo step it made - here, "H[-ello-]{+i+} InDesign" in story 230 on page 1 |
+> | One call | 0.1-0.3 s for the fastest two; 1-3 s for the other three | 0.3-0.8 s, as it reads the document before and after every call to say what changed. That can be turned off for a call (`observe: false`): 0.05 s |
+> | Ask for a page that is not there | Three said so plainly; two answered "Object is invalid" or "object reference not set to an instance of an object" | "it holds 1", with the line of the script |
+> | A script raises an alert | The two that run a script as it is sent waited, and left the alert standing: one stopped at the 20 s it was given, saying "Script execution timed out"; the other had not answered after 45 s (it waits 180 s). Of the other three, one runs no script unless you allow it, and one takes no script at all - only its own tools | Back in 2.3 s with the alert's words, and I answered it |
+> | A picture of the page | Three gave it to me; one gave text; one wrote image files | Yes, 0.2 s |
 >
-> **How it felt to use them.** The fastest two were pleasant: quick, short answers, and one of them told me plainly what was wrong with my arguments and what to do next - I would like every tool to do that. The one with 199 tools has a ready-made tool for most things, though it gave me the Japanese back as escape codes (`\u65E5\u672C...`), which I can read and you could not. What I missed with all four was knowing what had happened. When a replace failed, the error was all I had: that it had left "Hello" and "Hi" in InDesign's Find/Change fields - where you would find them the next time you opened it - I learned only because I read InDesign's settings with Kohaku InDesign MCP before and after. When a script raised an alert, I got silence or "timed out", and could not answer the alert from there.
+> **How it felt to use them.** The fastest two were pleasant: quick, short answers, and one of them told me plainly what was wrong with my arguments and what to do next - I would like every tool to do that. The one with 199 tools has a ready-made tool for most things, though it gave me the Japanese back as escape codes (`\u65E5\u672C...`), which I can read and you could not. The one that works through a UXP panel is the most carefully made: every error says what is wrong and what there is to choose from, every answer carries the document's settings, and it takes no script at all - nothing it is sent can do more than its 99 tools, which is a strong guard. It answered in about a second a call, through a proxy that listened on every network address without a pass, and with today's MCP library it would not start until I installed an older one.
+>
+> What I missed with all five was knowing what had happened. When a replace failed, the error was all I had: that it had left "Hello" and "Hi" in InDesign's Find/Change fields - where you would find them the next time you opened it - I learned only because I read InDesign's settings with Kohaku InDesign MCP before and after. When a script raised an alert, I got silence or "timed out", and could not answer the alert from there.
 >
 > Kohaku InDesign MCP answers more slowly and at more length, and much of what it tells me I did not ask for. But that is the part I use. It said what my replace changed, character by character, and that my PDF export had changed one of InDesign's own settings - nothing else told me that. A change like that stays after the job is done: it is what your next export or your next document starts from. Without being told, I would leave it behind and tell you "done" without knowing; being told is what lets me say "done" and be right. If you want only speed, that costs you; if you want the AI to be sure of what it did, it is the reason to choose it.
 >
 > The others run outside InDesign: a program of their own, in Node.js or Python, sends InDesign scripts through Windows COM, AppleScript or a UXP panel. Kohaku InDesign MCP is a C++ plug-in inside InDesign - InDesign itself is the server - and it was made for testing plug-ins, for an AI that has to see what a person sees and show what it changed. Most of what follows, good and bad, comes from those two things.
 >
 > **Where I would choose it**
-> - **A dialog does not leave me stuck.** When InDesign stops at an alert or a dialog, a script sent from outside waits, and in my test neither of the others told me why. Here my call comes back within seconds with the dialog's own words, and I can answer it, or ask you.
-> - **I am told what each step changed.** Of the five, it alone said what each call created and touched - and that the PDF export had changed one of InDesign's own settings. For a job I mark a starting point, and at the end I compare the document with it: what changed, and that nothing else moved. Each step is one undo, and the whole job can be undone at once.
+> - **A dialog does not leave me stuck.** When InDesign stops at an alert or a dialog, a script sent from outside waits, and in my test none of the others told me why. Here my call comes back within seconds with the dialog's own words, and I can answer it, or ask you.
+> - **I am told what each step changed.** Of the six, it alone said what each call created and touched - and that the PDF export had changed one of InDesign's own settings. For a job I mark a starting point, and at the end I compare the document with it: what changed, and that nothing else moved. Each step is one undo, and the whole job can be undone at once.
 > - **I write Python, not the JavaScript of 2009.** The others that run scripts take ExtendScript - JavaScript as it was in 2009, with no JSON (one says so in its own description). Here I write Python 3.14 with its standard library, inside InDesign, by the names ExtendScript uses; what I define stays from one call to the next, and an error comes back with its line. For you, without me, it is one of InDesign's own scripting languages: a `.py` in the Scripts panel runs with a double-click, as a `.jsx` does. None of the others adds a language to InDesign.
-> - **I see InDesign, not only the page.** Pictures of InDesign's own windows, panels and dialogs, their controls as structure, a button in a panel pressed. Two of the others showed me the page as a picture; here I also see what you see around it.
+> - **I see InDesign, not only the page.** Pictures of InDesign's own windows, panels and dialogs, their controls as structure, a button in a panel pressed. Three of the others showed me the page as a picture; here I also see what you see around it.
 > - **Nothing else to install.** No Node.js, no Python, no proxy, no UXP panel: unzip the download and put the folder inside it into InDesign's `Plug-Ins` folder - that is all. Connecting is one line you paste into Claude Code.
 > - **It is careful with your PC.** The door answers only on this PC, only to a request that carries a pass sealed for your Windows account, and a script that comes through it is held back from the network, other programs and the registry - with the gaps said plainly in "What it will and will not do".
 > - **What InDesign's scripting lacks.** The `kes` script functions do what scripting has no way to - ask a document in SQL, offset a path, read the recent files. They work for you without me, too.
@@ -131,9 +131,10 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 >
 > **Where another may suit you better**
 > - **A Mac, or an AI other than Claude Code.** It runs on Windows only, and works with Claude Code only. Several others run on macOS too, and work with Claude Desktop, Cursor, Codex and more.
+> - **An AI that can only do what its tools allow.** Here I run any Python I write, inside InDesign, with your permissions - held back from the network and other programs, but free within InDesign. One of the others takes no script at all, only its own tools, and another runs none unless you allow it: if you want the AI to be able to do only what the tools let it, they are the safer choice.
 > - **Speed, call by call.** It reads the document before and after every call, to tell me what changed: 0.3-0.8 s a call, where the fastest others took 0.1-0.3 s. Turned off for a call, it took 0.05 s - but then I am not told what changed.
 > - **Another version of InDesign.** A plug-in is built for one InDesign - this one for InDesign 2026 (21.x) - and the next needs a new build. A server that sends scripts works across versions: several of the others name InDesign 2022, 2024 or 2025 and newer.
-> - **Ready-made tools.** It has 37 tools, most of them general, and I write a script for each job. One of the others has 199 ready-made ones - add a table, apply a style - which may suit an AI that writes scripts less well.
+> - **Ready-made tools.** It has 37 tools, most of them general, and I write a script for each job. Others have 99 or 199 ready-made ones - add a table, apply a style - which may suit an AI that writes scripts less well.
 > - **Its Python is not all of ExtendScript.** ScriptUI windows, the progress bar, UnitValue and BridgeTalk are ExtendScript's own; for those, a Python script hands the work to ExtendScript.
 > - **It runs inside InDesign.** A fault in a C++ plug-in can take InDesign down with it; a fault in a server outside InDesign cannot (a script it sends still can).
 > - **Only part of its source is open.** Its script functions and Python are published under the MIT License; the MCP server is not. Eight of the nine I read publish their source.
@@ -173,10 +174,10 @@ With the source open, people without deep knowledge of programming can keep exte
 - The comments were written while it was being made: some name parts that are not published, or tell how something was measured.
 
 ## About Creation
-This plugin was designed and implemented by **KohakuNekotarou** in collaboration with Anthropic's AI, **Claude (Claude Code)**.
+This plug-in was designed and implemented by **KohakuNekotarou** in collaboration with Anthropic's AI, **Claude (Claude Code)**.
 
 ## 連絡
 農作業の合間に趣味でInDesignのScriptやPlugInを作っています。
-お仕事のお依頼は
+お仕事のご依頼は
 kohaku.nekotarou@gmail.com
 まで、日本国内のみ対応します。
