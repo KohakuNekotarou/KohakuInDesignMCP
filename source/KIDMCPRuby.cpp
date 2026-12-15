@@ -1031,6 +1031,19 @@ bool SameRun(const Run& a, const Run& b)
 namespace KIDMCPRuby
 {
 
+/* ThreadIds
+*/
+bool ThreadIds(ITextModel* model, const std::string& storyId, std::vector<std::string>& ids)
+{
+	ids.clear();
+	std::vector<ThreadPlace> threads;
+	if (model == nil || !WalkThreads(model, storyId, threads))
+		return false;
+	for (size_t t = 0; t < threads.size(); ++t)
+		ids.push_back(threads[t].fId);
+	return true;
+}
+
 /* List
 */
 bool List(const std::string& document, std::string& out)

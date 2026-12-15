@@ -20,6 +20,8 @@
 #include "IScriptError.h"
 #include "IScriptManager.h"
 #include "IScriptRequestData.h"
+#include "IMeasurementSystem.h"		// UnitNamed - whether this InDesign has the unit at all
+#include "IScriptPreferences.h"		// ScriptUnits - a script's measurement unit for one call
 #include "IScriptRunner.h"
 #include "IScriptUtils.h"
 #include "ISession.h"				// GetExecutionContextSession - where the UI half's reader is
@@ -32,6 +34,7 @@
 #include "ErrorUtils.h"
 #include "FileUtils.h"
 #include "IDFile.h"
+#include "CJKLayoutID.h"			// kQBoss, kHaBoss - UnitNamed
 #include "JavaScriptID.h"		// kJavaScriptMgrBoss - ExtendScript's script manager, in whose context the DOM is asked
 #include "PersistUtils.h"		// ::GetClass - whose language's a functor is
 #include "PMString.h"
@@ -52,6 +55,7 @@
 #include "KIDMCPLog.h"				// AddOutput - what a script printed where nobody was reading
 #include "KIDMCPPythonModule.h"		// the module "indesign", as text
 #include "KIDMCPScriptingDefs.h"
+#include "MeasurementSystemID.h"	// kPointsBoss ... - UnitNamed
 
 #include <windows.h>
 
@@ -1461,6 +1465,54 @@ int KIDMCPPythonLang::RunForScript(IScriptRequestData* request, const ScriptData
 			why += " (line " + std::to_string(ran.out.errorLine) + " of the Python script)";
 	}
 	return result;
+}
+
+bool KIDMCPPythonLang::UnitNamed(const std::string& name, ClassID& unit, std::string& why)
+{
+	// The units of MeasurementUnits a person writes a page in: Q and H (a quarter of a millimetre each) are Japanese
+	//  typesetting's, and InDesign takes them as it takes millimetres.
+	static const struct { const char* fName; ClassID fUnit; } kUnits[] = {
+		{ "pt", kPointsBoss }, { "mm", kMillimetersBoss }, { "cm", kCentimetersBoss }, { "in", kInchesBoss },
+		{ "pica", kPicasBoss }, { "q", kQBoss }, { "h", kHaBoss }, { "px", kPixelsBoss } };
+	for (size_t i = 0; i < sizeof(kUnits) / sizeof(kUnits[0]); ++i)
+		if (name == kUnits[i].fName)
+		{
+			// A unit the measurement system does not hold is taken by the scripting as points, without a word.
+			InterfacePtr<IMeasurementSystem> system(GetExecutionContextSession(), UseDefaultIID());
+			if (system == nil || system->Location(kUnits[i].fUnit) < 0)
+			{
+				why = std::string("this InDesign has no ") + name + " unit (an InDesign with Japanese features has Q and H) - "
+					  "a script given it would read and write points; give mm, or the numbers in points";
+				return false;
+			}
+			unit = kUnits[i].fUnit;
+			return true;
+		}
+	why = "units is pt, mm, cm, in, pica, q, h, px or as_is (the unit the script finds set)";
+	return false;
+}
+
+KIDMCPPythonLang::ScriptUnits::ScriptUnits(const ClassID& unit) : fBefore(kInvalidClass), fSet(false)
+{
+	if (unit == kInvalidClass)
+		return;
+	InterfacePtr<IScriptEngine> engine(QueryDomEngine());
+	InterfacePtr<IScriptPreferences> preferences(engine, UseDefaultIID());
+	if (preferences == nil)
+		return;
+	fBefore = preferences->GetUnitOfMeasure();		// kInvalidClass when no script set one: the rulers' units, put back as such
+	preferences->SetUnitOfMeasure(unit);
+	fSet = true;
+}
+
+KIDMCPPythonLang::ScriptUnits::~ScriptUnits()
+{
+	if (!fSet)
+		return;
+	InterfacePtr<IScriptEngine> engine(QueryDomEngine());
+	InterfacePtr<IScriptPreferences> preferences(engine, UseDefaultIID());
+	if (preferences != nil)
+		preferences->SetUnitOfMeasure(fBefore);
 }
 
 void KIDMCPPythonLang::RequestStop()

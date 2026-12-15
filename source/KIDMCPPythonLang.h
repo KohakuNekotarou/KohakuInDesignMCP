@@ -119,6 +119,27 @@ namespace KIDMCPPythonLang
 	//  What such functions said where nobody was reading - the traceback of one that raised, what one printed while no
 	//  script ran - goes to the command log in the scripts-only edition (KIDMCPLog::AddOutput).
 
+	// units= OF run_python AND read_python (2026-12-15 - a fresh session worked millimetres out into points by hand): the
+	//  unit a script's numbers are in - app.scriptPreferences.measurementUnit - for one call. Set on the engine a Python
+	//  script's requests are asked in (ExtendScript's default one - AskDom says why), and put back as it stood when the
+	//  holder goes, whatever the script set meanwhile: the next call, and a person's own script in that engine, find it as
+	//  it was. kInvalidClass sets nothing. The main thread only.
+	//  UnitNamed: pt mm cm in pica q h px - false, and why, for another name or for a unit this InDesign has not installed
+	//  (Q and H are an InDesign with Japanese features' only: measured 2026-12-15 on English 21.6.1, a script given Q read
+	//  and wrote points, and said so only as measurementUnit POINTS).
+	bool UnitNamed(const std::string& name, ClassID& unit, std::string& why);
+	class ScriptUnits
+	{
+	public:
+		explicit ScriptUnits(const ClassID& unit);
+		~ScriptUnits();
+		ScriptUnits(const ScriptUnits&) = delete;
+		ScriptUnits& operator=(const ScriptUnits&) = delete;
+	private:
+		ClassID	fBefore;
+		bool	fSet;
+	};
+
 	// Asks the running Python script to stop (any thread); a second request insists - KIDMCPPython::RequestStop.
 	void RequestStop();
 

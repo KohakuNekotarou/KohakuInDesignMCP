@@ -59,7 +59,8 @@ What differs from ExtendScript:
     String(value) wrote - 14, true, null, 1,a, NO for an enumerator - for a script moved from ExtendScript whose text
     must stay the same.
   - A file is given as a str, a pathlib path, or anything that says it is a path (__fspath__). File(path) and
-    Folder(path) - the names a line moved from ExtendScript still says - give the path back as text.
+    Folder(path) - the names a line moved from ExtendScript still says - give the path back as text. A file InDesign
+    gives back (a File in the DOM's help) is a pathlib.Path, whose .fsName is its full path as text.
   - A request InDesign refuses raises indesign.Error (its code, message, object and name).
   - An object here is a reference, found again at each request. One whose object is gone raises indesign.Error when it
     is used; its isValid is False.
@@ -315,6 +316,16 @@ def _invoke_for_value(number, *wires):
     return None
 
 
+class _File(pathlib.Path):
+    """A file or a folder InDesign gives back - a File or a Folder in ExtendScript, so the DOM's help says File: a
+    pathlib.Path, that also answers fsName, the name ExtendScript reads its full path by (2026-12-15: a fresh session
+    followed kesRecordEnd's help, read .fsName, and was refused)."""
+
+    @property
+    def fsName(self):
+        return str(self)
+
+
 def _value(wire):
     # What the host answered, as a Python value.
     kind = wire[0]
@@ -333,7 +344,7 @@ def _value(wire):
     if kind == 'e':
         return _Enumerator(wire[1], wire[2])
     if kind == 'p':
-        return pathlib.Path(wire[1])
+        return _File(wire[1])
     if kind == 'c':
         # A function this module handed InDesign, read back (an event listener's handler): the function itself.
         return _functions[wire[1] - 1] if 1 <= wire[1] <= len(_functions) else None

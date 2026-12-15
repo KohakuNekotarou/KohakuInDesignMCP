@@ -41,6 +41,7 @@
 #define __KIDMCPRuby_h__
 
 #include <string>
+#include <vector>
 
 #include "TextRange.h"		// TextIndex
 #include "UIDRef.h"			// UID
@@ -149,6 +150,11 @@ namespace KIDMCPRuby
 			so the caller can correct the paragraph rather than guess. */
 	bool Locate(const std::string& id, const std::string& document, int para, const std::string& text,
 				int nth, int at, int length, TextPlace& out, std::string& why);
+
+	/** A story's thread ids, as List prints them: its body (storyId itself) first, then each table cell's and each
+		footnote's, in the order they stand in the story - for the mark tool, which looks for a phrase in a cell when no
+		body has it (2026-12-15). false when the story's threads cannot be walked. */
+	bool ThreadIds(ITextModel* model, const std::string& storyId, std::vector<std::string>& ids);
 
 	/** text.kesClearRuby() (2026-10-05): all thirty ruby attributes off [at, at+len) - the clearing this tool's
 		own Apply does (ClearOverridesCmd, through a command). kSuccess, or why InDesign refused. */

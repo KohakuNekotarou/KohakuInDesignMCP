@@ -219,6 +219,7 @@ struct ViewMove
 	uint8		fScripts;		// with none running: which scripting ran a script then (RunningScripts, 2026-12-15)
 };
 std::vector<ViewMove>	gViewMoves;
+std::set<IDataBase*>	gOwnNewDocs;		///< OwnNewDocument - compared, never followed; emptied by ViewMovesSince
 size_t					gViewMovesLost = 0;		///< past the bound since the previous answer
 const size_t			kViewMovesKept = 64;
 bool					gRecording     = false;
@@ -2130,16 +2131,32 @@ UIDRef KIDMCPCmdWatch::RefOfLabelled(IScript* script)
 }
 
 
+void KIDMCPCmdWatch::OwnNewDocument(IDataBase* db)
+{
+	if (db == nil)
+		return;
+	std::lock_guard<std::mutex> lock(gMutex);
+	gOwnNewDocs.insert(db);
+}
+
+
 void KIDMCPCmdWatch::ViewMovesSince(bool mainThread, std::string& io)
 {
 	std::vector<ViewMove> moves;
+	std::set<IDataBase*> ownNew;
 	size_t lost = 0;
 	{
 		std::lock_guard<std::mutex> lock(gMutex);
 		moves.swap(gViewMoves);
 		lost = gViewMovesLost;
 		gViewMovesLost = 0;
+		ownNew.swap(gOwnNewDocs);
 	}
+	// A new document's first view, the call's own (OwnNewDocument).
+	if (!ownNew.empty())
+		moves.erase(std::remove_if(moves.begin(), moves.end(),
+								   [&](const ViewMove& m) { return m.fInCall && ownNew.count(m.fDB) > 0; }),
+					moves.end());
 	if (moves.empty() && lost == 0)
 		return;
 	// The documents open now - a move's spread is followed only into one of them (a database kept by the move can be gone).

@@ -259,15 +259,67 @@ std::string PropertyTypeText(IScriptManager* manager,
 	 forty lines - and in a listing of three hundred rows one such row buries the rest. The full
 	 text is still there for a narrowed question (object=... find=...). */
 const size_t kBriefChars = 220;
-std::string Brief(const std::string& help)
+const size_t kAdditionBriefChars = 600;		// (IsAddition) a search's row of this InDesign's own: how it is called, not only what it is
+std::string Brief(const std::string& help, size_t most = kBriefChars)
 {
 	std::string one = help;
 	const size_t nl = one.find_first_of("\r\n");
 	if (nl != std::string::npos)
 		one = one.substr(0, nl) + " [...]";
-	if (one.size() > kBriefChars)
-		one = one.substr(0, kBriefChars) + " [...]";
+	if (one.size() > most)
+	{
+		size_t cut = most;
+		while (cut > 0 && (static_cast<unsigned char>(one[cut]) & 0xC0) == 0x80)
+			--cut;
+		one = one.substr(0, cut) + " [...]";
+	}
 	return one;
+}
+
+/** THIS INDESIGN'S OWN (2026-12-15, the fourth tryout): a name of this plug-in's - kesX, kmcpX - and a type of it - KesX,
+	KmcpX (KesShapeName, KesCaptionLines). No manual and no training data has them, so a search puts them first and cuts
+	their texts last: the tryout found kesShape, kesPlot and kesWarp by find="wave" and drew its wave by hand, because every
+	text had been cut to its first sentence and the sentences that said how ("n = 7", "dx = 8*sin(y/10) waves it") were gone. */
+bool IsAddition(const std::string& name)
+{
+	const auto after = [&](size_t n) { return name.size() > n && std::isupper(static_cast<unsigned char>(name[n])) != 0; };
+	return (name.compare(0, 3, "kes") == 0 && after(3)) || (name.compare(0, 4, "kmcp") == 0 && after(4));
+}
+
+bool IsAdditionType(const std::string& name)
+{
+	const auto after = [&](size_t n) { return name.size() > n && std::isupper(static_cast<unsigned char>(name[n])) != 0; };
+	return (name.compare(0, 3, "Kes") == 0 && after(3)) || (name.compare(0, 4, "Kmcp") == 0 && after(4));
+}
+
+bool IsWordChar(char c)
+{
+	return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_';
+}
+
+/** Whether a row's names (what stands before its help) hold one of this InDesign's own, or the word asked for. */
+bool HoldsWord(const std::string& part, const std::string& asked, bool* ownOut)
+{
+	bool own = false, named = false;
+	size_t at = 0;
+	while (at < part.size())
+	{
+		while (at < part.size() && !IsWordChar(part[at]))
+			++at;
+		size_t end = at;
+		while (end < part.size() && IsWordChar(part[end]))
+			++end;
+		if (end > at)
+		{
+			const std::string word = part.substr(at, end - at);
+			own = own || IsAddition(word) || IsAdditionType(word);
+			named = named || (!asked.empty() && Lowered(word) == Lowered(asked));
+		}
+		at = end;
+	}
+	if (ownOut != nil)
+		*ownOut = own;
+	return named;
 }
 
 /** Pads a name so the column after it lines up. Long names are left long rather than cut - a
@@ -326,6 +378,31 @@ std::string ParamNames(const ScriptInfo::MethodScriptElement* method,
 		names += FormattedName(&parameters[i], context, kMethodParameterElement);
 	}
 	return names;
+}
+
+
+/** Each parameter's own help, a line each under the method's (2026-12-15: a fresh session read kesExportWebP's bounds as
+	undocumented - its help, "[y1, x1, y2, x2] where geometricBounds measures", was in the DOM, and no answer here showed a
+	parameter's help). Shown only for a method asked for by its name (ParamHelpAsked): a find by a word lists many. */
+std::string ParamHelp(const ScriptInfo::MethodScriptElement* method,
+					  const ScriptInfo::ObjectScriptElement* object,
+					  const ScriptInfo::RequestContext& context)
+{
+	std::string out;
+	const ScriptInfo::MethodParamList parameters = method->GetParameters(object);
+	for (size_t i = 0; i < parameters.size(); ++i)
+	{
+		const std::string help = U8(parameters[i].GetFormattedDescription(object));
+		if (!help.empty())
+			out += "      " + FormattedName(&parameters[i], context, kMethodParameterElement) + ": " + help + "\n";
+	}
+	return out;
+}
+
+/** Whether the filter is the method's whole name, case ignored - the one asked for (find="Object.name" reads as that). */
+bool ParamHelpAsked(const std::string& methodName, const std::string& filter)
+{
+	return !filter.empty() && ::_stricmp(methodName.c_str(), filter.c_str()) == 0;
 }
 
 
@@ -732,6 +809,15 @@ bool DescribeObject(IScriptInfoManager* info,
 	const PMString description = object->GetDescription();
 	if (!description.IsEmpty())
 		o << "  " << U8(description) << "\n";
+	// WHAT THE DOM'S OWN HELP LEAVES TO A GUESS, measured (2026-12-15 - a fresh session drew a wave by hand and could not tell
+	//  which handle shapes which side of a point).
+	{
+		const std::string named = FormattedName(object, context, kObjectElement);
+		if (named == "PathPoint" || named == "Path")
+			o << "  MEASURED: a point of entirePath is [leftDirection, anchor, rightDirection]; the curve from one point to the next "
+				 "leaves along the first point's rightDirection and arrives along the next one's leftDirection (handles put the "
+				 "other way round leave the segment straight). [x, y] as geometricBounds measures, y growing DOWN the page.\n";
+	}
 
 	// WHAT IT IS BASED ON (2026-10-26). The members below include what is inherited, and nothing said from where, so
 	//  client=idml object=CharacterStyleRange could not tell whether a property put on Text reaches it - the question a
@@ -836,6 +922,8 @@ bool DescribeObject(IScriptInfoManager* info,
 			if (!help.empty())
 				rows << "   - " << (filter.empty() ? Brief(help) : help);
 			rows << "\n";
+			if (ParamHelpAsked(methodName, filter))
+				rows << ParamHelp(method, object, context);
 		}
 		if (compact)
 			o << "\nmethods (" << total << "):\n" << Wrapped(names);
@@ -887,6 +975,8 @@ bool DescribeObject(IScriptInfoManager* info,
 			if (!help.empty())
 				rows << "   - " << (filter.empty() ? Brief(help) : help);
 			rows << "\n";
+			if (ParamHelpAsked(methodName, filter))
+				rows << ParamHelp(method, object, context);
 		}
 		const std::string collection = U8(object->GetCollectionFormattedName());
 		// The helpers are the ExtendScript engine's, not the DOM's - see IsExtendScript.
@@ -1192,6 +1282,7 @@ struct Hit
 	std::string	text;		///< the row as printed
 	std::string	owner;		///< the object (or enumeration) the hit belongs to
 	bool		byName;		///< the query is in the name; otherwise only in the help text
+	bool		addition;	///< this InDesign's own (IsAddition): listed first, its text cut later
 };
 
 /** From how many name hits the answer opens with a tally by object, and from how many hits ON
@@ -1230,13 +1321,14 @@ bool DescribeFind(IScriptInfoManager* info,
 	const int langHits = 0;		// (the table of the language itself is the MCP edition's)
 
 	const auto emit = [&](const std::string& kind, const std::string& text,
-						  const std::string& owner, bool byName = true)
+						  const std::string& owner, bool byName = true, bool addition = false)
 	{
 		Hit hit;
-		hit.kind   = kind;
-		hit.text   = text;
-		hit.owner  = owner;
-		hit.byName = byName;
+		hit.kind     = kind;
+		hit.text     = text;
+		hit.owner    = owner;
+		hit.byName   = byName;
+		hit.addition = addition;
 		hits.push_back(hit);
 	};
 
@@ -1252,14 +1344,15 @@ bool DescribeFind(IScriptInfoManager* info,
 		//  it is called - "overset", "the file on disk" - finds it through the sentence that
 		//  says so, which no name search can reach.
 		const std::string objectHelp = U8(object->GetDescription());
+		const bool ownObject = IsAdditionType(objectName);
 		if (MatchesAll(objectName, objectHelp, query))
 		{
 			std::string text = objectName;
 			if (object->HasCollection())
 				text += "   (collection: " + U8(object->GetCollectionFormattedName()) + ")";
 			if (!objectHelp.empty())
-				text += "   - " + Brief(objectHelp);
-			emit("object", text, objectName, MatchesAll(objectName, std::string(), query));
+				text += "   - " + Brief(objectHelp, ownObject ? kAdditionBriefChars : kBriefChars);
+			emit("object", text, objectName, MatchesAll(objectName, std::string(), query), ownObject);
 		}
 
 		for (ScriptInfo::PropertyProviderIterator pit = object->Properties(kFalse);
@@ -1283,10 +1376,11 @@ bool DescribeFind(IScriptInfoManager* info,
 			//  question. object + find shows it in every DOM - those answers are a few thousand characters.
 			if (!IsExtendScript(context))
 				text += AttributeNote(property);
+			const bool own = ownObject || IsAddition(propertyName);
 			if (!help.empty())
-				text += "   - " + Brief(help);
+				text += "   - " + Brief(help, own ? kAdditionBriefChars : kBriefChars);
 			emit("property", text, objectName,
-				 MatchesAll(objectName + "." + propertyName, std::string(), query));
+				 MatchesAll(objectName + "." + propertyName, std::string(), query), own);
 		}
 
 		if (object->HasCollection())
@@ -1310,10 +1404,11 @@ bool DescribeFind(IScriptInfoManager* info,
 				std::string text = Signature(manager, context, method, object,
 											 collection + "." + methodName)
 								 + " -> " + TypeName(manager, context, method->GetReturnType(object), object);
+				const bool own = ownObject || IsAddition(methodName);
 				if (!help.empty())
-					text += "   - " + Brief(help);
+					text += "   - " + Brief(help, own ? kAdditionBriefChars : kBriefChars);
 				emit("collection", text, objectName,
-					 MatchesAll(collection + "." + methodName, std::string(), query));
+					 MatchesAll(collection + "." + methodName, std::string(), query), own);
 			}
 		}
 
@@ -1331,10 +1426,11 @@ bool DescribeFind(IScriptInfoManager* info,
 
 			std::string text = Signature(manager, context, method, object, objectName + "." + methodName)
 							 + " -> " + TypeName(manager, context, method->GetReturnType(object), object);
+			const bool own = ownObject || IsAddition(methodName);
 			if (!help.empty())
-				text += "   - " + Brief(help);
+				text += "   - " + Brief(help, own ? kAdditionBriefChars : kBriefChars);
 			emit("method", text, objectName,
-				 MatchesAll(objectName + "." + methodName, std::string(), query));
+				 MatchesAll(objectName + "." + methodName, std::string(), query), own);
 		}
 
 		// EVENTS TOO (2026-11-03, the DOM dogfood): find="kmcp" listed every kmcp property and method and not kesAfterTextChange
@@ -1350,9 +1446,10 @@ bool DescribeFind(IScriptInfoManager* info,
 			if (!MatchesAll(objectName + "." + eventName, help, query))
 				continue;
 			std::string text = Pad(objectName + "." + eventName, 44) + (event->GetBubbles() ? "event, bubbles" : "event");
+			const bool own = ownObject || IsAddition(eventName);
 			if (!help.empty())
-				text += "   - " + Brief(help);
-			emit("event", text, objectName, MatchesAll(objectName + "." + eventName, std::string(), query));
+				text += "   - " + Brief(help, own ? kAdditionBriefChars : kBriefChars);
+			emit("event", text, objectName, MatchesAll(objectName + "." + eventName, std::string(), query), own);
 		}
 	}
 
@@ -1376,7 +1473,7 @@ bool DescribeFind(IScriptInfoManager* info,
 			std::ostringstream text;
 			text << Pad(enumName, 44) << values.size()
 				 << " enumerators - ask object=" << enumName << " to list them";
-			emit("enum", text.str(), enumName);
+			emit("enum", text.str(), enumName, true, IsAdditionType(enumName));
 			// THE VALUES ARE NOT UNROLLED WHEN THE ENUMERATION ITSELF MATCHED - the row above
 			//  already points at all of them. THIS SENTENCE STOOD HERE WHILE THE CODE DID THE
 			//  OPPOSITE (until 2026-09-02): the values were matched on their QUALIFIED name, so
@@ -1391,7 +1488,7 @@ bool DescribeFind(IScriptInfoManager* info,
 		{
 			const std::string valueName = FormattedName(&values[i], context, kEnumValueElement);
 			if (MatchesAll(enumName + "." + valueName, std::string(), query))
-				emit("enum value", enumName + "." + valueName, enumName);
+				emit("enum value", enumName + "." + valueName, enumName, true, IsAdditionType(enumName));
 			else if (query.find_first_not_of("0123456789") == std::string::npos && !query.empty())
 			{
 				// BY ITS NUMBER, whole (2026-10-31): +value and "" + value give the number, and it could not be turned back into a name. Several enumerations
@@ -1399,9 +1496,21 @@ bool DescribeFind(IScriptInfoManager* info,
 				std::ostringstream number;
 				number << values[i].GetScriptID().Get();
 				if (number.str() == query)
-					emit("enum value", enumName + "." + valueName + " = " + query, enumName);
+					emit("enum value", enumName + "." + valueName + " = " + query, enumName, true, IsAdditionType(enumName));
 			}
 		}
+	}
+
+	// THIS INDESIGN'S OWN FIRST (IsAddition), in each pile in the order found - and named together at the top, so they are
+	//  read even where the rows are cut: find="wave" (the fourth tryout) came to 135 hits, cut at 10,000 characters, with
+	//  ClippingPathSettings and LanguageWithVendors.dictionaryPaths above kesWarp.
+	std::stable_partition(hits.begin(), hits.end(), [](const Hit& hit) { return hit.addition; });
+	std::vector<std::string> ownNames;
+	for (size_t i = 0; i < hits.size() && hits[i].addition; ++i)
+	{
+		const std::string name = hits[i].text.substr(0, hits[i].text.find_first_of(" ("));
+		if (std::find(ownNames.begin(), ownNames.end(), name) == ownNames.end())
+			ownNames.push_back(name);
 	}
 
 	// ***** RENDERING, NOW THAT THE COUNT IS KNOWN. *****
@@ -1468,7 +1577,7 @@ bool DescribeFind(IScriptInfoManager* info,
 	};
 	std::map<std::string, std::vector<std::string> > ownersOf;
 	for (size_t i = 0; i < hits.size(); ++i)
-		if (!hits[i].byName || folded.count(hits[i].owner) == 0)
+		if (!hits[i].byName || hits[i].addition || folded.count(hits[i].owner) == 0)
 		{
 			const std::string key = sameMember(hits[i]);
 			if (!key.empty())
@@ -1536,7 +1645,7 @@ bool DescribeFind(IScriptInfoManager* info,
 			helpRows << "  " << Pad(hit.kind, 10) << rowOf(hit) << "\n";
 			continue;
 		}
-		if (folded.count(hit.owner) != 0)
+		if (folded.count(hit.owner) != 0 && !hit.addition)		// this InDesign's own are never folded
 		{
 			if (foldedShown.insert(hit.owner).second)
 				rows << "  " << Pad("(folded)", 10) << hit.owner << ": " << perOwner[hit.owner]
@@ -1565,6 +1674,16 @@ bool DescribeFind(IScriptInfoManager* info,
 	if (langHits > 0)
 		o << ", and " << langHits << " in the language itself";
 	o << "\n";
+	if (!ownNames.empty())
+	{
+		const size_t kNamedOwn = 12;
+		o << "  THIS INDESIGN'S OWN (in no manual - listed first below, their texts cut last): ";
+		for (size_t i = 0; i < ownNames.size() && i < kNamedOwn; ++i)
+			o << (i > 0 ? ", " : "") << ownNames[i];
+		if (ownNames.size() > kNamedOwn)
+			o << ", +" << (ownNames.size() - kNamedOwn);
+		o << ". find=\"Object.name\" gives one whole, with its examples.\n";
+	}
 
 
 	if (total == 0 && helpTotal > 0)
@@ -1804,8 +1923,11 @@ const size_t kMaxChars = 10000;		// 40,000 until 2026-09-02
 /** EVERY NAME BEFORE EVERY WORD (2026-12-02, met using the DOM as a user would): object=Application find=kmcp came back cut in
 	its METHODS' heading - the properties' long help texts had used the whole cap, and all 38 methods went unseen, with "a longer
 	fragment matches fewer names" the only way on. A member's line ("  name   type   - help") is cut to its help's first sentence
-	(140 characters at most) before anything is cut away, so the names are all there to ask about one by one. */
-std::string Briefly(const std::string& out, bool namesOnly)
+	(140 characters at most) before anything is cut away, so the names are all there to ask about one by one.
+	BUT NOT THIS INDESIGN'S OWN FIRST, AND NEVER THE ONE ASKED FOR BY NAME (2026-12-15, the fourth tryout - see IsAddition):
+	ownChars is how much of their texts stays - std::string::npos all of it, 0 their first sentence as every other's - and a
+	line whose names hold the word asked (asked, compared without case) keeps its whole text. */
+std::string Briefly(const std::string& out, bool namesOnly, size_t ownChars, const std::string& asked)
 {
 	std::istringstream in(out);
 	std::string line, brief;
@@ -1816,48 +1938,89 @@ std::string Briefly(const std::string& out, bool namesOnly)
 			line = line.substr(0, help);
 		else if (help != std::string::npos)
 		{
+			bool own = false;
+			const bool named = HoldsWord(line.substr(0, help), asked, &own);
 			const size_t from = help + 5;
-			size_t end = line.find(". ", from);
-			end = (end == std::string::npos) ? line.size() : end + 1;
-			if (end - from > 140)
+			if (named || (own && ownChars == std::string::npos))
 			{
-				end = from + 140;
-				while (end > from && (static_cast<unsigned char>(line[end]) & 0xC0) == 0x80)
-					--end;
-				line = line.substr(0, end) + "...";
+				// whole
+			}
+			else if (own && ownChars > 0)
+			{
+				if (line.size() - from > ownChars)
+				{
+					// At the last sentence's end inside the room, if there is one past its half; else at a word.
+					size_t end = line.rfind(". ", from + ownChars);
+					if (end == std::string::npos || end < from + ownChars / 2)
+					{
+						end = line.rfind(' ', from + ownChars);
+						if (end == std::string::npos || end <= from)
+							end = from + ownChars;
+					}
+					else
+						++end;
+					while (end > from && (static_cast<unsigned char>(line[end]) & 0xC0) == 0x80)
+						--end;
+					line = line.substr(0, end) + " [...]";
+				}
 			}
 			else
-				line = line.substr(0, end);
+			{
+				size_t end = line.find(". ", from);
+				end = (end == std::string::npos) ? line.size() : end + 1;
+				if (end - from > 140)
+				{
+					end = from + 140;
+					while (end > from && (static_cast<unsigned char>(line[end]) & 0xC0) == 0x80)
+						--end;
+					line = line.substr(0, end) + "...";
+				}
+				else
+					line = line.substr(0, end);
+			}
 		}
 		brief += line + "\n";
 	}
 	return brief;
 }
 
-void Cap(std::string& out, const ScriptInfo::RequestContext& context)
+/** askedIn: the find of the question - its last segment (find="PageItem.kesWarp" asks for kesWarp), "()" taken off. */
+void Cap(std::string& out, const ScriptInfo::RequestContext& context, const std::string& askedIn)
 {
 	if (out.size() <= kMaxChars)
 		return;
-	// Each member's help cut to its first sentence first (Briefly) - then, if that is still too long, left out: the names and types
-	//  alone. Said, and how to read one member whole.
-	for (int pass = 0; pass < 2; ++pass)
+	std::string asked = askedIn.substr(askedIn.rfind('.') == std::string::npos ? 0 : askedIn.rfind('.') + 1);
+	if (asked.size() > 2 && asked.compare(asked.size() - 2, 2, "()") == 0)
+		asked.resize(asked.size() - 2);
+	// The others' texts cut to their first sentence, this InDesign's own kept whole, then cut to less and less - then theirs
+	//  cut as well; then every text left out: the names and types alone. Said, and how to read one member whole.
+	const size_t kOwnSteps[] = { std::string::npos, 1500, 900, 500, 0 };
+	for (size_t step = 0; step <= sizeof(kOwnSteps) / sizeof(kOwnSteps[0]); ++step)
 	{
-		const std::string brief = Briefly(out, pass == 1);
+		const bool namesOnly = (step == sizeof(kOwnSteps) / sizeof(kOwnSteps[0]));
+		const size_t ownChars = namesOnly ? 0 : kOwnSteps[step];
+		const std::string brief = Briefly(out, namesOnly, ownChars, asked);
 		const size_t at = brief.rfind("\nread from:");
-		const std::string said = (pass == 0)
-			? "\n[each member's text is cut to its first sentence, to show every name: object=X find=<a name> gives one member whole.]"
-			: "\n[the members' texts are left out, to show every name: object=X find=<a name> gives one member whole.]";
+		std::ostringstream said;
+		if (namesOnly)
+			said << "\n[the members' texts are left out, to show every name: object=X find=<a name> gives one member whole.]";
+		else if (ownChars == 0)
+			said << "\n[each member's text is cut to its first sentence, to show every name: object=X find=<a name> gives one member whole.]";
+		else
+			said << "\n[each member's text is cut to its first sentence, to show every name - but this InDesign's own (kes..., in no manual) "
+				 << (ownChars == std::string::npos ? std::string("are whole") : "keep about " + std::to_string(ownChars) + " characters")
+				 << ", and the one asked for by its name is whole: object=X find=<a name> gives one member whole.]";
 		std::string shown = brief;
 		if (at != std::string::npos)
-			shown.insert(at, said);
+			shown.insert(at, said.str());
 		else
-			shown += said;
+			shown += said.str();
 		if (shown.size() <= kMaxChars)
 		{
 			out = shown;
 			return;
 		}
-		if (pass == 1)
+		if (namesOnly)
 			out = brief;		// still too long: cut below, the names shown as far as they go
 	}
 	const size_t cut = out.rfind('\n', kMaxChars);
@@ -1872,6 +2035,181 @@ void Cap(std::string& out, const ScriptInfo::RequestContext& context)
 		 "matching members; a longer fragment matches fewer names.]\n" << ContextLine(context);
 	out = o.str();
 }
+/** A help text's first sentence, cut at a word to most characters (not inside a UTF-8 character). */
+std::string Gist(const std::string& help, size_t most)
+{
+	std::string one = help.substr(0, help.find_first_of("\r\n"));
+	const size_t stop = one.find(". ");
+	if (stop != std::string::npos)
+		one.resize(stop);
+	if (one.size() > most)
+	{
+		size_t cut = one.rfind(' ', most);
+		if (cut == std::string::npos || cut < most / 2)
+			cut = most;
+		while (cut > 0 && (static_cast<unsigned char>(one[cut]) & 0xC0) == 0x80)
+			--cut;
+		one = one.substr(0, cut) + " ...";
+	}
+	return one;
+}
+
+const size_t kMaxMapChars = 30000;		// (245 names in 312 rows, 2026-12-15: about 27,000 with gists of 64 characters)
+
+/** THE MAP OF THIS INDESIGN'S ADDITIONS (2026-12-15): dom with neither object nor find.
+	What this InDesign's scripting has that no manual and no training data has - the kes names (Kohaku InDesign MCP's, and
+	any other plug-in's that uses the prefix) and the kmcp ones (the server's own) - every one, under the object that
+	declares it, with the first sentence of its help. WHY ONE ANSWER WITH ALL OF THEM: a find needs a word the caller
+	already has, and a caller who does not know the additions exist has none - a fresh session asked to check a document
+	used one addition of 250, the one the instructions named (2026-12-15). Names like kesIcfBox are no word anybody
+	guesses, and a menu of areas to pick from asks the same knowledge. So the map is read once, and a member is then
+	asked about by name (object=X find=name gives it whole).
+	ITS OWN CAP: every name is the point of it, so the 10,000 characters of the other answers (Cap) are not this one's -
+	 the gists are cut shorter instead, then left out, and the names always all come back. */
+bool DescribeAdditions(IScriptInfoManager* info,
+					   const ScriptInfo::RequestContext& context,
+					   std::string& out)
+{
+	struct Row
+	{
+		std::string name;
+		std::string shown;		// the name as written in a script: name, name(params), Collection.name(params)
+		std::string help;
+	};
+	std::map<std::string, std::vector<Row> > byOwner;
+	std::set<std::string> names;
+	for (ScriptInfo::ObjectElementIterator it = info->Objects(); it.current() != it.end(); ++it)
+	{
+		const ScriptInfo::ObjectScriptElement* object = it;
+		if (object == nil)
+			continue;
+		const std::string owner = FormattedName(object, context, kObjectElement);
+
+		for (ScriptInfo::PropertyProviderIterator pit = object->Properties(kFalse); pit.current() != pit.end(); ++pit)
+		{
+			const ScriptInfo::PropertyScriptElement* property = pit->Element();
+			if (property == nil)
+				continue;
+			const std::string name = FormattedName(property, context, kPropertyElement);
+			if (!IsAddition(name))
+				continue;
+			Row row;
+			row.name = name;
+			row.shown = name + (object->IsPropertyReadOnly(property->GetScriptElementID()) ? "  (read-only)" : "");
+			row.help = U8(property->GetFormattedDescription(object));
+			byOwner[owner].push_back(row);
+			names.insert(name);
+		}
+		for (ScriptInfo::MethodProviderIterator mit = object->Methods(kFalse); mit.current() != mit.end(); ++mit)
+		{
+			const ScriptInfo::MethodScriptElement* method = mit->Element();
+			if (method == nil)
+				continue;
+			const std::string name = FormattedName(method, context, kMethodElement);
+			if (!IsAddition(name))
+				continue;
+			std::string params = ParamNames(method, object, context);
+			std::replace(params.begin(), params.end(), ' ', ',');
+			Row row;
+			row.name = name;
+			row.shown = name + "(" + params + ")";
+			row.help = U8(method->GetFormattedDescription(object));
+			byOwner[owner].push_back(row);
+			names.insert(name);
+		}
+		for (ScriptInfo::EventProviderIterator eit = object->Events(kFalse); eit.current() != eit.end(); ++eit)
+		{
+			const ScriptInfo::EventScriptElement* event = eit->Element();
+			if (event == nil)
+				continue;
+			const std::string name = FormattedName(event, context, kEventElement);
+			if (!IsAddition(name))
+				continue;
+			Row row;
+			row.name = name;
+			row.shown = name + "  (event)";
+			row.help = U8(event->GetFormattedDescription(object));
+			byOwner[owner].push_back(row);
+			names.insert(name);
+		}
+		if (object->HasCollection())
+		{
+			const std::string collection = U8(object->GetCollectionFormattedName());
+			std::set<std::string> seen;
+			for (ScriptInfo::CollectionMethodProviderIterator cit = object->CollectionMethods(nil); cit.current() != cit.end(); ++cit)
+			{
+				const ScriptInfo::MethodScriptElement* method = cit->Element();
+				if (method == nil)
+					continue;
+				const std::string name = FormattedName(method, context, kMethodElement);
+				if (!IsAddition(name) || !seen.insert(name).second)
+					continue;
+				std::string params = ParamNames(method, object, context);
+				std::replace(params.begin(), params.end(), ' ', ',');
+				Row row;
+				row.name = name;
+				row.shown = collection + "." + name + "(" + params + ")";
+				row.help = U8(method->GetFormattedDescription(object));
+				byOwner[owner].push_back(row);
+				names.insert(name);
+			}
+		}
+	}
+
+	if (names.empty())
+	{
+		out = "This InDesign's scripting has no additions (no name begins with kes or kmcp): Kohaku InDesign MCP's model plug-in "
+			  "is not loaded, or this DOM is not ExtendScript's. dom object=X lists what X has; find=<words> searches the DOM.";
+		return true;
+	}
+
+	// The application and the document first - where a script starts - then the rest by name.
+	std::vector<std::string> order;
+	for (const char* first : { "Application", "Document" })
+		if (byOwner.count(first) != 0)
+			order.push_back(first);
+	for (const auto& owner : byOwner)
+		if (owner.first != "Application" && owner.first != "Document")
+			order.push_back(owner.first);
+
+	const auto render = [&](size_t gist) -> std::string
+	{
+		std::ostringstream o;
+		o << "THIS INDESIGN'S SCRIPTING IS EXTENDED: " << names.size() << " names on " << byOwner.size()
+		  << " objects that no manual and no training data has (kes...; kmcp... are this server's own). Each is used as any name "
+			 "of the DOM - in run_python and ExtendScript alike - and is listed under the object that declares it: what "
+			 "PageItem has, every kind of page item has. "
+		  << (gist > 0 ? "Its first sentence follows it" : "The names alone (the texts would not fit)")
+		  << "; dom object=<Object> find=<name> gives one whole, with its parameters' types.\n";
+		// A name several objects declare (kesExportTIFF: PageItem and Spread) has its text once, where it comes first.
+		std::map<std::string, std::string> firstOwner;
+		for (const std::string& owner : order)
+		{
+			std::vector<Row> rows = byOwner[owner];
+			std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) { return a.shown < b.shown; });
+			o << "\n" << owner << " - " << rows.size() << "\n";
+			for (const Row& row : rows)
+			{
+				o << "  " << row.shown;
+				const auto first = firstOwner.insert(std::make_pair(row.name, owner));
+				if (gist > 0 && !first.second)
+					o << " - as on " << first.first->second;
+				else if (gist > 0 && !row.help.empty())
+					o << " - " << Gist(row.help, gist);
+				o << "\n";
+			}
+		}
+		return o.str();
+	};
+	for (size_t gist : { size_t(90), size_t(64), size_t(48), size_t(0) })
+	{
+		out = render(gist);
+		if (out.size() <= kMaxMapChars)
+			break;
+	}
+	return true;
+}
+
 }	// anonymous namespace
 
 bool KIDMCPDom::Describe(const ScriptInfo::RequestContext& extendScript,
@@ -1928,6 +2266,10 @@ bool KIDMCPDom::Describe(const ScriptInfo::RequestContext& extendScript,
 	// is not worth refusing over - TypeName() prints "?" and the names still come back.
 	InterfacePtr<IScriptManager> manager(context.QueryScriptManager());
 
+	// Neither object nor find: the map of the additions (DescribeAdditions says why it is one answer).
+	if (object.empty() && find.empty())
+		return DescribeAdditions(info, context, out);
+
 	if (!object.empty())
 	{
 		bool ok = DescribeObject(info, manager, context, object, find, out);
@@ -1936,7 +2278,7 @@ bool KIDMCPDom::Describe(const ScriptInfo::RequestContext& extendScript,
 		if (ok && find.empty() && out.size() > kMaxChars)
 			ok = DescribeObject(info, manager, context, object, find, out, true);
 		UnitNote(out, context);
-		Cap(out, context);
+		Cap(out, context, find);
 		return ok;
 	}
 
@@ -1964,14 +2306,14 @@ bool KIDMCPDom::Describe(const ScriptInfo::RequestContext& extendScript,
 		{
 			out = "find \"" + find + "\" read as object=" + left + " find=" + member + "\n" + scoped;
 			UnitNote(out, context);
-			Cap(out, context);
+			Cap(out, context, find);
 			return true;
 		}
 	}
 
 	const bool ok = DescribeFind(info, manager, context, find, out);
 	UnitNote(out, context);
-	Cap(out, context);
+	Cap(out, context, find);
 	return ok;
 }
 

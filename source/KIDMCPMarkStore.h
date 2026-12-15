@@ -98,6 +98,15 @@ namespace KIDMCPMark
 		StrokeSpan() : fSpread(kInvalidUID) {}
 	};
 
+	/** Where a mark's badge and label stand (2026-12-15, KIDMCPMarkPlace.h). */
+	enum LabelPlace
+	{
+		kLabelAtTarget = 0,	// the target's top-left (a ring's start) - the adornments' own place
+		kLabelGiven,			// where the caller put it (mark add label_at)
+		kLabelNear,			// moved by the tool beside the target, on the page, with a short arrow
+		kLabelMargin			// moved by the tool into the margin beside the page, on the pasteboard
+	};
+
 	/** One finding. It may name several places (fSpans/fItems/fRects/fStrokes together), all under one number. */
 	struct Mark
 	{
@@ -111,6 +120,9 @@ namespace KIDMCPMark
 		bool16					fHasLabelAt;	// label and badge stand at fLabelAt, with an arrow to the target
 		PMPoint					fLabelAt;		// SPREAD coordinates
 		UID						fLabelSpread;	// which spread fLabelAt is on
+		LabelPlace				fLabelPlace;	// how fLabelAt was come by (kLabelAtTarget: there is none)
+		bool16					fLabelNoArrow;	// kLabelMargin on a crowded spread: no arrow - the number alone at the target (KIDMCPMarkPlace step 4)
+		std::string				fLabelWhere;	// where the tool put it, in words, for list ("just above it", "in the left margin ...")
 		std::vector<TextSpan>	fSpans;
 		std::vector<UID>		fItems;
 		std::vector<RectSpan>	fRects;
@@ -163,10 +175,16 @@ namespace KIDMCPMark
 			A script's marks carry this; the person's strokes and the client's marks print by the menu's switch (PrintPencil). */
 		bool16					fPrint;
 
+		// ---- the client drawing as the person's pencil (mark add author=user, 2026-12-15 - a TEST BUILD's only) ----
+		/** A stroke of the person's kind (author "user") that the CLIENT drew, to test what a person's note sets off - a test build
+			(KIDMCP_DIAG) draws it; a shipping build never sets this. Everything else about it is the person's kind; list and the
+			notice say whose hand it was, so a test stroke is never read as the person's request. */
+		bool16					fByClient;
+
 		Mark() : fNumber(0), fStyle(kWash), fOpacity(35), fAuthor(),
-				 fHasLabelAt(kFalse), fLabelSpread(kInvalidUID), fDone(kFalse), fSeq(0),
+				 fHasLabelAt(kFalse), fLabelSpread(kInvalidUID), fLabelPlace(kLabelAtTarget), fLabelNoArrow(kFalse), fDone(kFalse), fSeq(0),
 				 fNoBadge(kFalse),
-				 fCaptionSpread(kInvalidUID), fFadeAt(0), fPrint(kFalse) {}
+				 fCaptionSpread(kInvalidUID), fFadeAt(0), fPrint(kFalse), fByClient(kFalse) {}
 	};
 
 	// ---- writers (main thread) ----------------------------------------------------------------
@@ -198,6 +216,10 @@ namespace KIDMCPMark
 		a done stroke is drawn grey with a check. */
 	int32 MarkDone(IDataBase* db, const std::vector<int32>& numbers, std::vector<int32>& unknown);
 
+	/** Arrows on or off for every label the tool put in the margins of `spread` (kLabelMargin) - off once the spread holds more of
+		them than anybody follows by arrow (KIDMCPMarkPlace step 4). Returns how many changed; repaints when any did. */
+	int32 SetMarginArrows(IDataBase* db, UID spread, bool16 arrows);
+
 	/** The person's marks not yet delivered to the client, oldest first - every tool answer prints
 		them once as "BLUE PENCIL: N new". @param advance IN true moves the delivered watermark past
 		them, so the next call reports only newer ones.
@@ -209,7 +231,8 @@ namespace KIDMCPMark
 		int32		fNumber;
 		int32		fSeq;
 		std::string	fLabel;
-		NewMarkRef() : fDb(nil), fNumber(0), fSeq(0) {}
+		bool16		fByClient;		// the client drew it (mark add author=user) - the notice says so (2026-12-15)
+		NewMarkRef() : fDb(nil), fNumber(0), fSeq(0), fByClient(kFalse) {}
 	};
 	void PencilNews(std::vector<NewMarkRef>& out, bool advance);
 
@@ -303,6 +326,7 @@ namespace KIDMCPMark
 	void SetPrintPencil(bool16 on);
 	bool16 PrintPencil();
 
+
 	/** The database this execution context exports a PDF from, or nil when it exports none - told by the PDF export setup
 		events (KIDMCPMarkPageAdornment.cpp: BeginExport and NewDocument set it, EndExport clears it; a cancelled export sends
 		no EndExport, and the next BeginExport on the thread replaces what it left). An asynchronous export hands a CLONE, and
@@ -331,6 +355,7 @@ namespace KIDMCPMark
 		bool16		fHasLabelAt;
 		PMPoint		fLabelAt;		// spread coordinates, on fLabelSpread
 		UID			fLabelSpread;
+		bool16		fLabelNoArrow;	// the number alone here, no arrow (Mark::fLabelNoArrow)
 		// a recording's motion (2026-11-02): how much of the character AT fTo is swept too (0..1), and how much of the mark is
 		// left as it fades (1 = all). A mark still being swept has no fFirst: its badge and label come once it is drawn.
 		double		fTail;
@@ -340,7 +365,7 @@ namespace KIDMCPMark
 		// reads as one across the runs a line's formatting splits it into.
 		bool16		fOpenStart;
 		bool16		fOpenEnd;
-		RunPiece() : fStyle(kWash), fOpacity(35), fNumber(0), fFirst(kFalse), fFrom(0), fTo(0), fHasLabelAt(kFalse), fLabelSpread(kInvalidUID),
+		RunPiece() : fStyle(kWash), fOpacity(35), fNumber(0), fFirst(kFalse), fFrom(0), fTo(0), fHasLabelAt(kFalse), fLabelSpread(kInvalidUID), fLabelNoArrow(kFalse),
 					 fTail(0.0), fFade(1.0), fOpenStart(kFalse), fOpenEnd(kFalse) {}
 	};
 	/** @param whole IN true: every piece whole, as if drawn and not fading - for the ink bounds and GetCouldDraw, which declare
@@ -364,6 +389,7 @@ namespace KIDMCPMark
 		PMRect		fRect;			// when fIsRect, spread coordinates
 		bool16		fHasLabelAt;
 		PMPoint		fLabelAt;
+		bool16		fLabelNoArrow;	// the number alone at the box, no arrow (Mark::fLabelNoArrow)
 		// the blue pencil's side (2026-09-06)
 		bool16		fIsStroke;		// when true: fPoints is the polyline (spread coordinates); fItem/fRect unused
 		std::vector<PMPoint> fPoints;
@@ -384,7 +410,7 @@ namespace KIDMCPMark
 		// fades (1 = all).
 		double		fProgress;
 		double		fFade;
-		SpreadPiece() : fStyle(kBox), fOpacity(100), fNumber(0), fIsRect(kFalse), fItem(kInvalidUID), fHasLabelAt(kFalse),
+		SpreadPiece() : fStyle(kBox), fOpacity(100), fNumber(0), fIsRect(kFalse), fItem(kInvalidUID), fHasLabelAt(kFalse), fLabelNoArrow(kFalse),
 						fIsStroke(kFalse), fDone(kFalse), fBadgeHere(kTrue), fNoBadge(kFalse),
 						fIsCaption(kFalse), fProgress(1.0), fFade(1.0) {}
 	};

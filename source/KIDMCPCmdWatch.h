@@ -447,6 +447,12 @@ namespace KIDMCPCmdWatch
 		elsewhere its UID. Nothing when none. */
 	void ViewMovesSince(bool mainThread, std::string& io);
 
+	/** A NEW DOCUMENT'S FIRST VIEW IS THE CALL'S OWN (2026-12-15, the fourth tryout): documents.add() asks for its first spread
+		(kSetSpreadCmdBoss) with a window and without one, and every document action=new answer said "THE LAYOUT VIEW WAS ASKED
+		TO MOVE ... a person saw it move" about the document the call had just made - a warning about what was asked for. The
+		moves in this database made during a call are left out of the next answer's line (ViewMovesSince), and of that one only. */
+	void OwnNewDocument(IDataBase* db);
+
 	/** A request begins (KIDMCPVerify::NoteStage(nil)): OwnTimeUs counts from here. */
 	void ResetOwnTime();
 }
