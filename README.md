@@ -31,9 +31,9 @@ The MCP server's door stays closed until you open it.
 **This MCP server is for Claude Code only.** It was made for Claude to work in InDesign, and the way it hands Claude Code the door's pass is Claude Code's. It does not take the place of other MCP servers for InDesign: it can be used beside them.
 
 ### Connecting Claude Code
-1. Open the door: on InDesign's menu bar, `KMCP` > `MCP Settings` > `MCP HTTP Server`. Only a person opens it, and InDesign keeps it open for the next start. Choose it again to close it.
+1. Open the door: on InDesign's menu bar, `KMCP` > `MCP Settings` > `MCP HTTP Server`. Only a person opens it. Choose it again to close it.
 2. InDesign asks first. Press **Copy the Line**, paste the line into Claude Code and send it: Claude registers KIDMCP when you allow its command, and asks you to type `/reload-plugins` and then `/mcp`. Once is enough. The registration holds no pass: each time Claude Code connects, it reads the pass from InDesign's settings, sealed for your Windows account.
-3. Open the door before you start Claude Code. If Claude Code was started first, type `/mcp` and reconnect KIDMCP.
+3. Once you have opened it, the door is open whenever InDesign is running - it stays open from one start to the next, until you choose the menu item again. So start InDesign first, then Claude Code, and Claude Code connects by itself. If Claude Code was started first, type `/mcp` and reconnect KIDMCP.
 
 The door answers on `127.0.0.1` only, port 8516, and only to a request that carries its pass (64 random hex digits, made the first time the door opens).
 
