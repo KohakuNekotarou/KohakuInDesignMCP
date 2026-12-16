@@ -67,6 +67,23 @@ pub unsafe extern "C" fn kid_xpath_tables(expression: *const u8, size: usize) ->
     })
 }
 
+/// How much of the stories the plug-in reads into the table text_nodes for an expression. The answer: one whole number -
+/// 1 the runs, 2 where the paragraphs, the tables and the cells are set (it composes), 4 whether text is overridden, 8 a
+/// cell's style.
+///
+/// # Safety
+/// expression must be null or point to size readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kid_xpath_reads(expression: *const u8, size: usize) -> *mut KidAnswer {
+    // SAFETY: passed on from the caller's contract.
+    let expression = unsafe { bytes_arg(expression, size) };
+    answered(|| {
+        let mut answer = KidAnswer::yes();
+        answer.int(kid_xpath::reads_of(&kid_xpath::wants_of(&text_of(expression))));
+        answer
+    })
+}
+
 /// Builds the tree from the tables and starts the expression on it. Never null: a question that could not start (a
 /// fault of the expression, a table missing a column) holds its reason, which kid_xpath_answer gives.
 ///
@@ -272,8 +289,12 @@ mod tests {
     fn a_question_through_the_entry_points() {
         let (shape, spans, pool) = laid_out(&[
             ("stories", &["id", "length"], &[&["5", "3"]]),
-            ("paragraphs", &["story", "start", "style", "contents"], &[&["5", "0", "P", "ab\r"]]),
-            ("runs", &["story", "start", "length", "char_style"], &[]),
+            // (the story as the plug-in reads it since 0.3.4: an element opened, its attribute, its text, its end)
+            (
+                "text_nodes",
+                &["story", "op", "what", "start", "end", "value"],
+                &[&["5", "o", "paragraph", "0", "2", ""], &["5", "a", "style", "0", "0", "P"], &["5", "t", "", "0", "2", "ab"], &["5", "c", "", "0", "0", ""]],
+            ),
         ]);
         let (doc, expr) = ("d.indd", "string(//paragraph)");
         // SAFETY: every pointer is to a live buffer of the size given.
@@ -308,8 +329,20 @@ mod tests {
     fn what_a_question_found_through_the_entry_points() {
         let (shape, spans, pool) = laid_out(&[
             ("stories", &["id", "length"], &[&["5", "6"]]),
-            ("paragraphs", &["story", "start", "style", "contents"], &[&["5", "0", "P", "ab\r"], &["5", "3", "P", "cd\r"]]),
-            ("runs", &["story", "start", "length", "char_style"], &[]),
+            (
+                "text_nodes",
+                &["story", "op", "what", "start", "end", "value"],
+                &[
+                    &["5", "o", "paragraph", "0", "2", ""],
+                    &["5", "a", "style", "0", "0", "P"],
+                    &["5", "t", "", "0", "2", "ab"],
+                    &["5", "c", "", "0", "0", ""],
+                    &["5", "o", "paragraph", "3", "5", ""],
+                    &["5", "a", "style", "0", "0", "P"],
+                    &["5", "t", "", "3", "5", "cd"],
+                    &["5", "c", "", "0", "0", ""],
+                ],
+            ),
         ]);
         let (doc, expr) = ("d.indd", "//paragraph, //story, count(//paragraph)");
         // SAFETY: every pointer is to a live buffer of the size given.

@@ -75,6 +75,7 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPValuesToolShared.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSqlTool.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPXPathTool.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPXPathText.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndexDom.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSqlite.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndexSchema.cpp" />
@@ -193,6 +194,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPValuesTool.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSqlTool.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPXPathTool.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPXPathText.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndexDom.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSqlite.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndexSchema.h" />

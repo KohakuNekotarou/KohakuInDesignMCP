@@ -40,7 +40,9 @@ What differs from ExtendScript:
     String(value) wrote - 14, true, null, 1,a, NO for an enumerator - for a script moved from ExtendScript whose text
     must stay the same.
   - A file is given as a str, a pathlib path, or anything that says it is a path (__fspath__). File(path) and
-    Folder(path) - the names a line moved from ExtendScript still says - give the path back as text.
+    Folder(path) - the names a line moved from ExtendScript still says - give the path back as text (a str that goes
+    to InDesign as a file, as ExtendScript's File does). A file InDesign
+    gives back (a File in the DOM's help) is a pathlib.Path, whose .fsName is its full path as text.
   - A request InDesign refuses raises indesign.Error (its code, message, object and name).
   - An object here is a reference, found again at each request. One whose object is gone raises indesign.Error when it
     is used; its isValid is False.
@@ -119,6 +121,10 @@ def _ask_of(target, name, *wires):
         raise
 
 
+# (2026-12-16) The text collections a frame holds only the part of that is set in it - an IndexError on one says so.
+_FRAME_TEXT = ('paragraphs', 'lines', 'words', 'characters', 'texts', 'textStyleRanges', 'insertionPoints')
+
+
 # (2026-11-24) The names a script reaches for that the DOM spells otherwise - found by trying the tools as a newcomer would
 # ('pageCount' was answered "did you mean 'kesChangeCount'?" and 'text'
 # "did you mean 'texts'?"). Asked before the nearest spelling, and only where the class has the name the hint gives.
@@ -148,6 +154,15 @@ def _hint(kind, name, table):
         entry = table.get('texts')
         if kind != 'Text' and entry is not None and entry[0] == 'c' and name in _table('Text'):
             return " - its text has it: %s%s.texts[0].%s" % (kind[:1].lower(), kind[1:], name)
+    except Exception:
+        pass
+    # (2026-12-16, a tester) The application's name asked of a document - doc.kesTaskChanges() - was answered with the
+    # nearest spelling of the document's ("did you mean 'kesChangeCount'?"): say whose it is.
+    try:
+        if kind != 'Application' and name in _table('Application'):
+            return " - it is the application's: app.%s" % name
+        if kind != 'Document' and name in _table('Document'):
+            return " - it is the document's: doc.%s" % name
     except Exception:
         pass
     return _close(name, table)
@@ -205,6 +220,8 @@ def _wire(value):
         return ('i', value)
     if isinstance(value, float):
         return ('f', value)
+    if isinstance(value, _PathText):
+        return ('p', str(value))        # File(path): a file, not a string (_PathText)
     if isinstance(value, str):
         return ('s', value)
     if isinstance(value, _Object):
@@ -295,6 +312,16 @@ def _invoke_for_value(number, *wires):
     return None
 
 
+class _File(pathlib.Path):
+    """A file or a folder InDesign gives back - a File or a Folder in ExtendScript, so the DOM's help says File: a
+    pathlib.Path, that also answers fsName, the name ExtendScript reads its full path by (2026-12-15: a fresh session
+    followed kesRecordEnd's help, read .fsName, and was refused)."""
+
+    @property
+    def fsName(self):
+        return str(self)
+
+
 def _value(wire):
     # What the host answered, as a Python value.
     kind = wire[0]
@@ -313,7 +340,7 @@ def _value(wire):
     if kind == 'e':
         return _Enumerator(wire[1], wire[2])
     if kind == 'p':
-        return pathlib.Path(wire[1])
+        return _File(wire[1])
     if kind == 'c':
         # A function this module handed InDesign, read back (an event listener's handler): the function itself.
         return _functions[wire[1] - 1] if 1 <= wire[1] <= len(_functions) else None
@@ -747,7 +774,13 @@ class _Collection:
                 count = self._missing(error)
                 if -count <= key < count:
                     raise
-                raise IndexError('%s.%s[%d]: it holds %d' % (self._parent._kind, self._name, key, count)) from None
+                # A frame's text is what is set in it: overset text is in none (2026-12-16, a tryout read a story's 16 paragraphs
+                # through textFrame.paragraphs and was told only "it holds 4").
+                hint = ''
+                if self._parent._kind in ('TextFrame', 'TextColumn') and self._name in _FRAME_TEXT:
+                    hint = (" - a frame's %s are those set in it, and overset text is in none: the whole story's are "
+                            ".parentStory.%s" % (self._name, self._name))
+                raise IndexError('%s.%s[%d]: it holds %d%s' % (self._parent._kind, self._name, key, count, hint)) from None
         raise TypeError('%s.%s[...] takes a number, a name or a slice, not %s' % (self._parent._kind, self._name, type(key).__name__))
 
     def __getattr__(self, name):
@@ -1075,7 +1108,9 @@ class _Many:
 class _Step:
     """with indesign.undo_step('name'): - what the block does is ONE step of undo, called by that name in the Edit menu.
     A block that raises (or is stopped) is taken back before the error goes on: all of it or none. Inside a run that is
-    one step already - a job's call, a trial, another step - it opens no step of its own."""
+    one step already - a job's call, a trial, app.kesWithViewsHeld - it puts no step of its own on the history, and a
+    block that raises is taken back all the same; a job's call takes the name of the first undo_step('...') the script
+    writes. Inside another undo_step it opens nothing: the outer one takes it back if the error leaves that one."""
 
     __slots__ = ('_name', '_mine')
 
@@ -1523,7 +1558,7 @@ class _PathName:
         self._name = name
 
     def __call__(self, path):
-        return os.path.expanduser(os.fspath(path))
+        return _PathText(os.fsdecode(os.path.expanduser(os.fspath(path))))
 
     def __getattr__(self, name):
         if name.startswith('_'):
@@ -1534,6 +1569,14 @@ class _PathName:
 
     def __repr__(self):
         return '<indesign.%s: %s(path) gives the path back as text>' % (self._name, self._name)
+
+
+class _PathText(str):
+    """What File(path) and Folder(path) give: the path as text - a str, every str method its own - that crosses to InDesign
+    as a file, as ExtendScript's File does. Where the DOM takes File or String a string is a URI: Link.relink(File(path))
+    was refused "Cannot create the link resource from the given URI" while it went across as text (2026-12-16)."""
+
+    __slots__ = ()
 
 
 File = _PathName('File')

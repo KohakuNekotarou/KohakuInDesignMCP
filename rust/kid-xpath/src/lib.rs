@@ -5,15 +5,18 @@
 //! (KIDMCPIndex: read through the DOM and checked against it, the tables the tool sql reads) and the styles' names as
 //! Find/Change writes them (style_names: the plug-in reads them through the SDK). Nothing here touches InDesign.
 //!
-//! WHAT THE TREE HOLDS (its first stage): the spreads, their pages, the objects on them - groups and frames nested as
-//! they are, a frame's picture its image element - and what stands on no page (pasteboard); the stories, their
-//! paragraphs (the text less the return that ends one), the spans (a stretch of one character style other than
-//! [None]) and, for an expression that names run, the runs. NOT YET: tables (row, column, cell), footnotes, ruby,
-//! anchored objects, parent pages (master), and what InDesign composes to know (@page, @lines, @overset) - an
-//! expression that names one is told so beside its answer, so that none of them reads as "the document has none".
+//! WHAT THE TREE HOLDS: the spreads, their pages, the objects on them - groups and frames nested as they are, a frame's
+//! picture its image element - and what stands on no page (pasteboard); the stories as the plug-in reads them through the
+//! SDK (text_nodes - Find/Change's own reading of a story): their paragraphs (the text less the return that ends one), the
+//! spans (a stretch of one character style other than [None]), the rubies, the footnotes, the tables (column, row, cell -
+//! a cell's text its paragraphs) and, for an expression that names run, the runs; where a paragraph, a table or a cell is
+//! set (@page, @lines, @overset), @overridden and a cell's @style, read for an expression that can ask them. NOT YET:
+//! anchored objects, parent pages (master), a picture's @ppi - an expression that names one is told so beside its answer,
+//! so that none of them reads as "the document has none".
 //!
-//! A position is the story's own index (the DOM's) - a character outside the BMP is one place there, as InDesign counts it;
-//! a stretch's text is its paragraph's contents, cut in characters so.
+//! A position is the story's text model's index - a character outside the BMP is one place there, as InDesign counts it
+//! (the DOM's characters too); the text of a table's cells and of the footnotes stands after the story's own, and the
+//! DOM reaches it through its cell or its footnote (an answer's path says so).
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -46,6 +49,17 @@ pub struct Wants {
     /// How a person reads the objects - their order, their roles, a caption's figure (kid-reading: asked for by those
     /// words alone, and by what reaches every attribute of the objects).
     pub reading: bool,
+    /// Whether text is set otherwise than its styles say (@overridden - the styles' "+": asked for by its name alone, and
+    /// by what reaches every attribute).
+    pub overridden: bool,
+    /// A cell's cell style (asked for by a style of a cell, or of what an expression reaches without its name).
+    pub cell_style: bool,
+    /// The parent pages, each a master element holding its pages and their objects (asked for by its name alone: //page
+    /// is the document's pages otherwise - Find/Change's with Include Master Pages off).
+    pub masters: bool,
+    /// A picture's resolution on the page (asked for by its name alone, and by what reaches every attribute of the
+    /// objects).
+    pub ppi: bool,
 }
 
 /// What a question came to: the words of the answer, and its counts.
@@ -105,18 +119,16 @@ const OBJECT_ATTRIBUTES: [&str; 20] = [
 /// The attributes how a person reads the objects says (kid-reading, from the tables text_frames and article_members).
 const READING_ATTRIBUTES: [&str; 4] = ["order", "role", "caption-of", "why"];
 /// The attributes a run alone has, of those the tree holds.
-const RUN_ATTRIBUTES: [&str; 4] = ["font", "fontstyle", "size", "fill"];
-/// Find/Change's elements this tree does not hold yet.
-const NOT_HELD_ELEMENTS: [&str; 7] = ["ruby", "footnote", "table", "row", "column", "cell", "master"];
-/// Find/Change's attributes this tree does not hold yet.
-const NOT_HELD_ATTRIBUTES: [&str; 15] = [
-    "reading", "rows", "columns", "row", "column", "rowspan", "colspan", "overridden", "ppi", "anchored", "underline", "strike",
-    "position", "case", "missing",
-];
+const RUN_ATTRIBUTES: [&str; 9] = ["font", "fontstyle", "size", "fill", "underline", "strike", "position", "case", "missing"];
+/// Find/Change's elements this tree does not hold yet (none since 0.3.4, when the parent pages came in).
+const NOT_HELD_ELEMENTS: [&str; 0] = [];
+/// Find/Change's attributes this tree does not hold yet (none since 0.3.4, when a picture's resolution and how an object
+/// is anchored came in).
+const NOT_HELD_ATTRIBUTES: [&str; 0] = [];
 /// The attributes where a paragraph is set says (the table paragraph_places).
 const PLACE_ATTRIBUTES: [&str; 3] = ["page", "overset", "lines"];
 /// The elements text stands in - under story elements, never under the pages and their objects.
-const TEXT_ELEMENTS: [&str; 4] = ["story", "paragraph", "span", "run"];
+const TEXT_ELEMENTS: [&str; 10] = ["story", "paragraph", "span", "run", "ruby", "footnote", "table", "row", "column", "cell"];
 /// The words of XPath that name nothing: its operators, the words of for, let, if, some and every, and of the types.
 const KEYWORDS: [&str; 34] = [
     "and", "or", "div", "idiv", "mod", "for", "in", "return", "let", "some", "every", "satisfies", "if", "then", "else", "to", "eq", "ne",
@@ -129,10 +141,12 @@ const ELEMENT_WORDS: [(&str, &str); 16] = [
     ("layer", "item/@layer"), ("para", "paragraph"), ("text", "paragraph"), ("textstylerange", "run"), ("character", "run"), ("stories", "story"),
 ];
 /// Attributes a caller brings from the DOM's names, and what the tree calls the same thing (compared in lower case).
-const ATTRIBUTE_WORDS: [(&str, &str); 21] = [
+const ATTRIBUTE_WORDS: [(&str, &str); 27] = [
     ("readingorder", "order"), ("caption", "caption-of"), ("captionof", "caption-of"),
     ("pstyle", "style"), ("cstyle", "style"), ("appliedparagraphstyle", "style"), ("appliedcharacterstyle", "style"),
     ("appliedobjectstyle", "style"), ("paragraphstyle", "style"), ("characterstyle", "style"), ("objectstyle", "style"),
+    ("appliedcellstyle", "style"), ("appliedtablestyle", "style"), ("cellstyle", "style"), ("tablestyle", "style"),
+    ("bodyrowcount", "rows"), ("columncount", "columns"),
     ("pointsize", "size"), ("appliedfont", "font"), ("fontfamily", "font"), ("fillcolor", "fill"), ("itemlayer", "layer"),
     ("parentpage", "page"), ("filepath", "link"), ("geometricbounds", "x"), ("contents", "the text is the element's own string: contains(., 'x')"),
     ("index", "where a node stands is on its line of the answer"),
@@ -239,7 +253,11 @@ fn names_of(code: &[u8]) -> Vec<(Use, String)> {
 pub fn wants_of(expression: &str) -> Wants {
     let code = code_of(expression);
     let holds = |word: &str| code.windows(word.len()).any(|w| w == word.as_bytes());
-    let any_element = holds("serialize") || holds("*") || holds("node()") || holds("element(");
+    // (read with no space in it as well: XPath lets one stand between the tokens - "@ *", "attribute :: node()" - and
+    // @node() is every attribute as @* is - as Find/Change reads them: its xp-attr-node)
+    let bare: Vec<u8> = code.iter().copied().filter(|c| !c.is_ascii_whitespace()).collect();
+    let bare_holds = |word: &str| bare.windows(word.len()).any(|w| w == word.as_bytes());
+    let any_element = holds("serialize") || holds("*") || bare_holds("node()") || bare_holds("element(");
     let names = names_of(&code);
     let objects = any_element
         || names.iter().any(|(how, name)| match how {
@@ -248,25 +266,42 @@ pub fn wants_of(expression: &str) -> Wants {
         });
     let runs = names.iter().any(|(how, name)| *how == Use::Element && name == "run");
     // (what reaches an attribute without its name: a wildcard, a kind test, and serialize - which writes out all it is given)
-    let any_attribute = holds("serialize") || holds("@*") || holds("attribute::*") || holds("attribute::node") || holds("attribute(");
+    let any_attribute = holds("serialize") || bare_holds("@*") || bare_holds("@node(") || bare_holds("attribute::*") || bare_holds("attribute::node")
+        || bare_holds("attribute(");
     let places = any_attribute || names.iter().any(|(how, name)| *how == Use::Attribute && PLACE_ATTRIBUTES.contains(&name.as_str()));
     let reading = (any_attribute && objects) || names.iter().any(|(how, name)| *how == Use::Attribute && READING_ATTRIBUTES.contains(&name.as_str()));
-    Wants { objects, runs, places, reading }
+    let attribute = |word: &str| names.iter().any(|(how, name)| *how == Use::Attribute && name == word);
+    let overridden = any_attribute || attribute("overridden");
+    let cell_style = any_attribute || (attribute("style") && (any_element || names.iter().any(|(how, name)| *how == Use::Element && name == "cell")));
+    // (the parent pages for an expression that names them; a picture's resolution for one that can ask it)
+    let masters = names.iter().any(|(how, name)| *how == Use::Element && name == "master");
+    let ppi = (any_attribute && objects) || attribute("ppi");
+    Wants { objects, runs, places, reading, overridden, cell_style, masters, ppi }
 }
 
-/// The index's tables a tree for that much is read from, in the order they are read.
+/// The tables a tree for that much is read from, in the order they are read: the index's, and text_nodes - the stories as
+/// the plug-in reads them (kid_xpath_reads says how much of them).
 pub fn tables_for(wants: &Wants) -> Vec<&'static str> {
-    let mut names = vec!["stories", "paragraphs", "runs"];
+    let mut names = vec!["stories", "text_nodes"];
     if wants.objects {
         names.extend(["pages", "items", "layers"]);
-    }
-    if wants.places {
-        names.push("paragraph_places");
+        if wants.masters {
+            names.push("master_pages");
+        }
+        if wants.ppi {
+            names.push("images");
+        }
     }
     if wants.reading {
-        names.extend(["text_frames", "article_members"]);
+        names.extend(["text_frames", "article_members", "paragraphs", "runs"]);
     }
     names
+}
+
+/// How much of the stories the plug-in reads into text_nodes for that much, as kid_xpath_reads hands it: 1 the runs, 2
+/// where the paragraphs, the tables and the cells are set (it composes), 4 whether text is overridden, 8 a cell's style.
+pub fn reads_of(wants: &Wants) -> u32 {
+    u32::from(wants.runs) | (u32::from(wants.places) << 1) | (u32::from(wants.overridden) << 2) | (u32::from(wants.cell_style) << 3)
 }
 
 /// The names an expression gives that Find/Change's tree has and this one does not hold yet, in order, once each
@@ -365,6 +400,79 @@ fn text_under_objects(expression: &str) -> bool {
     let element = |list: &[&str]| names.iter().any(|(how, n)| *how == Use::Element && list.contains(&n.as_str()));
     let joined = names.iter().any(|(how, n)| *how == Use::Attribute && (n == "story" || n == "page"));
     element(&OBJECT_ELEMENTS) && element(&TEXT_ELEMENTS) && !joined
+}
+
+/// The style names an expression compares @style with as written: @style = 'X', @style eq "X", @style != 'X' - each once.
+fn style_literals(expression: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut rest = expression;
+    while let Some(i) = rest.find("@style") {
+        rest = &rest[i + "@style".len()..];
+        let after = rest.trim_start();
+        let Some(after) = ["!=", "=", "eq", "ne"].iter().find_map(|op| after.strip_prefix(op)) else { continue };
+        let after = after.trim_start();
+        let Some(quote) = after.chars().next().filter(|c| *c == '\'' || *c == '"') else { continue };
+        if let Some(end) = after[1..].find(quote) {
+            let name = after[1..=end].to_owned();
+            if !out.contains(&name) {
+                out.push(name);
+            }
+        }
+    }
+    out
+}
+
+/// The @style values the tree holds, read off what the answer would say of each element (its head).
+fn styles_in(shown: &[Shown]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for s in shown {
+        let Some(i) = s.head.find(" @style=\"") else { continue };
+        let value = &s.head[i + " @style=\"".len()..];
+        let mut name = String::new();
+        let mut chars = value.chars();
+        while let Some(c) = chars.next() {
+            match c {
+                '\\' => name.extend(chars.next()),
+                '"' => break,
+                _ => name.push(c),
+            }
+        }
+        if !out.contains(&name) {
+            out.push(name);
+        }
+    }
+    out
+}
+
+/// (2026-12-16, a tester) A style name compared with @style that no paragraph, span or cell of the tree is set in - an English
+/// name in a document whose styles are named in Japanese, a misspelling - finds nothing and said nothing: said, with the names
+/// the text is set in.
+fn style_notes(expression: &str, shown: &[Shown]) -> Vec<String> {
+    let literals = style_literals(expression);
+    if literals.is_empty() {
+        return Vec::new();
+    }
+    let present = styles_in(shown);
+    let absent: Vec<String> = literals.into_iter().filter(|l| !present.contains(l)).collect();
+    if absent.is_empty() {
+        return Vec::new();
+    }
+    let mut names = present;
+    names.sort();
+    let most = 30;
+    let listed = names.iter().take(most).map(|n| format!("'{n}'")).collect::<Vec<_>>().join(", ");
+    let more = if names.len() > most { format!(" and {} more", names.len() - most) } else { String::new() };
+    vec![format!(
+        "no style the text is set in is named {} - @style holds a style's name as the document has it (in the language it was made in); the names it holds: {}{}",
+        absent.iter().map(|a| format!("'{a}'")).collect::<Vec<_>>().join(", "),
+        if listed.is_empty() { "none".to_owned() } else { listed },
+        more
+    )]
+}
+
+/// A note the answer puts above what was found: a name the tree does not have finds nothing, and the answer is still "ok".
+fn loud(note: &str) -> bool {
+    note.starts_with("the tree has no ") || note.starts_with("no style the text is set in is named ")
 }
 
 /// What the answer says of the expression itself.
@@ -577,14 +685,6 @@ fn text_at(story: u32, start: i32, end: i32, text: &str) -> String {
     format!("story {story} [{start}, {end}) \"{}\"", shown_text(text, TEXT_CUT))
 }
 
-fn text_path(story: u32, start: i32, end: i32) -> String {
-    if end > start {
-        format!("stories.itemByID({story}).characters.itemByRange({start}, {})", end - 1)
-    } else {
-        format!("stories.itemByID({story}).insertionPoints[{start}]")
-    }
-}
-
 /// The tree as it grows, and what each of its nodes is (a node's place carries its number there: Place::tag).
 struct Grow {
     builder: Builder,
@@ -621,20 +721,19 @@ impl Grow {
         self.builder.close().map_err(|e| e.message)
     }
 
-    fn text(&mut self, story: u32, start: i32, end: i32, text: &str) -> Result<(), String> {
-        if text.is_empty() {
-            return Ok(());
+    /// Text in the element open, as one node: its parts (start, end, text) where they stand - what lies between two of them
+    /// stands for no text of its own -, path the DOM's way to all of it. The node's text, given back.
+    fn text(&mut self, story: u32, parts: &[(i32, i32, String)], path: String) -> Result<String, String> {
+        let (Some(first), Some(last)) = (parts.first(), parts.last()) else { return Ok(String::new()) };
+        let (start, end) = (first.0, last.1);
+        let mut words = String::new();
+        for (s, e, part) in parts {
+            self.builder.text(part, Place::text(story, *s, *e)).map_err(|e| e.message)?;
+            words.push_str(part);
         }
-        let place = self.place(story, start, end)?;
-        self.builder.text(text, place).map_err(|e| e.message)?;
         self.texts.insert((story, start), self.shown.len());
-        self.shown.push(Shown {
-            head: "text()".to_owned(),
-            at: text_at(story, start, end, text),
-            path: text_path(story, start, end),
-            target: Some(Target::Text { story, start, end }),
-        });
-        Ok(())
+        self.shown.push(Shown { head: "text()".to_owned(), at: text_at(story, start, end, &words), path, target: Some(Target::Text { story, start, end }) });
+        Ok(words)
     }
 }
 
@@ -652,17 +751,18 @@ struct Made {
 fn build(document: &str, tables: &[Table], wants: &Wants) -> Result<Made, String> {
     let styles = Styles::of(tables)?;
     let mut grow = Grow { builder: Builder::new(document), shown: Vec::new(), texts: HashMap::new(), counts: HashMap::new(), notes: Vec::new(), too_deep: 0 };
-    if wants.objects {
-        spreads(&mut grow, tables, &styles, wants.reading)?;
+    let laid = if wants.objects { Some(laid_out(tables, wants)?) } else { None };
+    if let Some(laid) = &laid {
+        spreads(&mut grow, laid, &styles)?;
     }
+    stories(&mut grow, tables, wants, laid.as_ref(), &styles)?;
     if grow.too_deep > 0 {
         grow.notes.push(format!(
             "{} object(s) nested more than {MOST_DEPTH} deep are not in the tree - what is asked of them finds nothing",
             grow.too_deep
         ));
     }
-    stories(&mut grow, tables, &styles, wants)?;
-    let counts = ["spread", "page", "pasteboard", "item", "image", "story", "paragraph", "span", "run"]
+    let counts = ["spread", "page", "pasteboard", "master", "item", "image", "story", "paragraph", "span", "ruby", "footnote", "table", "row", "column", "cell", "run"]
         .iter()
         .filter_map(|kind| grow.counts.get(kind).map(|n| format!("{kind} {n}")))
         .collect::<Vec<_>>()
@@ -706,6 +806,8 @@ struct ItemRow<'a> {
     stroke: &'a str,
     /// What the frame is made for: TEXT_TYPE, GRAPHIC_TYPE, UNASSIGNED (or the script's ContentType.GRAPHIC_TYPE).
     content_type: &'a str,
+    /// Its page's id (none on a pasteboard, nor in a table that lacks the column): which of a parent's pages it is on.
+    page_id: &'a str,
 }
 
 /// What the objects of one read stand on and in.
@@ -716,6 +818,10 @@ struct Objects<'a> {
     layers: HashMap<&'a str, (bool, bool)>,
     /// How a person reads each item, by its id (for an expression that asks it).
     readings: HashMap<&'a str, kid_reading::Reading>,
+    /// Each item's row, by its id (what an object anchored in text is found by).
+    by_id: HashMap<&'a str, usize>,
+    /// A picture's resolution on the page, by its id: the lower of its two (for an expression that asks it).
+    ppi: HashMap<&'a str, f64>,
 }
 
 const ITEM_COLUMNS: [&str; 18] = [
@@ -723,9 +829,31 @@ const ITEM_COLUMNS: [&str; 18] = [
     "story", "link", "link_status",
 ];
 
-fn spreads(grow: &mut Grow, tables: &[Table], styles: &Styles, reading: bool) -> Result<(), String> {
+/// The pages and the objects of one read: the document's pages in their order, the parent pages - for an expression that
+/// names them - each with its parent's name (its offset: its place in its parent), and the objects.
+struct Laid<'a> {
+    pages: Vec<PageRow<'a>>,
+    masters: Vec<(PageRow<'a>, &'a str)>,
+    objects: Objects<'a>,
+}
+
+impl<'a> Laid<'a> {
+    /// The page an object is drawn on: by its page's id - a parent's page too -, or by its page's place among the
+    /// document's.
+    fn page_of(&self, item: &ItemRow) -> Option<&PageRow<'a>> {
+        if !item.page_id.is_empty() {
+            let page = self.pages.iter().chain(self.masters.iter().map(|(p, _)| p)).find(|p| p.id == item.page_id);
+            if page.is_some() {
+                return page;
+            }
+        }
+        item.page_offset.and_then(|offset| self.pages.iter().find(|p| p.offset == offset))
+    }
+}
+
+fn laid_out<'a>(tables: &'a [Table], wants: &Wants) -> Result<Laid<'a>, String> {
     let pv = needed(tables, "pages", &["id", "name", "offset", "spread", "master", "top", "left"], &["bottom", "right"])?;
-    let iv = needed(tables, "items", &ITEM_COLUMNS, &["rotation", "fill", "stroke", "content_type"])?;
+    let iv = needed(tables, "items", &ITEM_COLUMNS, &["rotation", "fill", "stroke", "content_type", "page_id"])?;
     let mut pages: Vec<PageRow> = pv
         .rows
         .iter()
@@ -744,6 +872,26 @@ fn spreads(grow: &mut Grow, tables: &[Table], styles: &Styles, reading: bool) ->
         })
         .collect();
     pages.sort_by_key(|p| p.offset);
+    let mut masters: Vec<(PageRow, &str)> = Vec::new();
+    if wants.masters {
+        let mv = needed(tables, "master_pages", &["id", "name", "spread", "master_name", "top", "left"], &["based_on", "bottom", "right"])?;
+        for r in mv.rows {
+            let spread = mv.cell(r, 2);
+            let offset = masters.iter().filter(|(p, _)| p.spread == spread).count();
+            let page = PageRow {
+                id: mv.cell(r, 0),
+                name: mv.cell(r, 1),
+                offset: i64::try_from(offset).unwrap_or(0),
+                spread,
+                master: mv.cell(r, 6),
+                top: real(mv.cell(r, 4)).unwrap_or(0.0),
+                left: real(mv.cell(r, 5)).unwrap_or(0.0),
+                bottom: real(mv.cell(r, 7)),
+                right: real(mv.cell(r, 8)),
+            };
+            masters.push((page, mv.cell(r, 3)));
+        }
+    }
     let items: Vec<ItemRow> = iv
         .rows
         .iter()
@@ -772,6 +920,7 @@ fn spreads(grow: &mut Grow, tables: &[Table], styles: &Styles, reading: bool) ->
                 fill: iv.cell(r, 19),
                 stroke: iv.cell(r, 20),
                 content_type: iv.cell(r, 21),
+                page_id: iv.cell(r, 22),
             }
         })
         .collect();
@@ -787,10 +936,32 @@ fn spreads(grow: &mut Grow, tables: &[Table], styles: &Styles, reading: bool) ->
             layers.insert(lv.cell(r, 0), (!truth(lv.cell(r, 1)), truth(lv.cell(r, 2))));
         }
     }
-    let mut objects = Objects { items, children, layers, readings: HashMap::new() };
-    if reading {
+    let by_id = items_by_id(&items);
+    let mut ppi = HashMap::new();
+    if wants.ppi {
+        let gv = needed(tables, "images", &["id", "ppi_x", "ppi_y"], &[])?;
+        for r in gv.rows {
+            if let (Some(x), Some(y)) = (real(gv.cell(r, 1)), real(gv.cell(r, 2)))
+                && x > 0.0
+                && y > 0.0
+            {
+                ppi.insert(gv.cell(r, 0), x.min(y));
+            }
+        }
+    }
+    let mut objects = Objects { items, children, layers, readings: HashMap::new(), by_id, ppi };
+    if wants.reading {
         objects.readings = reading::readings(tables, &pages, &objects)?;
     }
+    Ok(Laid { pages, masters, objects })
+}
+
+fn items_by_id<'a>(items: &[ItemRow<'a>]) -> HashMap<&'a str, usize> {
+    items.iter().enumerate().map(|(i, item)| (item.id, i)).collect()
+}
+
+fn spreads(grow: &mut Grow, laid: &Laid, styles: &Styles) -> Result<(), String> {
+    let (pages, objects) = (&laid.pages, &laid.objects);
     let mut spread_n = 0;
     let mut k = 0;
     while k < pages.len() {
@@ -811,7 +982,7 @@ fn spreads(grow: &mut Grow, tables: &[Table], styles: &Styles, reading: bool) ->
             let at = format!("page \"{}\"", page.name);
             for (i, item) in objects.items.iter().enumerate() {
                 if on_spread(item) && item.page_offset == Some(page.offset) {
-                    object(grow, &objects, i, Some(page), styles, &at, 0)?;
+                    object(grow, objects, i, Some(page), styles, &at, 0, None)?;
                 }
             }
             grow.close()?;
@@ -827,12 +998,70 @@ fn spreads(grow: &mut Grow, tables: &[Table], styles: &Styles, reading: bool) ->
             let at = format!("the pasteboard of spread {spread_n}");
             grow.open(Kind::Pasteboard, 0, 0, 0, &[], at.clone(), format!("spreads.itemByID({spread})"), object_of(spread))?;
             for i in pasted {
-                object(grow, &objects, i, None, styles, &at, 0)?;
+                object(grow, objects, i, None, styles, &at, 0, None)?;
             }
             grow.close()?;
         }
         grow.close()?;
         k = end;
+    }
+    masters(grow, laid, styles)
+}
+
+/// The parent pages, for an expression that names them: a master element each (its name, its place among them), its
+/// pages and their objects as a spread's, what stands on none of them under its pasteboard element (Find/Change's).
+fn masters(grow: &mut Grow, laid: &Laid, styles: &Styles) -> Result<(), String> {
+    let (masters, objects) = (&laid.masters, &laid.objects);
+    let mut master_n = 0;
+    let mut k = 0;
+    while k < masters.len() {
+        let (spread, name) = (masters[k].0.spread, masters[k].1);
+        let mut end = k;
+        while end < masters.len() && masters[end].0.spread == spread {
+            end += 1;
+        }
+        master_n += 1;
+        let own = format!("masterSpreads.itemByID({spread})");
+        grow.open(Kind::Master, 0, 0, 0, &[(Attr::Name, name.to_owned()), (Attr::N, master_n.to_string())], String::new(), own.clone(), object_of(spread))?;
+        let on_spread = |item: &ItemRow| item.parent_class == "MasterSpread" && item.parent == spread;
+        for (page, _) in &masters[k..end] {
+            let mut attrs = vec![(Attr::Name, page.name.to_owned()), (Attr::N, (page.offset + 1).to_string())];
+            if !page.master.is_empty() {
+                attrs.push((Attr::Parent, page.master.to_owned()));
+            }
+            grow.open(Kind::Page, 0, 0, 0, &attrs, String::new(), format!("{own}.pages.itemByID({})", page.id), object_of(page.id))?;
+            let at = format!("page {} of the parent \"{name}\"", page.offset + 1);
+            for (i, item) in objects.items.iter().enumerate() {
+                if on_spread(item) && item.page_id == page.id {
+                    object(grow, objects, i, Some(page), styles, &at, 0, None)?;
+                }
+            }
+            grow.close()?;
+        }
+        let pasted: Vec<usize> = objects
+            .items
+            .iter()
+            .enumerate()
+            .filter(|(_, item)| on_spread(item) && !masters[k..end].iter().any(|(p, _)| p.id == item.page_id))
+            .map(|(i, _)| i)
+            .collect();
+        if !pasted.is_empty() {
+            let at = format!("the pasteboard of the parent \"{name}\"");
+            grow.open(Kind::Pasteboard, 0, 0, 0, &[], at.clone(), own.clone(), object_of(spread))?;
+            for i in pasted {
+                object(grow, objects, i, None, styles, &at, 0, None)?;
+            }
+            grow.close()?;
+        }
+        grow.close()?;
+        k = end;
+    }
+    if !masters.is_empty() {
+        grow.notes.push(
+            "the parent pages are in the tree (the expression names master): //page and //item take theirs in - //spread/page and \
+             //spread//item are the document's alone"
+                .to_owned(),
+        );
     }
     Ok(())
 }
@@ -854,21 +1083,37 @@ fn held_below(objects: &Objects, i: usize) -> usize {
     n
 }
 
+/// Where an object anchored in text stands: its story and its anchor's place [start, end) - with how it is anchored, for
+/// the object itself (what it holds, a group's members and a frame's picture, stands there too, with none - Find/Change's).
+#[derive(Clone, Copy)]
+struct Standing<'s> {
+    story: u32,
+    start: i32,
+    end: i32,
+    how: Option<&'s str>,
+}
+
 /// An object and what it holds: an item element - or an image element for a frame's picture. On a page: its @x and @y
-/// from the page's top-left (the pasteboard's have none - Find/Change's).
-fn object(grow: &mut Grow, objects: &Objects, i: usize, page: Option<&PageRow>, styles: &Styles, at: &str, depth: usize) -> Result<(), String> {
+/// from the page's top-left (the pasteboard's have none - Find/Change's). standing: one anchored in text - its element
+/// stands there and says how it is anchored.
+#[allow(clippy::too_many_arguments)]
+fn object(grow: &mut Grow, objects: &Objects, i: usize, page: Option<&PageRow>, styles: &Styles, at: &str, depth: usize, standing: Option<&Standing>) -> Result<(), String> {
     if depth > MOST_DEPTH {
         grow.too_deep += held_below(objects, i);
         return Ok(());
     }
     let item = &objects.items[i];
+    let (story, start, end) = standing.map_or((0, 0, 0), |s| (s.story, s.start, s.end));
     if GRAPHIC_CLASSES.contains(&item.class) {
         let mut attrs = vec![(Attr::Id, item.id.to_owned())];
         if !item.link.is_empty() {
             attrs.push((Attr::Link, item.link.to_owned()));
             attrs.push((Attr::Status, status_words(item.link_status)));
         }
-        grow.open(Kind::Image, 0, 0, 0, &attrs, at.to_owned(), format!("pageItems.itemByID({}).allGraphics[0]", item.parent), object_of(item.id))?;
+        if let Some(ppi) = objects.ppi.get(item.id) {
+            attrs.push((Attr::Ppi, length_words(*ppi)));
+        }
+        grow.open(Kind::Image, story, start, end, &attrs, at.to_owned(), format!("pageItems.itemByID({}).allGraphics[0]", item.parent), object_of(item.id))?;
         return grow.close();
     }
     let kids = objects.children.get(item.id);
@@ -880,6 +1125,9 @@ fn object(grow: &mut Grow, objects: &Objects, i: usize, page: Option<&PageRow>, 
         _ => "shape",
     };
     let mut attrs = vec![(Attr::Type, kind.to_owned()), (Attr::Id, item.id.to_owned())];
+    if let Some(how) = standing.and_then(|s| s.how) {
+        attrs.push((Attr::Anchored, how.to_owned()));
+    }
     if !item.style.is_empty() {
         let style = styles.path("object", item.style, &mut grow.notes);
         attrs.push((Attr::Style, style));
@@ -917,212 +1165,335 @@ fn object(grow: &mut Grow, objects: &Objects, i: usize, page: Option<&PageRow>, 
         }
         attrs.push((Attr::Why, r.why.clone()));
     }
-    grow.open(Kind::Item, 0, 0, 0, &attrs, at.to_owned(), format!("pageItems.itemByID({})", item.id), object_of(item.id))?;
+    grow.open(Kind::Item, story, start, end, &attrs, at.to_owned(), format!("pageItems.itemByID({})", item.id), object_of(item.id))?;
+    let within = standing.map(|s| Standing { how: None, ..*s });
     if let Some(kids) = kids {
         for &c in kids {
-            object(grow, objects, c, page, styles, at, depth + 1)?;
+            object(grow, objects, c, page, styles, at, depth + 1, within.as_ref())?;
         }
     }
     grow.close()
 }
 
-// The stories
+// The stories: each as the plug-in read it (text_nodes)
 
-struct ParaRow<'a> {
-    start: i32,
-    style: &'a str,
-    contents: &'a str,
-}
-
-struct RunRow<'a> {
-    start: i32,
-    end: i32,
-    char_style: &'a str,
-    font: &'a str,
-    font_style: &'a str,
-    size: &'a str,
-    fill: &'a str,
-}
-
-/// A stretch of a paragraph set alike: its span's style (None: no span), and its run's look (font, its style, size,
-/// fill).
-#[derive(Clone, PartialEq)]
-struct Piece {
+/// One row of text_nodes - the plug-in's reading of a story, element by element in the order they stand (Find/Change's
+/// own reading of a story): an element opened ("o"; "n" for a row or a column that stands nowhere in the text - no cell
+/// of its own starts in it), an attribute of the element opened last ("a"), text ("t"), the element open closed ("c"), an
+/// object anchored there ("i": what its id, value how it is anchored - inline, custom, above).
+struct NodeRow<'a> {
+    op: &'a str,
+    what: &'a str,
     start: i32,
     end: i32,
-    span: Option<String>,
-    look: [String; 4],
+    value: &'a str,
 }
 
-fn stories(grow: &mut Grow, tables: &[Table], styles: &Styles, wants: &Wants) -> Result<(), String> {
-    let sv = needed(tables, "stories", &["id"], &["length"])?;
-    let pv = needed(tables, "paragraphs", &["story", "start", "style", "contents"], &[])?;
-    let rv = needed(tables, "runs", &["story", "start", "length", "char_style"], &["font", "font_style", "size", "fill"])?;
-    // Where each paragraph is set, for an expression that asks it (Wants::places) - by its story and its start.
-    let mut places: HashMap<(&str, i32), SetAt> = HashMap::new();
-    if wants.places {
-        let qv = needed(tables, "paragraph_places", &["story", "start", "page", "overset", "lines"], &[])?;
-        for r in qv.rows {
-            let Some(start) = whole(qv.cell(r, 1)).and_then(|s| i32::try_from(s).ok()) else { continue };
-            let place = SetAt { page: qv.cell(r, 2).trim(), overset: truth(qv.cell(r, 3)), lines: whole(qv.cell(r, 4)).unwrap_or(0) };
-            places.insert((qv.cell(r, 0).trim(), start), place);
+/// Where the DOM reaches the text inside an element from: a Text whose characters count from origin (a story's own, a
+/// cell's, a footnote's), and how many footnotes have stood in it so far (the next one's index among them).
+struct Scope {
+    text: String,
+    origin: i32,
+    footnotes: usize,
+}
+
+/// An element open: its entry in shown (None: a run, for an expression that does not name run - no element of the tree
+/// then), where it stands, the DOM's way to it, its own text as it came (what is in a footnote or a cell is theirs), and
+/// whether it opened a scope.
+struct Frame {
+    kind: Kind,
+    shown: Option<usize>,
+    nowhere: bool,
+    start: i32,
+    end: i32,
+    path: String,
+    own: String,
+    scope: bool,
+}
+
+/// An element whose attributes are still coming.
+struct Pending {
+    kind: Kind,
+    nowhere: bool,
+    start: i32,
+    end: i32,
+    value: String,
+    attrs: Vec<(Attr, String)>,
+}
+
+fn kind_named(name: &str) -> Option<Kind> {
+    (0..256).filter_map(Kind::of).find(|k| k.name() == name)
+}
+
+fn attr_named(name: &str) -> Option<Attr> {
+    (0..256).filter_map(Attr::of).find(|a| a.name() == name)
+}
+
+/// One story's text_nodes, handed to the tree as they come.
+struct Replay<'g, 'w> {
+    grow: &'g mut Grow,
+    wants: &'w Wants,
+    /// The pages and the objects, for an expression that reads them: what an object anchored in the text is.
+    laid: Option<&'w Laid<'w>>,
+    styles: &'w Styles,
+    story: u32,
+    frames: Vec<Frame>,
+    scopes: Vec<Scope>,
+    pending: Option<Pending>,
+    /// The text since an element the tree holds last opened or closed: its parts as they stand (start, end, text) - one
+    /// text node.
+    parts: Vec<(i32, i32, String)>,
+    /// The text of the story's first paragraph: what the story's line shows.
+    first: Option<String>,
+}
+
+impl Replay<'_, '_> {
+    fn scope(&self) -> Result<&Scope, String> {
+        self.scopes.last().ok_or_else(|| "text_nodes closed more than it opened".to_owned())
+    }
+
+    /// The DOM's way to [start, end) of the scope's text.
+    fn text_path(&self, start: i32, end: i32) -> Result<String, String> {
+        let scope = self.scope()?;
+        let from = start - scope.origin;
+        Ok(if end > start {
+            format!("{}.characters.itemByRange({from}, {})", scope.text, end - 1 - scope.origin)
+        } else {
+            format!("{}.insertionPoints[{from}]", scope.text)
+        })
+    }
+
+    /// Whether an attribute is the tree's for this expression: where a paragraph, a table or a cell is set, whether text is
+    /// overridden and a cell's style are read for an expression that can ask them alone (Find/Change's rule) - and kept so.
+    fn held(&self, attr: Attr, kind: Kind) -> bool {
+        match attr {
+            Attr::Page | Attr::Overset | Attr::Lines => self.wants.places,
+            Attr::Overridden => self.wants.overridden,
+            Attr::Style if kind == Kind::Cell => self.wants.cell_style,
+            _ => true,
         }
     }
-    let mut paragraphs: HashMap<&str, Vec<ParaRow>> = HashMap::new();
-    for r in pv.rows {
-        let Some(start) = whole(pv.cell(r, 1)).and_then(|s| i32::try_from(s).ok()) else { continue };
-        paragraphs.entry(pv.cell(r, 0).trim()).or_default().push(ParaRow { start, style: pv.cell(r, 2), contents: pv.cell(r, 3) });
+
+    /// The element whose attributes have come, opened in the tree.
+    fn flush_open(&mut self) -> Result<(), String> {
+        let Some(p) = self.pending.take() else { return Ok(()) };
+        if p.kind == Kind::Run && !self.wants.runs {
+            self.frames.push(Frame { kind: p.kind, shown: None, nowhere: false, start: p.start, end: p.end, path: String::new(), own: String::new(), scope: false });
+            return Ok(());
+        }
+        let story = self.story;
+        let attrs: Vec<(Attr, String)> = p.attrs.into_iter().filter(|(a, _)| self.held(*a, p.kind)).collect();
+        let number = |attr: Attr| attrs.iter().find(|(a, _)| *a == attr).and_then(|(_, v)| whole(v)).unwrap_or(0);
+        let table = self.frames.iter().rev().find(|f| f.kind == Kind::Table).map(|f| (f.path.clone(), f.start));
+        let in_table = || table.clone().ok_or_else(|| format!("text_nodes opens a {} in no table", p.kind.name()));
+        let (mut start, mut end) = (p.start, p.end);
+        if p.nowhere {
+            if !matches!(p.kind, Kind::Row | Kind::Column) {
+                return Err(format!("text_nodes opens a {} that stands nowhere", p.kind.name()));
+            }
+            // (where its table stands, on none of its characters)
+            start = in_table()?.1;
+            end = start;
+        }
+        let text = Some(Target::Text { story, start, end });
+        let (path, target, scope) = match p.kind {
+            Kind::Table => (format!("{}.tables.itemByID({})", self.scope()?.text, p.value.trim()), object_of(&p.value), None),
+            Kind::Row => (format!("{}.rows[{}]", in_table()?.0, number(Attr::N) - 1), None, None),
+            Kind::Column => (format!("{}.columns[{}]", in_table()?.0, number(Attr::N) - 1), None, None),
+            Kind::Cell => {
+                let path = format!("{}.cells.itemByName(\"{}:{}\")", in_table()?.0, number(Attr::Column) - 1, number(Attr::Row) - 1);
+                let scope = Scope { text: format!("{path}.texts[0]"), origin: start, footnotes: 0 };
+                (path, text, Some(scope))
+            }
+            Kind::Footnote => {
+                let within = self.scopes.last_mut().ok_or_else(|| "text_nodes closed more than it opened".to_owned())?;
+                let path = format!("{}.footnotes[{}]", within.text, within.footnotes);
+                within.footnotes += 1;
+                let scope = Scope { text: format!("{path}.texts[0]"), origin: start, footnotes: 0 };
+                (path, text, Some(scope))
+            }
+            _ => (self.text_path(start, end)?, text, None),
+        };
+        let shown = self.grow.shown.len();
+        let at = if p.nowhere { "stands nowhere in the text: no cell of its own starts in it".to_owned() } else { String::new() };
+        self.grow.open(p.kind, story, start, end, &attrs, at, path.clone(), target)?;
+        let opened = scope.is_some();
+        if let Some(scope) = scope {
+            self.scopes.push(scope);
+        }
+        self.frames.push(Frame { kind: p.kind, shown: Some(shown), nowhere: p.nowhere, start, end, path, own: String::new(), scope: opened });
+        Ok(())
     }
-    let mut runs: HashMap<&str, Vec<RunRow>> = HashMap::new();
-    for r in rv.rows {
-        let (Some(start), Some(length)) = (whole(rv.cell(r, 1)), whole(rv.cell(r, 2))) else { continue };
-        let (Ok(start), Ok(end)) = (i32::try_from(start), i32::try_from(start + length)) else { continue };
-        runs.entry(rv.cell(r, 0).trim()).or_default().push(RunRow {
-            start,
-            end,
-            char_style: rv.cell(r, 3),
-            font: rv.cell(r, 4),
-            font_style: rv.cell(r, 5),
-            size: rv.cell(r, 6),
-            fill: rv.cell(r, 7),
-        });
+
+    /// The text gathered, as one text node of the element open.
+    fn flush_text(&mut self) -> Result<(), String> {
+        if self.parts.is_empty() {
+            return Ok(());
+        }
+        let parts = std::mem::take(&mut self.parts);
+        let path = self.text_path(parts[0].0, parts[parts.len() - 1].1)?;
+        let words = self.grow.text(self.story, &parts, path)?;
+        for frame in self.frames.iter_mut().rev() {
+            if frame.kind == Kind::Story {
+                break;
+            }
+            frame.own.push_str(&words);
+            if matches!(frame.kind, Kind::Footnote | Kind::Cell) {
+                break;
+            }
+        }
+        Ok(())
     }
-    for list in paragraphs.values_mut() {
-        list.sort_by_key(|p| p.start);
+
+    fn open(&mut self, kind: Kind, nowhere: bool, start: i32, end: i32, value: &str) -> Result<(), String> {
+        self.flush_open()?;
+        // (text before an element the tree holds is a node of its own; before a run it does not hold, it goes on)
+        if kind != Kind::Run || self.wants.runs {
+            self.flush_text()?;
+        }
+        self.pending = Some(Pending { kind, nowhere, start, end, value: value.to_owned(), attrs: Vec::new() });
+        Ok(())
     }
-    for list in runs.values_mut() {
-        list.sort_by_key(|r| r.start);
+
+    fn attr(&mut self, attr: Attr, value: &str) -> Result<(), String> {
+        let pending = self.pending.as_mut().ok_or_else(|| format!("text_nodes gives @{} to no element just opened", attr.name()))?;
+        pending.attrs.push((attr, value.to_owned()));
+        Ok(())
+    }
+
+    /// [start, end) of the story's text: its characters, less what stands for no text of its own (MARKERS) - the parts
+    /// round one stand where they do.
+    fn text(&mut self, start: i32, end: i32, words: &str) -> Result<(), String> {
+        self.flush_open()?;
+        let mut at = start;
+        for c in words.chars() {
+            if !MARKERS.contains(&c) {
+                match self.parts.last_mut() {
+                    Some(last) if last.1 == at => {
+                        last.1 = at + 1;
+                        last.2.push(c);
+                    }
+                    _ => self.parts.push((at, at + 1, c.to_string())),
+                }
+            }
+            at += 1;
+        }
+        if at != end {
+            return Err(format!("text_nodes' text at {start} of story {} is {} character(s) long, its place {}", self.story, at - start, end - start));
+        }
+        Ok(())
+    }
+
+    /// An object anchored in the text at [start, end) - its anchor: its element, with what the objects' tables say of it
+    /// for an expression that reads them and bare for one that does not (the text round it is two nodes either way -
+    /// Find/Change's: what is text does not turn on what is asked).
+    fn anchored(&mut self, item: &str, start: i32, end: i32, how: &str) -> Result<(), String> {
+        self.flush_open()?;
+        self.flush_text()?;
+        let standing = Standing { story: self.story, start, end, how: Some(how) };
+        let at = format!("anchored in story {} at {start}", self.story);
+        if let Some(laid) = self.laid
+            && let Some(&i) = laid.objects.by_id.get(item)
+        {
+            let page = laid.page_of(&laid.objects.items[i]);
+            return object(self.grow, &laid.objects, i, page, self.styles, &at, 0, Some(&standing));
+        }
+        self.grow.open(Kind::Item, self.story, start, end, &[], at, format!("pageItems.itemByID({item})"), object_of(item))?;
+        self.grow.close()
+    }
+
+    fn close(&mut self) -> Result<(), String> {
+        self.flush_open()?;
+        if self.frames.len() <= 1 {
+            return Err(format!("text_nodes closes more than it opened in story {}", self.story));
+        }
+        // (a run the tree does not hold: its text goes on into what follows it)
+        if self.frames.last().is_some_and(|f| f.shown.is_none()) {
+            self.frames.pop();
+            return Ok(());
+        }
+        self.flush_text()?;
+        let frame = self.frames.pop().ok_or_else(|| "text_nodes closed more than it opened".to_owned())?;
+        if frame.scope {
+            self.scopes.pop();
+        }
+        if let Some(shown) = frame.shown {
+            if !frame.nowhere {
+                let story = self.story;
+                self.grow.shown[shown].at = match frame.kind {
+                    Kind::Table | Kind::Row | Kind::Column => format!("story {story} [{}, {})", frame.start, frame.end),
+                    _ => text_at(story, frame.start, frame.end, &frame.own),
+                };
+            }
+            if frame.kind == Kind::Paragraph && self.frames.len() == 1 && self.first.is_none() {
+                self.first = Some(frame.own);
+            }
+            self.grow.close()?;
+        }
+        Ok(())
+    }
+}
+
+/// The stories, each with what the plug-in read in it (text_nodes, in the order it read them), as Find/Change's tree holds
+/// them: story > paragraph > span, ruby, run, footnote > paragraph ..., table > column, row > cell > paragraph ...
+fn stories(grow: &mut Grow, tables: &[Table], wants: &Wants, laid: Option<&Laid>, styles: &Styles) -> Result<(), String> {
+    let sv = needed(tables, "stories", &["id"], &["length"])?;
+    let nv = needed(tables, "text_nodes", &["story", "op", "what", "start", "end", "value"], &[])?;
+    let mut nodes: HashMap<&str, Vec<NodeRow>> = HashMap::new();
+    for r in nv.rows {
+        let at = |c: usize| whole(nv.cell(r, c)).and_then(|v| i32::try_from(v).ok()).unwrap_or(0);
+        let row = NodeRow { op: nv.cell(r, 1).trim(), what: nv.cell(r, 2).trim(), start: at(3), end: at(4), value: nv.cell(r, 5) };
+        nodes.entry(nv.cell(r, 0).trim()).or_default().push(row);
     }
     for r in sv.rows {
         let id = sv.cell(r, 0).trim();
         let Ok(story) = id.parse::<u32>() else { continue };
-        let paras: &[ParaRow] = paragraphs.get(id).map_or(&[], |v| v.as_slice());
-        let story_runs: &[RunRow] = runs.get(id).map_or(&[], |v| v.as_slice());
-        let read_end = paras.last().map_or(0, |p| p.start.saturating_add(i32::try_from(units_of(p.contents).len()).unwrap_or(0)));
-        let length = whole(sv.cell(r, 1)).and_then(|l| i32::try_from(l).ok()).unwrap_or(read_end);
-        let first = paras.first().map(|p| own_text(p.contents, 0, usize::MAX)).unwrap_or_default();
-        grow.open(Kind::Story, story, 0, length, &[(Attr::Id, story.to_string())], text_at(story, 0, length, &first), format!("stories.itemByID({story})"), Some(Target::Object(story)))?;
-        for p in paras {
-            paragraph(grow, story, p, story_runs, styles, wants, places.get(&(id, p.start)))?;
+        let rows: &[NodeRow] = nodes.get(id).map_or(&[], |v| v.as_slice());
+        let length = whole(sv.cell(r, 1)).and_then(|l| i32::try_from(l).ok()).unwrap_or(0);
+        let shown = grow.shown.len();
+        let own = format!("stories.itemByID({story})");
+        grow.open(Kind::Story, story, 0, length, &[(Attr::Id, story.to_string())], String::new(), own.clone(), Some(Target::Object(story)))?;
+        let story_frame = Frame { kind: Kind::Story, shown: Some(shown), nowhere: false, start: 0, end: length, path: own.clone(), own: String::new(), scope: true };
+        let mut replay = Replay {
+            grow: &mut *grow,
+            wants,
+            laid,
+            styles,
+            story,
+            frames: vec![story_frame],
+            scopes: vec![Scope { text: own, origin: 0, footnotes: 0 }],
+            pending: None,
+            parts: Vec::new(),
+            first: None,
+        };
+        for row in rows {
+            match row.op {
+                "o" | "n" => {
+                    let kind = kind_named(row.what)
+                        .filter(|k| !matches!(k, Kind::Story | Kind::Document))
+                        .ok_or_else(|| format!("text_nodes opens no element a story holds: \"{}\"", row.what))?;
+                    replay.open(kind, row.op == "n", row.start, row.end, row.value)?;
+                }
+                "a" => {
+                    let attr = attr_named(row.what).ok_or_else(|| format!("text_nodes gives no attribute of the tree's: \"{}\"", row.what))?;
+                    replay.attr(attr, row.value)?;
+                }
+                "t" => replay.text(row.start, row.end, row.value)?,
+                "i" => replay.anchored(row.what, row.start, row.end, row.value)?,
+                "c" => replay.close()?,
+                other => return Err(format!("text_nodes has no step \"{other}\"")),
+            }
         }
+        replay.flush_open()?;
+        replay.flush_text()?;
+        if replay.frames.len() != 1 {
+            return Err(format!("text_nodes left {} element(s) open in story {story}", replay.frames.len() - 1));
+        }
+        let first = replay.first.take().unwrap_or_default();
+        grow.shown[shown].at = text_at(story, 0, length, &first);
         grow.close()?;
     }
     Ok(())
-}
-
-/// A text's places as InDesign counts them: one for each character - one for a character outside the BMP too, which is
-/// two units in UTF-16 (a story's length, a paragraph's start and the DOM's characters all count it so; measured 2026-12-09).
-fn units_of(text: &str) -> Vec<char> {
-    text.chars().collect()
-}
-
-/// The text of places [from, to) of a paragraph's contents, less its ending return and what stands for no text of its
-/// own (a footnote's, a table's or an anchored object's character).
-fn own_text(text: &str, from: usize, to: usize) -> String {
-    let units = units_of(text);
-    let to = to.min(units.len());
-    let from = from.min(to);
-    let less_return = if to > from && to == units.len() && units[to - 1] == '\r' { to - 1 } else { to };
-    units[from..less_return].iter().filter(|c| !MARKERS.contains(c)).collect()
-}
-
-/// Where a paragraph is set (paragraph_places): the page it starts on ("" for none), whether it is overset, its lines.
-struct SetAt<'a> {
-    page: &'a str,
-    overset: bool,
-    lines: i64,
-}
-
-fn paragraph(grow: &mut Grow, story: u32, p: &ParaRow, runs: &[RunRow], styles: &Styles, wants: &Wants, place: Option<&SetAt>) -> Result<(), String> {
-    let units = units_of(p.contents);
-    let len = i32::try_from(units.len()).map_err(|_| "a paragraph too long".to_owned())?;
-    let ps = p.start;
-    // (its return is not its text: Find/Change's tree)
-    let pe = ps + if units.last() == Some(&'\r') { len - 1 } else { len };
-    let text = |a: i32, b: i32| own_text(p.contents, usize::try_from(a - ps).unwrap_or(0), usize::try_from(b - ps).unwrap_or(0));
-    let mut attrs = Vec::new();
-    if !p.style.is_empty() {
-        let style = styles.path("paragraph", p.style, &mut grow.notes);
-        attrs.push((Attr::Style, style));
-    }
-    // Where it is set, as Find/Change's tree says it: the page it starts on - none on the pasteboard -, overset when its start or
-    // its last character is in no frame (it keeps the page it starts on), the lines it is set in.
-    if let Some(place) = place {
-        if !place.page.is_empty() {
-            attrs.push((Attr::Page, place.page.to_owned()));
-        }
-        if place.overset {
-            attrs.push((Attr::Overset, "true".to_owned()));
-        }
-        if place.lines > 0 {
-            attrs.push((Attr::Lines, place.lines.to_string()));
-        }
-    }
-    grow.open(Kind::Paragraph, story, ps, pe, &attrs, text_at(story, ps, pe, &text(ps, pe)), text_path(story, ps, pe), Some(Target::Text { story, start: ps, end: pe }))?;
-    // The stretches: the runs cut at the paragraph's ends, a gap between two of them a stretch of no style.
-    let mut pieces: Vec<Piece> = Vec::new();
-    let mut at = ps;
-    for run in runs.iter().filter(|r| r.end > ps && r.start < pe) {
-        let (s, e) = (run.start.max(at), run.end.min(pe));
-        if s >= e {
-            continue;
-        }
-        if s > at {
-            pieces.push(Piece { start: at, end: s, span: None, look: Default::default() });
-        }
-        let style = styles.path("character", run.char_style, &mut grow.notes);
-        let span = (!style.is_empty() && style != "[None]").then_some(style);
-        let size = real(run.size).filter(|v| *v > 0.0).map(length_words).unwrap_or_default();
-        let piece = Piece { start: s, end: e, span, look: [run.font.to_owned(), run.font_style.to_owned(), size, run.fill.to_owned()] };
-        match pieces.last_mut() {
-            Some(last) if last.end == s && last.span == piece.span && last.look == piece.look => last.end = e,
-            _ => pieces.push(piece),
-        }
-        at = e;
-    }
-    if at < pe {
-        pieces.push(Piece { start: at, end: pe, span: None, look: Default::default() });
-    }
-    let mut k = 0;
-    while k < pieces.len() {
-        let mut end = k + 1;
-        while end < pieces.len() && pieces[end].span == pieces[k].span {
-            end += 1;
-        }
-        let group = &pieces[k..end];
-        let (gs, ge) = (group[0].start, group[group.len() - 1].end);
-        let words = text(gs, ge);
-        if !words.is_empty() {
-            if let Some(style) = &group[0].span {
-                grow.open(Kind::Span, story, gs, ge, &[(Attr::Style, style.clone())], text_at(story, gs, ge, &words), text_path(story, gs, ge), Some(Target::Text { story, start: gs, end: ge }))?;
-            }
-            if wants.runs {
-                for piece in group {
-                    let words = text(piece.start, piece.end);
-                    if words.is_empty() {
-                        continue;
-                    }
-                    let attrs: Vec<(Attr, String)> = [Attr::Font, Attr::FontStyle, Attr::Size, Attr::Fill]
-                        .into_iter()
-                        .zip(piece.look.iter())
-                        .filter(|(_, v)| !v.is_empty())
-                        .map(|(a, v)| (a, v.clone()))
-                        .collect();
-                    let (s, e) = (piece.start, piece.end);
-                    grow.open(Kind::Run, story, s, e, &attrs, text_at(story, s, e, &words), text_path(story, s, e), Some(Target::Text { story, start: s, end: e }))?;
-                    grow.text(story, s, e, &words)?;
-                    grow.close()?;
-                }
-            } else {
-                grow.text(story, gs, ge, &words)?;
-            }
-            if group[0].span.is_some() {
-                grow.close()?;
-            }
-        }
-        k = end;
-    }
-    grow.close()
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1152,6 +1523,7 @@ pub fn start(document: &str, tables: &[Table], expression: &str, limits: &Limits
     let wants = wants_of(expression);
     let mut made = build(document, tables, &wants)?;
     made.notes.extend(notes_of(expression, &wants));
+    made.notes.extend(style_notes(expression, &made.shown));
     let options = RunOptions {
         time_limit_ms: limits.time_limit_ms,
         implicit_timezone_minutes: limits.timezone_minutes,
@@ -1236,6 +1608,10 @@ impl Question {
     fn words_of(&self, answer: &Answer, shown: usize) -> Asked {
         let nodes = answer.places.len() + answer.placeless;
         let mut w = format!("{nodes} node(s), {} value(s) - \"{}\"; the tree: {}", answer.value_count, self.document, self.made.counts);
+        // (2026-12-16, a tester: count(//Table) answered "= 0" with the note under it, and was read as no table)
+        for note in self.made.notes.iter().filter(|n| loud(n)) {
+            let _ = write!(w, "\n[!] {note}");
+        }
         for (n, place) in answer.places.iter().take(shown).enumerate() {
             let line = self.shown_of(place).map_or_else(|| "(a node the tree did not number)".to_owned(), Shown::line);
             let _ = write!(w, "\n{}. {line}", n + 1);
@@ -1252,7 +1628,7 @@ impl Question {
         for value in &answer.values {
             let _ = write!(w, "\n= {}", shown_text(value, VALUE_CUT));
         }
-        for note in &self.made.notes {
+        for note in self.made.notes.iter().filter(|n| !loud(n)) {
             let _ = write!(w, "\nnote: {note}");
         }
         if self.text_under_objects && nodes == 0 && answer.values.iter().all(|v| v == "0" || v == "false") {

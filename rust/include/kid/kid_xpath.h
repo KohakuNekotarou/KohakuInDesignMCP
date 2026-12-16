@@ -21,6 +21,17 @@ typedef struct KidXPath KidXPath;
 /* The index's tables an expression needs read. The answer: their names, as texts, in the order to read them. */
 KidAnswer* kid_xpath_tables(const uint8_t* expression, size_t size);
 
+/* How much of the stories to read into the table text_nodes (kid_xpath_tables names it) for an expression. The answer: one
+   whole number - 1 the runs, 2 where the paragraphs, the tables and the cells are set (it composes), 4 whether text is
+   overridden, 8 a cell's style.
+   text_nodes (story, op, what, start, end, value): each story as Find/Change reads it, element by element in the order they
+   stand - "o" an element opened (what its name: paragraph, span, ruby, run, footnote, table - value its id -, column, row,
+   cell), "n" a row or a column that stands nowhere (no cell of its own starts in it), "a" an attribute of the element
+   opened last (what its name), "t" text (value the characters [start, end) of the story's text model), "c" the element
+   open closed, "i" an object anchored there (what its id, [start, end) its anchor, value how it is anchored: inline,
+   custom, above - the index's items table says the rest of it). */
+KidAnswer* kid_xpath_reads(const uint8_t* expression, size_t size);
+
 /* Builds the tree from the tables and starts the expression on it: time_limit_ms its time (0: none of its own),
    timezone_minutes its implicit timezone (east of UTC). Never NULL: a question that could not start holds why, which
    kid_xpath_answer gives. Given back with kid_xpath_free. */

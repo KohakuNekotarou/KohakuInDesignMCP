@@ -12,7 +12,8 @@
 #include "KIDMCPIndex.h"
 #include "KIDMCPRust.h"
 #include "KIDMCPSqlTool.h"		// ChosenDocument - the document a call means
-#include "KIDMCPValuesTool.h"	// ComposeWhatEditsLeftDamaged - where a paragraph is set is read composed
+#include "KIDMCPValuesTool.h"	// ComposeWhatEditsLeftDamaged - where text is set is read composed
+#include "KIDMCPXPathText.h"	// the stories as Find/Change reads them (text_nodes); the styles' names as its tree writes them
 #include "kid/kid_xpath.h"
 
 // Interface includes:
@@ -20,30 +21,14 @@
 #include "IDataBase.h"				// SaveRestoreModifiedState - a read leaves a clean document clean
 #include "IDocument.h"
 #include "IDocumentList.h"
-#include "IHierarchy.h"				// what GetOwnerPageUID takes
-#include "ILayoutUtils.h"			// GetOwnerPageUID - a frame column's page
-#include "IPageList.h"				// GetPageString - a page named as the Pages panel names it
-#include "IParcelList.h"			// GetParcelFrameUID - the frame column a parcel is set in
 #include "ISession.h"
-#include "IStyleGroupHierarchy.h"
 #include "IStyleGroupManager.h"		// GetRootStyleUID - [None], the character style a run of which is no span
-#include "ITextModel.h"
-#include "ITextParcelList.h"		// GetParcelContaining - the parcel a character is set in (none: overset)
-#include "ITextUtils.h"				// GetPageUIDRef - the page of a frame outside the hierarchy
-#include "IWaxIterator.h"
-#include "IWaxLine.h"
-#include "IWaxStrand.h"				// a story's composed lines
 
 // General includes:
 #include "CmdUtils.h"				// ProcessScheduledCmds - what InDesign does after a command, done before composing
 #include "ErrorUtils.h"				// PMGetGlobalErrorCode - no scheduled command is run under a set error
-#include "K2SmartPtr.h"				// K2::scoped_ptr - the wax iterator is the caller's to delete
-#include "ParcelKey.h"
 #include "PMString.h"
-#include "SpreadID.h"				// kPageBoss - what a frame's owner has to be to be a page
-#include "TextID.h"					// kFrameListBoss - the strand a story's lines are in
-#include "TextChar.h"			// kTextChar_StyleGroupPathSeparator
-#include "WideString.h"
+#include "TextID.h"					// IID_ICHARSTYLEGROUPMANAGER - the character styles' root
 
 #include <windows.h>			// GetTickCount64, GetTimeZoneInformation, PeekMessageW
 #include <algorithm>
@@ -114,32 +99,6 @@ namespace
 		return true;
 	}
 
-	/** A style's name in Find/Change's tree: its untranslated full path, its groups joined by ":" (GetFullPath joins them
-		with a private-use character drawn as nothing), InDesign's own NormalParagraphStyle named as the Help names it -
-		the same in every language of InDesign. Empty: no style of the document's. */
-	std::string TreeName(IDataBase* db, int64_t id)
-	{
-		if (db == nil || id <= 0 || id > 0x7FFFFFFF)
-			return std::string();
-		const UID uid(static_cast<uint32>(id));
-		if (!db->IsValidUID(uid))
-			return std::string();
-		InterfacePtr<IStyleGroupHierarchy> hierarchy(db, uid, UseDefaultIID());
-		if (hierarchy == nil)
-			return std::string();
-		const WideString raw(hierarchy->GetFullPath(kFalse));
-		WideString words;
-		for (WideString::const_iterator at = raw.begin(); at != raw.end(); ++at)
-		{
-			const uint32 c = static_cast<uint32>(*at);
-			words.Append(UTF32TextChar((c == static_cast<uint32>(kTextChar_StyleGroupPathSeparator)) ? static_cast<uint32>(kTextChar_Colon) : c));
-		}
-		PMString path(words);
-		path.SetTranslatable(kFalse);
-		std::string out = path.GetUTF8String();
-		return (out == "NormalParagraphStyle") ? std::string("[Basic Paragraph]") : out;
-	}
-
 	/** style_names (kind, display, path): each style the DOM names in the index's style tables, with its name in the tree. */
 	bool StyleNames(IDocument* doc, Table& out, std::string& again, std::string& why)
 	{
@@ -179,7 +138,8 @@ namespace
 					continue;
 				const int64_t id = std::atoll(row[idColumn].c_str());
 				const bool none = (t == 1 && noCharStyle != kInvalidUID && id == static_cast<int64_t>(noCharStyle.Get()));
-				const std::string path = none ? std::string("[None]") : TreeName(db, id);
+				const std::string path = none ? std::string("[None]")
+					: (id > 0 && id <= 0x7FFFFFFF) ? KIDMCPXPathText::StyleName(db, static_cast<uint32_t>(id)) : std::string();
 				if (path.empty())
 					continue;
 				std::vector<std::string> named;
@@ -206,121 +166,52 @@ namespace
 		return false;
 	}
 
-	/** The places UTF-8 text stands in, as InDesign counts them: one a character - one for a character outside the BMP too, as
-		TextIndex and the DOM's index count it. */
-	int32 PlacesOf(const std::string& utf8)
-	{
-		int32 places = 0;
-		for (size_t i = 0; i < utf8.size(); ++i)
-			if ((static_cast<unsigned char>(utf8[i]) & 0xC0) != 0x80)
-				++places;
-		return places;
-	}
-
-	/** The frame column the character at `at` is set in - kInvalidUID when it is overset (composed into no frame) or the story
-		has no parcels. Read as the composition stands (ParagraphPlaces composes what edits left damaged first). */
-	UID ColumnAt(ITextModel* model, TextIndex at)
-	{
-		if (model == nil || at < 0 || at >= model->TotalLength())
-			return kInvalidUID;
-		InterfacePtr<ITextParcelList> tpl(model->QueryTextParcelList(at));
-		InterfacePtr<IParcelList> pl(tpl, UseDefaultIID());
-		if (tpl == nil || pl == nil)
-			return kInvalidUID;
-		const ParcelKey key = tpl->GetParcelContaining(at);
-		return key.IsValid() ? pl->GetParcelFrameUID(key) : kInvalidUID;
-	}
-
-	/** The page a frame column stands on, named as the Pages panel names it - "" on the pasteboard. Find/Change's tree reads it
-		so (another plug-in's GetFramePageString): GetOwnerPageUID first - ITextUtils::GetPageUIDRef counts a page's bleed as
-		the page, where the DOM's parentPage says pasteboard -, GetPageUIDRef for a frame outside the hierarchy. Read once a
-		column. */
-	std::string PageOfColumn(IDocument* doc, UID column, std::map<UID, std::string>& known)
-	{
-		const std::map<UID, std::string>::const_iterator seen = known.find(column);
-		if (seen != known.end())
-			return seen->second;
-		std::string name;
-		IDataBase* const db = ::GetDataBase(doc);
-		InterfacePtr<IHierarchy> placed(db, column, UseDefaultIID());
-		// (not yet under a spread: asked nothing - GetOwnerPageUID walked a half-built hierarchy into an access violation once)
-		if (placed == nil || placed->GetSpreadUID() != kInvalidUID)
-		{
-			UID page = kInvalidUID;
-			Utils<ILayoutUtils> layout;
-			if (placed != nil && layout.Exists())
-				page = layout->GetOwnerPageUID(placed);
-			Utils<ITextUtils> text;
-			if (page == kInvalidUID && text.Exists())
-				page = text->GetPageUIDRef(UIDRef(db, column)).GetUID();
-			// (GetOwnerPageUID answers the SPREAD for a frame on no page: the pasteboard, said by no @page)
-			InterfacePtr<IPageList> pages(doc, UseDefaultIID());
-			if (page != kInvalidUID && pages != nil && db->GetClass(page) == kPageBoss)
-			{
-				PMString words;
-				pages->GetPageString(page, &words, kTrue /*the section's name*/, kFalse /*the section's own style*/);
-				words.SetTranslatable(kFalse);
-				name = words.GetUTF8String();
-			}
-		}
-		known[column] = name;
-		return name;
-	}
-
-	/** How many lines a paragraph is set in - [start, end) its characters, its return at `end`: the composed lines that stand
-		in it, as Find/Change's tree counts them (another plug-in's StoryReader::LinesOf). */
-	int32 LinesOf(ITextModel* model, TextIndex start, TextIndex end)
-	{
-		InterfacePtr<IWaxStrand> strand(static_cast<IWaxStrand*>(model->QueryStrand(kFrameListBoss, IID_IWAXSTRAND)));
-		if (strand == nil)
-			return 0;
-		K2::scoped_ptr<IWaxIterator> lines(strand->NewWaxIterator());
-		if (lines == nil)
-			return 0;
-		const TextIndex past = (std::max)(end, start + 1);
-		int32 count = 0;
-		// (the first line handed back is the one `start` stands in - or, where no line was made for it, one beside it: a line
-		// that ends at or before `start` is another paragraph's)
-		for (IWaxLine* line = lines->GetFirstWaxLine(start); line != nil && line->TextOrigin() < past && count < 100000; line = lines->GetNextWaxLine())
-			if (line->TextOrigin() + line->GetTextSpan() > start)
-				++count;
-		return count;
-	}
-
-	/** paragraph_places (story, start, page, overset, lines) - WHERE EACH PARAGRAPH IS SET, for an expression that asks it
-		(kid_xpath_tables names it then): of each row of the paragraphs table read, the page it starts on ("" on the pasteboard
-		or overset), overset ("1") when its start or its last character is composed into no frame - it keeps the page it starts
-		on -, and the lines it is set in (0 for none). Find/Change's tree reads them so. Composing dirties a document: a clean one
-		is left clean. */
-	bool ParagraphPlaces(IDocument* doc, const std::vector<Table>& read, Table& out, std::string& why)
+	/** text_nodes (story, op, what, start, end, value) - THE STORIES AS FIND/CHANGE READS THEM, through the SDK
+		(KIDMCPXPathText): each story of the stories table read before it, in its order, as much of it as the expression can
+		ask (kid_xpath_reads). Where text is set is read composed - what InDesign had scheduled run and the stories an edit left
+		damaged composed first, as the index does before a read. Composing dirties a document: a clean one is left clean. */
+	bool TextNodes(IDocument* doc, const std::string& expression, const std::vector<Table>& read, Table& out, std::string& why)
 	{
 		out = Table();
-		out.fName = "paragraph_places";
-		static const char* const kColumns[] = { "story", "start", "page", "overset", "lines" };
-		out.fColumns.assign(kColumns, kColumns + 5);
-		const Table* paragraphs = nil;
-		for (size_t t = 0; t < read.size() && paragraphs == nil; ++t)
-			if (read[t].fName == "paragraphs")
-				paragraphs = &read[t];
-		const std::vector<std::string>* const c = (paragraphs != nil) ? &paragraphs->fColumns : nil;
-		const size_t storyAt = (c != nil) ? static_cast<size_t>(std::find(c->begin(), c->end(), "story") - c->begin()) : 0;
-		const size_t startAt = (c != nil) ? static_cast<size_t>(std::find(c->begin(), c->end(), "start") - c->begin()) : 0;
-		const size_t contentsAt = (c != nil) ? static_cast<size_t>(std::find(c->begin(), c->end(), "contents") - c->begin()) : 0;
-		if (c == nil || storyAt >= c->size() || startAt >= c->size() || contentsAt >= c->size())
+		out.fName = "text_nodes";
+		static const char* const kColumns[] = { "story", "op", "what", "start", "end", "value" };
+		out.fColumns.assign(kColumns, kColumns + 6);
+		KIDMCPRust::Answer reads(::kid_xpath_reads(KIDMCPRust::Bytes(expression), expression.size()));
+		if (!reads.Ok())
 		{
-			why = "where the paragraphs are set is read off the paragraphs table (story, start, contents), and it was not read";
+			why = reads.Why();
 			return false;
 		}
-		// What InDesign does after a command, then the stories an edit left damaged composed - as the index does before a read.
-		// Never under a set global error: a command processed under one ends in a protective shutdown (CmdUtils.h).
-		if (ErrorUtils::PMGetGlobalErrorCode() == kSuccess)
-			CmdUtils::ProcessScheduledCmds();
-		if (!StillOpen(doc))
+		const int how = static_cast<int>(reads.Int(0));
+		const Table* stories = nil;
+		for (size_t t = 0; t < read.size() && stories == nil; ++t)
+			if (read[t].fName == "stories")
+				stories = &read[t];
+		const size_t idAt = (stories != nil)
+			? static_cast<size_t>(std::find(stories->fColumns.begin(), stories->fColumns.end(), "id") - stories->fColumns.begin()) : 0;
+		if (stories == nil || idAt >= stories->fColumns.size())
 		{
-			why = "the document closed as InDesign ran what it had scheduled";
+			why = "the stories are read off the stories table (id), and it was not read";
 			return false;
 		}
-		KIDMCPValuesTool::ComposeWhatEditsLeftDamaged(doc);
+		std::vector<std::string> ids;
+		ids.reserve(stories->fRows.size());
+		for (size_t r = 0; r < stories->fRows.size(); ++r)
+			if (idAt < stories->fRows[r].size())
+				ids.push_back(stories->fRows[r][idAt]);
+		if ((how & KIDMCPXPathText::kPlaces) != 0)
+		{
+			// What InDesign does after a command, then the stories an edit left damaged composed - as the index does before a read.
+			// Never under a set global error: a command processed under one ends in a protective shutdown (CmdUtils.h).
+			if (ErrorUtils::PMGetGlobalErrorCode() == kSuccess)
+				CmdUtils::ProcessScheduledCmds();
+			if (!StillOpen(doc))
+			{
+				why = "the document closed as InDesign ran what it had scheduled";
+				return false;
+			}
+			KIDMCPValuesTool::ComposeWhatEditsLeftDamaged(doc);
+		}
 		IDataBase* const db = ::GetDataBase(doc);
 		if (db == nil)
 		{
@@ -328,45 +219,7 @@ namespace
 			return false;
 		}
 		IDataBase::SaveRestoreModifiedState keepClean(db);
-		std::map<UID, std::string> pages;
-		for (size_t r = 0; r < paragraphs->fRows.size(); ++r)
-		{
-			const std::vector<std::string>& row = paragraphs->fRows[r];
-			if (storyAt >= row.size() || startAt >= row.size() || contentsAt >= row.size())
-				continue;
-			const long long id = std::atoll(row[storyAt].c_str());
-			const long long from = std::atoll(row[startAt].c_str());
-			if (id <= 0 || id > 0x7FFFFFFF || from < 0 || from > 0x7FFFFFFF)
-				continue;
-			const UID story(static_cast<uint32>(id));
-			if (!db->IsValidUID(story))
-				continue;
-			InterfacePtr<ITextModel> model(db, story, UseDefaultIID());
-			if (model == nil)
-				continue;
-			// [start, end) its characters, its return (if it ends with one) at end.
-			const TextIndex start = static_cast<TextIndex>(from);
-			const std::string& contents = row[contentsAt];
-			const int32 places = PlacesOf(contents);
-			const TextIndex end = start + places - ((!contents.empty() && contents[contents.size() - 1] == '\r') ? 1 : 0);
-			const TextIndex last = (end > start) ? end - 1 : start;
-			const UID first = ColumnAt(model, start);
-			std::string page;
-			bool overset = (first == kInvalidUID);
-			if (!overset)
-			{
-				page = PageOfColumn(doc, first, pages);
-				overset = (last > start && ColumnAt(model, last) == kInvalidUID);
-			}
-			const int32 lines = (first != kInvalidUID) ? LinesOf(model, start, end) : 0;
-			std::vector<std::string> placed;
-			placed.push_back(row[storyAt]);
-			placed.push_back(row[startAt]);
-			placed.push_back(page);
-			placed.push_back(overset ? "1" : "0");
-			placed.push_back(std::to_string(static_cast<long long>(lines)));
-			out.fRows.push_back(placed);
-		}
+		KIDMCPXPathText::Read(doc, ids, how, out.fRows);
 		return true;
 	}
 
@@ -403,8 +256,8 @@ namespace
 		doc->GetName(docName);
 		docName.SetTranslatable(kFalse);
 
-		// THE TABLES the expression needs (the stories always; the pages and objects, the runs, for an expression that names them),
-		// then the styles' names as the tree writes them.
+		// THE TABLES the expression needs (the stories and what stands in them always; the pages and objects, how a person reads
+		// them, for an expression that names them), then the styles' names as the tree writes them.
 		KIDMCPRust::Answer wanted(::kid_xpath_tables(KIDMCPRust::Bytes(expression), expression.size()));
 		if (!wanted.Ok())
 		{
@@ -416,9 +269,10 @@ namespace
 		{
 			Table table;
 			bool readAgain = false;
-			// (where the paragraphs are set is no table of the index's: read here, off the paragraphs read before it)
-			const bool read = (wanted.Text(i) == "paragraph_places") ? ParagraphPlaces(doc, tables, table, why)
-																	: ReadTable(doc, wanted.Text(i), table, readAgain, why);
+			// (the stories as Find/Change reads them are no table of the index's: read here, through the SDK, off the stories
+			// table read before them)
+			const bool read = (wanted.Text(i) == "text_nodes") ? TextNodes(doc, expression, tables, table, why)
+														   : ReadTable(doc, wanted.Text(i), table, readAgain, why);
 			if (!read)
 				return nullptr;
 			if (readAgain)

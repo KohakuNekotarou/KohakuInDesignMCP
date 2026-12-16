@@ -374,12 +374,20 @@ fn split_into(payload: &[u8], out: &mut Vec<Numbered>) -> Result<(), Vec<u8>> {
                 return Err(no_number(line));
             }
             p += 1;
+            // A minus is a number no paragraph has: said as that - the line does begin with [ and a number.
+            if p < line.len() && line[p] == b'-' {
+                let mut why = words(&["line ", &line_no.to_string(), " numbers a paragraph below 0 - they are counted from [0]: "]);
+                why.extend_from_slice(line);
+                return Err(why);
+            }
             let num_start = p;
             while p < line.len() && line[p].is_ascii_digit() {
                 p += 1;
             }
             if p == num_start || p >= line.len() || line[p] != b']' {
-                return Err(no_number(line));
+                let mut why = words(&["line ", &line_no.to_string(), " begins with [ but not with a number and ] - [0], [1], ...: "]);
+                why.extend_from_slice(line);
+                return Err(why);
             }
             let index = atoi(&line[num_start..p]);
             p += 1;
@@ -448,6 +456,9 @@ mod tests {
         let why = |payload: &str| String::from_utf8(split_numbered(payload.as_bytes()).error.unwrap()).unwrap();
         assert_eq!(why("[1] a\n\n[1] b"), "paragraph 1 is given twice; line 3 repeats it");
         assert_eq!(why("x"), "line 1 does not begin with [n]: x");
+        assert_eq!(why("[-1] x"), "line 1 numbers a paragraph below 0 - they are counted from [0]: [-1] x");
+        assert_eq!(why("[x] y"), "line 1 begins with [ but not with a number and ] - [0], [1], ...: [x] y");
+        assert_eq!(why("[3 y"), "line 1 begins with [ but not with a number and ] - [0], [1], ...: [3 y");
         assert_eq!(split_numbered(b"[99999999999] a").lines[0].index, i32::MAX);
     }
 }

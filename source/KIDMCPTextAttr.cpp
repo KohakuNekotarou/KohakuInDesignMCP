@@ -528,7 +528,7 @@ bool KIDMCPTextAttr::List(std::string& out, const std::string& document)
 	//  GetNthUserAccessibleStoryUID leaves it out, which is the whole reason this walk uses that
 	//  call and not GetNthTextModelUID.
 	o << "\n(user-accessible stories only: the XML backing store is deliberately not among them.)";
-	o << "\nPass an id back as story=<id> for that story's snippet.";
+	o << "\nPass an id back as story=<id> - u109 (hex) or 265 (decimal, a script's story.id) - for that story's snippet.";
 
 	// MEASURED, AND IT LOOKS LIKE A BUG UNTIL IT IS EXPLAINED (2026-09-01): a story whose
 	//  scripting length was 35 is listed here as 49. TotalLength counts the text inside TABLE
@@ -547,7 +547,8 @@ bool KIDMCPTextAttr::List(std::string& out, const std::string& document)
 		InterfacePtr<ITextModel> model(ref, UseDefaultIID());
 		const int32 length = (model != nil) ? model->TotalLength() : -1;
 
-		o << "\nu" << std::hex << ref.GetUID().Get() << std::dec << "\t";
+		// (2026-12-16, the usability round) The decimal beside the hex - what sql, xpath and a script's story.id print.
+		o << "\nu" << std::hex << ref.GetUID().Get() << std::dec << " (id " << ref.GetUID().Get() << ")\t";
 		if (length >= 0)
 			o << length;
 		else

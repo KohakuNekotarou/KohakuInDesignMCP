@@ -746,7 +746,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPRubyOnPropertyScriptElement,
 			p_KIDMCPRubyOn,
 			"kes ruby on",						// name -> character.kesRubyOn
-			"Whether ruby a reader would actually see sits on this character. Unlike rubyFlag, an invisible reading counts as no ruby.",
+			"Whether ruby a reader would actually see sits on this character. Unlike rubyFlag, an invisible reading counts as no ruby, and so does ruby under a composer that draws none: InDesign draws ruby only in a paragraph set with Adobe Japanese Paragraph Composer or Adobe Japanese Single-line Composer, whatever its language - under any other it is stored and nothing shows.",
 			BoolType,							// NOT BooleanType - odfrc has no such name
 			{}
 			kNoAttributeClass,
@@ -1350,7 +1350,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPVerticalPropertyScriptElement,
 			p_KIDMCPVertical,
 			"kes vertical",						// name -> story.kesVertical = true
-			"Whether this story is set vertically - its lines run from top to bottom, one after another from the right of the frame to the left; true sets it so, false horizontally. It is InDesign's own story orientation (a Japanese InDesign's storyPreferences.storyOrientation), on a Story in every language version: it is written the way an IDML file's StoryOrientation is read, by InDesign's own command, so the document keeps nothing of this plug-in and opens the same without it. Only the orientation: how the letters stand in the lines is the paragraph's composer's and the characters' own - a Japanese composer sets kana and kanji upright and Roman letters on their side. One undo step; setting what it is already does nothing. Made and measured on a Japanese InDesign; on other language versions it is not yet measured. Without this plug-in it is undefined.",
+			"Whether this story is set vertically - its lines run from top to bottom, one after another from the right of the frame to the left; true sets it so, false horizontally. It is InDesign's own story orientation (a Japanese InDesign's storyPreferences.storyOrientation), on a Story in every language version: it is written the way an IDML file's StoryOrientation is read, by InDesign's own command, so the document keeps nothing of this plug-in and opens the same without it. Only the orientation: how the letters stand in the lines is the paragraph's composer's and the characters' own - a Japanese composer sets kana and kanji upright and Roman letters on their side. One undo step; setting what it is already does nothing. Measured on a Japanese InDesign and on an English one (21.6, whose DOM has no storyOrientation). Without this plug-in it is undefined.",
 			BoolType,
 			{}
 			kNoAttributeClass,

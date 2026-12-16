@@ -33,9 +33,11 @@
 //
 //  So:
 //
-//    1. IT NEVER RETURNS ANYTHING BUT kCmdNotHandled - with ONE exception in the MCP edition since
-//       2026-12-15: a text another program copied, pasted inside a call that came through the door
-//       (KIDMCPPasteGuard.h), a guard of the outside, not of the record. Not on error, not when full, not when disabled.
+//    1. IT NEVER RETURNS ANYTHING BUT kCmdHandled FOR A COMMAND IT REFUSES, and refuses two only: in the MCP edition
+//       since 2026-12-15, a text another program copied, pasted inside a call that came through the door
+//       (KIDMCPPasteGuard.h); in both editions since 2026-12-16, a save inside a trial's or a read's step
+//       (KIDMCPTrial::RefusesSave). Guards, not the record's: every other command gets kCmdNotHandled - not on
+//       error, not when full, not when disabled.
 //       The one thing worse than a missing record is a command that did not run.
 //    2. EVERY CALLBACK IS WRAPPED IN try/catch. An exception thrown out of here would travel up
 //       through InDesign's own command processing, which is not a place that expects one.

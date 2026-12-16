@@ -45,7 +45,7 @@ pub struct Table {
 }
 
 /// The default tables as the design writes them: name, objects, key, columns.
-const DEFAULTS: [(&str, &str, &str, &str); 15] = [
+const DEFAULTS: [(&str, &str, &str, &str); 17] = [
     ("pages", "pages", "id", "id, name, offset=documentOffset, side, spread=parent.id, master=appliedMaster.name, top=bounds[0], left=bounds[1], bottom=bounds[2], right=bounds[3]"),
     (
         "items",
@@ -54,7 +54,7 @@ const DEFAULTS: [(&str, &str, &str, &str); 15] = [
         "id, class, name, label, page=parentPage.name, page_offset=parentPage.documentOffset, spread_class=parentPage.parent.class, layer=itemLayer.name, \
          parent=parent.id, parent_class=parent.class, top=geometricBounds[0], left=geometricBounds[1], bottom=geometricBounds[2], right=geometricBounds[3], \
          visible, locked, style=appliedObjectStyle.name, fill=fillColor.name, stroke=strokeColor.name, stroke_weight=strokeWeight, rotation=rotationAngle, \
-         story=parentStory.id, overflows, link=itemLink.name, link_status=itemLink.status, content_type=contentType",
+         story=parentStory.id, overflows, link=itemLink.name, link_status=itemLink.status, content_type=contentType, page_id=parentPage.id",
     ),
     ("stories", "stories", "id", "id, length, overflows, frames=textContainers.length, first_frame=textContainers[0].id, kind=storyType, contents"),
     ("paragraphs", "stories/paragraphs", "story, n", "story=parentStory.id, n=#, start=index, length, style=appliedParagraphStyle.name, contents"),
@@ -84,14 +84,31 @@ const DEFAULTS: [(&str, &str, &str, &str); 15] = [
     ),
     ("swatches", "swatches", "name", "id, name, class, model, space, value=colorValue"),
     ("layers", "layers", "id", "id, name, visible, locked, printable"),
-    // what the reading order needs of a text frame: its place in its story, its columns, which way its story runs
+    // what the reading order needs of a text frame: its place in its story, its columns, whether its story runs vertically
+    // (kesVertical, 1 or 0 - storyPreferences.storyOrientation is in a Japanese InDesign's DOM alone; an English one read null)
     (
         "text_frames",
         "stories/textContainers",
         "story, n",
-        "story=parentStory.id, n=#, id, class, columns=textFramePreferences.textColumnCount, direction=parentStory.storyPreferences.storyOrientation",
+        "story=parentStory.id, n=#, id, class, columns=textFramePreferences.textColumnCount, vertical=parentStory.kesVertical",
     ),
     ("article_members", "articles/articleMembers", "article, n", "article=parent.id, n=#, item=itemRef.id"),
+    // the parent pages: their pages' boxes, and the parent each is of (the pages table holds the document's alone)
+    (
+        "master_pages",
+        "masterSpreads/pages",
+        "id",
+        "id, name, spread=parent.id, master_name=parent.name, based_on=appliedMaster.name, top=bounds[0], left=bounds[1], bottom=bounds[2], \
+         right=bounds[3]",
+    ),
+    // the pictures placed: their links, their resolution on the page and their own, their colour space
+    (
+        "images",
+        "allGraphics",
+        "id",
+        "id, class, item=parent.id, link=itemLink.name, link_status=itemLink.status, ppi_x=effectivePpi[0], ppi_y=effectivePpi[1], \
+         actual_ppi_x=actualPpi[0], actual_ppi_y=actualPpi[1], space",
+    ),
 ];
 
 /// C's isspace for a byte, in the "C" locale.
@@ -376,7 +393,7 @@ mod tests {
         };
         assert_eq!(
             names("text_frames"),
-            ("stories/textContainers".to_owned(), "story,n".to_owned(), "story,n,id,class,columns,direction".to_owned())
+            ("stories/textContainers".to_owned(), "story,n".to_owned(), "story,n,id,class,columns,vertical".to_owned())
         );
         assert_eq!(names("article_members"), ("articles/articleMembers".to_owned(), "article,n".to_owned(), "article,n,item".to_owned()));
     }

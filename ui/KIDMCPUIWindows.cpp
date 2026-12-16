@@ -2490,6 +2490,9 @@ bool KIDMCPUIWindowQuery::Goto(int32 pageOrdinal, const std::string& zoom,
 	if (!zoom.empty())
 		o << ", zoom " << zoom;
 	o << "\n";
+	// A ZOOM PAST THE VIEW'S LIMITS IS TAKEN TO THE LIMIT (2026-12-16, the usability round: 999999% stood at 4000% under a head line
+	//  that read "zoom 999999%"): what the first view shows against what was asked, said right under the head line.
+	std::string zoomNotAsAsked;
 
 	int32 switched = 0;
 	for (int32 i = 0; i < static_cast<int32>(views.size()); ++i)
@@ -2581,6 +2584,20 @@ bool KIDMCPUIWindowQuery::Goto(int32 pageOrdinal, const std::string& zoom,
 			//  fit the caller asked for.
 			if (haveTarget && fit == ILayoutControlData::kFitNone)
 				PlaceInView(pano, target);
+
+			if (pct > PMReal(0.0) && fit == ILayoutControlData::kFitNone && pano != nil && zoomNotAsAsked.empty())
+			{
+				const double askedPct = ::ToDouble(pct) * 100.0;
+				const double nowPct = ::ToDouble(pano->GetXScaleFactor(kFalse)) * 100.0;
+				const double gap = (nowPct > askedPct) ? nowPct - askedPct : askedPct - nowPct;
+				if (gap > 0.5 && gap > askedPct * 0.005)
+				{
+					std::ostringstream z;
+					z << "[!] ZOOM NOT AS ASKED: " << askedPct << "% was asked and the view stands at " << nowPct
+					  << "% (as InDesign shows it) - InDesign takes a zoom past its limits to the limit.\n";
+					zoomNotAsAsked = z.str();
+				}
+			}
 		}
 
 		o << DescribeView(view, i + 1) << "\n";
@@ -2630,6 +2647,11 @@ bool KIDMCPUIWindowQuery::Goto(int32 pageOrdinal, const std::string& zoom,
 		o << "-- " << switched << " view(s) changed spread --";
 
 	out = o.str();
+	if (!zoomNotAsAsked.empty())
+	{
+		const size_t headEnd = out.find('\n');
+		out.insert(headEnd == std::string::npos ? out.size() : headEnd + 1, zoomNotAsAsked);
+	}
 	return true;
 }
 

@@ -169,6 +169,18 @@ namespace
 		return out.str();
 	}
 
+	/** Another program's window as an answer may name it (2026-12-16, the usability round: inspect_ui action=at printed a terminal's
+		title): its process number alone, as KIDMCPSendInput's DescribeWindow has since 2026-11-24 - what other programs show is not this
+		server's to tell. */
+	std::string OtherProgramsWindow(HWND hwnd)
+	{
+		DWORD pid = 0;
+		::GetWindowThreadProcessId(hwnd, &pid);
+		std::ostringstream out;
+		out << "another program's window (pid " << pid << " - not read: what other programs show is not this server's to tell)";
+		return out.str();
+	}
+
 	// PMReal.h has both halves of this: ::Round rounds to the nearest whole value and ::ToInt32
 	// hands it over as an integer. (A local helper called Round would be ambiguous with the ::Round
 	// that argument-dependent lookup finds for a PMReal.)
@@ -1549,8 +1561,14 @@ bool KIDMCPUIUiReader::KeyFocus(std::string& out, const KIDMCPWin32Kit& w32)
 		 << (systemRoot != nil ? HwndHex(systemRoot) + " '" + w32.fTextOf(systemRoot) + "' [" + w32.fClassOf(systemRoot) + "]"
 							   : std::string("no window of InDesign's - another application has the keyboard")) << "\r\n";
 	if (holderRoot != nil)
-		text << "  the holder's window (" << holderHow << "): " << HwndHex(holderRoot) << " '" << w32.fTextOf(holderRoot)
-			 << "' [" << w32.fClassOf(holderRoot) << "]\r\n";
+	{
+		DWORD holderPid = 0;
+		::GetWindowThreadProcessId(holderRoot, &holderPid);
+		text << "  the holder's window (" << holderHow << "): "
+			 << (holderPid == ::GetCurrentProcessId() ? HwndHex(holderRoot) + " '" + w32.fTextOf(holderRoot) + "' [" + w32.fClassOf(holderRoot) + "]"
+													  : OtherProgramsWindow(holderRoot))
+			 << "\r\n";
+	}
 	else
 		text << "  the holder's window: cannot be told (in no palette, and not on screen)\r\n";
 	text << "  keys reach the holder: ";
@@ -3582,11 +3600,8 @@ bool KIDMCPUIUiReader::WhatIsAt(int32 x, int32 y, std::string& out, const KIDMCP
 		::GetWindowThreadProcessId(front, &frontPid);
 	const bool covered = front != nil && frontPid != ::GetCurrentProcessId();
 	if (covered)
-	{
-		const HWND frontRoot = ::GetAncestor(front, GA_ROOT);
-		text << "ANOTHER APPLICATION's window stands in front here - " << HwndHex(frontRoot) << " class=" << w32.fClassOf(frontRoot) << " title=\"" << w32.fTextOf(frontRoot)
-			 << "\" - and a press here goes to it. Under it:\r\n";
-	}
+		text << "ANOTHER PROGRAM's window stands in front here - " << OtherProgramsWindow(::GetAncestor(front, GA_ROOT))
+			 << " - and a press here goes to it. Under it:\r\n";
 	const HWND hit = (front != nil && !covered) ? front : OwnWindowAt(point);
 	if (hit == nil)
 	{

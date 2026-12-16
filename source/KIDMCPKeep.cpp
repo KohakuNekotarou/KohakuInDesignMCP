@@ -882,7 +882,7 @@ namespace
 		// EACH ONTO ITS OWN SPREAD (2026-12-16, a tryout: four frames from four pages all came back onto one spread, on top of
 		//  each other): the first onto page's spread, every other one as many spreads after it as it stood after the first
 		//  one's when taken - one kDuplicateCmdBoss a spread, each where it stood on its spread. One that would fall outside the
-		//  document's spreads goes on the nearest; the answer says how many did.
+		//  document's spreads refuses the whole put_back (below).
 		InterfacePtr<ISpreadList> spreadList(doc, UseDefaultIID());
 		const int32 spreadCount = (spreadList != nil) ? spreadList->GetSpreadCount() : 0;
 		const int32 home = (spreadList != nil) ? spreadList->GetSpreadIndex(::GetUID(spread)) : -1;
@@ -900,6 +900,40 @@ namespace
 			}
 			if (std::find(spreadsUsed.begin(), spreadsUsed.end(), onto[i]) == spreadsUsed.end())
 				spreadsUsed.push_back(onto[i]);
+		}
+
+		// PAST THE DOCUMENT'S SPREADS IS REFUSED (2026-12-16, the usability round): such an item was put on the nearest spread, over
+		//  the others, and said in a clause a reader passes over. Nothing is put back; the answer names the pages they fit from.
+		if (outside > 0)
+		{
+			int32 lo = 0, hi = 0;
+			for (size_t i = 0; i < s.spreads.size(); ++i)
+			{
+				lo = (std::min)(lo, s.spreads[i]);
+				hi = (std::max)(hi, s.spreads[i]);
+			}
+			std::ostringstream bad;
+			bad << "REFUSED - nothing was put back: \"" << s.name << "\" was taken from " << (hi - lo + 1) << " spread(s), and from page "
+				<< page << "'s spread " << outside << " of its " << s.copies.size() << " item(s) would stand outside the document's "
+				<< spreadCount << " spread(s) - on the nearest one, they would lie over the others. ";
+			const int32 earliest = -lo, latest = spreadCount - 1 - hi;		// the spreads the first item can go on
+			int32 firstPage = 0, lastPage = 0;
+			if (earliest <= latest && spreadList != nil && pages != nil)
+			{
+				InterfacePtr<ISpread> from(db, spreadList->GetNthSpreadUID(earliest), UseDefaultIID());
+				InterfacePtr<ISpread> to(db, spreadList->GetNthSpreadUID(latest), UseDefaultIID());
+				if (from != nil && to != nil && from->GetNumPages() > 0 && to->GetNumPages() > 0)
+				{
+					firstPage = pages->GetPageIndex(from->GetNthPageUID(0)) + 1;
+					lastPage = pages->GetPageIndex(to->GetNthPageUID(to->GetNumPages() - 1)) + 1;
+				}
+			}
+			if (firstPage > 0 && lastPage >= firstPage)
+				bad << "They fit with page= from " << firstPage << " to " << lastPage << "; or add pages first.";
+			else
+				bad << "The document has too few spreads for them all - add pages first.";
+			out = bad.str();
+			return false;
 		}
 
 		// OUT OF A STORE: kDuplicateCmdBoss onto a live spread layer, offset (0, 0) - basicdragdrop's drop, KIDMCPTaskStore's
@@ -998,8 +1032,6 @@ namespace
 		else
 			o << "on " << spreadsUsed.size() << " spreads: the first on page " << page << "'s, each other one as many spreads after "
 				 "it as it stood after the first one's, where it stood on its spread";
-		if (outside > 0)
-			o << " - " << outside << " would have stood outside the document's spreads and stand on the nearest";
 		o << " (ids";
 		for (size_t i = 0; i < made.size(); ++i)
 			o << (i > 0 ? ", " : " ") << made[i].Get();

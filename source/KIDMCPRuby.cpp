@@ -29,6 +29,7 @@
 #include "IStoryList.h"			// GetUserAccessibleStoryCount / GetNthUserAccessibleStoryUID
 #include "ITableModel.h"
 #include "ITextAttrBoolean.h"	// kTARubyAttrBoss / kTAMojiRubyBoss
+#include "ITextAttrClassID.h"	// kTextAttrComposerBoss - which composer sets a paragraph
 #include "ITextAttrWideString.h"	// kTARubyStringBoss - the reading itself
 #include "ITextModel.h"
 #include "ITextModelCmds.h"		// ApplyCmd - one attribute list onto one range
@@ -47,6 +48,8 @@
 #include "TableTypes.h"			// GridAddress, RowRange, ColRange
 #include "TextChar.h"			// kTextChar_CR / kTextChar_Table / kTextChar_TableContinued
 #include "TextID.h"				// kCharAttrStrandBoss, kPrivateCreateStrandCmdBoss
+#include "TextAttrID.h"			// kTextAttrComposerBoss
+#include "TCID.h"				// kJParagraphComposerBoss / kJSingleComposerBoss - the composers that draw ruby
 #include "TextIterator.h"
 #include "UIDRef.h"
 #include "WideString.h"
@@ -1126,8 +1129,13 @@ bool List(const std::string& document, std::string& out)
 			}
 
 			rows << "  " << threads[t].fId
-				 << "  " << threads[t].fKind
-				 << "  " << paras.size() << " paragraph(s), " << withRuby << " with ruby";
+				 << "  " << threads[t].fKind;
+			// AN EMPTY THREAD IS SAID TO BE EMPTY (2026-12-16, a tester): "1 paragraph(s)" for an empty cell, whose DOM paragraphs
+			//  hold none (Cell.paragraphs[0] is an IndexError). It still takes [0] - the one place there is to put text.
+			if (paras.size() == 1 && paras[0].fText.empty())
+				rows << "  empty - no text (its DOM paragraphs hold 0)";
+			else
+				rows << "  " << paras.size() << " paragraph(s), " << withRuby << " with ruby";
 			if (!preview.empty())
 				rows << "  \"" << preview << "\"";
 			rows << "\n";
@@ -1324,6 +1332,7 @@ bool Read(const std::string& id, const std::string& paras, const std::string& do
 
 	std::ostringstream body;
 	int shown = 0;
+	int notDrawn = 0;		// paragraphs carrying ruby their composer does not draw
 	for (int p = from; p <= to; ++p)
 	{
 		std::vector<Run> runs;
@@ -1334,6 +1343,12 @@ bool Read(const std::string& id, const std::string& paras, const std::string& do
 
 		body << "[" << p << "] " << KIDMCPRubyMarkup::Build(all[p].fText, runs) << "\n";
 		AppendTypeWarnings(p, runs, body);
+		std::string composer;
+		if (!runs.empty() && !all[p].fCharAt.empty() && !KIDMCPRuby::DrawsRubyAndKenten(model, all[p].fCharAt[0], &composer))
+		{
+			body << "    ^ NOT DRAWN: set with " << composer << "\n";
+			++notDrawn;
+		}
 
 		++shown;
 	}
@@ -1361,6 +1376,9 @@ bool Read(const std::string& id, const std::string& paras, const std::string& do
 		  << " of " << all.size() << ".\n\n";
 	}
 
+	if (notDrawn > 0)
+		s << "[!] " << notDrawn << " of these paragraph(s) carry ruby InDesign DOES NOT DRAW (marked ^ NOT DRAWN): "
+		  << KIDMCPRuby::kNotDrawnWhy << "\n\n";
 	s << body.str();
 
 	out = s.str();
@@ -1402,6 +1420,7 @@ bool Apply(const std::string& id, const std::string& payload, const std::string&
 
 	int applied = 0;
 	int refused = 0;
+	int notDrawn = 0;		// applied, in a paragraph whose composer draws no ruby
 	int partial = 0;		// refused after some of its changes had gone in - re-read below like the applied ones
 
 	// THE CONSEQUENCE OF A NON-TEXT BASE IS SPELLED OUT ONCE PER KIND, not once per paragraph.
@@ -1517,7 +1536,7 @@ bool Apply(const std::string& id, const std::string& payload, const std::string&
 			{
 				if ((int)k != index && all[k].fText == sentText)
 				{
-					report << "           that text is paragraph " << k << "\n";
+					report << "           that text is paragraph [" << k << "] - send it under that number (the numbers start at 0)\n";
 					break;
 				}
 			}
@@ -1680,6 +1699,16 @@ bool Apply(const std::string& id, const std::string& payload, const std::string&
 
 		report << "ok       " << set << " set, " << cleared << " removed, "
 			   << unchanged << " unchanged\n";
+		{
+			// SET IS NOT SEEN: under a composer that draws no ruby the commands above went in and nothing shows (2026-12-16 -
+			//  a tester applied ruby, was told ok, and no page or PDF had it)
+			std::string composer;
+			if (!sentRuns.empty() && !para.fCharAt.empty() && !KIDMCPRuby::DrawsRubyAndKenten(model, para.fCharAt[0], &composer))
+			{
+				report << "           [!] NOT DRAWN: this paragraph is set with " << composer << "\n";
+				++notDrawn;
+			}
+		}
 		++applied;
 	}
 
@@ -1687,7 +1716,10 @@ bool Apply(const std::string& id, const std::string& payload, const std::string&
 	s << "applied " << applied << " of " << wanted.size() << " paragraph(s)";
 	if (refused > 0)
 		s << ", refused " << refused;
-	s << ".\n" << report.str();
+	s << ".\n";
+	if (notDrawn > 0)
+		s << "[!] THE RUBY IS SET BUT NOT DRAWN in " << notDrawn << " of them (marked NOT DRAWN below): " << KIDMCPRuby::kNotDrawnWhy << "\n";
+	s << report.str();
 
 	// WHAT THE DOCUMENT SAYS NOW, NOT WHAT WAS ASKED FOR. "4 set" is a report of the REQUEST;
 	// re-reading the paragraphs is a report of the RESULT, and only the second can show that
@@ -1846,6 +1878,52 @@ ErrorCode ClearRuby(ITextModel* model, TextIndex at, int32 len)
 	return ClearRubyOn(model, at, len);
 }
 
+/* DrawsRubyAndKenten
+   The paragraph's composer, read as SnpTextAttrHelper::GetTextAttribute reads it (IComposeScanner over the range), against
+   the two SnpPerformTextAttrRuby.cpp names as "known to compose ruby attributes correctly".
+*/
+const char* const kNotDrawnWhy =
+	"ruby and kenten are drawn only in a paragraph set with Adobe Japanese Paragraph Composer or Adobe Japanese "
+	"Single-line Composer, whatever its language - under any other composer they are stored (rubyFlag, kentenKind) and "
+	"nothing shows, on the page or in an export. Set the paragraph's composer - or its paragraph style's - to one of the two "
+	"(paragraph.composer = \"Adobe Japanese Paragraph Composer\"); it may break its lines differently.";
+
+bool DrawsRubyAndKenten(ITextModel* model, TextIndex at, std::string* outComposer)
+{
+	if (outComposer != nil)
+		outComposer->clear();
+	if (model == nil)
+		return true;
+	const int32 total = model->TotalLength();
+	if (total <= 0)
+		return true;
+	if (at < 0)
+		at = 0;
+	if (at >= total)
+		at = total - 1;		// the story's last return: its paragraph's
+	InterfacePtr<IComposeScanner> scanner(model, UseDefaultIID());
+	if (scanner == nil)
+		return true;
+	int32 len = 0;
+	InterfacePtr<const IAttrReport> report(scanner->QueryAttributeAt(RangeData(at, at + 1), kTextAttrComposerBoss, &len));
+	InterfacePtr<const ITextAttrClassID> composer(report, UseDefaultIID());
+	if (composer == nil)
+		return true;		// not read: nothing claimed
+	const ClassID id = composer->Get();
+	if (id == kJParagraphComposerBoss || id == kJSingleComposerBoss)
+		return true;
+	if (outComposer != nil)
+	{
+		if (id == kParagraphComposerBoss)
+			*outComposer = "Adobe Paragraph Composer";
+		else if (id == kSingleLineComposerBoss)
+			*outComposer = "Adobe Single-line Composer";
+		else
+			*outComposer = "a composer that is not one of the two Japanese ones";
+	}
+	return false;
+}
+
 /* RubyAt
    character.kesRubyOn / kesRubyBase - one character's question, answered as ScanRubyInto answers it for a
    paragraph: the run the strand reports at `at` (GetRubyRun - its begin may lie before `at`), its reading
@@ -1876,6 +1954,10 @@ bool RubyAt(ITextModel* model, TextIndex at, std::string& outBaseUtf8)
 	if (reading != nil)
 		AppendWide(utf8, reading->Get());
 	if (!HasVisible(utf8))
+		return false;
+	// ON, YET NOT SEEN: rubyFlag stays on under a composer that draws no ruby (2026-12-16: kesRubyOn said true for a ruby
+	//  no page showed - a reader sees none, so neither is said here)
+	if (!DrawsRubyAndKenten(model, at, nil))
 		return false;
 
 	const TextIndex from = (runBegin >= 0 && runBegin <= at) ? runBegin : at;

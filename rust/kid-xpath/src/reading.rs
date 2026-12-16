@@ -76,15 +76,16 @@ fn stories<'a>(tables: &'a [Table]) -> Result<HashMap<&'a str, StoryFacts<'a>>, 
     Ok(facts)
 }
 
-/// Each text frame's story, place among its story's frames, and which way its story runs (the table text_frames).
+/// Each text frame's story, place among its story's frames, and which way its story runs (the table text_frames: vertical is
+/// story.kesVertical, 1 or 0).
 fn frames(tables: &[Table]) -> Result<HashMap<&str, (u32, u32, Direction)>, String> {
     let mut out = HashMap::new();
-    if let Some(fv) = view(tables, "text_frames", &["story", "n", "id"], &["direction"])? {
+    if let Some(fv) = view(tables, "text_frames", &["story", "n", "id"], &["vertical"])? {
         for r in fv.rows {
             let (Some(story), Some(n)) = (id(fv.cell(r, 0)), id(fv.cell(r, 1))) else { continue };
-            // (the index writes the enumeration's word, VERTICAL; a script's form - StoryHorizontalOrVertical.VERTICAL - ends in it)
-            let word = fv.cell(r, 3).rsplit('.').next().unwrap_or("").trim();
-            let direction = if word.eq_ignore_ascii_case("VERTICAL") { Direction::Vertical } else { Direction::Horizontal };
+            // (the index writes a true one as 1; one it could not read - null, empty - is horizontal)
+            let vertical = fv.cell(r, 3).trim();
+            let direction = if vertical == "1" || vertical.eq_ignore_ascii_case("true") { Direction::Vertical } else { Direction::Horizontal };
             out.insert(fv.cell(r, 2).trim(), (story, n, direction));
         }
     }

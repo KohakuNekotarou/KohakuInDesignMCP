@@ -74,8 +74,9 @@ public:
 	    that runs anyway); the RECORDER, which copies an item list per command, stays opt-in and is
 	    still switched on by verify action="watch". The guard has to be in place before the event
 	    it reports, because that event is a person typing into the document and they do not arm
-	    instruments first. It never returns anything but kCmdNotHandled, so a command's fate is
-	    the same as if this plug-in were absent. */
+	    instruments first. It returns kCmdNotHandled for every command but the two it refuses (a paste from the
+	    clipboard through the door, a save inside a trial's or a read's step - KIDMCPCmdWatch.h rule 1), so any
+	    other command's fate is the same as if this plug-in were absent. */
 	virtual void Startup()
 	{
 		KIDMCPCmdWatch::Install();

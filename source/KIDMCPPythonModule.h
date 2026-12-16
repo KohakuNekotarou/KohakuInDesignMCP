@@ -140,6 +140,10 @@ def _ask_of(target, name, *wires):
         raise
 
 
+# (2026-12-16) The text collections a frame holds only the part of that is set in it - an IndexError on one says so.
+_FRAME_TEXT = ('paragraphs', 'lines', 'words', 'characters', 'texts', 'textStyleRanges', 'insertionPoints')
+
+
 # (2026-11-24) The names a script reaches for that the DOM spells otherwise - found by trying the tools as a newcomer would
 # ('pageCount' was answered "did you mean 'kesChangeCount'?" and 'text'
 # "did you mean 'texts'?"). Asked before the nearest spelling, and only where the class has the name the hint gives.
@@ -169,6 +173,15 @@ def _hint(kind, name, table):
         entry = table.get('texts')
         if kind != 'Text' and entry is not None and entry[0] == 'c' and name in _table('Text'):
             return " - its text has it: %s%s.texts[0].%s" % (kind[:1].lower(), kind[1:], name)
+    except Exception:
+        pass
+    # (2026-12-16, a tester) The application's name asked of a document - doc.kesTaskChanges() - was answered with the
+    # nearest spelling of the document's ("did you mean 'kesChangeCount'?"): say whose it is.
+    try:
+        if kind != 'Application' and name in _table('Application'):
+            return " - it is the application's: app.%s" % name
+        if kind != 'Document' and name in _table('Document'):
+            return " - it is the document's: doc.%s" % name
     except Exception:
         pass
     return _close(name, table)
@@ -235,7 +248,8 @@ def _wire(value):
             raise Error(0, _gone(value))
         return ('o', value._spec, value._kind)
     if isinstance(value, _Enumerator):
-        return ('e', value._code, value._name)
+)KIDMCPPY",
+R"KIDMCPPY(        return ('e', value._code, value._name)
     if isinstance(value, pathlib.PurePath):
         return ('p', str(value))
     if isinstance(value, os.PathLike):
@@ -250,8 +264,7 @@ def _wire(value):
             return ('d', int(value.replace(microsecond=0).timestamp()) * 1000000 + value.microsecond)
         except (OverflowError, OSError, ValueError):
             # Windows converts no time before 1970: counted from there instead, as such a date is read.
-)KIDMCPPY",
-R"KIDMCPPY(            start = (datetime.datetime.fromtimestamp(0) if value.tzinfo is None
+            start = (datetime.datetime.fromtimestamp(0) if value.tzinfo is None
                      else datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc))
             return ('d', (value - start) // datetime.timedelta(microseconds=1))
     if isinstance(value, _Many):
@@ -503,7 +516,8 @@ class _Enumeration:
         if values is None:
             values = {name: _value(wire) for name, wire in _ask(('s', 'enum'), ('s', self._name))[1]}
             self.__dict__['_values'] = values
-        return values
+)KIDMCPPY",
+R"KIDMCPPY(        return values
 
     def __getattr__(self, name):
         if name.startswith('__'):
@@ -539,8 +553,7 @@ class _Object:
     __slots__ = ('_spec', '_kind', '_from')
 
     def __init__(self, spec, kind, where=None):
-)KIDMCPPY",
-R"KIDMCPPY(        object.__setattr__(self, '_spec', spec)
+        object.__setattr__(self, '_spec', spec)
         object.__setattr__(self, '_kind', kind)
         object.__setattr__(self, '_from', where)       # (collection, form, key) it was asked for by, when it is not there
 
@@ -764,7 +777,8 @@ class _Collection:
         key = _whole(key)
         if isinstance(key, slice):
             start, stop, step = key.indices(len(self))
-            if step != 1:
+)KIDMCPPY",
+R"KIDMCPPY(            if step != 1:
                 return self._all()[key]
             if start >= stop:
                 return []
@@ -782,7 +796,13 @@ class _Collection:
                 count = self._missing(error)
                 if -count <= key < count:
                     raise
-                raise IndexError('%s.%s[%d]: it holds %d' % (self._parent._kind, self._name, key, count)) from None
+                # A frame's text is what is set in it: overset text is in none (2026-12-16, a tryout read a story's 16 paragraphs
+                # through textFrame.paragraphs and was told only "it holds 4").
+                hint = ''
+                if self._parent._kind in ('TextFrame', 'TextColumn') and self._name in _FRAME_TEXT:
+                    hint = (" - a frame's %s are those set in it, and overset text is in none: the whole story's are "
+                            ".parentStory.%s" % (self._name, self._name))
+                raise IndexError('%s.%s[%d]: it holds %d%s' % (self._parent._kind, self._name, key, count, hint)) from None
         raise TypeError('%s.%s[...] takes a number, a name or a slice, not %s' % (self._parent._kind, self._name, type(key).__name__))
 
     def __getattr__(self, name):
@@ -792,8 +812,7 @@ class _Collection:
         if params is None:
             own = [one for one in dir(type(self)) if not one.startswith('_')]
             raise _no("%s.%s has no '%s'%s" % (self._parent._kind, self._name, name, _close(name, list(self._methods) + own)))
-)KIDMCPPY",
-R"KIDMCPPY(        return _Method(self._parent, name, params, self._name, self._element)
+        return _Method(self._parent, name, params, self._name, self._element)
 
     @property
     def length(self):
@@ -1052,7 +1071,8 @@ class _Many:
             def call(*args, **kwargs):
                 try:
                     return together(*args, **kwargs)
-                except Error as error:
+)KIDMCPPY",
+R"KIDMCPPY(                except Error as error:
                     if not _apart(error):
                         raise
                 return self._each(name)(*args, **kwargs)
@@ -1101,8 +1121,7 @@ class _Many:
     def __getitem__(self, key):
         return self._items[key]
 
-)KIDMCPPY",
-R"KIDMCPPY(    def getElements(self):
+    def getElements(self):
         return list(self._items)
 
     def __repr__(self):
@@ -1299,7 +1318,8 @@ def convert(value, from_unit=None, to_unit='pt'):
 
 
 def _ask_person(source, *given):
-    # alert, confirm, prompt and the file choosers are ExtendScript's own - InDesign's DOM has none - and the ones a
+)KIDMCPPY",
+R"KIDMCPPY(    # alert, confirm, prompt and the file choosers are ExtendScript's own - InDesign's DOM has none - and the ones a
     # person knows from every script: asked of InDesign as a script in ExtendScript, the texts handed over as its
     # arguments, so the windows are the same ones and are answered the same way.
     # The host is told first that a dialog is coming: raised while another application is in front it would stand
@@ -1331,8 +1351,7 @@ def open_dialog(prompt=None, filter=None, multiple=False, folder=None):
     chosen = _ask_person('var p = arguments[0] === "" ? undefined : arguments[0], t = arguments[1] === "" ? undefined : arguments[1], '
                          'm = arguments[2] === "1"; var f = arguments[3] === "" ? File.openDialog(p, t, m) : Folder(arguments[3]).openDlg(p, t, m); '
                          + _CHOSEN,
-)KIDMCPPY",
-R"KIDMCPPY(                         '' if prompt is None else str(prompt), '' if filter is None else str(filter), '1' if multiple else '0',
+                         '' if prompt is None else str(prompt), '' if filter is None else str(filter), '1' if multiple else '0',
                          _place(folder))
     paths = [pathlib.Path(path) for path in chosen or ()]
     if multiple:
@@ -1495,7 +1514,8 @@ def _do_function(method, args, kwargs):
 
 
 def _apart(error):
-    # The host's refusal to ask several objects one thing at once - before anything is asked: a name that is one
+)KIDMCPPY",
+R"KIDMCPPY(    # The host's refusal to ask several objects one thing at once - before anything is asked: a name that is one
     # property of one class and another of the next. They are then asked one by one.
     return 'ask them apart' in error.message
 
@@ -1552,8 +1572,7 @@ def _enumeration(name):
 
 class _PathName:
     """File and Folder - the names a line moved from ExtendScript still says:
-)KIDMCPPY",
-R"KIDMCPPY(    exportFile(ExportFormat.PDF_TYPE, File(path)). A file is named here by its path as text, so File(path) gives the path
+    exportFile(ExportFormat.PDF_TYPE, File(path)). A file is named here by its path as text, so File(path) gives the path
     back - a str, or anything os.fspath takes (a pathlib.Path), a leading ~ as the person's own folder. What
     ExtendScript's File and Folder do besides (open, read, exists, Folder.temp) is Python's own: open(), os.path,
     pathlib, tempfile."""

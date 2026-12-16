@@ -79,6 +79,10 @@ namespace KIDMCPValuesTool
 		this one did. values take's held reading and the task start's are left: they are asked for by name. */
 	void CallUnobserved();
 
+	/** (2026-12-16) A tool that said what it changed - verify undo / redo: what is known of each document is read again now, as a
+		script's call does at its end (CallEnded), so the next call's CHANGED BETWEEN YOUR CALLS does not tell it again. */
+	void ToldByATool();
+
 }
 
 #endif // __KIDMCPValuesTool_h__

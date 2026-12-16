@@ -2172,11 +2172,32 @@ bool DescribeAdditions(IScriptInfoManager* info,
 		if (owner.first != "Application" && owner.first != "Document")
 			order.push_back(owner.first);
 
+	// (2026-12-16) A NAME A TOOL ASKS IN ONE CALL IS MARKED [tool: X] - proof reads story.kesMissingGlyphs and ten more, dictionary
+	//  a language's dictionaries, xpath doc.kesXPath, sql doc.kesQuery: a caller reaches for the tool before writing the script.
+	static const struct { const char* fName; const char* fTool; } kAlsoATool[] = {
+		{ "kesXPath", "xpath" }, { "kesQuery", "sql" }, { "kesMissingGlyphs", "proof" }, { "kesMissingMarkGlyphs", "proof" },
+		{ "kesSpellingErrors", "proof" }, { "kesKeepsViolation", "proof" }, { "kesHyphenationViolation", "proof" },
+		{ "kesDuplicateItems", "proof" }, { "kesGraphicFonts", "proof" }, { "kesPlugInsWithData", "proof" }, { "kesOutOfDate", "proof" },
+		{ "kesIsWordCorrect", "dictionary" }, { "kesSpellingSuggestions", "dictionary" }, { "kesSynonyms", "dictionary" },
+		{ "kesAntonyms", "dictionary" }, { "kesHyphenate", "dictionary" }, { "kesExportWebP", "document action=export" },
+		{ "kesExportTIFF", "document action=export" }, { "kesExportSVG", "document action=export" } };
+	const auto toolFor = [](const std::string& name) -> const char*
+	{
+		for (size_t i = 0; i < sizeof(kAlsoATool) / sizeof(kAlsoATool[0]); ++i)
+			if (name == kAlsoATool[i].fName)
+				return kAlsoATool[i].fTool;
+		return nil;
+	};
 	const auto render = [&](size_t gist) -> std::string
 	{
 		std::ostringstream o;
-		o << "THIS INDESIGN'S SCRIPTING IS EXTENDED: " << names.size() << " names on " << byOwner.size()
-		  << " objects that no manual and no training data has (kes...; kmcp... are this server's own). Each is used as any name "
+		// (2026-12-16, a tryout: "245 names on 43 objects" over a listing of 299 lines - the lines are counted too.)
+		size_t entries = 0;
+		for (const auto& owner : byOwner)
+			entries += owner.second.size();
+		o << "THIS INDESIGN'S SCRIPTING IS EXTENDED: " << names.size() << " names that no manual and no training data has, on "
+		  << byOwner.size() << " objects - " << entries << " lines below, a name several objects declare listed under each "
+		  << "(kes...; kmcp... are this server's own). Each is used as any name "
 			 "of the DOM - in run_python and ExtendScript alike - and is listed under the object that declares it: what "
 			 "PageItem has, every kind of page item has. "
 		  << (gist > 0 ? "Its first sentence follows it" : "The names alone (the texts would not fit)")
@@ -2191,6 +2212,8 @@ bool DescribeAdditions(IScriptInfoManager* info,
 			for (const Row& row : rows)
 			{
 				o << "  " << row.shown;
+				if (const char* const tool = toolFor(row.name))
+					o << "  [tool: " << tool << "]";
 				const auto first = firstOwner.insert(std::make_pair(row.name, owner));
 				if (gist > 0 && !first.second)
 					o << " - as on " << first.first->second;
