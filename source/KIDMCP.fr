@@ -3198,7 +3198,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPHyperlinkAltTextPropertyScriptElement,
 			p_KIDMCPAltText,
 			"kes alt text",
-			"The hyperlink's alternate text: the Hyperlink dialog's Accessibility > Alt Text, what an exported PDF gives its link for a screen reader to say. Empty when none is set. Set it to a string to write it as the dialog's OK does (one undo step, Update Hyperlink); an empty string clears it. IDML does not carry it - InDesign's own IDML has no such property either. Without this plug-in it is undefined.",
+			"The hyperlink's alternate text: the Hyperlink dialog's Accessibility > Alt Text, what an exported PDF gives its link for a screen reader to say. Empty when none is set. Set it to a string to write it as the dialog's OK does (one undo step, Update Hyperlink); an empty string clears it. From InDesign 21.5 this is the same value as hyperlink.hypherlinkAltText (InDesign's own spelling), and IDML carries it; before 21.5 neither the DOM nor IDML had it. Without this plug-in it is undefined.",
 			StringType,
 			{}
 			kNoAttributeClass,

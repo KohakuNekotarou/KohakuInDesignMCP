@@ -2172,14 +2172,13 @@ bool DescribeAdditions(IScriptInfoManager* info,
 		if (owner.first != "Application" && owner.first != "Document")
 			order.push_back(owner.first);
 
-	// (2026-12-16) A NAME A TOOL ASKS IN ONE CALL IS MARKED [tool: X] - proof reads story.kesMissingGlyphs and ten more, dictionary
-	//  a language's dictionaries, xpath doc.kesXPath, sql doc.kesQuery: a caller reaches for the tool before writing the script.
+	// (2026-12-16) A NAME A TOOL ASKS IN ONE CALL IS MARKED [tool: X] - proof reads story.kesMissingGlyphs and ten more, xpath
+	//  doc.kesXPath, sql doc.kesQuery: a caller reaches for the tool before writing the script.
 	static const struct { const char* fName; const char* fTool; } kAlsoATool[] = {
 		{ "kesXPath", "xpath" }, { "kesQuery", "sql" }, { "kesMissingGlyphs", "proof" }, { "kesMissingMarkGlyphs", "proof" },
 		{ "kesSpellingErrors", "proof" }, { "kesKeepsViolation", "proof" }, { "kesHyphenationViolation", "proof" },
 		{ "kesDuplicateItems", "proof" }, { "kesGraphicFonts", "proof" }, { "kesPlugInsWithData", "proof" }, { "kesOutOfDate", "proof" },
-		{ "kesIsWordCorrect", "dictionary" }, { "kesSpellingSuggestions", "dictionary" }, { "kesSynonyms", "dictionary" },
-		{ "kesAntonyms", "dictionary" }, { "kesHyphenate", "dictionary" }, { "kesExportWebP", "document action=export" },
+		{ "kesExportWebP", "document action=export" },
 		{ "kesExportTIFF", "document action=export" }, { "kesExportSVG", "document action=export" } };
 	const auto toolFor = [](const std::string& name) -> const char*
 	{

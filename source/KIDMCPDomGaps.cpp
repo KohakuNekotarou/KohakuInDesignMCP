@@ -110,6 +110,7 @@
 #include <algorithm>				// find - two frames of one story
 #include <cstdio>					// snprintf - JsString's \uXXXX
 #include <cstring>					// strlen - the keep tool's words said as kesPutBack's (ToolInDom)
+#include <new>					// placement new - ZeroPaddedHyperlinkChanges
 #include <set>
 #include "PersistUtils.h"			// ::GetUIDRef / ::GetDataBase
 #include "UIDList.h"
@@ -1059,6 +1060,34 @@ ErrorCode KIDMCPDomGaps::StyleForShortcut(IScriptRequestData* data, IScript* scr
 }
 
 
+namespace
+{
+
+/** A HyperlinkChanges IN ZEROED ROOM WITH SPACE TO SPARE - never one on the stack.
+
+	InDesign's own HyperlinkChanges has grown past the SDK 21.0 header's 240 bytes: 21.6.1's IHyperlinkFacade::ChangeHyperlink
+	reads a flag at byte 240 and, when it is set, hands what lies at byte 248 to the hyperlink's data (measured 2026-12-17 in the
+	machine code of HYPERLINKS.RPLN; bytes 0-168 read as this header lays them out). A struct on the stack left that flag to
+	whatever the stack held there, so now and then InDesign copied garbage into the hyperlink, and a later INX export of it or
+	the document's close freed what it had copied: heap corruption, 0xc0000374, after long runs only. Every "change" flag the
+	struct has defaults to false, so zeroed bytes past the end read "no change" for each field a later InDesign adds. */
+class ZeroPaddedHyperlinkChanges
+{
+public:
+	ZeroPaddedHyperlinkChanges() : fRoom() { fChanges = new (fRoom) HyperlinkChanges(); }
+	~ZeroPaddedHyperlinkChanges() { fChanges->~HyperlinkChanges(); }
+	HyperlinkChanges& Changes() { return *fChanges; }
+private:
+	ZeroPaddedHyperlinkChanges(const ZeroPaddedHyperlinkChanges&) = delete;
+	ZeroPaddedHyperlinkChanges& operator=(const ZeroPaddedHyperlinkChanges&) = delete;
+	alignas(16) unsigned char fRoom[sizeof(HyperlinkChanges) + 1024];
+	HyperlinkChanges* fChanges;
+};
+
+
+} // namespace
+
+
 ErrorCode KIDMCPDomGaps::AccessHyperlinkAltText(IScriptRequestData* data, IScript* script, std::string& why)
 {
 	InterfacePtr<IHyperlink> link(script, UseDefaultIID());
@@ -1093,7 +1122,8 @@ ErrorCode KIDMCPDomGaps::AccessHyperlinkAltText(IScriptRequestData* data, IScrip
 		why = "InDesign has an error pending from something before this, so no command is run";
 		return kFailure;
 	}
-	HyperlinkChanges changes;
+	ZeroPaddedHyperlinkChanges room;			// not a HyperlinkChanges on the stack - see ZeroPaddedHyperlinkChanges
+	HyperlinkChanges& changes = room.Changes();
 	changes.changeHyperlinkAltText = kTrue;
 	changes.hyperlinkAltText = text;
 	Utils<Facade::IHyperlinkFacade> facade;
