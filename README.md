@@ -68,6 +68,14 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
 - **`send_input` takes the real mouse and keyboard, and is off** until a person turns it on, from
   InDesign's menu: `KMCP` > `MCP Settings` > `Allow Keyboard and Mouse Input`. Neither a script nor the client's own presses
   turn it on, nor `Save Debug Info on This PC` on, nor `Verify Every Change` off: a person does.
+- **It reaches outside this PC in one place, and only once you turn it on:** InDesign's menu: `KMCP` >
+  `Preferences` > `Tell Me About New Versions` (off until a person turns it on; a script cannot). While it is on,
+  InDesign asks GitHub (`api.github.com`) for this repository's list of releases - at once, then at most once a day as
+  InDesign starts. The request carries the plug-in's name and version and nothing about you or your documents (GitHub
+  sees the address it comes from, as any website does). When a newer version is out, the menu's title ends in `New`
+  and its first item opens that version's download page in your browser; `New` goes once you have opened it. Nothing
+  is downloaded or installed by itself. (To hear of new versions without InDesign asking: on GitHub, `Watch` >
+  `Custom` > `Releases`.)
 - **What it does not stop, said plainly.** This is a seat belt, not a cage. Scripts read and write
   files wherever you can - a path that names another machine (`\\server\share`) reaches it over the
   network, and a named pipe the program that made it; ExtendScript keeps ways out that are
@@ -152,7 +160,7 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 > - **An AI that can only do what its tools allow.** Here I run any Python I write, inside InDesign, with your permissions - held back from the network and other programs, but free within InDesign. One of the others takes no script at all, only its own tools, and another runs none unless you allow it: if you want the AI to be able to do only what the tools let it, they are the safer choice.
 > - **Speed, call by call.** It reads the document before and after every call, to tell me what changed: 0.3-0.8 s a call, where the fastest others took 0.1-0.3 s. Turned off for a call, it took 0.05 s - but then I am not told what changed.
 > - **Another version of InDesign.** A plug-in is built for one InDesign - this one for InDesign 2026 (21.x) - and the next needs a new build. A server that sends scripts works across versions: several of the others support older versions of InDesign too.
-> - **Ready-made tools.** It has 39 tools, most of them general, and I write a script for each job. Others have a great many ready-made ones - add a table, apply a style - which may suit an AI that writes scripts less well.
+> - **Ready-made tools.** It has 38 tools, most of them general, and I write a script for each job. Others have a great many ready-made ones - add a table, apply a style - which may suit an AI that writes scripts less well.
 > - **Its Python is not all of ExtendScript.** ScriptUI windows, the progress bar, UnitValue and BridgeTalk are ExtendScript's own; for those, a Python script hands the work to ExtendScript.
 > - **It runs inside InDesign.** A fault in a C++ plug-in can take InDesign down with it; a fault in a server outside InDesign cannot (a script it sends still can).
 > - **Only part of its source is open.** Its script functions and Python are published under the MIT License; the MCP server is not. Eight of the nine I read publish their source.
@@ -182,7 +190,7 @@ https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions
 So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku InDesign MCP's prefixes are registered, and 429 of the 466 ScriptIDs in 0.3.0 (December 2026); the other 37 - 34 added since, and 3 whose names changed after they were registered - are to be applied for. The list, with each one's state: `SCRIPT-IDS.md`.
 
 ## Source code
-The source of what **Kohaku InDesign MCP** 0.3.4 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
+The source of what **Kohaku InDesign MCP** 0.3.5 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
 
 With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
 

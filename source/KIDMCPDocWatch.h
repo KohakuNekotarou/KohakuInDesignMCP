@@ -194,6 +194,11 @@ namespace KIDMCPDocWatch
 		invoke_action's answers too, where it would be said at every call. Main thread. */
 	std::string NotByCallLine();
 
+	/** (2026-12-16) The documents closed while no tool call ran, since the last answer that said them - "[i] CLOSED SINCE YOUR
+		LAST CALL, NOT BY A TOOL CALL (1): "A.indd" (at 07:51:02; a person's input 0.4 s before) - ..." - or "". Said once:
+		taken as it is read. Any thread. */
+	std::string ClosedAloneLine();
+
 	/** Drops every record. Called at shutdown. */
 	void Shutdown();
 

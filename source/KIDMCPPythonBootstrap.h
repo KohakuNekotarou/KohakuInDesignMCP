@@ -13,6 +13,8 @@
 //                                       then left out of a script's traceback (its lines are not the script's author's)
 //    _helps                             a list a module of the host's adds a function to: help(thing, ...) asks each in
 //                                       turn for its words on the thing (None: not mine), before Python's own help
+//    _hints                             (2026-12-16) a list a module of the host's adds a function to: asked of an error a
+//                                       run raised, its words ('' or a line) go after the traceback - _hinted
 //    _begin                             None, or the function a module of the host's left here: called at each run's start
 //                                       with given - what the host handed the run, a tuple of (name, value) - and the dict
 //                                       of the names the script runs among, before the script's first statement; what it
@@ -143,6 +145,7 @@ _begin = None                      # what a module of the host's wants called at
 _gave = None                       # ... and with the value of a run's last expression (set by that module for the run at work)
 _quiet = set()                     # the files, as a traceback names them, whose frames a script's traceback leaves out
 _helps = []                        # what the host's modules say of their own things: help(thing, ...) asks each in turn
+_hints = []                        # (2026-12-16) what they add to an error's words: each asked of the error, '' or a line
 
 class _Help:
     # help(thing): a module of the host's is asked first; Python's own help says the rest - written to the run's
@@ -328,6 +331,18 @@ def _text(error, label, line):
         return error.text.strip()
     return linecache.getline(label, line).strip() if line else ''
 
+def _hinted(error):
+    # The lines the host's modules add after an error's traceback (_hints) - what it should have been written as.
+    said = ''
+    for hint in _hints:
+        try:
+            words = hint(error)
+        except Exception:
+            words = ''
+        if words:
+            said += words if words.endswith('\n') else words + '\n'
+    return said
+
 def _trace(error, label):
     # The traceback as Python prints it, from the script's first frame on: what ran the script is left out, and an error
     # that never reached a frame of the script (its syntax, say) comes without frames. The frames of a file in _quiet -
@@ -439,7 +454,7 @@ def _run(source, label, path, fresh, given=(), as_text=False):
                     except Exception:
                         pass
     except BaseException as raised:
-        error = _trace(raised, label)
+        error = _trace(raised, label) + _hinted(raised)
         line = _line(raised, label)
         text = _text(raised, label, line)
     _settle()
@@ -502,7 +517,7 @@ def _call(module, function, values, nested):
     except BaseException as raised:
         if nested and isinstance(raised, KeyboardInterrupt):
             raise
-        error = _trace(raised, None)
+        error = _trace(raised, None) + _hinted(raised)
         line, text = _spot(raised)
     value_cut = len(value) > _LIMIT
     if value_cut:

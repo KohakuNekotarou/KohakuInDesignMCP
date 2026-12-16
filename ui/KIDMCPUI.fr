@@ -331,6 +331,8 @@ resource FactoryList (kSDKDefFactoryListResourceID)
 
 // The MCP Settings sub-menu's path (2026-11-10): under the column - the four switches of the MCP side stand in it.
 #define kKIDMCPUISettingsPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUISettingsMenuKey
+// The Preferences sub-menu's path (2026-12-16): under the column - what is not the MCP side's stands in it.
+#define kKIDMCPUIPreferencesPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUIPreferencesMenuKey
 
 // The ExtendScript Samples sub-menu's paths (2026-11-07): under the column, and its two sub-menus under it.
 #define kKIDMCPUISamplesPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUISamplesMenuKey

@@ -725,7 +725,8 @@ namespace
 		const bool asText = !r.story.empty() || !r.range.empty();
 		if (asText == !r.items.empty())
 		{
-			out = "take needs items (page item ids) or story and range (text) - one of them. Nothing was taken.";
+			out = "take needs items (page item ids, comma-separated - an empty one names none) or story and range (text) - one of "
+				  "them. Nothing was taken.";
 			return false;
 		}
 		Slot slot;

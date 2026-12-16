@@ -416,7 +416,17 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleMarkKinsokuActionID,		kKIDMCPUIPrefi
 // (kKIDMCPUIPrefix + 143 was Allow Screen Capture - 2026-11-23 to 11-24, retired with the screen copy: the screen is never
 //  copied now. Not given again: a keyboard shortcut set may still name it.)
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIPyDllFunctionsActionID,	kKIDMCPUIPrefix + 146)	// list-dll-functions.py (2026-12-13)
-// next free ActionID: kKIDMCPUIPrefix + 147
+/** Tell Me About New Versions (2026-12-16), under Preferences (under MCP Settings for its first evening): while ticked, GitHub is asked - when it is ticked, then at a start
+	a day or more after the last time - whether the public repository offers a version above this one (KIDMCPVersionCheck.h, the
+	model half). A fixed label, the check mark carries the state. A PERSON'S SWITCH: turning it on is refused to a script and to a
+	press through the door, as the switches that give more are. Kept for the next start. */
+DECLARE_PMID(kActionIDSpace, kKIDMCPUIVersionNoticeActionID,	kKIDMCPUIPrefix + 147)
+/** The new version's item (2026-12-16): the column's first, there only while the switch is on and a release above this one is
+	known, with the NEW mark. Its name is set as the menu opens - "New Version 0.3.5 Is Out - Open the Download Page..." - and it
+	opens that release's page in the browser, which takes the title's " New" away (the item stays). A person's: a script and a
+	press through the door are refused (it would take New away unseen). */
+DECLARE_PMID(kActionIDSpace, kKIDMCPUINewVersionActionID,	kKIDMCPUIPrefix + 148)
+// next free ActionID: kKIDMCPUIPrefix + 149
 
 // WidgetIDs:
 // kKIDMCPUIPrefix + 0 and + 1 (WidgetIDSpace) were the console dialog and its body, removed 2026-09-02.
@@ -460,6 +470,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // title. Both spellings are these constants, so they cannot drift into a menu whose items swap
 // places on the first rebuild. But the LIST of items is written twice too, and nothing ties those
 // together: two items were in the .fr and not in the rebuild from 2026-09-04 to 2026-10-12.
+#define kKIDMCPUINewVersionMenuItemPosition	0.5	// (2026-12-16) above all, while a newer release is known - added by the rebuild alone
 #define kKIDMCPUIStartTaskMenuItemPosition	1.0	// first: the one a person reaches for most (the console item's old slot)
 // (1.1 and 1.2 were Undo to Task Start / Redo to Task End, 2026-11-05 to 2026-11-08 - retired with their ActionIDs.)
 #define kKIDMCPUIHistoryTaskStartMenuItemPosition	1.1	// (2026-11-08) under Start Task Now: back (or forward) to its step in History
@@ -471,6 +482,12 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 //  A PERSON TICKS THEM; the last, Verify Every Change, is ticked from the first start (verifying is on unless a person turns
 //  it off - IKIDMCPVerifySwitch.h).
 #define kKIDMCPUISettingsMenuPosition		5.0
+// THE PREFERENCES SUB-MENU (2026-12-16): what is the plug-in's own and not the MCP side's - under MCP Settings, above the
+//  separator. Tell Me About New Versions stood under MCP Settings for its first evening; the person moved it here, it not being
+//  the MCP side's. (Remember KIDMCP Dialogs stays on the column: its place there is the person's word of 2026-11-18.)
+#define kKIDMCPUIPreferencesMenuPosition	6.0
+// Within it:
+#define kKIDMCPUIVersionNoticeMenuItemPosition	1.0	// (2026-12-16) Tell Me About New Versions
 // Within it (the numbers they had on the column):
 #define kKIDMCPUIHttpServerMenuItemPosition	2.0
 // (2.5 was Open MCP HTTP Server at Startup's slot, off the menu on 2026-11-06 - the door's item keeps its state.)
@@ -630,6 +647,10 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // (2026-11-10) "Print Blue Pencil Marks" - its length and character sum are no other own key's (the key check).
 #define kKIDMCPUIPrintPencilMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIPrintPencilMenuKey"
 #define kKIDMCPUIVerifyEveryChangeMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIVerifyEveryChangeMenuKey"
+// (2026-12-16) Tell Me About New Versions, and the new version's item (its name as Edit > Keyboard Shortcuts lists it; the menu
+//  shows the version, set at run time). Their lengths and character sums are no other own key's (the key check).
+#define kKIDMCPUIVersionNoticeMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIVersionNoticeMenuKey"
+#define kKIDMCPUINewVersionMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUINewVersionMenuKey"
 // Repeat Last Action's keys (2026-11-17 to 2026-12-13: its switches, its sub-menu, the windows' titles, "Repeat Last Action"
 //  and its 2 to 10, "Recent Action") are retired with the windows - not reused.
 // (2026-11-17, back 2026-11-18) "Remember KIDMCP Dialogs" ("Remember Window Places" until the small hours of 2026-11-18 - the key
@@ -638,6 +659,9 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // (2026-11-10) "MCP Settings" - the sub-menu of the five switches. A PATH COMPONENT, as the ExtendScript Samples sub-menu's key is:
 //  KIDMCPUIMenuBar.cpp builds it translated. Neither key shares its length and character sum with an own key (the key check).
 #define kKIDMCPUISettingsMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUISettingsMenuKey"
+// (2026-12-16) "Preferences" - the sub-menu of what is not the MCP side's. A PATH COMPONENT too, built translated. No other own key
+//  shares its length and character sum (the key check: 35, 3048).
+#define kKIDMCPUIPreferencesMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIPreferencesMenuKey"
 // (2026-11-10) "Properties and Methods Added to Scripts..." (named "Script Reference on the Web..." until 2026-11-16 - the key kept)
 // and the page it opens: what this plug-in adds to scripting, with samples.
 #define kKIDMCPUIScriptReferenceMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIScriptReferenceMenuKey"

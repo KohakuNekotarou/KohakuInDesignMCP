@@ -127,14 +127,23 @@ namespace
 		return size > 3 && path[size - 3] == '.' && (path[size - 2] == 'p' || path[size - 2] == 'P') && (path[size - 1] == 'y' || path[size - 1] == 'Y');
 	}
 
-	// The last line of a traceback that says something: "ZeroDivisionError: division by zero".
+	// The last line of a traceback that says something: "ZeroDivisionError: division by zero" - not a hint indesign.py put
+	// after it ("[hint] ...", 2026-12-16).
 	std::string LastLine(const std::string& text)
 	{
 		size_t end = text.find_last_not_of("\r\n \t");
-		if (end == std::string::npos)
-			return std::string();
-		const size_t begin = text.find_last_of('\n', end);
-		return text.substr((begin == std::string::npos) ? 0 : begin + 1, end - ((begin == std::string::npos) ? 0 : begin + 1) + 1);
+		while (end != std::string::npos)
+		{
+			const size_t begin = text.find_last_of('\n', end);
+			const size_t from = (begin == std::string::npos) ? 0 : begin + 1;
+			if (begin != std::string::npos && text.compare(from, 7, "[hint] ") == 0)
+			{
+				end = text.find_last_not_of("\r\n \t", begin);
+				continue;
+			}
+			return text.substr(from, end - from + 1);
+		}
+		return std::string();
 	}
 
 	// True when the bytes are UTF-8 through and through.

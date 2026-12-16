@@ -100,6 +100,7 @@ class Error(Exception):
         self.message = message
         self.object = target
         self.name = name
+        self.hint = ''          # (2026-12-16) what it should have been written as, when that is known (_set_hint)
 
     def __str__(self):
         text = self.message
@@ -108,7 +109,7 @@ class Error(Exception):
         if self.name:
             kind = self.object._kind if isinstance(self.object, (_Object, _Many)) else ''
             text += ' - asked for %s%s' % (kind + '.' if kind else '', self.name)
-        return text
+        return text + self.hint
 
 
 def _ask(*wires):
@@ -245,11 +246,11 @@ def _wire(value):
         return ('s', value)
     if isinstance(value, _Object):
         if value._spec is None:
-            raise Error(0, _gone(value))
+)KIDMCPPY",
+R"KIDMCPPY(            raise Error(0, _gone(value))
         return ('o', value._spec, value._kind)
     if isinstance(value, _Enumerator):
-)KIDMCPPY",
-R"KIDMCPPY(        return ('e', value._code, value._name)
+        return ('e', value._code, value._name)
     if isinstance(value, pathlib.PurePath):
         return ('p', str(value))
     if isinstance(value, os.PathLike):
@@ -514,10 +515,10 @@ class _Enumeration:
     def _load(self):
         values = self.__dict__['_values']
         if values is None:
-            values = {name: _value(wire) for name, wire in _ask(('s', 'enum'), ('s', self._name))[1]}
-            self.__dict__['_values'] = values
 )KIDMCPPY",
-R"KIDMCPPY(        return values
+R"KIDMCPPY(            values = {name: _value(wire) for name, wire in _ask(('s', 'enum'), ('s', self._name))[1]}
+            self.__dict__['_values'] = values
+        return values
 
     def __getattr__(self, name):
         if name.startswith('__'):
@@ -609,7 +610,11 @@ class _Object:
             raise AttributeError("%s.%s is a %s and cannot be set" % (self._kind, name, 'method' if entry[0] == 'm' else 'collection'))
         if not entry[1]:
             raise AttributeError('%s.%s is read-only' % (self._kind, name))
-        _ask_of(self, name, ('s', 'set'), _wire(self), ('s', name), _wire(value))
+        try:
+            _ask_of(self, name, ('s', 'set'), _wire(self), ('s', name), _wire(value))
+        except Error as error:
+            error.hint = _set_hint(self, name, value, error)
+            raise
 
     def __eq__(self, other):
         return isinstance(other, _Object) and self._spec is not None and other._spec == self._spec
@@ -770,15 +775,15 @@ class _Collection:
 
     def _between(self, first, last):
         # The objects from first to last. A range of TEXT is one object, as text is - the Text from the first's beginning
-        # to the last's end; anything else comes as the objects themselves, a list.
+)KIDMCPPY",
+R"KIDMCPPY(        # to the last's end; anything else comes as the objects themselves, a list.
         return self._item('range', ('l', (first, last)))
 
     def __getitem__(self, key):
         key = _whole(key)
         if isinstance(key, slice):
             start, stop, step = key.indices(len(self))
-)KIDMCPPY",
-R"KIDMCPPY(            if step != 1:
+            if step != 1:
                 return self._all()[key]
             if start >= stop:
                 return []
@@ -1063,7 +1068,8 @@ class _Many:
             # A COLLECTION OF SEVERAL OBJECTS IS ONE COLLECTION, as ExtendScript has it (2026-11-17 - measured:
             #  pages.itemByRange(0, 1).textFrames.length: 2 frames in ExtendScript, an AttributeError here, len() 1 - the pages).
             if values and all(isinstance(value, _Collection) for value in values):
-                return _Collections(values, name, values[0]._element)
+)KIDMCPPY",
+R"KIDMCPPY(                return _Collections(values, name, values[0]._element)
             return values
         if found[1][0] == 'm':
             together = _Method(self, name, found[1][1])
@@ -1071,8 +1077,7 @@ class _Many:
             def call(*args, **kwargs):
                 try:
                     return together(*args, **kwargs)
-)KIDMCPPY",
-R"KIDMCPPY(                except Error as error:
+                except Error as error:
                     if not _apart(error):
                         raise
                 return self._each(name)(*args, **kwargs)
@@ -1107,6 +1112,7 @@ R"KIDMCPPY(                except Error as error:
                 return
             except Error as error:
                 if not _apart(error):
+                    error.hint = _set_hint(self, name, value, error)
                     raise
         # (properties is a record of several: the host sets it on one object at a time.)
         for item in self._items:
@@ -1312,14 +1318,14 @@ def convert(value, from_unit=None, to_unit='pt'):
                 raise ValueError("indesign.convert(%r, %r): the unit is given twice" % (value, from_unit))
             from_unit = given.group(2)
         value = float(given.group(1))
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+)KIDMCPPY",
+R"KIDMCPPY(    if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError('indesign.convert() takes a number or a length in text, not %s' % type(value).__name__)
     return float(value) * _POINTS_IN[_unit('pt' if from_unit is None else from_unit)] / _POINTS_IN[_unit(to_unit)]
 
 
 def _ask_person(source, *given):
-)KIDMCPPY",
-R"KIDMCPPY(    # alert, confirm, prompt and the file choosers are ExtendScript's own - InDesign's DOM has none - and the ones a
+    # alert, confirm, prompt and the file choosers are ExtendScript's own - InDesign's DOM has none - and the ones a
     # person knows from every script: asked of InDesign as a script in ExtendScript, the texts handed over as its
     # arguments, so the windows are the same ones and are answered the same way.
     # The host is told first that a dialog is coming: raised while another application is in front it would stand
@@ -1502,7 +1508,8 @@ def _do_function(method, args, kwargs):
     _doing.append((function, tuple(given), came))
     try:
         try:
-            _ask_of(method._target, 'doScript', ('s', 'call'), _asked(method._target), ('s', 'doScript'), ('r', tuple(record)))
+)KIDMCPPY",
+R"KIDMCPPY(            _ask_of(method._target, 'doScript', ('s', 'call'), _asked(method._target), ('s', 'doScript'), ('r', tuple(record)))
         except Error:
             if 'error' not in came:
                 raise
@@ -1514,8 +1521,7 @@ def _do_function(method, args, kwargs):
 
 
 def _apart(error):
-)KIDMCPPY",
-R"KIDMCPPY(    # The host's refusal to ask several objects one thing at once - before anything is asked: a name that is one
+    # The host's refusal to ask several objects one thing at once - before anything is asked: a name that is one
     # property of one class and another of the next. They are then asked one by one.
     return 'ask them apart' in error.message
 
@@ -1554,6 +1560,128 @@ def _told(name, words):
 getattr(_host, '_helps', []).append(_help)
 
 _enumerations = None
+
+
+# ---- (2026-12-16) What a refused request should have been written as ----
+# A tryout lost most of its points on rewrites that began with one of InDesign's refusals - a font family "not available", an
+# enumeration given as its word in a string, a swatch that is not there, a composer by a name this InDesign does not show: each
+# names the TYPE it expected and never one of its values, and the next step was a guess. What it takes is said after it.
+
+def _application():
+    return globals().get('app') or __getattr__('app')
+
+
+def _some_listed(items, most=10):
+    return ', '.join(items[:most]) + (', ... (%d in all)' % len(items) if len(items) > most else '')
+
+
+def _font_hint(asked):
+    names = [str(name) for name in _application().fonts.everyItem().name]
+    family = asked.partition('\t')[0]
+    near = [name for name in names if name.startswith(family + '\t')]
+    said = 'installed as'
+    if not near:
+        low = family.lower()
+        near = [name for name in names if name.lower().startswith(low)]
+    if not near:
+        words = [word for word in re.split(r'[\s_-]+', family.lower()) if len(word) > 1]
+        near = [name for name in names if words and all(word in name.lower() for word in words[:2])]
+        if not near and words:
+            near = [name for name in names if words[0] in name.lower()]
+        said = 'installed near it'
+    if not near:
+        return " - no installed font is near it (app.fonts lists them; a font is named 'Family\\tStyle', joined by a tab)"
+    return " - %s: %s - a font is named 'Family\\tStyle', joined by a tab" % (said, _some_listed([repr(name) for name in near]))
+
+
+def _enum_hint(enumeration, value):
+    values = sorted(_enumeration(enumeration)._load())
+    word = value.strip().upper().replace(' ', '_').replace('-', '_')
+    if word in values:
+        return ' - write %s.%s: the value of an enumeration, not its word in a string' % (enumeration, word)
+    near = difflib.get_close_matches(word, values, 3)
+    return ' - it takes %s: %s' % (enumeration, _some_listed(['%s.%s' % (enumeration, one) for one in (near or values)], 12))
+
+
+def _document_of(target):
+    one = target
+    for _ in range(12):
+        if isinstance(one, _Many):
+            one = one._items[0] if one._items else None
+        if not isinstance(one, _Object) or one._spec is None:
+            return None
+        if one._kind == 'Document':
+            return one
+        one = one.parent
+    return None
+
+
+def _swatch_hint(target):
+    document = _document_of(target)
+    if document is None:
+        return ''
+    names = [repr(str(name)) for name in document.swatches.everyItem().name]
+    return (" - the swatches of %r: %s. A colour by another name is made first: doc.colors.add(name='Red', model=ColorModel.PROCESS, "
+            "space=ColorSpace.RGB, colorValue=[255, 0, 0])" % (str(document.name), _some_listed(names, 16)))
+
+
+def _composer_hint():
+    application = _application()
+    keys = ['$ID/HL Composer J', '$ID/HL Single J', '$ID/HL Composer', '$ID/HL Single']
+    said = ['%r (%s)' % (key, application.translateKeyString(key)) for key in keys]
+    return (' - a composer by the name this InDesign shows or by its key, which every language takes: %s. Japanese is set '
+            'upright, with ruby, only by the first two' % ', '.join(said))
+
+
+def _set_hint(target, name, value, error):
+    try:
+        message = error.message or ''
+        if isinstance(value, str):
+            if error.code == 15875 or (name == 'appliedFont' and 'font' in message.lower()):
+                return _font_hint(value)
+            expected = re.search(r'Expected (\w+) enumerator', message)
+            if expected and expected.group(1) in _enumeration_names():
+                return _enum_hint(expected.group(1), value)
+            if 'Expected Swatch' in message:
+                return _swatch_hint(target)
+            if name == 'composer':
+                return _composer_hint()
+    except Exception:
+        pass
+    return ''
+
+
+_TEXT_KINDS = ('Text', 'Character', 'Word', 'Line', 'Paragraph', 'TextStyleRange', 'TextColumn', 'InsertionPoint', 'Story')
+
+
+def _error_hint(raised):
+    # Words after the traceback of an error that is Python's, not InDesign's (the host's _hints).
+    said = str(raised)
+    if isinstance(raised, TypeError):
+        kind = re.match(r"'(\w+)' object is not iterable", said)
+        if kind and kind.group(1) in _TEXT_KINDS:
+            return ("[hint] A %s is ONE range of text, not a list - and a slice of a text collection is one too: "
+                    "story.characters[0:3] is one Text, as itemByRange is. Its parts are its collections: "
+                    "for c in story.characters[0:3].characters, or by index, story.characters[i]." % kind.group(1))
+        if re.search(r"'(?:_Method|method)'|\b_Method\b", said):
+            return ("[hint] A method used as a value - when it is one of InDesign's, call it: rows.count() (count is a method, "
+                    "as in ExtendScript), or len(rows), or rows.length.")
+    if isinstance(raised, NameError) and getattr(raised, 'name', None) and raised.name[:1].isupper():
+        name = raised.name
+        words = re.findall(r'[A-Z][a-z]+|[A-Z]+(?![a-z])', name)
+        scored = sorted(((sum(1 for word in words if word in one), one) for one in _enumeration_names()), reverse=True)
+        near = [one for score, one in scored if score > 0][:6]
+        if not near:
+            return ''
+        text = ('[hint] %s is no enumeration of this InDesign - those that share its words: %s. A property takes the one '
+                'dom object=<its class> find=<the property> names.' % (name, ', '.join(near)))
+        if 'Orientation' in words or 'Vertical' in words:
+            text += " A story's direction, in every language version: story.kesVertical = True."
+        return text
+    return ''
+
+
+getattr(_host, '_hints', []).append(_error_hint)
 
 
 def _enumeration_names():

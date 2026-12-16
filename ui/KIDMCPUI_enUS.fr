@@ -52,12 +52,17 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		kKIDMCPUIShowSettingsFileKey,	"Show in Explorer",
 		// (2026-11-10) The sub-menu of the five switches here - each off until a person turns it on, but Verify Every Change.
 		kKIDMCPUISettingsMenuKey,		"MCP Settings",
+		kKIDMCPUIPreferencesMenuKey,	"Preferences",
 		// (2026-11-10) Opens the list of this plug-in's additions to scripting in the browser. "on the Web" so that nobody is
 		// surprised by a browser; "..." as InDesign's own Help items that open one.
 		kKIDMCPUIScriptReferenceMenuKey,	"Properties and Methods Added to Scripts...",
 		kKIDMCPUIUsingPythonMenuKey,		"Using Python in InDesign...",
 		// (2026-11-10) What it does, in the words of the tool it is about: the Blue Pencil's marks (and the client's) into print and PDF.
 		kKIDMCPUIPrintPencilMenuKey,	"Print Blue Pencil Marks",
+		// (2026-12-16) Whether GitHub is asked about new versions, and the item that opens a newer one's page (the menu shows its
+		//  version instead, set at run time; this is the name Edit > Keyboard Shortcuts lists).
+		kKIDMCPUIVersionNoticeMenuKey,	"Tell Me About New Versions",
+		kKIDMCPUINewVersionMenuKey,		"Open the New Version's Download Page...",
 		// (2026-11-17, back 2026-11-18) The command log's place, kept for the next start.
 		kKIDMCPUIRememberPlacesMenuKey,	"Remember KIDMCP Dialogs",
 		// (2026-11-05) The key the person gives the window that stops a script holding InDesign (KIDMCPScriptStop) - in
