@@ -13,6 +13,7 @@
 #include "ICommandProcessor.h"
 #include "IDocument.h"
 #include "ISession.h"
+#include "ErrorUtils.h"
 #include "PMString.h"
 
 #include "KIDMCPHistorySeal.h"
@@ -98,6 +99,36 @@ std::vector<std::string> KIDMCPHistorySeal::ApplicationStepNames(int count)
 		names.push_back(name.GetUTF8String());
 	}
 	return names;
+}
+
+bool KIDMCPHistorySeal::UndoApplication(int steps, std::string& why)
+{
+	ISession* const session = GetExecutionContextSession();
+	InterfacePtr<ICommandProcessor> processor((session != nil) ? session->QueryCommandProcessor() : nil);
+	InterfacePtr<ICmdHistory> history(processor, UseDefaultIID());
+	if (history == nil)
+	{
+		why = "the application's undo history could not be reached";
+		return false;
+	}
+	if (steps <= 0 || history->GetUndoStepCount(UIDRef::gNull) < steps || !history->CanUndo(UIDRef::gNull))
+	{
+		why = "the application's undo history does not hold those steps to undo";
+		return false;
+	}
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign was still reporting an error from an earlier command, so no undo was run";
+		return false;
+	}
+	const ErrorCode result = history->Undo(steps, UIDRef::gNull);
+	if (result != kSuccess)
+	{
+		ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+		why = "InDesign answered the undo with error " + std::to_string(static_cast<long long>(result));
+		return false;
+	}
+	return true;
 }
 
 // End, KIDMCPHistorySeal.cpp.

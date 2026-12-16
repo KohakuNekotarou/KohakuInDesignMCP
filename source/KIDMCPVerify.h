@@ -236,7 +236,7 @@ namespace KIDMCPVerify
 		       PASS IT. Between seeing a diff and deciding to undo it, the user may have typed a
 		       word, and undoing their work instead of yours is the one unrecoverable mistake here.
 	*/
-	bool Revert(int32 steps, const std::string& expect, std::string& out);
+	bool Revert(int32 steps, const std::string& expect, std::string& out, bool allOrNothing = false);
 
 	/** Puts back what undo took away.
 
@@ -253,7 +253,7 @@ namespace KIDMCPVerify
 		@param expect IN the step name the caller believes is on top of the REDO stack, or empty to
 		       skip the check. Pass it, for the same reason as undo.
 	*/
-	bool Redo(int32 steps, const std::string& expect, std::string& out);
+	bool Redo(int32 steps, const std::string& expect, std::string& out, bool allOrNothing = false);
 
 	/** What the front document holds now, as an inventory (2026-10-12 - an allow-list of elements with every attribute,
 		about forty thousand characters for a four-page document, until then): each page's items with label, id, place and

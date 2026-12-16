@@ -57,6 +57,7 @@
 #include "KIDMCPDom.h"			// what the DOM says of a class, in the dom tool's words - a script's help()
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <set>
 #include <string>
@@ -281,6 +282,7 @@ namespace
 	uint64				gStepCommandMark = 0;	// KIDMCPCommandEvents' mark when it was begun (EndStep)
 	bool				gRunIsOneStep = false;	// KIDMCPDomRequest::Run - the run itself is one step
 	size_t				gStepsBack = 0;			// how many steps were taken back so far (StepsTakenBack)
+	IAbortableCmdSeq*	gInnerStep = nil;		// (2026-12-16) the step a script opened inside a run that is one step already - abortable
 
 	// A function of a script's as InDesign holds one, made and read by the language it is of (KIDMCPDomRequest::Functions).
 	KIDMCPDomRequest::MakeFunction gMakeFunction = nil;
@@ -300,6 +302,30 @@ namespace
 	// The open step ended: standing (ran), or taken back. What it says when it could not take it back; "" otherwise.
 	std::string EndStep(bool ran)
 	{
+		// INSIDE A RUN THAT IS ONE STEP ALREADY (2026-12-16): the step is an abortable one inside it - aborted to take it back.
+		if (gInnerStep != nil)
+		{
+			IAbortableCmdSeq* const inner = gInnerStep;
+			gInnerStep = nil;
+			std::string said;
+			bool back = !ran;
+			if (back && KIDMCPDocWatch::DocumentsChangedSince(gStepDocMark))
+			{
+				back = false;
+				said = "a document was made, opened, closed or saved inside the step, so what the step did before the error was NOT "
+					   "taken back: it stands, inside the call's own step";
+			}
+			if (back)
+			{
+				++gStepsBack;
+				CmdUtils::AbortCommandSequence(inner);
+				KIDMCPCommandEvents::ThrowAwaySince(gStepCommandMark);
+			}
+			else
+				CmdUtils::EndCommandSequence(inner);
+			ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+			return said;
+		}
 		if (gStep == nil)
 			return std::string();
 		ICommandSequence* const step = gStep;
@@ -361,8 +387,22 @@ namespace
 			answer = Wire();
 			answer.kind = Wire::kBool;
 			answer.b = false;
-			if (gRunIsOneStep || gStep != nil)
+			if (gStep != nil || gInnerStep != nil)
 				return true;
+			// INSIDE A RUN THAT IS ONE STEP ALREADY (2026-12-16, a tryout: inside a job's call a block that raised left its
+			//  rectangle, and its name was nowhere): no step of its own on the history - the call's step is the one there, and
+			//  the block's name goes on it (KIDMCPJobUndo::StepNameFor) - but all or nothing all the same: an abortable step
+			//  inside the run's, aborted when the block raises.
+			if (gRunIsOneStep)
+			{
+				gInnerStep = CmdUtils::BeginAbortableCmdSeq("KIDMCPDomRequest");
+				if (gInnerStep == nil)
+					return true;
+				gStepDocMark = KIDMCPDocWatch::Mark();
+				gStepCommandMark = KIDMCPCommandEvents::Recorded();
+				answer.b = true;
+				return true;
+			}
 			gStep = CmdUtils::BeginCommandSequence();
 			if (gStep == nil)
 				return true;
@@ -375,7 +415,7 @@ namespace
 			answer.b = true;
 			return true;
 		}
-		const bool open = gStep != nil;
+		const bool open = gStep != nil || gInnerStep != nil;
 		std::string said = EndStep(a[2].b && stale == kSuccess);
 		if (open && a[2].b && stale != kSuccess)
 			said = "InDesign was still reporting an error from a command inside the step (" + words + "), so the step was taken back";
@@ -1291,6 +1331,20 @@ namespace
 			return true;
 		}
 
+		// A NUMBER'S LAST DIGITS OF CONVERSION LEFT OUT (2026-12-16, a tryout: under units=mm a frame 10 mm wide read
+		//  9.999999999999993 - InDesign keeps points and converts): one within 1e-12 of a number with at most six decimals is
+		//  that number; one further from every such number (595.2755905511812, A4's width in points) is left as it is. By
+		//  arithmetic, never through text (the C locale is the process's).
+		static double Tidied(double v)
+		{
+			if (!std::isfinite(v) || std::fabs(v) >= 1e9)
+				return v;
+			const double near6 = std::round(v * 1e6) / 1e6;
+			if (std::fabs(v - near6) > 1e-12 * std::max(1.0, std::fabs(v)))
+				return v;
+			return (near6 == 0.0) ? 0.0 : near6;
+		}
+
 		// A value of the DOM's as it travels. False and why for one a script cannot hold.
 		bool ToWire(const ScriptData& value, Wire& out, std::string& why, int depth = 0)
 		{
@@ -1336,7 +1390,7 @@ namespace
 					PMReal number(0.0);
 					value.GetPMReal(&number);
 					out.kind = Wire::kFloat;
-					out.f = ::ToDouble(number);
+					out.f = Tidied(::ToDouble(number));
 					return true;
 				}
 				case ScriptData::s_unit:
@@ -1351,7 +1405,7 @@ namespace
 						return false;
 					}
 					out.kind = Wire::kFloat;
-					out.f = ::ToDouble(number);
+					out.f = Tidied(::ToDouble(number));
 					return true;
 				}
 				case ScriptData::s_string:
@@ -1729,9 +1783,22 @@ namespace
 				why = "a method's arguments come as a record, each by its parameter's name";
 				return false;
 			}
+			// A DICT IN THE PLACE OF A PARAMETER THAT IS NOT withProperties (2026-12-16, a tryout: rectangles.add({...}) was refused
+			//  "Invalid value for parameter 'layer'" - ExtendScript takes add({...}) so): handed to a method that has a withProperties,
+			//  with none beside it, a record is that method's properties.
+			bool hasWithProperties = false, givenWithProperties = false;
+			for (size_t p = 0; p < method.parameters.size(); ++p)
+				hasWithProperties = hasWithProperties || method.parameters[p].first == "withProperties";
+			for (size_t p = 0; p < record.names.size(); ++p)
+				givenWithProperties = givenWithProperties || record.names[p] == "withProperties";
 			for (size_t n = 0; n < record.items.size(); ++n)
 			{
-				const std::string name = (n < record.names.size()) ? record.names[n] : std::string();
+				std::string name = (n < record.names.size()) ? record.names[n] : std::string();
+				if (hasWithProperties && !givenWithProperties && name != "withProperties" && record.items[n].kind == Wire::kRecord)
+				{
+					name = "withProperties";
+					givenWithProperties = true;
+				}
 				size_t at = 0;
 				while (at < method.parameters.size() && method.parameters[at].first != name)
 					++at;
@@ -2157,7 +2224,7 @@ bool KIDMCPDomRequest::Held::Value(IScriptEngine* engine, const ScriptData& valu
 	return made;
 }
 
-KIDMCPDomRequest::Run::Run(bool oneStep) : fWasOneStep(gRunIsOneStep), fStepWasOpen(gStep != nil)
+KIDMCPDomRequest::Run::Run(bool oneStep) : fWasOneStep(gRunIsOneStep), fStepWasOpen(gStep != nil || gInnerStep != nil)
 {
 	// (A run inside a run that is one step - a function InDesign calls back while such a script runs - is inside that step.)
 	gRunIsOneStep = oneStep || fWasOneStep;
@@ -2166,7 +2233,7 @@ KIDMCPDomRequest::Run::Run(bool oneStep) : fWasOneStep(gRunIsOneStep), fStepWasO
 KIDMCPDomRequest::Run::~Run()
 {
 	// A step this run opened and did not close: taken back (EndStep says when it could not - nobody is left to tell).
-	if (gStep != nil && !fStepWasOpen)
+	if ((gStep != nil || gInnerStep != nil) && !fStepWasOpen)
 		EndStep(false);
 	gRunIsOneStep = fWasOneStep;
 }

@@ -49,8 +49,10 @@ namespace KIDMCPJobUndo
 		ITSELF begins a new job inside its own call, whose step is opened before the script runs - and an open step is not
 		renamed (the only way to reach it, ICommandProcessor::GetCurrentCommandSequence, is marked for internal use): its name
 		is read off the script's text when it is written there as text (app.kesTaskStart('Fix captions'), or
-		undoName='Fix captions'), and a name held in a variable names the calls after it only. Main thread. */
-	std::string StepNameFor(const std::string& script);
+		undoName='Fix captions'), and a name held in a variable names the calls after it only. Main thread.
+		AND THE CALL'S OWN NAME (2026-12-16): callName (run_python's undo_name), or else the first indesign.undo_step('...')
+		 the script writes as text, goes after it - "KMCP: <name>", or "KMCP: <the job's name> - <name>". */
+	std::string StepNameFor(const std::string& script, const std::string& callName = std::string());
 
 	/** The step name StepNameFor gave the running (or the last) call - what an undo of that step expects on top. */
 	std::string CallStepName();
@@ -134,9 +136,12 @@ namespace KIDMCPJobUndo
 	};
 	Taken TakeBackFailedCall(bool mayUndo, std::string& why);
 
-	/** run_extendscript's job lines, after its script ran ("" outside a job). Reads this call's step first.
-		@param scriptFailed IN the script ended in an error - inside a job its whole call was taken back. */
-	std::string CallNote(bool scriptFailed);
+	/** run_extendscript's job lines, after its script ran ("" outside a job). Reads this call's step first. The job's line
+		goes out when it has news: the first time, and when what it counts differs from what it said last.
+		@param scriptFailed IN the script ended in an error - inside a job its whole call was taken back.
+		@param nothingRan IN (with scriptFailed) no command ran and no setting was touched: the verify block says "NOTHING
+			   CHANGED", and nothing is said here of a call taken back. */
+	std::string CallNote(bool scriptFailed, bool nothingRan = false);
 
 	/** task_diff's job line ("" with no job). */
 	std::string Summary();

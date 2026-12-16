@@ -59,7 +59,8 @@ What differs from ExtendScript:
     String(value) wrote - 14, true, null, 1,a, NO for an enumerator - for a script moved from ExtendScript whose text
     must stay the same.
   - A file is given as a str, a pathlib path, or anything that says it is a path (__fspath__). File(path) and
-    Folder(path) - the names a line moved from ExtendScript still says - give the path back as text. A file InDesign
+    Folder(path) - the names a line moved from ExtendScript still says - give the path back as text (a str that goes
+    to InDesign as a file, as ExtendScript's File does). A file InDesign
     gives back (a File in the DOM's help) is a pathlib.Path, whose .fsName is its full path as text.
   - A request InDesign refuses raises indesign.Error (its code, message, object and name).
   - An object here is a reference, found again at each request. One whose object is gone raises indesign.Error when it
@@ -225,6 +226,8 @@ def _wire(value):
         return ('i', value)
     if isinstance(value, float):
         return ('f', value)
+    if isinstance(value, _PathText):
+        return ('p', str(value))        # File(path): a file, not a string (_PathText)
     if isinstance(value, str):
         return ('s', value)
     if isinstance(value, _Object):
@@ -1109,7 +1112,9 @@ R"KIDMCPPY(    def getElements(self):
 class _Step:
     """with indesign.undo_step('name'): - what the block does is ONE step of undo, called by that name in the Edit menu.
     A block that raises (or is stopped) is taken back before the error goes on: all of it or none. Inside a run that is
-    one step already - a job's call, a trial, another step - it opens no step of its own."""
+    one step already - a job's call, a trial, app.kesWithViewsHeld - it puts no step of its own on the history, and a
+    block that raises is taken back all the same; a job's call takes the name of the first undo_step('...') the script
+    writes. Inside another undo_step it opens nothing: the outer one takes it back if the error leaves that one."""
 
     __slots__ = ('_name', '_mine')
 
@@ -1559,7 +1564,7 @@ R"KIDMCPPY(    exportFile(ExportFormat.PDF_TYPE, File(path)). A file is named he
         self._name = name
 
     def __call__(self, path):
-        return os.path.expanduser(os.fspath(path))
+        return _PathText(os.fsdecode(os.path.expanduser(os.fspath(path))))
 
     def __getattr__(self, name):
         if name.startswith('_'):
@@ -1570,6 +1575,14 @@ R"KIDMCPPY(    exportFile(ExportFormat.PDF_TYPE, File(path)). A file is named he
 
     def __repr__(self):
         return '<indesign.%s: %s(path) gives the path back as text>' % (self._name, self._name)
+
+
+class _PathText(str):
+    """What File(path) and Folder(path) give: the path as text - a str, every str method its own - that crosses to InDesign
+    as a file, as ExtendScript's File does. Where the DOM takes File or String a string is a URI: Link.relink(File(path))
+    was refused "Cannot create the link resource from the given URI" while it went across as text (2026-12-16)."""
+
+    __slots__ = ()
 
 
 File = _PathName('File')

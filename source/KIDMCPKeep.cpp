@@ -11,6 +11,7 @@
 // Interface includes:
 #include "IActiveContext.h"
 #include "ICommand.h"
+#include "ICommandSequence.h"			// IAbortableCmdSeq - put_back's commands as one step, or none at all
 #include "ICopyCmdData.h"			// kCopyCmdBoss / kDuplicateCmdBoss's data - items in one database, parent in another
 #include "IDataBase.h"
 #include "IDataExchangeController.h"
@@ -22,6 +23,7 @@
 #include "LayerID.h"				// kSpreadLayerBoss - not a page item (take)
 #include "MasterPageID.h"			// kMasterPagesBoss - not a page item (take)
 #include "SpreadID.h"				// kPageBoss, kSpreadBoss - not page items (take)
+#include "TextID.h"					// kTextLinkCmdBoss - a thread the copy cut, linked again (put_back)
 #include "IHierarchy.h"
 #include "ILayerList.h"
 #include "ILayoutUtils.h"			// GetOwnerPageUID - the page an item stood on
@@ -51,6 +53,7 @@
 #include "UIDList.h"
 #include "Utils.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -144,6 +147,14 @@ namespace
 		int32						page;		// items: the page the first one stood on (from 1); 0 when not known
 		std::string					layer;		// items: that one's layer
 		std::string					when;
+		/** Items: a text frame in a copy - the copy's place in copies, the frame's place in TextFramesIn's walk of it, and
+			whether it is inside the copy (a group's) rather than the copy itself. */
+		struct Frame { size_t copy; size_t at; bool inside; };
+		/** Items: the frames of one live story taken together, in its thread's order, with the story's characters (not its
+			own end) and how many frames its thread had when taken. */
+		struct Thread { std::vector<Frame> frames; int32 length; int32 framesInStory; };
+		std::vector<int32>          spreads;    // items: each copy's spread, counted from the first one's (0 for it, and when not known)
+		std::vector<Thread>         threads;    // items: the stories the copy cut (two frames or more of one story taken)
 		Slot() : store(nil), isText(false), story(kInvalidUID), length(0), page(0) {}
 	};
 	std::vector<Slot> gSlots;		// in the order taken
@@ -303,6 +314,122 @@ namespace
 		}
 	}
 
+	/** The text frames (their kMultiColumnItemBoss) in a page item, depth first: the item's own, or its children's. The same
+		walk on an item and on its copy meets their frames in the same order. */
+	void TextFramesIn(IDataBase* db, UID item, std::vector<UID>& mcfs)
+	{
+		InterfacePtr<IGraphicFrameData> frame(db, item, UseDefaultIID());
+		const UID content = (frame != nil) ? frame->GetTextContentUID() : kInvalidUID;
+		if (content != kInvalidUID)
+		{
+			InterfacePtr<IMultiColumnTextFrame> mcf(db, content, UseDefaultIID());
+			if (mcf != nil)
+				mcfs.push_back(content);
+			return;
+		}
+		InterfacePtr<IHierarchy> hierarchy(db, item, UseDefaultIID());
+		const int32 n = (hierarchy != nil) ? hierarchy->GetChildCount() : 0;
+		for (int32 i = 0; i < n; ++i)
+			TextFramesIn(db, hierarchy->GetChildUID(i), mcfs);
+	}
+
+	/** How many frames (kMultiColumnItemBoss) the thread of one of them has. */
+	int32 FramesInThread(IDataBase* db, UID mcf)
+	{
+		UID at = mcf;
+		for (int32 guard = 0; guard < 100000; ++guard)
+		{
+			InterfacePtr<IMultiColumnTextFrame> m(db, at, UseDefaultIID());
+			const UID before = (m != nil) ? m->GetPreviousMCFUID() : kInvalidUID;
+			if (before == kInvalidUID)
+				break;
+			at = before;
+		}
+		int32 n = 0;
+		while (at != kInvalidUID && n < 100000)
+		{
+			InterfacePtr<IMultiColumnTextFrame> m(db, at, UseDefaultIID());
+			if (m == nil)
+				break;
+			++n;
+			at = m->GetNextMCFUID();
+		}
+		return n;
+	}
+
+	/** A thread's frames as describe numbers the copies: "1 > 2 > 3"; a frame inside a copy (a group's) as "2.1". */
+	std::string FramesNamed(const Slot::Thread& t)
+	{
+		std::ostringstream o;
+		for (size_t k = 0; k < t.frames.size(); ++k)
+		{
+			o << (k > 0 ? " > " : "") << (t.frames[k].copy + 1);
+			if (t.frames[k].inside)
+				o << "." << (t.frames[k].at + 1);
+		}
+		return o.str();
+	}
+
+	/** One thread the copy cut, linked again among new frames (kMultiColumnItemBoss, in thread order): the next frame's text
+		moved to the end of the story so far, then the two frames linked - SnpManipulateTextFrame::ThreadTextFrames' two
+		steps (kTextLinkCmdBoss links only into an empty story). False, and why, at the first that fails. */
+	bool Rethread(IDataBase* db, const std::vector<UID>& frames, std::string& why)
+	{
+		for (size_t j = 0; j + 1 < frames.size(); ++j)
+		{
+			InterfacePtr<IMultiColumnTextFrame> from(db, frames[j], UseDefaultIID());
+			InterfacePtr<IMultiColumnTextFrame> to(db, frames[j + 1], UseDefaultIID());
+			if (from == nil || to == nil)
+			{
+				why = "a new frame of a thread is no text frame";
+				return false;
+			}
+			if (from->GetTextModelUID() == to->GetTextModelUID())
+				continue;		// one story already
+			if (!from->GetIsLastMCF() || !to->GetIsFirstMCF())
+			{
+				why = "a new frame of a thread is threaded to another frame already";
+				return false;
+			}
+			{
+				// The stories in a scope of their own: the link deletes the emptied one.
+				InterfacePtr<ITextModel> fromModel(from->QueryTextModel());
+				InterfacePtr<ITextModel> toModel(to->QueryTextModel());
+				if (fromModel == nil || toModel == nil)
+				{
+					why = "a new frame of a thread has no story";
+					return false;
+				}
+				if (toModel->TotalLength() > 1)
+				{
+					InterfacePtr<ICommand> move(Utils<ITextUtils>()->QueryMoveStoryFromAllToEndCommand(::GetUIDRef(toModel),
+																										::GetUIDRef(fromModel)));
+					if (move == nil || CmdUtils::ProcessCommand(move) != kSuccess)
+					{
+						why = "the text of a thread's frame could not be moved to the end of the frame before it";
+						return false;
+					}
+				}
+			}
+			InterfacePtr<ICommand> link(CmdUtils::CreateCommand(kTextLinkCmdBoss));
+			if (link == nil)
+			{
+				why = "kTextLinkCmdBoss could not be made";
+				return false;
+			}
+			UIDList pair(db);
+			pair.Append(frames[j]);
+			pair.Append(frames[j + 1]);
+			link->SetItemList(pair);
+			if (CmdUtils::ProcessCommand(link) != kSuccess)
+			{
+				why = "two frames of a thread could not be linked again";
+				return false;
+			}
+		}
+		return true;
+	}
+
 	bool TakeItems(const KIDMCPKeep::Request& r, Slot& slot, std::string& out)
 	{
 		std::string why;
@@ -416,6 +543,60 @@ namespace
 				slot.copies.push_back((*held)[i]);
 		delete held;
 
+		// WHERE EACH STOOD AND THE THREADS THE COPY CUT (2026-12-16, a tryout): put_back brought items from four pages onto one
+		//  spread, on top of each other, and a story threaded through four frames back as four stories - the copy gives each
+		//  frame of a thread a story of its own (two frames on one spread too, measured). Kept here: each copy's spread as an
+		//  offset from the first one's, and the frames of every live story taken twice or more, in thread order, for put_back
+		//  to link again. The copies stand in the order of items (measured: items given backwards, copies backwards).
+		if (slot.copies.size() == static_cast<size_t>(items.Length()))
+		{
+			InterfacePtr<ISpreadList> spreadList(doc, UseDefaultIID());
+			int32 first = -1;
+			std::vector<uint32> stories;		// live stories, in the order first met
+			std::map<uint32, std::vector<std::pair<int32, Slot::Frame> > > framesOf;	// story -> (the frame's place in it, frame)
+			std::map<uint32, UID> anyFrame;
+			for (int32 i = 0; i < items.Length(); ++i)
+			{
+				InterfacePtr<IHierarchy> h(db, items[i], UseDefaultIID());
+				const int32 at = (spreadList != nil && h != nil) ? spreadList->GetSpreadIndex(h->GetSpreadUID()) : -1;
+				if (i == 0)
+					first = at;
+				slot.spreads.push_back((at >= 0 && first >= 0) ? at - first : 0);
+				std::vector<UID> mcfs;
+				TextFramesIn(db, items[i], mcfs);
+				InterfacePtr<IGraphicFrameData> own(db, items[i], UseDefaultIID());
+				const bool inside = (own == nil || own->GetTextContentUID() == kInvalidUID);
+				for (size_t k = 0; k < mcfs.size(); ++k)
+				{
+					InterfacePtr<IMultiColumnTextFrame> mcf(db, mcfs[k], UseDefaultIID());
+					const uint32 story = mcf->GetTextModelUID().Get();
+					if (framesOf.find(story) == framesOf.end())
+						stories.push_back(story);
+					Slot::Frame frame;
+					frame.copy = static_cast<size_t>(i);
+					frame.at = k;
+					frame.inside = inside;
+					framesOf[story].push_back(std::make_pair(mcf->GetMCFIndex(), frame));
+					anyFrame[story] = mcfs[k];
+				}
+			}
+			for (size_t t = 0; t < stories.size(); ++t)
+			{
+				std::vector<std::pair<int32, Slot::Frame> >& f = framesOf[stories[t]];
+				if (f.size() < 2)
+					continue;
+				std::stable_sort(f.begin(), f.end(),
+								 [](const std::pair<int32, Slot::Frame>& a, const std::pair<int32, Slot::Frame>& b) { return a.first < b.first; });
+				Slot::Thread thread;
+				for (size_t k = 0; k < f.size(); ++k)
+					thread.frames.push_back(f[k].second);
+				InterfacePtr<ITextModel> model(db, UID(stories[t]), UseDefaultIID());
+				thread.length = (model != nil) ? model->GetPrimaryStoryThreadSpan() - 1 : -1;
+				thread.framesInStory = FramesInThread(db, anyFrame[stories[t]]);
+				slot.threads.push_back(thread);
+			}
+		}
+
 		// Where the first one stood: its page (from 1) and its layer's name - the defaults of put_back.
 		InterfacePtr<IHierarchy> first(db, items[0], UseDefaultIID());
 		Utils<ILayoutUtils> layout;
@@ -433,6 +614,9 @@ namespace
 		o << "took \"" << r.name << "\": " << slot.copies.size() << " page item(s) of the " << items.Length() << " asked from "
 		  << slot.from << " (page " << slot.page << ", layer \"" << slot.layer << "\") into a store of its own - not the "
 			 "clipboard, not the selection. keep describe says what it holds; keep put_back brings it into the active document.";
+		if (!slot.threads.empty())
+			o << " " << slot.threads.size() << " thread(s) of text frames among them: the copy holds a story a frame, put_back "
+				 "threads them again (keep describe names them).";
 		out = o.str();
 		return slot.copies.size() > 0;
 	}
@@ -634,6 +818,14 @@ namespace
 					o << "\t\"" << KIDMCPTextFoci::ShownText(cps, 0, body > 0 ? body : 0, 80, cut) << (cut ? "...\"" : "\"");
 				}
 			}
+			for (size_t t = 0; t < s->threads.size(); ++t)
+			{
+				const Slot::Thread& th = s->threads[t];
+				o << "\nthreaded: " << FramesNamed(th) << " - one story of " << th.length << " character(s) when taken";
+				if (static_cast<int32>(th.frames.size()) < th.framesInStory)
+					o << ", " << th.frames.size() << " of its " << th.framesInStory << " frames";
+				o << "; the copy holds a story a frame, put_back threads them again";
+			}
 		}
 		out = o.str();
 		return true;
@@ -687,44 +879,151 @@ namespace
 			return false;
 		}
 		IDataBase* const sdb = s.store->GetScrapDataBase();
-		UIDList copies(sdb);
+		// EACH ONTO ITS OWN SPREAD (2026-12-16, a tryout: four frames from four pages all came back onto one spread, on top of
+		//  each other): the first onto page's spread, every other one as many spreads after it as it stood after the first
+		//  one's when taken - one kDuplicateCmdBoss a spread, each where it stood on its spread. One that would fall outside the
+		//  document's spreads goes on the nearest; the answer says how many did.
+		InterfacePtr<ISpreadList> spreadList(doc, UseDefaultIID());
+		const int32 spreadCount = (spreadList != nil) ? spreadList->GetSpreadCount() : 0;
+		const int32 home = (spreadList != nil) ? spreadList->GetSpreadIndex(::GetUID(spread)) : -1;
+		std::vector<int32> onto(s.copies.size(), home);
+		std::vector<int32> spreadsUsed;		// in the order first used
+		int32 outside = 0;
 		for (size_t i = 0; i < s.copies.size(); ++i)
-			copies.Append(s.copies[i]);
+		{
+			if (home >= 0 && i < s.spreads.size())
+			{
+				const int32 at = home + s.spreads[i];
+				onto[i] = (at < 0) ? 0 : (at >= spreadCount ? spreadCount - 1 : at);
+				if (onto[i] != at)
+					++outside;
+			}
+			if (std::find(spreadsUsed.begin(), spreadsUsed.end(), onto[i]) == spreadsUsed.end())
+				spreadsUsed.push_back(onto[i]);
+		}
+
 		// OUT OF A STORE: kDuplicateCmdBoss onto a live spread layer, offset (0, 0) - basicdragdrop's drop, KIDMCPTaskStore's
-		//  BringBack. One command: one undo step of the person's.
-		InterfacePtr<ICommand> command(CmdUtils::CreateCommand(kDuplicateCmdBoss));
-		InterfacePtr<ICopyCmdData> data(command, UseDefaultIID());
-		if (command == nil || data == nil)
+		//  BringBack. All of it in one abortable sequence: one undo step of the person's, or nothing at all.
+		IAbortableCmdSeq* const sequence = CmdUtils::BeginAbortableCmdSeq("KIDMCPKeep");
+		if (sequence == nil)
 		{
-			out = "kDuplicateCmdBoss could not be made - nothing was put back";
+			out = "InDesign's command sequence could not be begun - nothing was put back";
 			return false;
 		}
-		data->Set(command, new UIDList(copies), ::GetUIDRef(target));	// Set owns the list (ICopyCmdData.h)
-		data->SetOffset(PMPoint(0, 0));
-		const ErrorCode result = CmdUtils::ProcessCommand(command);
-		if (result != kSuccess)
 		{
+			PMString step("Put Back Kept Items");
+			step.SetTranslatable(kFalse);
+			sequence->SetName(step);
+		}
+		std::vector<UID> made(s.copies.size(), kInvalidUID);
+		std::string failed;
+		for (size_t u = 0; u < spreadsUsed.size() && failed.empty(); ++u)
+		{
+			const UID spreadUid = (home < 0) ? ::GetUID(spread) : spreadList->GetNthSpreadUID(spreadsUsed[u]);
+			InterfacePtr<ISpread> onSpread(db, spreadUid, UseDefaultIID());
+			InterfacePtr<ISpreadLayer> layerOn(onSpread != nil ? onSpread->QueryLayer(docLayer) : nil);
+			if (layerOn == nil)
+			{
+				failed = "a spread the items go on has no layer \"" + layerName + "\"";
+				break;
+			}
+			UIDList these(sdb);
+			std::vector<size_t> which;
+			for (size_t i = 0; i < s.copies.size(); ++i)
+				if (onto[i] == spreadsUsed[u])
+				{
+					these.Append(s.copies[i]);
+					which.push_back(i);
+				}
+			InterfacePtr<ICommand> command(CmdUtils::CreateCommand(kDuplicateCmdBoss));
+			InterfacePtr<ICopyCmdData> data(command, UseDefaultIID());
+			if (command == nil || data == nil)
+			{
+				failed = "kDuplicateCmdBoss could not be made";
+				break;
+			}
+			data->Set(command, new UIDList(these), ::GetUIDRef(layerOn));	// Set owns the list (ICopyCmdData.h)
+			data->SetOffset(PMPoint(0, 0));
+			const ErrorCode result = CmdUtils::ProcessCommand(command);
+			const UIDList* list = (result == kSuccess) ? command->GetItemList() : nil;
+			if (list == nil || list->Length() != static_cast<int32>(which.size()))
+			{
+				std::ostringstream bad;
+				bad << "the duplicate from the store failed (error " << result << ")";
+				failed = bad.str();
+				break;
+			}
+			for (size_t j = 0; j < which.size(); ++j)
+				made[which[j]] = (*list)[static_cast<int32>(j)];
+		}
+
+		// THE THREADS THE COPY CUT, LINKED AGAIN (2026-12-16) - in the same sequence.
+		std::vector<UID> firstFrames;		// each thread's first new frame (its kMultiColumnItemBoss), in s.threads' order
+		for (size_t t = 0; t < s.threads.size() && failed.empty(); ++t)
+		{
+			std::vector<UID> frames;
+			for (size_t f = 0; f < s.threads[t].frames.size() && failed.empty(); ++f)
+			{
+				const Slot::Frame& at = s.threads[t].frames[f];
+				std::vector<UID> in;
+				if (at.copy < made.size() && made[at.copy] != kInvalidUID)
+					TextFramesIn(db, made[at.copy], in);
+				if (at.at >= in.size())
+					failed = "a text frame of a thread was not found among the new items";
+				else
+					frames.push_back(in[at.at]);
+			}
+			if (failed.empty() && Rethread(db, frames, failed))
+				firstFrames.push_back(frames.front());
+		}
+		if (!failed.empty())
+		{
+			CmdUtils::AbortCommandSequence(sequence);
 			ErrorUtils::PMSetGlobalErrorCode(kSuccess);
-			std::ostringstream bad;
-			bad << "the duplicate from the store failed (error " << result << ") - nothing was put back";
-			out = bad.str();
+			out = failed + " - nothing was put back";
 			return false;
 		}
-		const UIDList* made = command->GetItemList();
-		if (placed != nil && made != nil)
+		CmdUtils::EndCommandSequence(sequence);
+
+		if (placed != nil)
 		{
 			placed->db = db;
-			for (int32 i = 0; i < made->Length(); ++i)
-				placed->items.push_back((*made)[i]);
+			for (size_t i = 0; i < made.size(); ++i)
+				placed->items.push_back(made[i]);
 		}
 		std::ostringstream o;
-		o << "put \"" << s.name << "\" back: " << (made != nil ? made->Length() : 0) << " new page item(s) on page " << page
-		  << "'s spread, layer \"" << layerName << "\", where they stood on their spread (ids";
-		for (int32 i = 0; made != nil && i < made->Length(); ++i)
-			o << (i > 0 ? ", " : " ") << (*made)[i].Get();
-		o << ") - one undo step. The copy stays kept.";
+		o << "put \"" << s.name << "\" back: " << made.size() << " new page item(s), layer \"" << layerName << "\", ";
+		if (spreadsUsed.size() <= 1)
+			o << "on page " << page << "'s spread, where they stood on their spread";
+		else
+			o << "on " << spreadsUsed.size() << " spreads: the first on page " << page << "'s, each other one as many spreads after "
+				 "it as it stood after the first one's, where it stood on its spread";
+		if (outside > 0)
+			o << " - " << outside << " would have stood outside the document's spreads and stand on the nearest";
+		o << " (ids";
+		for (size_t i = 0; i < made.size(); ++i)
+			o << (i > 0 ? ", " : " ") << made[i].Get();
+		o << ").";
+		for (size_t t = 0; t < s.threads.size() && t < firstFrames.size(); ++t)
+		{
+			const Slot::Thread& th = s.threads[t];
+			InterfacePtr<IMultiColumnTextFrame> mcf(db, firstFrames[t], UseDefaultIID());
+			InterfacePtr<ITextModel> model(mcf != nil ? mcf->QueryTextModel() : nil);
+			const int32 now = (model != nil) ? model->GetPrimaryStoryThreadSpan() - 1 : -1;
+			o << " Threaded again: " << FramesNamed(th) << " - one story (id " << (model != nil ? ::GetUID(model).Get() : 0)
+			  << ") of " << now << " character(s)";
+			if (static_cast<int32>(th.frames.size()) < th.framesInStory)
+				o << "; " << th.frames.size() << " of the story's " << th.framesInStory << " frames were taken, so it holds what "
+					 "they showed";
+			else if (now == th.length)
+				o << ", as many as the story had when taken";
+			else
+				o << " - NOT the " << th.length << " the story had when taken";
+			o << ".";
+		}
+		o << " One undo step. The copy stays kept.";
 		out = o.str();
-		return made != nil && made->Length() > 0;
+		return !made.empty();
 	}
 
 	bool PutBackText(const KIDMCPKeep::Request& r, const Slot& s, std::string& out, KIDMCPKeep::Placed* placed)

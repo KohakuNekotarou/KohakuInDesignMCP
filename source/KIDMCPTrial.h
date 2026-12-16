@@ -50,6 +50,7 @@
 #include "KIDMCPPurgeWatch.h"		// a low-memory purge in the middle of a trial trims the undo history
 
 class IAbortableCmdSeq;
+class ICommand;
 class IDataBase;
 class IScriptRequestData;
 #include "ScriptData.h"
@@ -90,11 +91,16 @@ namespace KIDMCPTrial
 	class Step
 	{
 	public:
-		Step() : fSeq(nil), fCommandMark(0) {}
+		Step() : fSeq(nil), fCommandMark(0), fName("KIDMCP trial") {}
 		~Step();
 
-		/** Begins the abortable step, named "KIDMCP trial"; false (and why) when one could not be begun. */
-		bool Begin(std::string& why);
+		/** Begins the abortable step, named "KIDMCP trial" (or `name` - read_python's and read_extendscript's are "KIDMCP read",
+			2026-12-16); false (and why) when one could not be begun. */
+		bool Begin(std::string& why, const char* name = "KIDMCP trial");
+
+		/** (2026-12-16, the read tools) The step ENDED, not thrown away - for a script that turned out to read only: what is in
+			it stands (nothing, or the application settings a read may set). Finish's other way out, with no report. */
+		void Keep();
 
 		bool IsOpen() const { return fSeq != nil; }
 
@@ -133,12 +139,23 @@ namespace KIDMCPTrial
 		IAbortableCmdSeq*	fSeq;
 		std::vector<Kept>	fKept;
 		uint64				fCommandMark;	// KIDMCPCommandEvents::Recorded() as the step began
+		std::string			fName;			// the step's name, as Begin gave it (and as the person's Edit menu would show it)
 		Step(const Step&);
 		Step& operator=(const Step&);
 	};
 
 	/** Whether a trial's step is open now - app.kesTaskStart() is refused then (KIDMCPVerify::MarkTaskStart). */
 	bool StepOpen();
+
+	/** (2026-12-16, a tryout: save() and save(File) inside trial=true wrote the file - and renamed the document - while the
+		trial said every document read as before) Whether a command is a save the open step refuses: kSaveDocCmdBoss,
+		kSaveAsDocCmdBoss or kSaveACopyCmdBoss while a trial's or a read's step is open. A refused one is counted and its
+		error set (kFailure, with words): InDesign's save stops there, and the script's call fails saying why. Asked by the
+		command interceptor (KIDMCPCmdWatch) - a class comparison, nothing of the document read. */
+	bool RefusesSave(ICommand* cmd);
+
+	/** How many saves RefusesSave refused since the last asking (or since a step began) - the count then reset. */
+	int TakeSavesRefused();
 
 	/** app.kesTrial(job) (2026-11-02): the job - a function, or a script's text - run in the engine of the script that called, as one ENTIRE_SCRIPT
 		step inside the abortable one; then the step thrown away as run_extendscript trial=true does (Finish), and the job's

@@ -37,6 +37,7 @@
 #include "IMasterSpreadList.h"		// a layer lives on the MASTER spreads too - see the look-ahead
 #include "IWorkspace.h"				// the application's defaults - KeepOnly's inApplication (2026-10-13)
 #include "DocumentID.h"				// kCloneDocCmdBoss - a copy of a document is not an edit of it (NoteOwnWork)
+#include "KIDMCPTrial.h"			// RefusesSave - no save inside a trial's or a read's step
 #include "LayerID.h"				// kDeleteLayerCmdBoss
 #include "MasterPageID.h"			// kMasterPagesBoss - not a page item for NoteWritten (2026-10-13)
 #include "SpreadID.h"				// kNewPageCmdBoss; kSetSpreadCmdBoss - the page a view shows changed (ViewMovesSince)
@@ -1173,6 +1174,10 @@ public:
 		// ITS OWN TIME (2026-11-17 - OwnTimeUs): on the main thread, from here to the end - what this plug-in adds to every
 		//  command a script runs.
 		const bool onMain = IDThreading::IsMainThreadDomain();
+		// AND A SAVE INSIDE A TRIAL'S OR A READ'S STEP (2026-12-16, KIDMCPTrial::RefusesSave): a class comparison, then the
+		//  command's error set - it did not run, so it is not recorded.
+		if (onMain && KIDMCPTrial::RefusesSave(cmd))
+			return kCmdHandled;
 		const std::chrono::steady_clock::time_point began = onMain ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point();
 		// try/catch AROUND EVERYTHING. We are standing inside InDesign's command processing; an
 		// exception leaving here does not land anywhere good. There is nothing useful to do with

@@ -10,6 +10,7 @@
 
 // Interface includes:
 #include "IApplication.h"
+#include "ICommand.h"				// RefusesSave - the command's class
 #include "ICommandSequence.h"		// IAbortableCmdSeq
 #include "IDataBase.h"
 #include "IDocument.h"
@@ -29,6 +30,7 @@
 #include "IScriptRunner.h"			// a Python function handed to kesTrial - called through its own language's runner
 #include "ScriptReturnData.h"
 #include "Utils.h"
+#include "DocumentID.h"				// kSaveDocCmdBoss, kSaveAsDocCmdBoss, kSaveACopyCmdBoss - refused inside a step (RefusesSave)
 
 // General includes:
 #include "CmdUtils.h"
@@ -37,6 +39,7 @@
 #include "PMString.h"
 
 #include <algorithm>
+#include <atomic>
 #include <sstream>
 #include <vector>
 
@@ -57,6 +60,7 @@ namespace
 	//  signals on the main thread alone (KIDMCPDocWatch), and a trial runs there.
 	bool						gOpen = false;
 	std::vector<std::string>	gClosed;
+	std::atomic<int>			gSavesRefused(0);	// RefusesSave's count, taken by TakeSavesRefused (and by Finish)
 
 	IDocumentList* QueryDocuments()
 	{
@@ -165,7 +169,7 @@ namespace
 		//  document is - and until that day kesTrial threw "could not be rolled back" in every such script: the What-If
 		//  Demo, chosen on the menu.
 		const bool underOwnName = a.fSeal.fRead && b.fSeal.fRead && a.fSeal.fUndo == b.fSeal.fUndo && a.fSeal.fRedo == b.fSeal.fRedo
-			&& a.fSeal.fTopRedo == b.fSeal.fTopRedo && (b.fSeal.fTopUndo == "kesTrial" || b.fSeal.fTopUndo == "KIDMCP trial");
+			&& a.fSeal.fTopRedo == b.fSeal.fTopRedo && (b.fSeal.fTopUndo == "kesTrial" || b.fSeal.fTopUndo == "KIDMCP trial" || b.fSeal.fTopUndo == "KIDMCP read");
 		if (!SameSeal(a.fSeal, b.fSeal) && !underOwnName)
 		{
 			std::ostringstream h;
@@ -206,7 +210,7 @@ void KIDMCPTrial::NoteClosing(const std::string& name)
 		gClosed.push_back(name);
 }
 
-bool KIDMCPTrial::Step::Begin(std::string& why)
+bool KIDMCPTrial::Step::Begin(std::string& why, const char* stepName)
 {
 	if (fSeq != nil)
 	{
@@ -219,17 +223,19 @@ bool KIDMCPTrial::Step::Begin(std::string& why)
 		why = "InDesign has an error pending from something before this";
 		return false;
 	}
-	IAbortableCmdSeq* const seq = CmdUtils::BeginAbortableCmdSeq("KIDMCP trial");
+	IAbortableCmdSeq* const seq = CmdUtils::BeginAbortableCmdSeq(stepName);
 	if (seq == nil)
 	{
 		why = "InDesign did not begin an abortable step";
 		return false;
 	}
-	PMString name("KIDMCP trial");
+	fName = stepName;
+	PMString name(stepName);
 	name.SetTranslatable(kFalse);
 	seq->SetName(name);
 	fSeq = seq;
 	gClosed.clear();
+	gSavesRefused = 0;
 	gOpen = true;
 	// What the command and text events record from here is the trial's (ThrownAway).
 	fCommandMark = KIDMCPCommandEvents::Recorded();
@@ -275,6 +281,29 @@ bool KIDMCPTrial::StepOpen()
 	return gOpen;
 }
 
+bool KIDMCPTrial::RefusesSave(ICommand* cmd)
+{
+	if (!gOpen || cmd == nil)
+		return false;
+	const ClassID c = ::GetClass(cmd);
+	if (c != kSaveDocCmdBoss && c != kSaveAsDocCmdBoss && c != kSaveACopyCmdBoss)
+		return false;
+	++gSavesRefused;
+	// kFailure, the code the other refusals of this plug-in's give: ExtendScript reads it as an Error with these words (kCancel,
+	//  2, read as a ReferenceError there - "a name was not recognised" - measured 2026-12-16).
+	PMString words;
+	words.SetUTF8String("kes: a save is refused inside a trial (trial=true, app.kesTrial) or a read (read_python, read_extendscript) - "
+						"the step is thrown away, and a file written in it would hold a state that never stood. Save outside it.");
+	words.SetTranslatable(kFalse);
+	ErrorUtils::PMSetGlobalErrorCode(kFailure, &words);
+	return true;
+}
+
+int KIDMCPTrial::TakeSavesRefused()
+{
+	return gSavesRefused.exchange(0);
+}
+
 void KIDMCPTrial::Step::PutModifiedBack() const
 {
 	for (size_t i = 0; i < fKept.size(); ++i)
@@ -309,6 +338,20 @@ ErrorCode KIDMCPTrial::Step::Abort(IAbortableCmdSeq* seq)
 	const ErrorCode aborted = CmdUtils::AbortCommandSequence(seq);
 	KIDMCPCommandEvents::Aborting(false);
 	return aborted;
+}
+
+void KIDMCPTrial::Step::Keep()
+{
+	IAbortableCmdSeq* const seq = fSeq;
+	fSeq = nil;			// taken: the destructor has nothing left to close
+	gOpen = false;
+	gClosed.clear();
+	if (seq == nil)
+		return;
+	(void)CmdUtils::EndCommandSequence(seq);
+	ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+	fKept.clear();
+	KIDMCPTextEvents::TrialKept();		// what the step did stands: its edits are told as they are
 }
 
 KIDMCPTrial::Step::~Step()
@@ -351,6 +394,11 @@ std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool
 	const std::vector<Reading>& before = was.fDocs;
 	std::ostringstream o;
 	o << "\n\n---- TRIAL ----\n";
+	// (2026-12-16) The saves refused inside it (RefusesSave) - said first: the script's call failed there.
+	const int savesRefused = gSavesRefused.exchange(0);
+	if (savesRefused > 0)
+		o << "[!] SAVE REFUSED: " << savesRefused << " save(s) the script asked for (save, save as, save a copy) did not happen - "
+			 "nothing is written to disk inside a trial, and the script's call failed there.\n";
 	if (seq == nil)
 		return o.str() + "(no step was open)";
 
@@ -378,7 +426,7 @@ std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool
 			o << "as this call fails, InDesign takes back what the function changed in the documents still open - they read as "
 				 "before, and stay marked modified - and the closing stands.";
 		else
-			o << "what the script did stands, as one undo step named \"KIDMCP trial\" in each document it changed.";
+			o << "what the script did stands, as one undo step named \"" << fName << "\" in each document it changed.";
 		o << " A trial must leave every document open.";
 		if (ended != kSuccess)
 			o << "\n[!] InDesign answered the end with error " << ended << ".";

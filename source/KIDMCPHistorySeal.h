@@ -63,6 +63,11 @@ namespace KIDMCPHistorySeal
 		defaults: KIDMCPMcp.cpp, ApplicationDefaultsNote). Fewer when the history holds fewer. */
 	std::vector<std::string> ApplicationStepNames(int count);
 
+	/** (2026-12-16) Undoes the newest `steps` steps of the APPLICATION's own undo history - what a call that failed inside a job
+		put on the application's defaults, taken back as its step of the document is (KIDMCPMcpCall). False, and why, when the
+		history does not hold them or the undo failed. Main thread. */
+	bool UndoApplication(int steps, std::string& why);
+
 	/** Whether the history moved between the seal kept with a state (kept) and the one read now (now) in a way
 		that can mean the document changed. false when either could not be read: an unreadable history must not
 		keep a stale state alive.
