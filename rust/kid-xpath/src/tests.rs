@@ -123,6 +123,38 @@ fn document() -> Vec<Table> {
     ]
 }
 
+/// The answer as the tool's as=json gives it.
+fn ask_json(expression: &str) -> String {
+    start("test.indd", &document(), expression, &Limits { time_limit_ms: 20_000, timezone_minutes: 0 })
+        .and_then(|question| question.answer_json(50))
+        .unwrap_or_else(|why| panic!("{expression}: {why}"))
+}
+
+#[test]
+fn the_answer_as_one_json_object() {
+    // (each node its line, quotes escaped, and the stretch of text it stands for)
+    let j = ask_json("//paragraph[@style='見出し2']");
+    assert!(j.starts_with("{\"document\":\"test.indd\",\"nodes\":2,\"value_count\":0,"), "{j}");
+    assert!(j.contains("\"line\":\"paragraph @style=\\\"見出し2\\\""), "{j}");
+    assert!(j.contains("\"story\":10,\"start\":0,\"end\":3}"), "{j}");
+    assert!(j.contains("\"more_nodes\":0,\"placeless\":0,\"values\":[]"), "{j}");
+    assert!(j.ends_with("]}"), "{j}");
+    // (an object by its id)
+    assert!(ask_json("//item[@label='r']").contains("\"id\":202}"), "{}", ask_json("//item[@label='r']"));
+    // (values whole, a quote, a backslash and a return escaped - not cut as the words cut them)
+    let long = "x".repeat(500);
+    let v = ask_json(&format!("count(//paragraph), 'a\"b\\c\nd', '{long}'"));
+    assert!(v.contains(&format!("\"values\":[\"3\",\"a\\\"b\\\\c\\nd\",\"{long}\"],\"values_cut\":0,")), "{v}");
+    // (a value past 10,000 characters is cut there, and counted)
+    let big = ask_json("string-join(for $i in 1 to 10001 return 'y', '')");
+    assert!(big.contains(&format!("\"values\":[\"{}\"],\"values_cut\":1,", "y".repeat(10_000))), "{}", &big[..200]);
+    // (the document node stands nowhere)
+    assert!(ask_json("/").contains("\"nodes\":1,") && ask_json("/").contains("\"placeless\":1,"), "{}", ask_json("/"));
+    // (max_nodes: the rest counted)
+    let few = start("test.indd", &document(), "//paragraph", &Limits { time_limit_ms: 20_000, timezone_minutes: 0 }).unwrap().answer_json(1).unwrap();
+    assert!(few.contains("\"nodes\":3,") && few.contains("\"more_nodes\":2,"), "{few}");
+}
+
 fn ask_ok(expression: &str) -> Asked {
     ask("test.indd", &document(), expression, 50, 20_000).unwrap_or_else(|why| panic!("{expression}: {why}"))
 }

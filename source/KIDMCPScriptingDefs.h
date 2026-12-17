@@ -683,11 +683,11 @@ enum KIDMCPScriptProperties
 	p_KIDMCPRecentActions			= 'pKEA',	// A=Actions - app.kesRecentActions
 	e_KIDMCPRepeatAction			= 'eKEp',	// p=Perform - app.kesRepeatAction([number]) ('eKEg' was kesMissingCharacters' - retired, never reused)
 	e_KIDMCPAfterRecentActionsChange	= 'eKEv',	// v=eVent - the event kesAfterRecentActionsChange
-	// 2026-12-17 - what InDesign skipped reading an IDML or a snippet (KIDMCPImportProblems), tag E. kesCheckImport's argument is
+	// 2026-12-17 - what InDesign skipped reading an IDML or a snippet (KIDMCPImportProblems), tag E. kesCheckFile's argument is
 	//  "kes file" with p_KIDMCPPDFFile's code: one name, one code. ('pKEh' and 'eKEi' are the 2026-12-14 branches'.)
 	p_KIDMCPImportProblems			= 'pKEi',	// i=Import - app.kesImportProblems
 	p_KIDMCPImportAlert				= 'pKEI',	// I=Import alert - app.kesImportAlert
-	e_KIDMCPCheckImport				= 'eKEI'	// I=Import check - app.kesCheckImport(file)
+	e_KIDMCPCheckFile				= 'eKEI'	// I=Import check - app.kesCheckFile(file) (named kesCheckImport until 2026-12-17: the name read as if it imported)
 };
 
 // RETIRED, AND STILL SPELLED OUT SO THAT NOBODY TAKES IT BACK (see the registry,

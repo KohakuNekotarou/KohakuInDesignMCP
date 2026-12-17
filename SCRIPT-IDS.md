@@ -13,7 +13,7 @@ that two plug-ins do not take the same: this is the list of Kohaku InDesign MCP'
 
 ## ScriptIDs
 
-464 codes in version 0.3.7: 419 registered; 3 registered under an earlier name, to be applied for again with the new one; 35 not
+464 codes in version 0.3.8: 419 registered; 3 registered under an earlier name, to be applied for again with the new one; 35 not
 registered yet, to be applied for; 7 are InDesign's own. Where Adobe's registry already held a name, it recorded
 ours with _k or _kk added; InDesign matches the code, not the name, so scripts use the name in the third column.
 
@@ -48,7 +48,7 @@ InDesign reads an IDML or a snippet by these names, so one name must not stand f
 | `eKDv` | Method | kes overlaps | PageItem | Registered (2026-12-11) |  |
 | `eKDw` | Method | kes pinned | Application | Registered (2026-12-11) |  |
 | `eKDx` | Method | kes delete shortcut set | Application | Registered (2026-12-11) |  |
-| `eKEI` | Method | kes check import | Application | Not registered yet |  |
+| `eKEI` | Method | kes check file | Application | Not registered yet |  |
 | `eKEa` | Method | kes add recent files | Application | Not registered yet |  |
 | `eKEc` | Event | kes after double click | Application | Not registered yet |  |
 | `eKEd` | Method | kes duplicate items | Document, Spread, MasterSpread | Registered (2026-12-11) |  |

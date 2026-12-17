@@ -21,6 +21,7 @@
 // General includes:
 #include "PMString.h"
 
+#include <cstdio>				// snprintf
 #include <vector>
 
 namespace

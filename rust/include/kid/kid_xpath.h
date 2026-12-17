@@ -49,6 +49,11 @@ void kid_xpath_cancel(KidXPath* question);
    values. A "no": why - an expression's fault with its code first (XPST0003 ..., KXLM0001 to KXLM0005 a limit). */
 KidAnswer* kid_xpath_answer(KidXPath* question, size_t shown);
 
+/* The answer as one JSON object, waited for (asked once, in place of kid_xpath_answer) - the tool's as=json. A "yes": text 0
+   the object - "document", "nodes", "value_count", "tree", "listed" (each node's "line", and "story" "start" "end" or "id"),
+   "more_nodes", "placeless", "values" (whole), "warnings", "notes". A "no": why, as kid_xpath_answer's. */
+KidAnswer* kid_xpath_answer_json(KidXPath* question, size_t shown);
+
 /* What the answer found, waited for (asked once, in place of kid_xpath_answer) - for a script. A "yes": a text for each of its
    first nodes (most of them) - "t story start end" a stretch of a story's text, "o id" an object (a story, a spread, a page, a
    page item, an image), "-" a node no thing stands for -, then a text for each value kept (the first 16); four whole numbers -

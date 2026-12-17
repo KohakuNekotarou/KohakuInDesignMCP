@@ -183,6 +183,32 @@ pub unsafe extern "C" fn kid_xpath_answer(question: *mut KidXPath, shown: usize)
     })
 }
 
+/// The answer as one JSON object, waited for - the tool's as=json. A "yes": text 0 the object (kid_xpath::Question::answer_json
+/// says its members). A "no": why (an expression's fault, its code first). Asked once, in place of kid_xpath_answer.
+///
+/// # Safety
+/// question must be null or one kid_xpath_start gave and kid_xpath_free has not taken.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kid_xpath_answer_json(question: *mut KidXPath, shown: usize) -> *mut KidAnswer {
+    // SAFETY: passed on from the caller's contract.
+    let held = unsafe { question.as_mut() };
+    answered(|| {
+        let Some(held) = held else { return KidAnswer::no("no question") };
+        match held.question.take() {
+            None => KidAnswer::no("the question was answered already"),
+            Some(Err(why)) => KidAnswer::no(why),
+            Some(Ok(running)) => match running.answer_json(shown) {
+                Ok(json) => {
+                    let mut answer = KidAnswer::yes();
+                    answer.text(json);
+                    answer
+                }
+                Err(why) => KidAnswer::no(why),
+            },
+        }
+    })
+}
+
 /// What the answer found, waited for - for a script. A "yes": a text for each of its first nodes (most of them) - "t story
 /// start end" for a stretch of a story's text, "o id" for an object (a story, a spread, a page, a page item, an image), "-"
 /// for a node no thing stands for -, then a text for each value kept; four whole numbers - how many nodes are handed, how

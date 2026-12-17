@@ -754,7 +754,7 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPAfterRecentActionsChangeEventScriptEleme
 // What InDesign skipped reading an IDML or a snippet (2026-12-17) - KIDMCPImportProblems.
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportProblemsPropertyScriptElement, kKIDMCPBand2Prefix + 26)	// app.kesImportProblems
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportAlertPropertyScriptElement, kKIDMCPBand2Prefix + 27)		// app.kesImportAlert
-DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPCheckImportMethodScriptElement, kKIDMCPBand2Prefix + 28)		// app.kesCheckImport
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPCheckFileMethodScriptElement, kKIDMCPBand2Prefix + 28)		// app.kesCheckFile
 // next free ScriptInfoID: kKIDMCPBand2Prefix + 29
 
 // InvalHandlerIDs: none.

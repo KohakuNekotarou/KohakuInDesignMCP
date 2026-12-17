@@ -359,7 +359,8 @@ bool KIDMCPXPathTool::Run(const Request& r, std::string& out)
 		return false;
 	}
 	const int shown = (std::max)(0, (std::min)(r.fMaxNodes, kMostNodes));
-	KIDMCPRust::Answer answer(::kid_xpath_answer(held.fQuestion, static_cast<size_t>(shown)));
+	KIDMCPRust::Answer answer(r.fJson ? ::kid_xpath_answer_json(held.fQuestion, static_cast<size_t>(shown))
+									  : ::kid_xpath_answer(held.fQuestion, static_cast<size_t>(shown)));
 	if (!answer.Ok())
 	{
 		out = answer.Why();

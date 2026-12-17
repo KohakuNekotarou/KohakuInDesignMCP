@@ -1030,8 +1030,10 @@ bool DescribeObject(IScriptInfoManager* info,
 			++shown;
 			rows << "  " << Pad(eventName, 30) << (event->GetBubbles() ? "bubbles" : "does not bubble")
 				 << (event->GetCancelable() ? ", cancelable" : "");
+			// (the members' separator - three spaces: Briefly finds a help text by it, and an event's long help had kept a
+			//  list of every name past the cap, object=Application find=kes cut short: 2026-12-17)
 			if (!help.empty())
-				rows << " - " << help;
+				rows << "   - " << help;
 			rows << "\n";
 		}
 		if (filter.empty() && total > 0)

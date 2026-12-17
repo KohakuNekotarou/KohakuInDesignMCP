@@ -1040,7 +1040,7 @@ resource VersionedScriptElementInfo(1)
 				// 2026-12-17 - what InDesign skipped reading an IDML or a snippet (KIDMCPImportProblems)
 				Property{ kKIDMCPImportProblemsPropertyScriptElement, kReadOnly },
 				Property{ kKIDMCPImportAlertPropertyScriptElement, kReadWrite },
-				Method{ kKIDMCPCheckImportMethodScriptElement },
+				Method{ kKIDMCPCheckFileMethodScriptElement },
 			}
 		}
 
@@ -2967,7 +2967,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPImportProblemsPropertyScriptElement,
 			p_KIDMCPImportProblems,
 			"kes import problems",				// name -> app.kesImportProblems
-			"What InDesign skipped the last time it read an IDML, an INX or a snippet - opened, placed (dragged too) or from a library - as InDesign's reader itself reports it: an element or a property it does not know, a reference to nothing, a value it did not take, XML it could not read. One line each, the same line once with how many times it came. An empty array when the last reading skipped nothing, or none happened since InDesign started. What was skipped is not in the document; what InDesign took without a word but reads otherwise than meant is not reported. app.kesCheckImport(file) reads a file without keeping anything. Without this plug-in it is undefined.",
+			"What InDesign skipped the last time it read an IDML, an INX or a snippet - opened, placed (dragged too) or from a library - as InDesign's reader itself reports it: an element or a property it does not know, a reference to nothing, a value it did not take, XML it could not read. One line each, the same line once with how many times it came. An empty array when the last reading skipped nothing, or none happened since InDesign started. What was skipped is not in the document; what InDesign took without a word but reads otherwise than meant is not reported. app.kesCheckFile(file) reads a file without keeping anything. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ StringType },
 			{}
 			kNoAttributeClass,
@@ -2984,9 +2984,9 @@ resource VersionedScriptElementInfo(1)
 		}
 		Method
 		{
-			kKIDMCPCheckImportMethodScriptElement,
-			e_KIDMCPCheckImport,
-			"kes check import",					// name -> app.kesCheckImport(file)
+			kKIDMCPCheckFileMethodScriptElement,
+			e_KIDMCPCheckFile,
+			"kes check file",					// name -> app.kesCheckFile(file)
 			"Reads an IDML (.idml), an INX document (.inx) or a snippet (.idms, .inds) as InDesign reads it and returns what was skipped - the lines of app.kesImportProblems - keeping nothing: an IDML is opened without a window and closed, a snippet is placed into a document of its own and closed; no document is changed, File > Open Recent is left as it was, and app.kesImportProblems is not changed. An empty array when nothing was skipped. A first line 'not opened: ...' or 'not placed: ...' when InDesign could not read it at all. A snippet's references are resolved against an empty document: one that names a style or a swatch the snippet does not carry may resolve in a document that has it. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ StringType }, "what InDesign skipped, one line each; empty when nothing",
 			{

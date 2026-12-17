@@ -91,7 +91,7 @@ Session				gLast;			///< the last import, with lines or none - app.kesImportProb
 bool				gHaveLast = false;
 uint32				gSeq = 0;
 
-/** app.kesCheckImport's own reading - main thread only: while it is > 0 a session that ends on the main thread is the check's,
+/** app.kesCheckFile's own reading - main thread only: while it is > 0 a session that ends on the main thread is the check's,
 	not the person's, and goes to gCheckLines. */
 int32						gCheckDepth = 0;
 std::vector<std::string>*	gCheckLines = nil;
@@ -297,7 +297,7 @@ void MaybeAlert(const Session& s)
 	BookAlert(0);
 }
 
-/** A session ended: the check's lines (main thread, during app.kesCheckImport), else kept, and a person warned. */
+/** A session ended: the check's lines (main thread, during app.kesCheckFile), else kept, and a person warned. */
 void Ended(Session& s)
 {
 	const bool mainThread = IDThreading::IsMainThreadDomain();
@@ -549,7 +549,7 @@ IINXManager* QueryManager()
 }
 
 //========================================================================================
-// app.kesCheckImport's reading.
+// app.kesCheckFile's reading.
 //========================================================================================
 
 /** The check's sessions are its own while it stands. */
@@ -829,7 +829,7 @@ std::string KIDMCPImportProblems::TakeNotice()
 	if (said > 3)
 		text += "\n\n[!] AND " + std::to_string(said - 3) + " MORE READINGS THAT SKIPPED THINGS.";
 	if (!text.empty())
-		text += " (app.kesImportProblems lists the last reading's; app.kesCheckImport(file) reads a file and keeps nothing.)";
+		text += " (app.kesImportProblems lists the last reading's; app.kesCheckFile(file) reads a file and keeps nothing.)";
 	return text;
 }
 
@@ -907,7 +907,7 @@ ErrorCode KIDMCPImportProblems::Check(IScriptRequestData* data, IScript* script,
 		else
 			ReadSnippet(file, lines);
 	}
-	data->AppendReturnData(script, ScriptID(e_KIDMCPCheckImport), Words(lines));
+	data->AppendReturnData(script, ScriptID(e_KIDMCPCheckFile), Words(lines));
 	return kSuccess;
 }
 

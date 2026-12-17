@@ -8,7 +8,7 @@
 //  official way in: IINXErrorHandler, installed with IINXManager::SetINXErrorHandler (sample source/sdksamples/inxerrorlogging).
 //
 //  Told to:
-//    - a script: app.kesImportProblems (the last import's lines) and app.kesCheckImport(file) (a file read and nothing kept);
+//    - a script: app.kesImportProblems (the last import's lines) and app.kesCheckFile(file) (a file read and nothing kept);
 //    - a person: one warning after an open or a placing by hand, shown by the UI half (app.kesImportAlert turns it off).
 //
 //  ONE SLOT: InDesign keeps a single creator. The one installed before this plug-in's is read at startup, every handler of
@@ -43,7 +43,7 @@ namespace KIDMCPImportProblems
 	/** app.kesImportProblems (read only) and app.kesImportAlert (read and write). */
 	ErrorCode Access(ScriptID propID, IScriptRequestData* data, IScript* script, std::string& why);
 
-	/** app.kesCheckImport(file): the file read as InDesign reads it - an IDML or INX opened without a window, a snippet imported
+	/** app.kesCheckFile(file): the file read as InDesign reads it - an IDML or INX opened without a window, a snippet imported
 		into a document of its own - with nothing of it kept; the lines of what InDesign skipped returned. */
 	ErrorCode Check(IScriptRequestData* data, IScript* script, std::string& why);
 }

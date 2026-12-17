@@ -32,6 +32,7 @@ namespace KIDMCPXPathTool
 		std::string	fDocument;		///< its name; empty: the one in front
 		int			fMaxNodes = 50;		///< nodes listed, at most kMostNodes
 		int			fTimeLimit = 20;	///< seconds the evaluation may run, at most kMostSeconds
+		bool		fJson = false;		///< as=json (2026-12-17): the answer as one JSON object (kid_xpath_answer_json), and "read_again"
 	};
 
 	/** @return false when out is an error. */

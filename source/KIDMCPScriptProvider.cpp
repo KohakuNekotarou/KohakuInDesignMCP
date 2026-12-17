@@ -102,7 +102,7 @@
 #include "KIDMCPRecentFiles.h"		// app.kesRecentFiles / kesAddRecentFiles / kesRemoveRecentFiles - File > Open Recent (2026-12-11)
 #include "KIDMCPAppWindow.h"		// app.kesWindowBounds / kesWindowState / kesRememberWindowPlace - InDesign's own window (2026-12-11)
 #include "KIDMCPRecentActions.h"	// app.kesWatchActions / kesRecentActions / kesRepeatAction - the person's recent actions (2026-12-13)
-#include "KIDMCPImportProblems.h"	// app.kesImportProblems / kesImportAlert / kesCheckImport - what InDesign skipped reading an IDML or a snippet (2026-12-17)
+#include "KIDMCPImportProblems.h"	// app.kesImportProblems / kesImportAlert / kesCheckFile - what InDesign skipped reading an IDML or a snippet (2026-12-17)
 #include "KIDMCPPlugInManager.h"	// app.kesPlugInList / kesPlugInDetails (2026-11-25)
 #include "KIDMCPSvgExport.h"		// pageItem.kesExportSVG (2026-11-10)
 #include "KIDMCPSvgPlace.h"		// page.kesPlaceSVG (2026-11-16)
@@ -1306,9 +1306,9 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		return kSuccess;
 	}
 
-	if (methodID.Get() == e_KIDMCPCheckImport)
+	if (methodID.Get() == e_KIDMCPCheckFile)
 	{
-		// app.kesCheckImport(file) (2026-12-17 - KIDMCPImportProblems): the file read as InDesign reads it, nothing kept; the lines
+		// app.kesCheckFile(file) (2026-12-17 - KIDMCPImportProblems): the file read as InDesign reads it, nothing kept; the lines
 		//  of what was skipped returned.
 		std::string why;
 		const ErrorCode result = KIDMCPImportProblems::Check(data, script, why);

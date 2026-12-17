@@ -104,6 +104,10 @@ pub struct Limits {
 const MOST_BYTES: u64 = 512 << 20;
 /// A value's characters shown.
 const VALUE_CUT: usize = 2000;
+
+/// The characters of a value as=json gives (answer_json); past them the value is cut and counted in "values_cut" - a value
+/// can be a whole story's text, and the answer goes out in one piece.
+const JSON_VALUE_CUT: usize = 10_000;
 /// A node's text shown on its line.
 const TEXT_CUT: usize = 60;
 /// How deep objects stand in one another, at most (a group's group's ...).
@@ -671,6 +675,27 @@ impl Shown {
         }
         line
     }
+}
+
+/// A text as a JSON string, its quotes round it: the quote, the backslash and the control characters escaped.
+fn json_text(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 2);
+    out.push('"');
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if u32::from(c) < 0x20 => {
+                let _ = write!(out, "\\u{:04x}", u32::from(c));
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
 }
 
 /// A text as a line shows it: returns and tabs written out, a quote escaped, cut at that many characters.
@@ -1573,6 +1598,14 @@ impl Question {
         Ok(self.words_of(&answer, shown))
     }
 
+    /// The answer as one JSON object, waited for - the tool's as=json, for a script: what the words say, every value whole and
+    /// each node with the thing it stands for. Members are only ever added, never renamed. A "no": the evaluation's fault,
+    /// its code first.
+    pub fn answer_json(mut self, shown: usize) -> Result<String, String> {
+        let answer = self.outcome()?;
+        Ok(self.json_of(&answer, shown))
+    }
+
     /// What the answer found, waited for: its first nodes (most of them) as the document's things, and its values. A "no":
     /// the evaluation's fault, its code first.
     pub fn found(mut self, most: usize) -> Result<Found, String> {
@@ -1660,6 +1693,75 @@ impl Question {
             );
         }
         Asked { words: w, nodes, values: answer.values.clone(), value_count: answer.value_count }
+    }
+
+    /// The thing a node of an answer stands for, as found() hands it.
+    fn target_of(&self, place: &Place) -> Option<Target> {
+        if place.tag == 0 && place.thing == Thing::Text {
+            Some(Target::Text { story: place.story, start: place.start, end: place.end })
+        } else {
+            self.shown_of(place).and_then(|s| s.target)
+        }
+    }
+
+    /// The words' answer as one JSON object: "document", "nodes" (all of them), "value_count", "tree" (what the tree holds);
+    /// "listed" - the first nodes, each its "line" as the words write it, and "story", "start", "end" for a stretch of text or
+    /// "id" for an object -, "more_nodes" (not listed), "placeless" (the document node); "values" - those kept, each up to
+    /// JSON_VALUE_CUT characters -, "values_cut"; "warnings" (the notes the words open with [!]) and "notes".
+    fn json_of(&self, answer: &Answer, shown: usize) -> String {
+        let nodes = answer.places.len() + answer.placeless;
+        let mut w = format!(
+            "{{\"document\":{},\"nodes\":{nodes},\"value_count\":{},\"tree\":{},\"listed\":[",
+            json_text(&self.document),
+            answer.value_count,
+            json_text(&self.made.counts)
+        );
+        for (n, place) in answer.places.iter().take(shown).enumerate() {
+            let line = self.shown_of(place).map_or_else(|| "(a node the tree did not number)".to_owned(), Shown::line);
+            let _ = write!(w, "{}{{\"line\":{}", if n > 0 { "," } else { "" }, json_text(&line));
+            match self.target_of(place) {
+                Some(Target::Text { story, start, end }) => {
+                    let _ = write!(w, ",\"story\":{story},\"start\":{start},\"end\":{end}");
+                }
+                Some(Target::Object(id)) => {
+                    let _ = write!(w, ",\"id\":{id}");
+                }
+                None => {}
+            }
+            w.push('}');
+        }
+        let _ = write!(w, "],\"more_nodes\":{},\"placeless\":{},\"values\":[", answer.places.len().saturating_sub(shown), answer.placeless);
+        let mut cut = 0usize;
+        for (n, value) in answer.values.iter().enumerate() {
+            let kept = match value.char_indices().nth(JSON_VALUE_CUT) {
+                Some((at, _)) => {
+                    cut += 1;
+                    &value[..at]
+                }
+                None => value.as_str(),
+            };
+            let _ = write!(w, "{}{}", if n > 0 { "," } else { "" }, json_text(kept));
+        }
+        let _ = write!(w, "],\"values_cut\":{cut}");
+        let mut notes: Vec<String> = self.made.notes.iter().filter(|n| !loud(n)).cloned().collect();
+        if self.text_under_objects && nodes == 0 && answer.values.iter().all(|v| v == "0" || v == "false") {
+            notes.push(
+                "text does not stand under pages or items in this tree - paragraphs are children of story elements; a frame's text: \
+                 //story[@id = //item[@label = 'x']/@story]/paragraph; a page's text: //paragraph[@page = '2']"
+                    .to_owned(),
+            );
+        }
+        let warnings: Vec<&String> = self.made.notes.iter().filter(|n| loud(n)).collect();
+        w.push_str(",\"warnings\":[");
+        for (n, note) in warnings.iter().enumerate() {
+            let _ = write!(w, "{}{}", if n > 0 { "," } else { "" }, json_text(note));
+        }
+        w.push_str("],\"notes\":[");
+        for (n, note) in notes.iter().enumerate() {
+            let _ = write!(w, "{}{}", if n > 0 { "," } else { "" }, json_text(note));
+        }
+        w.push_str("]}");
+        w
     }
 }
 

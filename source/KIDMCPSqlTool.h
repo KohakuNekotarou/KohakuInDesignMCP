@@ -31,6 +31,7 @@ namespace KIDMCPSqlTool
 		std::string	fColumns;		///< paths separated by commas
 		int			fMaxRows = 100;
 		bool		fTamper = false;
+		bool		fJson = false;		///< as=json (2026-12-17, query alone): the answer as one JSON object - Run's comment says its members
 	};
 
 	/** @return false when out is an error. */
