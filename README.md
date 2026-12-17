@@ -23,7 +23,7 @@ Open the MCP server's door only to an AI you trust: the scripts it runs work wit
 **Kohaku InDesign MCP** for Windows and Adobe InDesign 2026 (21.x):
 https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases
 
-**Unzip the download and put the folder inside it, `Win64_KohakuInDesignMCP`, into InDesign's `Plug-Ins` folder - that is all.** Then start InDesign.
+**Unzip the download: you get a folder `KohakuInDesignMCP-<version>`, and inside it a folder `Win64_KohakuInDesignMCP`. Put `Win64_KohakuInDesignMCP` - the inner one - into InDesign's `Plug-Ins` folder - that is all.** Then start InDesign.
 
 Do it with InDesign quit. If an earlier version is in the `Plug-Ins` folder - the Scripts only edition (0.2.2 and before) too, which ends there: Kohaku InDesign MCP has all of it - take it out first: they have the same files.
 
