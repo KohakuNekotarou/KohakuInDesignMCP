@@ -325,7 +325,7 @@ doc.layoutWindows[0].zoom(ZoomOptions.FIT_PAGE)
 # expression is the value it returns.
 print(&#x27;the first frame stands at&#x27;, [round(value, 1) for value in frame.geometricBounds], &#x27;- overset:&#x27;, frame.overflows)
 (doc.name, len(page.pageItems), copies)
-</code></pre></details></div><div id="py-name-characters"><details class="sample"><summary>Sample: <code>name-characters.py</code> - Names the selected characters - their Unicode number, name and kind - one line each: which dash is that, is this space a thin one, why do these two letters that look alike not match in Find/Change.</summary><span class="needs">Needs: Kohaku InDesign MCP, Python</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code># Names the selected characters - their Unicode number, name and kind - one line each: which dash is that, is this space a
+</code></pre></details></div><div id="py-name-characters"><details class="sample"><summary>Sample: <code>name-characters.py</code> - Names the selected characters - their Unicode number, name and kind - one line each: which dash is that, is this space a thin one, why do these two letters that look alike not match in Find/Change.</summary><span class="needs">Needs: Kohaku InDesign MCP, Python, text selected (or the text cursor before a character)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code># Names the selected characters - their Unicode number, name and kind - one line each: which dash is that, is this space a
 # thin one, why do these two letters that look alike not match in Find/Change. With only the caret in text, the character
 # after it. Python carries the whole Unicode table (unicodedata); ExtendScript has none.
 
@@ -342,34 +342,21 @@ OWN = {&#x27;\r&#x27;: &#x27;PARAGRAPH RETURN&#x27;, &#x27;\n&#x27;: &#x27;FORCE
        chr(0x08): &#x27;RIGHT INDENT TAB (InDesign)&#x27;, chr(0x07): &#x27;INDENT TO HERE (InDesign)&#x27;}
 KINDS = {&#x27;L&#x27;: &#x27;letter&#x27;, &#x27;M&#x27;: &#x27;mark&#x27;, &#x27;N&#x27;: &#x27;number&#x27;, &#x27;P&#x27;: &#x27;punctuation&#x27;, &#x27;S&#x27;: &#x27;symbol&#x27;, &#x27;Z&#x27;: &#x27;space&#x27;, &#x27;C&#x27;: &#x27;control&#x27;}
 
-
-def chosen_text():
-    text = &#x27;&#x27;
-    for thing in app.selection:
-        contents = getattr(thing, &#x27;contents&#x27;, None)
-        if isinstance(contents, str) and contents:
-            text += contents
-        elif isinstance(thing, indesign.InsertionPoint):        # the caret alone: the character after it
-            story = thing.parentStory
-            if thing.index &lt; len(story.characters):
-                text += story.characters[thing.index].contents
-    return text
-
-
-text = chosen_text()
-if not text:
-    indesign.alert(&#x27;Select some text - or put the caret before a character - and choose this again.&#x27;, TITLE)
+thing = app.selection[0]
+if isinstance(thing, indesign.InsertionPoint):          # the caret alone: the character after it
+    text = thing.parentStory.characters[thing.index].contents
 else:
-    lines = []
-    for character in text[:MOST]:
-        name = OWN.get(character) or unicodedata.name(character, &#x27;(no name)&#x27;)
-        kind = unicodedata.category(character)
-        shown = character if kind[0] not in &#x27;CZ&#x27; else &#x27; &#x27;
-        lines.append(&#x27;%s   U+%04X   %s   (%s, %s)&#x27; % (shown, ord(character), name, KINDS.get(kind[0], &#x27;?&#x27;), kind))
-    if len(text) &gt; MOST:
-        lines.append(&#x27;... and %d more: the first %d are named.&#x27; % (len(text) - MOST, MOST))
-    indesign.alert(&#x27;\n&#x27;.join(lines), TITLE)
-</code></pre></details></div><div id="py-sort-paragraphs"><details class="sample"><summary>Sample: <code>sort-paragraphs.py</code> - Sorts the selected paragraphs in a dictionary&#x27;s order for your language: accented letters where a reader looks for them, capitals beside their small letters, &quot;Chapter 9&quot; before &quot;Chapter 10&quot;.</summary><span class="needs">Needs: Kohaku InDesign MCP, Python</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code># Sorts the selected paragraphs in a dictionary&#x27;s order for your language: accented letters where a reader looks for them,
+    text = thing.contents
+lines = []
+for character in text[:MOST]:
+    name = OWN.get(character) or unicodedata.name(character, &#x27;(no name)&#x27;)
+    kind = unicodedata.category(character)
+    shown = character if kind[0] not in &#x27;CZ&#x27; else &#x27; &#x27;
+    lines.append(&#x27;%s   U+%04X   %s   (%s, %s)&#x27; % (shown, ord(character), name, KINDS.get(kind[0], &#x27;?&#x27;), kind))
+if len(text) &gt; MOST:
+    lines.append(&#x27;... and %d more: the first %d are named.&#x27; % (len(text) - MOST, MOST))
+indesign.alert(&#x27;\n&#x27;.join(lines), TITLE)
+</code></pre></details></div><div id="py-sort-paragraphs"><details class="sample"><summary>Sample: <code>sort-paragraphs.py</code> - Sorts the selected paragraphs in a dictionary&#x27;s order for your language: accented letters where a reader looks for them, capitals beside their small letters, &quot;Chapter 9&quot; before &quot;Chapter 10&quot;.</summary><span class="needs">Needs: Kohaku InDesign MCP, Python, two or more paragraphs of a story selected (or a text frame)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code># Sorts the selected paragraphs in a dictionary&#x27;s order for your language: accented letters where a reader looks for them,
 # capitals beside their small letters, &quot;Chapter 9&quot; before &quot;Chapter 10&quot;. The order is ICU&#x27;s - the Unicode library InDesign
 # itself carries as DLLs beside InDesign.exe - asked through ctypes in the language Windows is set to. Each paragraph moves
 # whole, with its formatting and whatever is anchored in it, in one undo step.
@@ -419,11 +406,7 @@ def windows_language():
 
 
 def main():
-    chosen = app.selection[0] if len(app.selection) == 1 else None
-    paragraphs = getattr(chosen, &#x27;paragraphs&#x27;, None)
-    if paragraphs is None or len(paragraphs) &lt; 2:
-        indesign.alert(&#x27;Select two or more paragraphs of a story - or a text frame - and choose this again.&#x27;, TITLE)
-        return
+    paragraphs = app.selection[0].paragraphs
     story = paragraphs[0].parent
     if not isinstance(story, indesign.Story):
         indesign.alert(&#x27;The paragraphs of a story are sorted - these are in a table cell or a note.&#x27;, TITLE)
@@ -461,7 +444,7 @@ def main():
 
 
 main()
-</code></pre></details></div><div id="py-chart-from-table"><details class="sample"><summary>Sample: <code>chart-from-table.py</code> - Draws a chart of the table the selection is in - a cell, text in one, the table, or the frame that holds it - under the table&#x27;s frame: a bar chart, a line chart with each series&#x27; trend, or a pie.</summary><span class="needs">Needs: Kohaku InDesign MCP, Python</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code># Draws a chart of the table the selection is in - a cell, text in one, the table, or the frame that holds it - under the
+</code></pre></details></div><div id="py-chart-from-table"><details class="sample"><summary>Sample: <code>chart-from-table.py</code> - Draws a chart of the table the selection is in - a cell, text in one, the table, or the frame that holds it - under the table&#x27;s frame: a bar chart, a line chart with each series&#x27; trend, or a pie.</summary><span class="needs">Needs: Kohaku InDesign MCP, Python, the selection in a table (a cell, text in one, the table or its frame)</span><div class="code-bar"><button type="button" class="copy" data-copied="Copied" data-select="Selected - press Ctrl+C to copy">Copy</button><span class="copy-said" aria-live="polite"></span></div><pre class="code"><code># Draws a chart of the table the selection is in - a cell, text in one, the table, or the frame that holds it - under the
 # table&#x27;s frame: a bar chart, a line chart with each series&#x27; trend, or a pie. The first row is taken as the series&#x27; names and
 # the first column as the names along the axis when they hold no figures; every other column of figures is a series (a pie
 # shows the first). The chart is paths and text frames of InDesign&#x27;s own, grouped and selected, in one undo step.
@@ -644,9 +627,6 @@ def read_table(table):
 
 def main(kind):
     table = selected_table()
-    if table is None:
-        indesign.alert(&#x27;Click in a table - or select it, or its frame - and choose this again.&#x27;, TITLE)
-        return
     names, series = read_table(table)
     if not series or not names:
         indesign.alert(&#x27;The table holds no column of figures to chart.&#x27;, TITLE)
