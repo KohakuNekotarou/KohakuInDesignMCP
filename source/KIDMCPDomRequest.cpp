@@ -57,6 +57,7 @@
 #include "KIDMCPDom.h"			// what the DOM says of a class, in the dom tool's words - a script's help()
 
 #include <algorithm>
+#include <cstring>		// memcpy, strncpy_s - the crash record's line (gDomAsked)
 #include <cmath>
 #include <map>
 #include <set>
@@ -67,6 +68,59 @@
 
 namespace
 {
+	/** What a script asks of the DOM at this moment, for the crash record (KIDMCPDomRequest::AskedNow, 2026-12-17: a crash test
+		set every property of eight classes to extreme values, InDesign ended inside its own provider, and the record could not
+		say which property or which value). A fixed buffer, as KIDMCPAllValues' reading: the crash handler reads it while the
+		process dies. The main thread writes it; a request asked inside another's provider puts the outer one back. */
+	char gDomAsked[288] = "";
+
+	/** A value as the crash record shows it: short, and never more than a line. */
+	std::string WireHead(const KIDMCPWire& w)
+	{
+		switch (w.kind)
+		{
+			case KIDMCPWire::kNone:		return "None";
+			case KIDMCPWire::kBool:		return w.b ? "True" : "False";
+			case KIDMCPWire::kInt:		return std::to_string(w.i);
+			case KIDMCPWire::kFloat:
+			case KIDMCPWire::kUnit:
+			{
+				char number[40] = "";
+				::_snprintf_s(number, sizeof(number), _TRUNCATE, "%.9g", w.f);		// (1e300 as 1e+300, not 301 digits)
+				return number;
+			}
+			case KIDMCPWire::kText:		return "'" + w.text.substr(0, 48) + (w.text.size() > 48 ? "...'" : "'") + " (" + std::to_string(w.text.size()) + " bytes)";
+			case KIDMCPWire::kList:		return "a list of " + std::to_string(w.items.size());
+			case KIDMCPWire::kRecord:	return "a record of " + std::to_string(w.items.size());
+			case KIDMCPWire::kObject:	return w.more + " " + w.text.substr(0, 64);
+			case KIDMCPWire::kEnum:		return w.text.empty() ? std::to_string(w.i) : w.text;
+			default:					return "a value of kind " + std::to_string(static_cast<int>(w.kind));
+		}
+	}
+
+	/** Notes a request in gDomAsked for its scope, and puts back what was there. */
+	class NoteAsking
+	{
+	public:
+		explicit NoteAsking(const std::string& what)
+		{
+			::memcpy(fSaved, gDomAsked, sizeof(gDomAsked));
+			std::string line = what;
+			for (char& c : line)
+				if (c == '\n' || c == '\r')
+					c = ' ';
+			::strncpy_s(gDomAsked, sizeof(gDomAsked), line.c_str(), _TRUNCATE);
+		}
+		~NoteAsking()
+		{
+			::memcpy(gDomAsked, fSaved, sizeof(gDomAsked));
+		}
+	private:
+		char fSaved[sizeof(gDomAsked)];
+		NoteAsking(const NoteAsking&);
+		NoteAsking& operator=(const NoteAsking&);
+	};
+
 	typedef KIDMCPWire Wire;
 
 	const int kDeepest = 32;		// how deep a value's lists and records are followed
@@ -576,6 +630,10 @@ namespace
 			if (found == table->members.end())
 				return Refuse(answer, kind + " has no " + a[2].text);
 			const Member& member = found->second;
+			// (what the crash record says was being asked, if InDesign ends inside this request - see gDomAsked)
+			const NoteAsking asking(op + " " + kind + "." + a[2].text
+									+ ((op == "set" && a.size() == 4) ? " = " + WireHead(a[3]) : std::string())
+									+ " of " + a[1].text.substr(0, 96));
 
 			if (op == "get" && a.size() == 3 && member.what == Member::kProperty)
 			{
@@ -1575,6 +1633,14 @@ namespace
 					return true;
 				case Wire::kFloat:
 				case Wire::kUnit:
+					// NOT INF, NOT NAN (2026-12-17, a crash test: float('inf') reached a property's setter as a number - and ScriptData::GetUnit
+					//  lets Infinity through, which ended InDesign once before, 2026-12-13). No script of ExtendScript's hands either over as a
+					//  length InDesign meant to take.
+					if (!std::isfinite(wire.f))
+					{
+						why = std::string("the number is ") + (std::isnan(wire.f) ? "nan" : "infinite") + " - InDesign takes only finite numbers";
+						return false;
+					}
 					out.SetPMReal(PMReal(wire.f));
 					return true;
 				case Wire::kText:
@@ -2236,4 +2302,9 @@ KIDMCPDomRequest::Run::~Run()
 	if ((gStep != nil || gInnerStep != nil) && !fStepWasOpen)
 		EndStep(false);
 	gRunIsOneStep = fWasOneStep;
+}
+
+const char* KIDMCPDomRequest::AskedNow()
+{
+	return gDomAsked;
 }

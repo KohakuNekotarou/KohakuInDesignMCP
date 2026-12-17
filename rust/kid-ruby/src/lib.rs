@@ -371,6 +371,26 @@ fn split_into(payload: &[u8], out: &mut Vec<Numbered>) -> Result<(), Vec<u8>> {
                 p += 1;
             }
             if p >= line.len() || line[p] != b'[' {
+                // "1: ..." - a number without its brackets (2026-12-17, a tryout: it meant the FIRST paragraph, counted from 1).
+                //  Refused all the same - whether it counts from 0 or from 1 cannot be told, and a guess edits the paragraph next
+                //  to the one meant - but said so, with the form.
+                let mut q = p;
+                while q < line.len() && line[q].is_ascii_digit() {
+                    q += 1;
+                }
+                if q > p && q < line.len() && matches!(line[q], b':' | b'.' | b')') {
+                    let number = std::str::from_utf8(&line[p..q]).unwrap_or("");
+                    let mut why = words(&[
+                        "line ",
+                        &line_no.to_string(),
+                        " numbers its paragraph \"",
+                        number,
+                        &(line[q] as char).to_string(),
+                        "\" - write it [n], as ruby's read numbers them, counted from [0] (the first paragraph is [0]): ",
+                    ]);
+                    why.extend_from_slice(line);
+                    return Err(why);
+                }
                 return Err(no_number(line));
             }
             p += 1;
@@ -462,6 +482,10 @@ mod tests {
         let why = |payload: &str| String::from_utf8(split_numbered(payload.as_bytes()).error.unwrap()).unwrap();
         assert_eq!(why("[1] a\n\n[1] b"), "paragraph 1 is given twice; line 3 repeats it");
         assert_eq!(why("x"), "line 1 does not begin with [n]: x");
+        assert_eq!(
+            why("1: a"),
+            "line 1 numbers its paragraph \"1:\" - write it [n], as ruby's read numbers them, counted from [0] (the first paragraph is [0]): 1: a"
+        );
         assert_eq!(why("[-1] x"), "line 1 numbers a paragraph below 0 - they are counted from [0]: [-1] x");
         assert_eq!(why("[x] y"), "line 1 begins with [ but not with a number and ] - [0], [1], ...: [x] y");
         assert_eq!(why("[3 y"), "line 1 begins with [ but not with a number and ] - [0], [1], ...: [3 y");

@@ -66,6 +66,7 @@
 #include "IStyleUtils.h"			// CreateEditStyleCmd - the root style edited as Preferences' OK edits it
 #include "ITextAttrClassID.h"		// the composer attribute's ClassID (kTextAttrComposerBoss)
 #include "ITextAttributes.h"		// a style's and a workspace's attributes
+#include "AttributeBossList.h"		// the root style's fonts in one edit (RootStyleTakesBasicFont)
 #include "IWorkspace.h"				// the application's workspace (app.kesDefaultComposer)
 #include "ICommandSequence.h"		// one undo step on a document
 #include "TextAttrID.h"				// kTextAttrComposerBoss, kApplyTextAttrToWorkspaceCmdBoss
@@ -1264,6 +1265,61 @@ ErrorCode KIDMCPDomGaps::AccessDefaultComposer(IScriptRequestData* data, IScript
 		return result;
 	}
 	return kSuccess;
+}
+
+/* document new font= (2026-12-17, a tryout's second point): the root paragraph style given the font [Basic Paragraph] holds.
+   paragraphStyles.add() with no basedOn bases a style on the root, [No Paragraph Style], which kept the application's Minion
+   Pro under a document made in Kozuka Mincho - the Japanese set in such a style showed as pink boxes. A script may not edit
+   the root style (error 516, "Invalid request on a root style"); edited as AccessDefaultComposer edits it, through
+   IStyleUtils::CreateEditStyleCmd. [Basic Paragraph] found by its key, as IEndnoteSettings.h finds it. */
+ErrorCode KIDMCPDomGaps::RootStyleTakesBasicFont(IDocument* doc, std::string& why)
+{
+	const UIDRef workspace = (doc != nil) ? doc->GetDocWorkSpace() : UIDRef();
+	IDataBase* const db = workspace.GetDataBase();
+	InterfacePtr<IStyleGroupManager> paragraphStyles(db != nil ? workspace : UIDRef(), IID_IPARASTYLEGROUPMANAGER);
+	// THE KEY AS IEndnoteSettings.h PASSES IT - a translatable PMString: FindByName answers [Basic Paragraph] for it and nothing for
+	//  the same key made not translatable (measured 2026-12-17, a probe).
+	const PMString basicKey("NormalParagraphStyle");
+	const UID rootUID = (paragraphStyles != nil) ? paragraphStyles->GetRootStyleUID() : kInvalidUID;
+	const UID basicUID = (paragraphStyles != nil) ? paragraphStyles->FindByName(basicKey) : kInvalidUID;
+	if (rootUID == kInvalidUID || basicUID == kInvalidUID)
+	{
+		why = "its paragraph styles could not be had";
+		return kFailure;
+	}
+	InterfacePtr<ITextAttributes> basic(db, basicUID, UseDefaultIID());
+	InterfacePtr<const IPMUnknown> family((basic != nil) ? basic->QueryByClassID(kTextAttrFontUIDBoss, IID_IUNKNOWN) : nil);
+	InterfacePtr<const IPMUnknown> face((basic != nil) ? basic->QueryByClassID(kTextAttrFontStyleBoss, IID_IUNKNOWN) : nil);
+	if (family == nil || face == nil)
+	{
+		why = "[Basic Paragraph] holds no font of its own";
+		return kFailure;
+	}
+	InterfacePtr<IStyleInfo> rootInfo(db, rootUID, UseDefaultIID());
+	Utils<IStyleUtils> styleUtils;
+	if (rootInfo == nil || !styleUtils.Exists())
+	{
+		why = "the root paragraph style could not be had";
+		return kFailure;
+	}
+	// NOTHING IS BEGUN UNDER A SET GLOBAL ERROR - a command processed under one ends in a protective shutdown (CmdUtils.h).
+	if (ErrorUtils::PMGetGlobalErrorCode() != kSuccess)
+	{
+		why = "InDesign has an error pending from something before this, so no command is run";
+		return kFailure;
+	}
+	// The family and its face together, one command: a style's attributes are shared, not copied (AttributeBossList.h).
+	AddAttributeList fonts(new AttributeBossList);
+	fonts->ApplyAttribute(family, kTextAttrFontUIDBoss);
+	fonts->ApplyAttribute(face, kTextAttrFontStyleBoss);
+	InterfacePtr<ICommand> edit(styleUtils->CreateEditStyleCmd(rootInfo, fonts, RemoveAttributeList()));
+	const ErrorCode result = (edit != nil) ? CmdUtils::ProcessCommand(edit) : kFailure;
+	if (result != kSuccess)
+	{
+		ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+		why = "InDesign did not take it (error " + std::to_string(result) + ")";
+	}
+	return result;
 }
 
 

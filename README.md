@@ -49,7 +49,8 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   refused - another Windows account signed in to this PC, or a program that was not given it. A
   program running as you can open the pass, as it can already drive InDesign through COM. The door
   also refuses a web page (an `Origin` header, or a `Host` that is not this machine's).
-- **A script that comes through the door stays inside InDesign.** There is no switch for this:
+- **A script that comes through the door is kept inside InDesign, as far as this plug-in can** (what it
+  does not stop is said below). There is no switch for this:
   - Python (`run_python`) is refused the network, starting or ending another program, a DLL that
     is neither InDesign's nor Python's own, and writing the registry (`PermissionError`).
   - The clipboard's text (`app.kesClipboardText`) is read only when InDesign, or this plug-in, put
@@ -79,7 +80,8 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   is downloaded or installed by itself. (To hear of new versions without InDesign asking: on GitHub, `Watch` >
   `Custom` > `Releases`.)
 - **What it does not stop, said plainly.** This is a seat belt, not a cage. Scripts read and write
-  files wherever you can - a path that names another machine (`\\server\share`) reaches it over the
+  files wherever you can - a file put where Windows or InDesign runs things at startup runs later,
+  outside all of this; a path that names another machine (`\\server\share`) reaches it over the
   network, and a named pipe the program that made it; ExtendScript keeps ways out that are
   InDesign's own and cannot be closed from a plug-in (`ExternalObject` loads a DLL, `BridgeTalk`
   talks to other Adobe applications, and what is turned off above a script set on it can turn back
@@ -189,10 +191,10 @@ https://github.com/sponsors/KohakuNekotarou
 https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions
 
 ## IDs registered with Adobe
-So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku InDesign MCP's prefixes are registered, and 419 of the 464 ScriptIDs in 0.3.8 (December 2026); 38 - 35 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
+So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku InDesign MCP's prefixes are registered, and 419 of the 464 ScriptIDs in 0.3.9 (December 2026); 38 - 35 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
 
 ## Source code
-The source of what **Kohaku InDesign MCP** 0.3.8 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
+The source of what **Kohaku InDesign MCP** 0.3.9 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
 
 With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
 

@@ -57,7 +57,13 @@ const DEFAULTS: [(&str, &str, &str, &str); 17] = [
          story=parentStory.id, overflows, link=itemLink.name, link_status=itemLink.status, content_type=contentType, page_id=parentPage.id",
     ),
     ("stories", "stories", "id", "id, length, overflows, frames=textContainers.length, first_frame=textContainers[0].id, kind=storyType, contents"),
-    ("paragraphs", "stories/paragraphs", "story, n", "story=parentStory.id, n=#, start=index, length, style=appliedParagraphStyle.name, contents"),
+    (
+        "paragraphs",
+        "stories/paragraphs",
+        "story, n",
+        "story=parentStory.id, n=#, start=index, length, style=appliedParagraphStyle.name, page=parentTextFrames[0].parentPage.name, \
+         page_offset=parentTextFrames[0].parentPage.documentOffset, contents",
+    ),
     (
         "runs",
         "stories/textStyleRanges",

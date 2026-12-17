@@ -18,6 +18,11 @@ extern "C" {
    Whole number 0: how many entries matched. Text 0: their rows, each ending in a line end. */
 KidAnswer* kid_scriptapi_find(const uint8_t* query, size_t size);
 
+/* A dom find with its Japanese words read as the English a search of the DOM needs (the Japanese for "folio" as "page
+   number" - rust/kid-tables/src/dtp_words.rs, 2026-12-17). Text 0: the find to search for. Text 1: what was read, in UTF-8
+   ("<the Japanese> = page number"). No texts: none of its words is one of them. */
+KidAnswer* kid_dtp_words(const uint8_t* find, size_t size);
+
 /* How many entries the script table holds, and the day every one of them was measured. */
 int         kid_scriptapi_count(void);
 const char* kid_scriptapi_measured_on(void);

@@ -1,5 +1,7 @@
 //! Tables the plug-in looks things up in, and the lookups:
 //!
+//! - `dtp_words` - Japanese words for what a person asks the DOM about, read as the English a search of it needs
+//!   (2026-12-17);
 //! - `script_api` - the language side of what a script can reach (what ExtendScript in InDesign has, lacks and spells
 //!   differently), searched by a word;
 //! - `names` - the names of InDesign's persistent bosses and of its command bosses by ClassID, which a Release build of
@@ -19,5 +21,6 @@ mod class_names;
 mod cmd_names;
 mod service_names;
 mod service_words;
+pub mod dtp_words;
 pub mod names;
 pub mod script_api;

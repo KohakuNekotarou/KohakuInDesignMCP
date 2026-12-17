@@ -6,7 +6,7 @@ use std::ffi::{CStr, c_char, c_int};
 use std::panic::{self, AssertUnwindSafe};
 use std::ptr;
 
-use kid_tables::{names, script_api};
+use kid_tables::{dtp_words, names, script_api};
 
 use crate::answer::{KidAnswer, answered};
 use crate::{bytes_arg, quiet_panics};
@@ -34,6 +34,24 @@ pub unsafe extern "C" fn kid_scriptapi_find(query: *const u8, size: usize) -> *m
         let (matched, rows) = script_api::find(query);
         let mut answer = KidAnswer::yes();
         answer.int(matched).text(rows);
+        answer
+    })
+}
+
+/// A dom find with its Japanese words read as the English a search of the DOM needs (2026-12-17). The answer: text 0 the
+/// find to search for, text 1 what was read ("U+30CEU+30F3U+30D6U+30EB = page number"); no texts when none of its words is one of them.
+///
+/// # Safety
+/// find must be null or point to size readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kid_dtp_words(find: *const u8, size: usize) -> *mut KidAnswer {
+    // SAFETY: passed on from the caller's contract.
+    let find = unsafe { bytes_arg(find, size) };
+    answered(|| {
+        let mut answer = KidAnswer::yes();
+        if let Some((english, read)) = dtp_words::english_for(find) {
+            answer.text(english).text(read);
+        }
         answer
     })
 }

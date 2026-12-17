@@ -33,6 +33,7 @@
 #include <string>
 #include <vector>
 
+class IActionManager;
 class IPMUnknown;
 class PMString;
 struct KIDMCPRecentAction;
@@ -43,6 +44,11 @@ namespace KIDMCPUIRepeat
 	enum { kSlots = 10 };
 
 	/** The UI half's start (KIDMCPUIStartupShutdown): watches the actions when the switch was left on. */
+	/** (2026-12-17) Whether an action's state is not to be read: the seven of KIDMCPUIRepeatRules::IsMinedAction and the rest of
+		the plug-in that owns them (the Character panel's). Its component is asked its class alone - no state is read. The one
+		definition for the UI half (KIDMCPUIAction.cpp too). Main thread. */
+	bool IsMinedForState(IActionManager* mgr, int32 id);
+
 	void Startup();
 
 	/** The UI half's end: every watch taken back, the timers stopped. */

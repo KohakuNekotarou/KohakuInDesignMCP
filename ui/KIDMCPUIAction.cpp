@@ -159,6 +159,9 @@ IActionManager* QueryActionManager()
 */
 using KIDMCPUIRepeatRules::IsMinedAction;
 
+// IsMinedForState: the seven and the rest of their plug-in's actions - one definition, KIDMCPUIRepeat.cpp (2026-12-17).
+using KIDMCPUIRepeat::IsMinedForState;
+
 
 /** Which of this server's OWN menu items may be fired through invoke_action.
 
@@ -245,7 +248,7 @@ bool ReadState(IActionManager* mgr, ActionID id, int16& state, PMString& name)
 {
 	// BEFORE IsValidAction, not after. These ids ARE valid - that is the problem - so a check
 	// that ran second would be reached only after the call that never returns.
-	if (IsMinedAction(id.Get()))
+	if (IsMinedForState(mgr, id.Get()))
 		return false;
 
 	if (!mgr->IsValidAction(id))
@@ -390,11 +393,8 @@ bool KIDMCPUIActionQuery::IsEnabled(int32 actionId, bool& enabled)
 	//  READ that ends the process, so a function whose whole job is to read the state is the last
 	//  place to make an exception. Reported as "no such action" rather than as disabled, so a
 	//  caller polling for it to become enabled stops instead of polling a crash.
-	if (IsMinedAction(actionId))
-		return false;
-
 	InterfacePtr<IActionManager> mgr(QueryActionManager());
-	if (mgr == nil)
+	if (mgr == nil || IsMinedForState(mgr, actionId))
 		return false;
 
 	int16    state = kDisabled_Unselected;
@@ -447,11 +447,12 @@ bool KIDMCPUIActionQuery::Invoke(int32 actionId, int32 want, std::string& out)
 	// that it can say what changed, and that read is the call that ends the process. Whether
 	// PerformAction ALONE would survive is not known - it has never been reached - and finding out
 	// costs a crash, so this refuses rather than guessing on the user's behalf.
-	if (IsMinedAction(actionId))
+	InterfacePtr<IActionManager> minedMgr(QueryActionManager());
+	if (IsMinedAction(actionId) || IsMinedForState(minedMgr, actionId))
 	{
 		std::ostringstream o;
-		o << "action " << actionId << " is one of seven (26996-27002, the Character panel's "
-			 "\"set\" flyout entries) whose state READ crashes InDesign - measured through eight "
+		o << "action " << actionId << " is the Character panel's (26996-27002, its \"set\" flyout entries, and the rest of "
+			 "that panel's actions since 2026-12-17), whose state READ crashes InDesign - measured through eight "
 			 "different entry points, including from outside the process entirely, so it is a "
 			 "defect in the application and there is no way round it. This tool reads the state "
 			 "before and after firing, so it refuses. Its neighbours 26989/26994/26995 are safe.";
@@ -611,6 +612,11 @@ bool KIDMCPUIActionQuery::List(int32 lo, int32 hi, std::string& out)
 	ActionStateList   list;
 	K2Vector<int32>   ids;
 	int32             mined = 0;
+	// AT MOST kMostRows ACTIONS ARE ASKED AND PRINTED (2026-12-17). range=0-100000 answered 64,216 characters - about
+	// 2,800 rows - and the description already called the band "bounded" while nothing bounded it. The rest of the range
+	// is counted (IsValidAction only - no state is read for it) and the answer says where to go on.
+	const int32       kMostRows = 256;
+	int32             moreCount = 0, moreFrom = 0;
 	for (int32 n = lo; n <= hi; ++n)
 	{
 		// LEFT OUT OF THE BAND, AND COUNTED SO IT CAN BE SAID. One mined id anywhere in the
@@ -619,7 +625,7 @@ bool KIDMCPUIActionQuery::List(int32 lo, int32 hi, std::string& out)
 		// tool's own description promised that asking for a range was the safe way to do this.
 		// COUNTED RATHER THAN QUIETLY DROPPED: a listing that is missing rows without saying so
 		// is how "the action does not exist" gets concluded about an action that does.
-		if (IsMinedAction(n))
+		if (IsMinedForState(mgr, n))
 		{
 			++mined;
 			continue;
@@ -628,6 +634,12 @@ bool KIDMCPUIActionQuery::List(int32 lo, int32 hi, std::string& out)
 		const ActionID id(n);
 		if (!mgr->IsValidAction(id))
 			continue;
+		if (static_cast<int32>(ids.size()) >= kMostRows)
+		{
+			if (moreCount++ == 0)
+				moreFrom = n;
+			continue;
+		}
 		list.AddActionID(id);
 		ids.push_back(n);
 	}
@@ -653,11 +665,15 @@ bool KIDMCPUIActionQuery::List(int32 lo, int32 hi, std::string& out)
 	// SAID ON EVERY LISTING THAT TOUCHES THE BAND, not once in a description nobody re-reads.
 	if (mined > 0)
 	{
-		o << "\n[!] " << mined << " id(s) in this range were SKIPPED: 26996-27002 are the Character"
-			 " panel's \"set\" flyout entries, and reading their state crashes InDesign - an"
-			 " application defect, measured through eight entry points including from outside the"
-			 " process. Their state cannot be read by anything except InDesign's own Scripts panel."
+		o << "\n[!] " << mined << " id(s) in this range were SKIPPED: the Character panel's actions (26996-27002, its \"set\""
+			 " flyout entries, and the rest of that panel's) - reading their state crashes InDesign, an application defect"
+			 " (measured through eight entry points on 21.0; another of its items on 21.6.1). Their names are in action=index."
 			 " Everything else in the range is below.";
+	}
+	if (moreCount > 0)
+	{
+		o << "\n[i] the first " << kMostRows << " actions of the range are below; " << moreCount << " more from id " << moreFrom
+		  << " - ask range=" << moreFrom << "-" << hi << " for the next ones, or action=find / action=index to look one up by name.";
 	}
 
 	if (list.Length() == 0)
@@ -694,7 +710,7 @@ bool KIDMCPUIActionQuery::ListIds(const std::vector<int32>& wanted, std::string&
 		if (std::find(ids.begin(), ids.end(), n) != ids.end() || std::find(mined.begin(), mined.end(), n) != mined.end()
 			|| std::find(unknown.begin(), unknown.end(), n) != unknown.end())
 			continue;		// asked twice: once
-		if (IsMinedAction(n))
+		if (IsMinedForState(mgr, n))
 		{
 			mined.push_back(n);
 			continue;
@@ -717,7 +733,7 @@ bool KIDMCPUIActionQuery::ListIds(const std::vector<int32>& wanted, std::string&
 		return j.str();
 	};
 	if (!mined.empty())
-		o << "\n[!] SKIPPED: " << join(mined) << " - the Character panel's \"set\" flyout entries, whose state read crashes InDesign"
+		o << "\n[!] SKIPPED: " << join(mined) << " - the Character panel's actions, whose state read crashes InDesign"
 			 " (List's note); nothing here reads them.";
 	if (!unknown.empty())
 		o << "\nno action has the id " << join(unknown) << ".";

@@ -60,6 +60,8 @@
 
 // Project includes:
 #include "KIDMCPDom.h"
+#include "KIDMCPRust.h"			// the Japanese words a find is read through (kid_dtp_words)
+#include "kid/kid_tables.h"
 
 
 namespace
@@ -2236,11 +2238,12 @@ bool DescribeAdditions(IScriptInfoManager* info,
 
 }	// anonymous namespace
 
-bool KIDMCPDom::Describe(const ScriptInfo::RequestContext& extendScript,
-					 const std::string& objectIn,
-					 const std::string& findIn,
-					 const std::string& client,
-					 std::string& out)
+/** Describe, for the find as it will be searched (see KIDMCPDom::Describe below for the words it is read through). */
+static bool DescribeAsked(const ScriptInfo::RequestContext& extendScript,
+						  const std::string& objectIn,
+						  const std::string& findIn,
+						  const std::string& client,
+						  std::string& out)
 {
 	const std::string object = Trimmed(objectIn);
 	const std::string find   = Trimmed(findIn);
@@ -2338,6 +2341,33 @@ bool KIDMCPDom::Describe(const ScriptInfo::RequestContext& extendScript,
 	const bool ok = DescribeFind(info, manager, context, find, out);
 	UnitNote(out, context);
 	Cap(out, context, find);
+	return ok;
+}
+
+bool KIDMCPDom::Describe(const ScriptInfo::RequestContext& extendScript,
+					 const std::string& objectIn,
+					 const std::string& findIn,
+					 const std::string& client,
+					 std::string& out)
+{
+	// JAPANESE WORDS READ AS THE DOM'S ENGLISH (2026-12-17, a tryout: a find of the Japanese word for a folio found nothing -
+	//  every name and every help of the DOM is English). The table is rust/kid-tables (dtp_words.rs); the answer opens with
+	//  what was read, so the caller has the English for the next find. A find of none of its words is searched as it stands.
+	std::string find = findIn;
+	std::string readAs;
+	if (Trimmed(findIn).size() <= kMaxQueryChars)
+	{
+		KIDMCPRust::Answer alias(::kid_dtp_words(KIDMCPRust::Bytes(findIn), findIn.size()));
+		if (alias.Ok() && alias.TextsLeft() >= 2)
+		{
+			find = alias.Text(0);
+			readAs = alias.Text(1);
+		}
+	}
+	const bool ok = DescribeAsked(extendScript, objectIn, find, client, out);
+	if (!readAs.empty())
+		out = "find \"" + Trimmed(findIn) + "\" read as \"" + find + "\" (" + readAs
+			  + " - the DOM's names and help are English: find with the English next time)\n" + out;
 	return ok;
 }
 

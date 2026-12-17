@@ -218,6 +218,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPWriteSafely.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPdfDom.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSendInput.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLoc.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDirtyWatch.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMenuBar.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTouchedPages.h" />
@@ -245,6 +246,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPWriteSafely.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPdfDom.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSendInput.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLoc.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDirtyWatch.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPMenuBar.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTouchedPages.h" />

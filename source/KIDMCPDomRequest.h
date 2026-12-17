@@ -133,6 +133,10 @@ namespace KIDMCPDomRequest
 		Held& operator=(const Held&);
 	};
 
+	// What a script is asking of the DOM at this moment - "set TextFrame.rotationAngle = 1e+300 of /document[...]" - or "": for
+	// the crash record (KIDMCPCrashWatch), which reads it while the process dies. A fixed buffer; the main thread writes it.
+	const char* AskedNow();
+
 	// A script runs from here to the scope's end: the language's runner makes one around each run, after the run is
 	// marked running and before the script starts - so it ends before that mark does.
 	// oneStep: the run itself is one step of undo already (the runner's entire-script mode - a job's call, a trial): the

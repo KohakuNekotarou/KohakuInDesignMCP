@@ -1185,6 +1185,17 @@ bool FindThread(const std::string& idAsAsked, const std::string& document,
 		id = hex;
 	}
 
+	// AND "u" WITH A SCRIPT'S DECIMAL id (2026-12-17, a tryout: "u235" for the story.id 235 was "no thread", and only
+	//  "ueb" went) - tried as it is first, as hex, then as the decimal it looks like.
+	std::string alsoId;
+	if (idAsAsked.size() > 1 && idAsAsked[0] == 'u' && idAsAsked.find_first_not_of("0123456789", 1) == std::string::npos)
+	{
+		char hex[32];
+		std::snprintf(hex, sizeof(hex), "u%lx", std::strtoul(idAsAsked.c_str() + 1, nil, 10));
+		if (id != hex)
+			alsoId = hex;
+	}
+
 	IDocument* const doc = ChosenDocument(document, why);
 	if (doc == nil)
 		return false;
@@ -1209,7 +1220,7 @@ bool FindThread(const std::string& idAsAsked, const std::string& document,
 			continue;
 
 		const std::string storyId = StoryIdOf(storyRef.GetUID());
-		if (id.compare(0, storyId.size(), storyId) != 0)
+		if (id.compare(0, storyId.size(), storyId) != 0 && (alsoId.empty() || alsoId.compare(0, storyId.size(), storyId) != 0))
 			continue;
 
 		std::vector<ThreadPlace> threads;
@@ -1218,7 +1229,7 @@ bool FindThread(const std::string& idAsAsked, const std::string& document,
 
 		for (size_t t = 0; t < threads.size(); ++t)
 		{
-			if (threads[t].fId == id)
+			if (threads[t].fId == id || (!alsoId.empty() && threads[t].fId == alsoId))
 			{
 				out = threads[t];
 				modelOut = model;

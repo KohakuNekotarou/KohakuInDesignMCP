@@ -34,6 +34,7 @@
 #include "Utils.h"
 
 #include "KIDMCPCharacterGlyph.h"
+#include "KIDMCPLoc.h"						// JapaneseUI - which form of a font's name the DOM gives
 #include "KIDMCPScriptingDefs.h"
 
 namespace
@@ -244,11 +245,21 @@ ErrorCode KIDMCPCharacterGlyph::GetActualFont(IScriptRequestData* data, IScript*
 			name = component.font;
 		if (name.empty())
 		{
-			// Font.name's form: the family, a tab, the style - the native names, as appliedFont.name gives them (measured 2026-11-08 on
-			// a Japanese InDesign: Kozuka Mincho's Japanese family name, a tab, "R" - AppendFamilyName gave the English one).
+			// Font.name's form: the family, a tab, the style - as appliedFont.name gives them, IN THE INTERFACE'S LANGUAGE: the
+			// native names on a Japanese InDesign (measured 2026-11-08: Kozuka Mincho's Japanese family name, a tab, "R" -
+			// AppendFamilyName gave the English one), the roman ones on any other (2026-12-17, a tryout on an English InDesign
+			// 21.6.1: appliedFont.name read "Kozuka Gothic Pr6N<tab>B", and this answered with the Japanese family name).
 			PMString style;
-			font->AppendFamilyNameNative(name);
-			font->AppendStyleNameNative(style);
+			if (KIDMCPLoc::JapaneseUI())
+			{
+				font->AppendFamilyNameNative(name);
+				font->AppendStyleNameNative(style);
+			}
+			else
+			{
+				font->AppendFamilyName(name);
+				font->AppendStyleName(style);
+			}
 			// Never a tab with nothing after it: that is no font's name, and a script hands the answer back to appliedFont (an
 			// appliedFont of such a name was among the last calls before InDesign stopped, 2026-11-08 - not pinned down).
 			if (!style.empty())

@@ -356,7 +356,8 @@ void WatchAll()
 	for (size_t i = 0; i < ids.size(); ++i)
 	{
 		const std::int32_t n = Number(ids[i]);
-		if (KIDMCPUIRepeatRules::IsMinedAction(n) || (n >= kOwnLo && n <= kOwnHi) || (n >= kModelLo && n <= kModelHi))
+		// (2026-12-17) Nor the rest of the seven's plug-in: a recorded action's state is read to grey it and before doing it again.
+		if (KIDMCPUIRepeat::IsMinedForState(mgr, n) || (n >= kOwnLo && n <= kOwnHi) || (n >= kModelLo && n <= kModelHi))
 			continue;
 		// (2026-12-13) A script of the Scripts panel or menu: never recorded (IsScriptAction), so never listened to.
 		if (IsScriptAction(mgr, ids[i]))
@@ -552,7 +553,7 @@ bool ActionEnabledNow(std::int32_t n)
 		return false;
 	InterfacePtr<IActionManager> mgr(QueryActionManager());
 	IActiveContext* const ac = ActiveContext();
-	if (mgr == nil || ac == nil)
+	if (mgr == nil || ac == nil || KIDMCPUIRepeat::IsMinedForState(mgr, n))
 		return false;
 	const ActionID id(n);
 	if (!mgr->IsValidAction(id))
@@ -1070,6 +1071,35 @@ std::string HeardLine(const HeardAction& h)
 }	// anonymous namespace
 
 //========================================================================================
+
+/** WHETHER READING THIS ACTION'S STATE IS TO BE LEFT ALONE: the seven, and EVERY OTHER ACTION OF THE PLUG-IN THAT OWNS
+	THEM (2026-12-17). On the English InDesign 21.6.1, inspect_ui action=actions range=0-100000 - the seven skipped - ended
+	InDesign at CHARACTER PANEL.APLN, inside the one UpdateActionStates over the band (a tryout session; the record
+	is Adobe's crash report of that day). The seven were measured on 21.0, and which of the Character panel's items
+	reads NULL moves with the version. So no state is read for an action whose component's ClassID has the prefix of the
+	seven's component - the plug-in, found from whichever of the seven is registered. ONE DEFINITION for the UI half: the
+	action queries (KIDMCPUIAction.cpp) and the recent actions here, which read an action's state to grey or do it again.
+	The prefix is kept once found; while none of the seven is registered it is looked for again at the next call. Main thread. */
+bool KIDMCPUIRepeat::IsMinedForState(IActionManager* mgr, int32 id)
+{
+	if (KIDMCPUIRepeatRules::IsMinedAction(id))
+		return true;
+	if (mgr == nil || !mgr->IsValidAction(ActionID(id)))
+		return false;
+	static int32 sMinedPrefix = -1;		// -1: not found yet
+	for (int32 m = 26996; m <= 27002 && sMinedPrefix == -1; ++m)		// the seven of IsMinedAction
+	{
+		if (!KIDMCPUIRepeatRules::IsMinedAction(m) || !mgr->IsValidAction(ActionID(m)))
+			continue;
+		InterfacePtr<IActionComponent> component(mgr->QueryActionComponent(ActionID(m)));
+		if (component != nil)
+			sMinedPrefix = static_cast<int32>(::GetClass(component).Get() >> 8);
+	}
+	if (sMinedPrefix == -1)
+		return false;
+	InterfacePtr<IActionComponent> component(mgr->QueryActionComponent(ActionID(id)));
+	return component != nil && static_cast<int32>(::GetClass(component).Get() >> 8) == sMinedPrefix;
+}
 
 void KIDMCPUIRepeat::Startup()
 {
