@@ -199,3 +199,37 @@ fn an_unpainted_stroke_width_is_not_refused() {
     let svg = b"<svg width=\"10\" height=\"10\"><rect width=\"5\" height=\"5\" fill=\"red\" stroke=\"none\" stroke-width=\"1e300\"/></svg>";
     assert_eq!(read(svg, 1.0).map(|d| d.report.paths), Ok(1));
 }
+
+/// A long id under use elements that multiply one another: each drawing of it copies it (a 17 KB file wanted 6 GB).
+#[test]
+fn a_long_id_multiplied_by_uses_is_too_much() {
+    let big = "B".repeat(16_000);
+    let mut s = format!("<svg xmlns='http://www.w3.org/2000/svg'><defs><g id='l0'><g id='{big}'/></g>");
+    for l in 1..=5 {
+        s.push_str(&format!("<g id='l{l}'>"));
+        for _ in 0..13 {
+            s.push_str(&format!("<use href='#l{}'/>", l - 1));
+        }
+        s.push_str("</g>");
+    }
+    s.push_str("</defs><use href='#l5'/></svg>");
+    let why = read(s.as_bytes(), 1.0).expect_err("refused");
+    assert!(String::from_utf8_lossy(&why).contains("bytes of ids"), "{}", String::from_utf8_lossy(&why));
+}
+
+/// The same through a symbol: its group copies its paint's reference each time it is drawn.
+#[test]
+fn a_long_reference_on_a_symbol_multiplied_by_uses_is_too_much() {
+    let big = "B".repeat(16_000);
+    let mut s = format!("<svg xmlns='http://www.w3.org/2000/svg'><defs><symbol id='l0' fill='url(#{big})'/>");
+    for l in 1..=5 {
+        s.push_str(&format!("<g id='l{l}'>"));
+        for _ in 0..13 {
+            s.push_str(&format!("<use href='#l{}'/>", l - 1));
+        }
+        s.push_str("</g>");
+    }
+    s.push_str("</defs><use href='#l5'/></svg>");
+    let why = read(s.as_bytes(), 1.0).expect_err("refused");
+    assert!(String::from_utf8_lossy(&why).contains("bytes of ids"), "{}", String::from_utf8_lossy(&why));
+}

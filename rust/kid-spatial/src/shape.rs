@@ -241,12 +241,15 @@ impl Shape {
             r = r.max(p.0);
             b = b.max(p.1);
         }
+        // (finite points with a reach past f64's range reach no rectangle: an infinite one would make the whole list's
+        // index refuse to build, and every shape's answer would be empty)
         Some(Rect {
             left: l - self.reach,
             top: t - self.reach,
             right: r + self.reach,
             bottom: b + self.reach,
         })
+        .filter(Rect::is_sound)
     }
 
     /// Where p stands against the fill: on a line of it, or by how often the closed outlines wind round it.
@@ -492,7 +495,9 @@ fn reach_index(shapes: &[Shape]) -> Option<(Vec<u32>, Index)> {
     let (sound, rects): (Vec<u32>, Vec<Rect>) = shapes
         .iter()
         .enumerate()
-        .filter_map(|(i, shape)| shape.bounds().map(|rect| (i as u32, rect)))
+        // (each rectangle grown by NEAR: Touch::Counts holds two shapes as meeting up to NEAR apart, and two rectangles
+        // the rounding of a millionth apart must not be dropped before the shapes are held)
+        .filter_map(|(i, shape)| shape.bounds().map(|rect| rect.grown(NEAR)).filter(Rect::is_sound).map(|rect| (i as u32, rect)))
         .unzip();
     Index::build(rects).ok().map(|index| (sound, index))
 }

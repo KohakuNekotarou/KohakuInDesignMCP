@@ -556,6 +556,7 @@ impl Program {
 
     fn forget(&mut self) {
         self.names.clear();
+        self.called.clear();
         self.values.clear();
         self.lines.clear();
         self.loops.clear();

@@ -18,7 +18,7 @@
 //! (the DOM's characters too); the text of a table's cells and of the footnotes stands after the story's own, and the
 //! DOM reaches it through its cell or its footnote (an answer's path says so).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 use std::time::Duration;
 
@@ -412,11 +412,22 @@ fn style_literals(expression: &str) -> Vec<String> {
         let Some(after) = ["!=", "=", "eq", "ne"].iter().find_map(|op| after.strip_prefix(op)) else { continue };
         let after = after.trim_start();
         let Some(quote) = after.chars().next().filter(|c| *c == '\'' || *c == '"') else { continue };
-        if let Some(end) = after[1..].find(quote) {
-            let name = after[1..=end].to_owned();
-            if !out.contains(&name) {
-                out.push(name);
+        // (a quote written twice is one quote in the name, as XPath reads 'Kohaku''s')
+        let mut name = String::new();
+        let mut chars = after[1..].chars().peekable();
+        let mut closed = false;
+        while let Some(c) = chars.next() {
+            if c != quote {
+                name.push(c);
+            } else if chars.next_if_eq(&quote).is_some() {
+                name.push(quote);
+            } else {
+                closed = true;
+                break;
             }
+        }
+        if closed && !out.contains(&name) {
+            out.push(name);
         }
     }
     out
@@ -695,6 +706,9 @@ struct Grow {
     notes: Vec<String>,
     /// The objects left out for standing more than MOST_DEPTH deep: said in a note, not dropped without a word.
     too_deep: usize,
+    /// The objects being placed, from the outermost in: an object never stands under itself, however the tables name
+    /// its parents (a parent loop would otherwise be walked down to MOST_DEPTH).
+    placing: Vec<usize>,
 }
 
 impl Grow {
@@ -750,7 +764,7 @@ struct Made {
 
 fn build(document: &str, tables: &[Table], wants: &Wants) -> Result<Made, String> {
     let styles = Styles::of(tables)?;
-    let mut grow = Grow { builder: Builder::new(document), shown: Vec::new(), texts: HashMap::new(), counts: HashMap::new(), notes: Vec::new(), too_deep: 0 };
+    let mut grow = Grow { builder: Builder::new(document), shown: Vec::new(), texts: HashMap::new(), counts: HashMap::new(), notes: Vec::new(), too_deep: 0, placing: Vec::new() };
     let laid = if wants.objects { Some(laid_out(tables, wants)?) } else { None };
     if let Some(laid) = &laid {
         spreads(&mut grow, laid, &styles)?;
@@ -924,9 +938,12 @@ fn laid_out<'a>(tables: &'a [Table], wants: &Wants) -> Result<Laid<'a>, String> 
             }
         })
         .collect();
+    // An id twice in the table stands once, by its first row: children are found by id, so a second row would put every
+    // object under it in the tree again at each level below (two copies a level: 2^64 at MOST_DEPTH).
     let mut children: HashMap<&str, Vec<usize>> = HashMap::new();
+    let mut ids = HashSet::new();
     for (i, item) in items.iter().enumerate() {
-        if item.parent_class != "Spread" && item.parent_class != "MasterSpread" && item.parent != item.id {
+        if ids.insert(item.id) && item.parent_class != "Spread" && item.parent_class != "MasterSpread" && item.parent != item.id {
             children.entry(item.parent).or_default().push(i);
         }
     }
@@ -1168,9 +1185,13 @@ fn object(grow: &mut Grow, objects: &Objects, i: usize, page: Option<&PageRow>, 
     grow.open(Kind::Item, story, start, end, &attrs, at.to_owned(), format!("pageItems.itemByID({})", item.id), object_of(item.id))?;
     let within = standing.map(|s| Standing { how: None, ..*s });
     if let Some(kids) = kids {
+        grow.placing.push(i);
         for &c in kids {
-            object(grow, objects, c, page, styles, at, depth + 1, within.as_ref())?;
+            if !grow.placing.contains(&c) {
+                object(grow, objects, c, page, styles, at, depth + 1, within.as_ref())?;
+            }
         }
+        grow.placing.pop();
     }
     grow.close()
 }

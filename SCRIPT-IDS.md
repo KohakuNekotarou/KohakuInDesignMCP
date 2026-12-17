@@ -13,12 +13,19 @@ that two plug-ins do not take the same: this is the list of Kohaku InDesign MCP'
 
 ## ScriptIDs
 
-466 codes in version 0.3.0: 429 registered; 3 registered under an earlier name, to be applied for again with the new one; 34 not
-registered yet, to be applied for. Where Adobe's registry already held a name, it recorded
+464 codes in version 0.3.7: 419 registered; 3 registered under an earlier name, to be applied for again with the new one; 35 not
+registered yet, to be applied for; 7 are InDesign's own. Where Adobe's registry already held a name, it recorded
 ours with _k or _kk added; InDesign matches the code, not the name, so scripts use the name in the third column.
+
+InDesign's own: an enumerator named as one of InDesign's own enumerators (NONE, UNKNOWN, DEFAULT...) has InDesign's code.
+InDesign reads an IDML or a snippet by these names, so one name must not stand for two codes while the plug-in is loaded.
 
 | Code | Kind | Name | Object | Status | Note |
 |---|---|---|---|---|---|
+| `Dflt` | Enumerator | default |  | InDesign's own |  |
+| `Fill` | Enumerator | fill |  | InDesign's own |  |
+| `Strk` | Enumerator | stroke |  | InDesign's own |  |
+| `Unkn` | Enumerator | unknown |  | InDesign's own |  |
 | `cKMl` | Object | kes caption line |  | Registered (2026-12-11) |  |
 | `cKMp` | Object | kes caption preference |  | Registered (2026-12-11) |  |
 | `cKMs` | Collection | kes caption lines |  | Registered (2026-12-11) |  |
@@ -41,6 +48,7 @@ ours with _k or _kk added; InDesign matches the code, not the name, so scripts u
 | `eKDv` | Method | kes overlaps | PageItem | Registered (2026-12-11) |  |
 | `eKDw` | Method | kes pinned | Application | Registered (2026-12-11) |  |
 | `eKDx` | Method | kes delete shortcut set | Application | Registered (2026-12-11) |  |
+| `eKEI` | Method | kes check import | Application | Not registered yet |  |
 | `eKEa` | Method | kes add recent files | Application | Not registered yet |  |
 | `eKEc` | Event | kes after double click | Application | Not registered yet |  |
 | `eKEd` | Method | kes duplicate items | Document, Spread, MasterSpread | Registered (2026-12-11) |  |
@@ -127,25 +135,20 @@ ours with _k or _kk added; InDesign matches the code, not the name, so scripts u
 | `eKWs` | Method | kes solid | Group | Registered (2026-12-11) |  |
 | `eKWt` | Method | kes turn | PageItem | Registered (2026-12-11) |  |
 | `eKWv` | Method | kes convert to paths | SVG | Registered (2026-12-11) |  |
-| `nKDK` | Enumeration | kes kinsoku | （列挙の型） | Not registered yet |  |
-| `nKDh` | Enumerator | hanging | （KesKinsoku の値） | Not registered yet |  |
-| `nKDi` | Enumerator | pushed in | （KesKinsoku の値） | Not registered yet |  |
-| `nKDn` | Enumerator | none | （KesKinsoku の値） | Not registered yet |  |
-| `nKDo` | Enumerator | pushed out | （KesKinsoku の値） | Not registered yet |  |
-| `nKDu` | Enumerator | unknown | （KesKinsoku の値） | Not registered yet |  |
-| `nKEK` | Enumeration | kes window state kind | （列挙の型） | Not registered yet |  |
-| `nKEi` | Enumerator | kes minimized | （KesWindowStateKind の値） | Not registered yet |  |
-| `nKEn` | Enumerator | kes normal | （KesWindowStateKind の値） | Not registered yet |  |
-| `nKEx` | Enumerator | kes maximized | （KesWindowStateKind の値） | Not registered yet |  |
+| `nKDK` | Enumeration | kes kinsoku |  | Not registered yet |  |
+| `nKDh` | Enumerator | hanging | kes kinsoku | Not registered yet |  |
+| `nKDi` | Enumerator | pushed in | kes kinsoku | Not registered yet |  |
+| `nKDo` | Enumerator | pushed out | kes kinsoku | Not registered yet |  |
+| `nKEK` | Enumeration | kes window state kind |  | Not registered yet |  |
+| `nKEi` | Enumerator | kes minimized | kes window state kind | Not registered yet |  |
+| `nKEn` | Enumerator | kes normal | kes window state kind | Not registered yet |  |
+| `nKEx` | Enumerator | kes maximized | kes window state kind | Not registered yet |  |
 | `nKFK` | Enumeration | kes plug in kind |  | Registered (2026-12-11) |  |
 | `nKFa` | Enumerator | adobe | kes plug in kind | Registered (2026-12-11) |  |
-| `nKFo` | Enumerator | other | kes plug in kind | Registered (2026-12-11) | registered as "other_k" |
 | `nKFr` | Enumerator | required | kes plug in kind | Registered (2026-12-11) | registered as "required_k" |
 | `nKFt` | Enumerator | this | kes plug in kind | Registered (2026-12-11) | registered as "this_k" |
-| `nKM0` | Enumerator | unknown | kes destination state | Registered (2026-12-11) | registered as "unknown_k" |
 | `nKMA` | Enumerator | master page | kes destination state | Registered (2026-12-11) |  |
 | `nKMB` | Enumerator | box | kmcp mark style | Registered (2026-12-11) |  |
-| `nKMC` | Enumerator | circle | kmcp mark style | Registered (2026-12-11) | registered as "circle_k" |
 | `nKMD` | Enumeration | kes destination state |  | Registered (2026-12-11) |  |
 | `nKME` | Enumerator | failed | kes plug in state | Registered (2026-12-11) |  |
 | `nKMF` | Enumerator | not for this product | kes plug in state | Registered (2026-12-11) |  |
@@ -159,13 +162,10 @@ ours with _k or _kk added; InDesign matches the code, not the name, so scripts u
 | `nKMN` | Enumerator | note | kes destination state | Registered (2026-12-11) | registered as "note_k" |
 | `nKMO` | Enumerator | overset | kes destination state | Registered (2026-12-11) |  |
 | `nKMP` | Enumeration | kes plug in state |  | Registered (2026-12-11) |  |
-| `nKMQ` | Enumerator | none | kes epub page break source | Registered (2026-12-11) | registered as "none_k" |
 | `nKMR` | Enumerator | critical | kes plug in importance | Registered (2026-12-11) |  |
-| `nKMS` | Enumerator | stroke | kes item part | Registered (2026-12-11) | registered as "stroke_k" |
 | `nKMT` | Enumeration | kes tightness |  | Registered (2026-12-11) |  |
 | `nKMU` | Enumeration | kes plug in importance |  | Registered (2026-12-11) |  |
 | `nKMV` | Enumerator | very tight | kes tightness | Registered (2026-12-11) |  |
-| `nKMW` | Enumerator | wavy | kmcp mark style | Registered (2026-12-11) | registered as "wavy_k" |
 | `nKMX` | Enumerator | isbn | kes epub page break source | Registered (2026-12-11) |  |
 | `nKMY` | Enumerator | other | kes epub page break source | Registered (2026-12-11) |  |
 | `nKMZ` | Enumerator | uncapitalized sentence | kes spelling error kind | Registered (2026-12-11) |  |
@@ -174,22 +174,18 @@ ours with _k or _kk added; InDesign matches the code, not the name, so scripts u
 | `nKMc` | Enumerator | caret | kmcp mark style | Registered (2026-12-11) |  |
 | `nKMd` | Enumerator | deleted | kes destination state | Registered (2026-12-11) |  |
 | `nKMe` | Enumerator | other location | kes destination state | Registered (2026-12-11) |  |
-| `nKMf` | Enumerator | fill | kes item part | Registered (2026-12-11) | registered as "fill_k" |
 | `nKMg` | Enumerator | not loaded | kes plug in state | Registered (2026-12-11) |  |
 | `nKMh` | Enumerator | hidden layer | kes destination state | Registered (2026-12-11) |  |
 | `nKMi` | Enumerator | hidden item | kes destination state | Registered (2026-12-11) |  |
-| `nKMj` | Enumerator | default | kes plug in importance | Registered (2026-12-11) | registered as "default_k" |
 | `nKMk` | Enumerator | misspelled | kes spelling error kind | Registered (2026-12-11) |  |
 | `nKMl` | Enumerator | loose | kes tightness | Registered (2026-12-11) |  |
 | `nKMm` | Enumerator | missing | kes destination state | Registered (2026-12-11) |  |
-| `nKMn` | Enumerator | normal | kes tightness | Registered (2026-12-11) | registered as "normal_k" |
 | `nKMo` | Enumerator | ok | kes destination state | Registered (2026-12-11) |  |
 | `nKMp` | Enumerator | pasteboard | kes destination state | Registered (2026-12-11) |  |
 | `nKMq` | Enumerator | repeated | kes spelling error kind | Registered (2026-12-11) |  |
 | `nKMr` | Enumerator | not for this feature set | kes plug in state | Registered (2026-12-11) |  |
 | `nKMs` | Enumerator | strike | kmcp mark style | Registered (2026-12-11) |  |
 | `nKMt` | Enumerator | tight | kes tightness | Registered (2026-12-11) |  |
-| `nKMu` | Enumerator | unknown | kes tightness | Registered (2026-12-11) | registered as "unknown_kk" |
 | `nKMv` | Enumerator | very loose | kes tightness | Registered (2026-12-11) |  |
 | `nKMw` | Enumerator | wash | kmcp mark style | Registered (2026-12-11) |  |
 | `nKMx` | Enumerator | unchecked | kes spelling error kind | Registered (2026-12-11) |  |
@@ -239,6 +235,8 @@ ours with _k or _kk added; InDesign matches the code, not the name, so scripts u
 | `nKWx` | Enumerator | helix | kes shape name | Registered (2026-12-11) |  |
 | `nKWy` | Enumerator | hypocycloid | kes shape name | Registered (2026-12-11) |  |
 | `nKWz` | Enumerator | zigzag | kes shape name | Registered (2026-12-11) |  |
+| `none` | Enumerator | none |  | InDesign's own |  |
+| `norm` | Enumerator | normal |  | InDesign's own |  |
 | `pKD1` | Property | kes x | PageItem | Registered (2026-12-11) |  |
 | `pKD2` | Property | kes y | PageItem | Registered (2026-12-11) |  |
 | `pKD3` | Property | kes pixel width | Image | Registered (2026-12-11) |  |
@@ -292,15 +290,17 @@ ours with _k or _kk added; InDesign matches the code, not the name, so scripts u
 | `pKDz` | Parameter | kes other | kes overlaps | Registered (2026-12-11) |  |
 | `pKEA` | Property | kes recent actions | Application | Not registered yet |  |
 | `pKEB` | Property | kes window bounds | Application | Not registered yet |  |
-| `pKEF` | Property(引数) | kes files | （kesAddRecentFiles・kesRemoveRecentFiles の引数） | Not registered yet |  |
+| `pKEF` | Property (argument) | kes files | argument of kesAddRecentFiles, kesRemoveRecentFiles | Not registered yet |  |
+| `pKEI` | Property | kes import alert | Application | Not registered yet |  |
 | `pKEP` | Property | kes remember window place | Application | Not registered yet |  |
-| `pKER` | Property | kes page references | Story・Text（文字・語・挿入点・段落ほか）・TextStyleRange | Not registered yet |  |
+| `pKER` | Property | kes page references | Story, Text (characters, words, insertion points, paragraphs...), TextStyleRange | Not registered yet |  |
 | `pKES` | Property | kes window state | Application | Not registered yet |  |
 | `pKEW` | Property | kes watch actions | Application | Not registered yet |  |
 | `pKEb` | Parameter | kes by | kes overlapping items | Registered (2026-12-11) |  |
 | `pKEc` | Parameter | kes columns | kes index table | Registered (2026-12-11) |  |
 | `pKEe` | Parameter | kes edge | kes items leaving | Registered (2026-12-11) |  |
 | `pKEf` | Property | kes recent files | Application | Not registered yet |  |
+| `pKEi` | Property | kes import problems | Application | Not registered yet |  |
 | `pKEj` | Parameter | kes job | kes trial, kes with views held | Registered (2026-12-11) |  |
 | `pKEk` | Parameter | kes stroke | kes overlapping items, kes items leaving | Registered (2026-12-11) |  |
 | `pKEl` | Parameter | kes tolerance | kes duplicate items | Registered (2026-12-11) |  |
@@ -478,10 +478,11 @@ ours with _k or _kk added; InDesign matches the code, not the name, so scripts u
 | `pKWc` | Parameter | kes sides | kes solid | Registered (2026-12-11) |  |
 | `pKWd` | Parameter | kes distance | kes turn, kes solid | Registered (2026-12-11) |  |
 | `pKWg` | Parameter | kes source | kes place s v g | Registered (2026-12-11) |  |
-| `pKWj` | Property | kes aki | Text（Story・Paragraph・Line・Character ほか文字の範囲） | Not registered yet |  |
+| `pKWj` | Property | kes aki | Text (Story, Paragraph, Line, Character and the other ranges of text) | Not registered yet |  |
 | `pKWk` | Property | kes kinsoku | Line | Not registered yet |  |
 | `pKWl` | Parameter | kes light | kes solid | Registered (2026-12-11) |  |
 | `pKWn` | Parameter | kes tints | kes solid | Registered (2026-12-11) |  |
 | `pKWo` | Parameter | kes origin | kes place s v g | Registered (2026-12-11) |  |
 | `pKWs` | Parameter | kes zoom | kes turn, kes solid | Registered (2026-12-11) |  |
 | `pKWt` | Parameter | kes thickness | kes solid | Registered (2026-12-11) |  |
+| `swvy` | Enumerator | wavy |  | InDesign's own |  |

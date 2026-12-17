@@ -21,6 +21,7 @@ fn block(id: u32, content: Content, l: f64, t: f64, r: f64, b: f64) -> Block {
         direction: Direction::Horizontal,
         chars: if content == Content::Text { 120 } else { 0 },
         paragraphs: if content == Content::Text { 1 } else { 0 },
+        tables: 0,
         size: 10.0,
         style: String::new(),
         painted: content == Content::Empty,
@@ -383,6 +384,34 @@ fn a_large_two_digit_number_alone_is_still_an_ornament() {
     let blocks = [number, sized(text(2, 220.0, 40.0, 560.0, 760.0), 1500, 10.0)];
     let readings = read(&[page(1, 1, 0)], &blocks, &[]);
     assert_eq!(reading_of(&readings, 1).role, Role::Decoration, "{}", reading_of(&readings, 1).why);
+}
+
+#[test]
+fn a_frame_holding_a_table_is_body_not_an_ornament_nor_a_caption() {
+    // (2026-12-17) a table stands in its story's text as one character: the frame of a 3 x 5 table was an ornament - and, set
+    //  smaller than the body above a picture, it would be that picture's caption
+    let mut table = sized(text(1, 40.0, 300.0, 560.0, 500.0), 1, 9.0);
+    table.tables = 1;
+    let blocks = [sized(text(2, 40.0, 40.0, 560.0, 260.0), 1500, 10.0), table, block(3, Content::Image, 40.0, 515.0, 300.0, 700.0)];
+    let readings = read(&[page(1, 1, 0)], &blocks, &[]);
+    assert_eq!(reading_of(&readings, 1).role, Role::Body, "{}", reading_of(&readings, 1).why);
+    assert!(reading_of(&readings, 1).why.contains("holds 1 table"), "{}", reading_of(&readings, 1).why);
+    assert_eq!(reading_of(&readings, 1).caption_of, None);
+}
+
+#[test]
+fn tall_frames_at_the_same_top_on_two_pages_are_no_running_heads() {
+    // (2026-12-17) a short vertical line of verse set from the top down on each of two pages: its top is near the page's top,
+    //  the rest of it is not - a running head lies wholly in the band at the head or the foot
+    let one = styled(sized(vertical(1, 500.0, 40.0, 540.0, 600.0), 17, 10.0), "[Basic Paragraph]");
+    let mut two = styled(sized(vertical(2, 500.0, 40.0, 540.0, 600.0), 17, 10.0), "[Basic Paragraph]");
+    two.page = Some(2);
+    let mut body_two = sized(text(4, 40.0, 120.0, 460.0, 760.0), 1500, 10.0);
+    body_two.page = Some(2);
+    let blocks = [one, two, sized(text(3, 40.0, 120.0, 460.0, 760.0), 1500, 10.0), body_two];
+    let readings = read(&[page(1, 1, 0), page(2, 2, 1)], &blocks, &[]);
+    assert_ne!(reading_of(&readings, 1).role, Role::RunningHead, "{}", reading_of(&readings, 1).why);
+    assert_ne!(reading_of(&readings, 2).role, Role::RunningHead, "{}", reading_of(&readings, 2).why);
 }
 
 #[test]

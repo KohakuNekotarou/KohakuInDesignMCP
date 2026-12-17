@@ -27,6 +27,8 @@ struct StoryFacts<'a> {
     first: Option<(i64, &'a str)>,
     /// Characters set at each size.
     sizes: Vec<(f64, usize)>,
+    /// The tables it holds, one inside another's cell too.
+    tables: usize,
     text: String,
 }
 
@@ -60,6 +62,14 @@ fn stories<'a>(tables: &'a [Table]) -> Result<HashMap<&'a str, StoryFacts<'a>>, 
             }
             if f.text.is_empty() && start == 0 {
                 f.text = pv.cell(r, 3).chars().take(TEXT_KEPT).collect();
+            }
+        }
+    }
+    // (a table stands in its story's text as one character, so its frame's length says nothing of it: text_nodes opens each)
+    if let Some(nv) = view(tables, "text_nodes", &["story", "op", "what"], &[])? {
+        for r in nv.rows {
+            if matches!(nv.cell(r, 1).trim(), "o" | "n") && nv.cell(r, 2).trim() == "table" {
+                facts.entry(nv.cell(r, 0).trim()).or_default().tables += 1;
             }
         }
     }
@@ -179,6 +189,7 @@ pub(super) fn readings<'a>(tables: &'a [Table], pages: &[PageRow<'a>], objects: 
             direction: frame.map_or(Direction::Horizontal, |f| f.2),
             chars: story.map_or(0, |s| s.chars),
             paragraphs: story.map_or(0, |s| s.paragraphs),
+            tables: story.map_or(0, |s| s.tables),
             size: story.map_or(0.0, StoryFacts::size),
             style: story.and_then(|s| s.first).map_or(String::new(), |f| f.1.to_owned()),
             painted,

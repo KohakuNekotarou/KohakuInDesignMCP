@@ -18,6 +18,7 @@
 
 // Interface includes:
 #include "IActiveContext.h"			// GetContextDocument - the same door verify uses
+#include "IApplication.h"			// IScriptVersionInfo - ShapeWord's request context
 #include "IDataBase.h"				// GetClass - "is this UID still there, and what is it?"
 #include "IDocument.h"
 #include "IFrameList.h"				// the frames of one story = the pages text can spill onto
@@ -34,8 +35,11 @@
 #include "IPathGeometry.h"			// ShapeWord - the path the shape is read from
 #include "IPathUtils.h"				// IsLine / IsRectangle / IsOval / IsPolygon
 #include "IPageItemName.h"			// GetPageItemName - NameOf (expect matches a page item's name, 2026-11-03)
-#include "IScript.h"
+#include "IScript.h"				// GetObjectInfo - ShapeWord asks the DOM its own class (2026-12-17)
 #include "IScriptLabel.h"
+#include "IScriptManager.h"			// the ExtendScript manager - the request context ShapeWord asks under
+#include "IScriptUtils.h"			// QueryScriptManager
+#include "IScriptVersionInfo.h"		// GetCurrentScriptDOMVersion
 #include "ScriptingID.h"			// IID_ISCRIPTPERSIST				// GetTag - LabelOf (a page item carries IScript, not a bare IScriptLabel)
 #include "ISectionList.h"			// GetNthSectionUID - which section a page is in (2026-10-13)
 #include "ISession.h"
@@ -49,6 +53,9 @@
 
 // General includes:
 #include "GroupID.h"				// kGroupItemBoss - ShapeWord
+#include "JavaScriptID.h"			// kJavaScriptMgrBoss - ShapeWord
+#include "PMLocaleId.h"
+#include "ScriptInfo.h"				// RequestContext / ObjectScriptElement - ShapeWord
 #include "PMString.h"
 #include "SplineID.h"				// kSplineItemBoss - ShapeWord
 #include "TextOnPathID.h"			// kTOPSplineItemBoss - HolderOfStory
@@ -112,6 +119,39 @@ UID KIDMCPTouchedPages::PageOfItem(IDataBase* db, UID uid)
 }
 
 
+namespace {
+
+/** The DOM's own class of a page item - "Rectangle", "TextFrame", ... - or "" when the DOM gives none.
+	THE DOM'S CLASS IS KEPT WITH THE ITEM, NOT READ FROM ITS PATH (2026-12-17, measured on 20 items with
+	 a probe): a rectangle plotted into (an open path), rounded, given three
+	 points, converted to a triangle or an oval, joined by Pathfinder's Add or made a compound path is still a Rectangle; a
+	 polygon given four right angles is still a Polygon, an oval given three points still an Oval. Only its content moves it:
+	 an oval made a text frame is a TextFrame. The path's shape named 7 of 15 otherwise ("GraphicLine", "PageItem").
+	 ExtendScript's request context, as the probe and KIDMCPIndex ask (Python's DOM gives the same names). */
+std::string DomClassOf(IDataBase* db, UID uid)
+{
+	InterfacePtr<IScript> script(db, uid, UseDefaultIID());
+	if (script == nil)
+		return std::string();
+	Utils<IScriptUtils> scriptUtils;
+	InterfacePtr<IScriptManager> js(scriptUtils.Exists() ? scriptUtils->QueryScriptManager(kJavaScriptMgrBoss) : nil);
+	InterfacePtr<IApplication> app(GetExecutionContextSession()->QueryApplication());
+	InterfacePtr<IScriptVersionInfo> versions(app, UseDefaultIID());
+	if (js == nil || versions == nil)
+		return std::string();
+	const ScriptInfo::RequestContext context(js, versions->GetCurrentScriptDOMVersion(), PMLocaleId());
+	const ScriptInfo::ObjectScriptElement* const element = script->GetObjectInfo(context);
+	if (element == nil)
+		return std::string();
+	// (Through its base: ObjectScriptElement hides the context's form - KIDMCPAllValues' ObjectName.)
+	PMString name = static_cast<const ScriptInfo::BaseScriptInfo*>(element)->GetFormattedName(context, kObjectElement);
+	name.SetTranslatable(kFalse);
+	return name.GetUTF8String().c_str();
+}
+
+}	// namespace
+
+
 std::string KIDMCPTouchedPages::ShapeWord(IDataBase* db, UID uid)
 {
 	if (db == nil || uid == kInvalidUID)
@@ -120,6 +160,11 @@ std::string KIDMCPTouchedPages::ShapeWord(IDataBase* db, UID uid)
 	if (cls != kSplineItemBoss && cls != kGroupItemBoss)
 		return std::string();
 
+	const std::string dom = DomClassOf(db, uid);
+	if (!dom.empty())
+		return dom;
+
+	// What the DOM did not name, guessed from the path as before 2026-12-17.
 	const UIDRef ref(db, uid);
 	Utils<IPageItemTypeUtils> types;
 	if (types.Exists() && types->IsGroup(ref))

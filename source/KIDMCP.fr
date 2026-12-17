@@ -296,6 +296,18 @@ resource ClassDescriptionTable(kSDKDefClassDescriptionTableResourceID)
 		}
 	},
 
+	/** What InDesign skipped reading an IDML or a snippet (2026-12-17, KIDMCPImportProblems.cpp): the INX manager's error handler,
+		made by the creator installed at startup, as the official sample's kSDKINXErrorHandlerBoss is (inxerrorlogging). Both editions.
+	*/
+	Class
+	{
+		kKIDMCPINXErrorHandlerBoss,
+		kInvalidClass,
+		{
+			IID_IINXERRORHANDLER,	kKIDMCPINXErrorHandlerImpl,
+		}
+	},
+
 	/** What the menu-bar column should currently say, put on the SESSION so there is exactly one
 		of it and it lives as long as the application.
 
@@ -1025,6 +1037,10 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPWatchActionsPropertyScriptElement, kReadWrite },
 				Property{ kKIDMCPRecentActionsPropertyScriptElement, kReadOnly },
 				Method{ kKIDMCPRepeatActionMethodScriptElement },
+				// 2026-12-17 - what InDesign skipped reading an IDML or a snippet (KIDMCPImportProblems)
+				Property{ kKIDMCPImportProblemsPropertyScriptElement, kReadOnly },
+				Property{ kKIDMCPImportAlertPropertyScriptElement, kReadWrite },
+				Method{ kKIDMCPCheckImportMethodScriptElement },
 			}
 		}
 
@@ -2163,7 +2179,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPAkiPropertyScriptElement,
 			p_KIDMCPAki,
 			"kes aki",							// name -> var aki = story.texts[0].kesAki;   // [[0, 0], [0, 50], [50, 0], ...] (2026-12-11 - KIDMCPAki)
-			"Each character's aki as InDesign composed it: for every character of the text - a story, a paragraph, a line, a cell's text, any run of characters - [before, after], the space set before and after the character's body, as percentages of its em along the line (two places). The body is the character's own box as the mojikumi set sees it: a full-width bracket, comma or full stop is half an em, a middle dot a quarter, a kana or a kanji the whole em, a Roman letter its advance. Tracking, kerning and tsume are taken off: what is left is the aki the composer set - the mojikumi set's spacing, justification, the space between Japanese and Roman text. Where InDesign's own numbers stop - leadingAki, trailingAki and the mojikumi set say what was asked, horizontalOffset where each caret stands - this says what each character got. NothingEnum.NOTHING for a side that cannot be told apart: a character laid out nowhere (overset, hidden); one that is not exactly one glyph of its own (a ligature, a tab, a return, InDesign's marks); proportional metrics (otfProportionalMetrics); Metrics kerning on a side a Japanese character takes part in (InDesign moves them by amounts nothing reports); ruby's base, warichu, tatechuyoko, a drop cap; a Roman character in vertical text. The text is composed first where an edit left it. Read-only, and nothing in the document changes - the document is not marked changed. Refused in words: more than 100000 characters in one reading. Without this plug-in it is undefined.",
+			"Each character's aki as InDesign composed it: for every character of the text - a story, a paragraph, a line, a cell's text, any run of characters - [before, after], the space set before and after the character's body, as percentages of its em along the line (two places). The body is the character's own box as the mojikumi set sees it: a full-width bracket, comma or full stop is half an em, a middle dot a quarter, a kana or a kanji the whole em, a Roman letter its advance. Tracking, kerning and tsume are taken off: what is left is the aki the composer set - the mojikumi set's spacing, justification, the space between Japanese and Roman text. Where InDesign's own numbers stop - leadingAki, trailingAki and the mojikumi set say what was asked, horizontalOffset where each caret stands - this says what each character got. Where Metrics kerning moves Japanese characters - the English edition's default - InDesign reports the move nowhere apart: a side a Japanese character takes part in is the space as set, the move in it (kerningMethod Metrics - Roman Only or None leaves them unmoved). NothingEnum.NOTHING for a side that cannot be told apart: a character laid out nowhere (overset, hidden); one that is not exactly one glyph of its own (a ligature, a tab, a return, InDesign's marks); proportional metrics (otfProportionalMetrics); ruby's base, warichu, tatechuyoko, a drop cap; a Roman character in vertical text. The text is composed first where an edit left it. Read-only, and nothing in the document changes - the document is not marked changed. Refused in words: more than 100000 characters in one reading. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ VariableArrayType( 2 ){ RealType, EnumType( kNothingEnumScriptElement ) } },
 			{}
 			kNoAttributeClass,
@@ -2942,6 +2958,39 @@ resource VersionedScriptElementInfo(1)
 			BoolType, "true when it was done",
 			{
 				p_KIDMCPNoteNumber, "kes number", "The row's number - the last item of a row of app.kesRecentActions. Left out: the newest.", Int32Type, kOptional,
+			}
+		}
+		// What InDesign skipped reading an IDML or a snippet (2026-12-17, KIDMCPImportProblems): what InDesign's INX reader itself
+		//  reports through IINXErrorHandler - it opens an IDML and places a snippet without a word when it leaves things out.
+		Property
+		{
+			kKIDMCPImportProblemsPropertyScriptElement,
+			p_KIDMCPImportProblems,
+			"kes import problems",				// name -> app.kesImportProblems
+			"What InDesign skipped the last time it read an IDML, an INX or a snippet - opened, placed (dragged too) or from a library - as InDesign's reader itself reports it: an element or a property it does not know, a reference to nothing, a value it did not take, XML it could not read. One line each, the same line once with how many times it came. An empty array when the last reading skipped nothing, or none happened since InDesign started. What was skipped is not in the document; what InDesign took without a word but reads otherwise than meant is not reported. app.kesCheckImport(file) reads a file without keeping anything. Without this plug-in it is undefined.",
+			VariableArrayType( kVariableLength ){ StringType },
+			{}
+			kNoAttributeClass,
+		}
+		Property
+		{
+			kKIDMCPImportAlertPropertyScriptElement,
+			p_KIDMCPImportAlert,
+			"kes import alert",					// name -> app.kesImportAlert
+			"True (the default) to have a person warned when an IDML or a snippet they opened or placed by hand had things skipped: one warning once the open or the placing has ended, with the first lines. Never while a script runs - the script reads app.kesImportProblems. The choice is kept with InDesign's defaults (the application label kesImportAlert) for the next start. Not a change to a document: nothing to undo. Without this plug-in it is undefined.",
+			BoolType,
+			{}
+			kNoAttributeClass,
+		}
+		Method
+		{
+			kKIDMCPCheckImportMethodScriptElement,
+			e_KIDMCPCheckImport,
+			"kes check import",					// name -> app.kesCheckImport(file)
+			"Reads an IDML (.idml), an INX document (.inx) or a snippet (.idms, .inds) as InDesign reads it and returns what was skipped - the lines of app.kesImportProblems - keeping nothing: an IDML is opened without a window and closed, a snippet is placed into a document of its own and closed; no document is changed, File > Open Recent is left as it was, and app.kesImportProblems is not changed. An empty array when nothing was skipped. A first line 'not opened: ...' or 'not placed: ...' when InDesign could not read it at all. A snippet's references are resolved against an empty document: one that names a style or a swatch the snippet does not carry may resolve in a document that has it. Without this plug-in it is undefined.",
+			VariableArrayType( kVariableLength ){ StringType }, "what InDesign skipped, one line each; empty when nothing",
+			{
+				p_KIDMCPPDFFile, "kes file", "The file: a File, or its full Windows path as a string.", VariableType { FileType, StringType }, kRequired,
 			}
 		}
 		Provider

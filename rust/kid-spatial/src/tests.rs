@@ -126,6 +126,37 @@ fn where_a_thing_stands_against_a_boundary() {
         Rect::new(0.0, 0.0, 0.0, 200.0).place_in(&page),
         Place::Inside
     );
+    // (a line along the page's edge that runs out past it crosses it: its part on the edge is inside)
+    assert_eq!(
+        Rect::new(-5.0, 0.0, 5.0, 0.0).place_in(&page),
+        Place::Crossing
+    );
+    assert_eq!(
+        Rect::new(100.0, 190.0, 100.0, 210.0).place_in(&page),
+        Place::Crossing
+    );
+    // (...a line that meets the page at one point does not, nor one along the edge's line beyond the corner)
+    assert_eq!(
+        Rect::new(-5.0, 0.0, 0.0, 0.0).place_in(&page),
+        Place::Outside
+    );
+    assert_eq!(
+        Rect::new(110.0, 0.0, 120.0, 0.0).place_in(&page),
+        Place::Outside
+    );
+    // (...nor a box that only meets the edge from outside, nor a point on the edge's line beyond the page)
+    assert_eq!(
+        Rect::new(-10.0, 0.0, 0.0, 50.0).place_in(&page),
+        Place::Outside
+    );
+    assert_eq!(
+        Rect::new(-10.0, -10.0, 0.0, 0.0).place_in(&page),
+        Place::Outside
+    );
+    assert_eq!(
+        Rect::new(-1.0, 0.0, -1.0, 0.0).place_in(&page),
+        Place::Outside
+    );
 }
 
 #[test]

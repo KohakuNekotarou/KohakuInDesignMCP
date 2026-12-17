@@ -52,9 +52,9 @@ namespace KIDMCPTouchedPages
 
 	/** What a spline or a group IS to a person, in the scripting DOM's words - "TextFrame", "Group", "GraphicLine",
 		"Rectangle", "Oval", "Polygon", "PageItem" - or "" when uid is neither (2026-10-12, the touched report).
-		THE SHAPE IS READ FROM THE PATH (IPathUtils), not from IPageItemTypeUtils::IsGraphicFrame: an empty frame is
-		 no graphic frame to InDesign, and the first live run printed "PageItem" for every rectangle a script had made
-		 with rectangles.add(). Main thread. Also called by the command interceptor, on first sight of an object it
+		THE DOM'S OWN CLASS (IScript::GetObjectInfo, 2026-12-17): it is kept with the item - a rectangle rounded or
+		 plotted into is still a Rectangle - so the path cannot tell it; the path is read only where the DOM names nothing.
+		 Main thread. Also called by the command interceptor, on first sight of an object it
 		 has placed - the only moment a deleted object can still be asked. */
 	std::string ShapeWord(IDataBase* db, UID uid);
 

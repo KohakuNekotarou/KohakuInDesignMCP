@@ -5,6 +5,7 @@
 //! for them, and whatever is not understood is a "no" - never a guess.
 
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
 use crate::inflate::{self, Refused};
 use crate::source::{Memory, Part, Source};
@@ -14,6 +15,7 @@ const MAX_STREAM: usize = 256 * 1024 * 1024; // what a cross-reference or object
 const MAX_SECTIONS: usize = 4096; // cross-reference sections chained by /Prev
 const MAX_OBJECTS: usize = 4_000_000; // cross-reference entries, and nodes of the page tree
 const MAX_INDIRECTION: u32 = 8; // an object needed to read another (/Length n 0 R)
+const MAX_SOURCE_BYTES: usize = 256 * 1024 * 1024; // what the pages' records copy out, all together (a page named many times copies its record each time)
 const MAX_PACKED: usize = 1024 * 1024 * 1024; // inflated object streams held at once; past it they are let go and read again
 
 pub const MEDIA: usize = 0;
@@ -125,6 +127,8 @@ struct Frame {
 struct Walk {
     path: Vec<Frame>, // from the root down to the node being read
     seen: HashSet<u32>,
+    kids_seen: HashSet<u32>, // the /Kids arrays that stand as objects of their own, by number
+    leaves: HashMap<u32, Rc<Value>>, // the pages read, by number: a page named many times is read from the file once
     pages: i64,
     declared: i64,
 }
@@ -314,6 +318,7 @@ pub struct Reader<'a, S: Source + ?Sized> {
     exhausted: bool, // there was not the memory for something the file asked for: nothing more is read
     ask: Ask,
     out: Answer,
+    copied: usize, // the bytes the pages' records have copied into out (MAX_SOURCE_BYTES)
 }
 
 impl<'a, S: Source + ?Sized> Reader<'a, S> {
@@ -334,6 +339,7 @@ impl<'a, S: Source + ?Sized> Reader<'a, S> {
             exhausted: false,
             ask,
             out: Answer::default(),
+            copied: 0,
         }
     }
 
@@ -875,6 +881,12 @@ impl<'a, S: Source + ?Sized> Reader<'a, S> {
                 if which == 0 { entry.document_id = id } else { entry.original_document_id = id }
             }
         }
+        self.copied = self
+            .copied
+            .saturating_add(entry.page_uids.len() * 4 + entry.document_id.len() + entry.original_document_id.len());
+        if self.copied > MAX_SOURCE_BYTES {
+            return self.no("the pages' records come to more than this reads");
+        }
         if let Some(last) = self.out.sources.last_mut() {
             *last = entry;
         }
@@ -911,6 +923,9 @@ impl<'a, S: Source + ?Sized> Reader<'a, S> {
         if !inner {
             // a page - and one named twice is two pages, as /Count counts it
             walk.pages += 1;
+            if walk.pages > MAX_OBJECTS as i64 {
+                return self.no("the page tree holds more pages than this reads");
+            }
             if walk.pages > walk.declared {
                 return self.no("the page tree holds more pages than /Count says");
             }
@@ -918,6 +933,13 @@ impl<'a, S: Source + ?Sized> Reader<'a, S> {
         }
         if !walk.seen.insert(number) {
             return self.no("the page tree comes back to a node it has been through");
+        }
+        // Two nodes that name one /Kids array would read its pages twice, and N such nodes N times: pages without end
+        // from a small file (each read again from the file). A page named twice is still two pages; an array twice is not.
+        if let Some(array) = node.find("Kids").filter(|k| k.kind == Kind::Ref)
+            && !walk.kids_seen.insert(array.num as u32)
+        {
+            return self.no("two nodes of the page tree share one /Kids array");
         }
         let Some(kids) = kids.filter(|k| k.kind == Kind::Array) else {
             return self.no("a node of the page tree has no /Kids");
@@ -933,7 +955,7 @@ impl<'a, S: Source + ?Sized> Reader<'a, S> {
 
     /// Walks the page tree in page order: counts its pages against declared, and hands each to on_page.
     fn walk(&mut self, root_number: u32, root: &Value, declared: i64) -> bool {
-        let mut walk = Walk { path: Vec::new(), seen: HashSet::new(), pages: 0, declared };
+        let mut walk = Walk { path: Vec::new(), seen: HashSet::new(), kids_seen: HashSet::new(), leaves: HashMap::new(), pages: 0, declared };
         if !self.enter(&mut walk, root_number, root, &Inherited::default()) {
             return false;
         }
@@ -949,9 +971,21 @@ impl<'a, S: Source + ?Sized> Reader<'a, S> {
             }
             let number = kid.num as u32;
             let from = top.down.clone(); // a copy: enter may lengthen the path
-            let Some(node) = self.load(number) else { return false };
+            // (a page named K times was read from the file K times: one 1 MB page named 100,000 times - 600 KB of
+            // /Kids - parsed 100 GB on InDesign's thread)
+            let node = match walk.leaves.get(&number) {
+                Some(page) => Rc::clone(page),
+                None => match self.load(number) {
+                    Some(node) => Rc::new(node),
+                    None => return false,
+                },
+            };
+            let pages = walk.pages;
             if !self.enter(&mut walk, number, &node, &from) {
                 return false;
+            }
+            if walk.pages > pages {
+                walk.leaves.entry(number).or_insert(node);
             }
         }
         if walk.pages == declared { true } else { self.no("the page tree holds fewer pages than /Count says") }
@@ -967,6 +1001,7 @@ impl<'a, S: Source + ?Sized> Reader<'a, S> {
         self.indirection = 0;
         self.why.clear();
         self.out = Answer::default();
+        self.copied = 0;
 
         if !self.open() {
             return false;

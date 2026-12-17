@@ -41,10 +41,16 @@ namespace KIDMCPIndex
 		std::vector<std::vector<KIDMCPSqlite::Value> >		fRows;
 		size_t												fTotal = 0;		///< every row, those beyond the rows kept too
 		std::vector<std::string>							fReads;			///< a line for each table it named: read again, and why - or as read so long ago
+		/** check_tamper: the tables whose changed cell the check caught, those it missed, and those it could change none in
+			(read from the text itself, or no cell to change). The changed cell is put back either way. */
+		std::vector<std::string>							fTamperCaught;
+		std::vector<std::string>							fTamperMissed;
+		std::vector<std::string>							fTamperNone;
 	};
 
 	/** One statement of a caller's, on this document's index. @param maxRows IN at most this many rows kept (fTotal counts all).
-		@param tamper IN KIDMCP's own suite: one cell a check re-reads is changed in the table first - the check must say so. */
+		@param tamper IN KIDMCP's own self-test: each table it names is read again, one cell the check re-reads changed in the table
+		first and put back once compared - Answer's fTamper* say whether the check caught it; the statement is answered as ever. */
 	bool Query(IDocument* doc, const std::string& sql, const std::vector<KIDMCPSqlite::Value>& parameters, size_t maxRows, bool tamper,
 			   Answer& out, std::string& why);
 

@@ -64,7 +64,11 @@ unsafe fn things_arg(things: *const KidThings) -> Result<Things, Vec<u8>> {
             array_arg(t.reach, t.count),
         )
     };
-    let outlines: usize = outline_counts.iter().map(|&n| n as usize).sum();
+    // (counted with a check: a sum that wrapped would leave the arrays read shorter than the counts walked below)
+    let outlines = outline_counts
+        .iter()
+        .try_fold(0usize, |sum, &n| sum.checked_add(n as usize))
+        .ok_or_else(|| b"too many outlines".to_vec())?;
     // SAFETY: as above.
     let (point_counts, closed) = unsafe {
         (
@@ -75,7 +79,10 @@ unsafe fn things_arg(things: *const KidThings) -> Result<Things, Vec<u8>> {
     if point_counts.len() != outlines || closed.len() != outlines {
         return Err(b"the outlines are missing".to_vec());
     }
-    let all: usize = point_counts.iter().map(|&n| n as usize).sum();
+    let all = point_counts
+        .iter()
+        .try_fold(0usize, |sum, &n| sum.checked_add(n as usize))
+        .ok_or_else(|| b"too many points".to_vec())?;
     let six = all
         .checked_mul(6)
         .ok_or_else(|| b"too many points".to_vec())?;
@@ -169,9 +176,10 @@ pub unsafe extern "C" fn kid_spatial_pairs(
     by_shape: i32,
     edges_count: i32,
 ) -> *mut KidAnswer {
-    // SAFETY: passed on from the caller's contract.
-    let read = unsafe { things_arg(things) };
     answered(|| {
+        // (read inside the catch: a panic while reading the caller's things is a "no" too, never an unwind into C)
+        // SAFETY: passed on from the caller's contract.
+        let read = unsafe { things_arg(things) };
         said(read.and_then(|t| {
             let pairs = if by_shape != 0 {
                 shape::overlapping_pairs(&t.shapes, touch_of(edges_count))
@@ -194,9 +202,10 @@ pub unsafe extern "C" fn kid_spatial_touching(
     by_shape: i32,
     edges_count: i32,
 ) -> *mut KidAnswer {
-    // SAFETY: passed on from the caller's contract.
-    let read = unsafe { things_arg(things) };
     answered(|| {
+        // (read inside the catch: a panic while reading the caller's things is a "no" too, never an unwind into C)
+        // SAFETY: passed on from the caller's contract.
+        let read = unsafe { things_arg(things) };
         said(read.and_then(|t| {
             let place = rect_at(&t.rects, of)?;
             if by_shape != 0 {
@@ -221,9 +230,10 @@ pub unsafe extern "C" fn kid_spatial_nearest(
     most: usize,
     reach: f64,
 ) -> *mut KidAnswer {
-    // SAFETY: passed on from the caller's contract.
-    let read = unsafe { things_arg(things) };
     answered(|| {
+        // (read inside the catch: a panic while reading the caller's things is a "no" too, never an unwind into C)
+        // SAFETY: passed on from the caller's contract.
+        let read = unsafe { things_arg(things) };
         said(read.and_then(|t| {
             let place = rect_at(&t.rects, of)?;
             let index = index_of(t.rects)?;
@@ -253,9 +263,10 @@ pub unsafe extern "C" fn kid_spatial_duplicates(
     things: *const KidThings,
     tolerance: f64,
 ) -> *mut KidAnswer {
-    // SAFETY: passed on from the caller's contract.
-    let read = unsafe { things_arg(things) };
     answered(|| {
+        // (read inside the catch: a panic while reading the caller's things is a "no" too, never an unwind into C)
+        // SAFETY: passed on from the caller's contract.
+        let read = unsafe { things_arg(things) };
         said(read.and_then(|t| {
             let groups = index_of(t.rects)?.duplicates(tolerance);
             let counted = groups
@@ -277,12 +288,13 @@ pub unsafe extern "C" fn kid_spatial_leaving(
     boundary: *const f64,
     outside_too: i32,
 ) -> *mut KidAnswer {
-    // SAFETY: passed on from the caller's contract.
-    let (read, four) = unsafe { (things_arg(things), array_arg(boundary, 4)) };
-    let edge = (four.len() == 4)
-        .then(|| Rect::new(four[0], four[1], four[2], four[3]))
-        .filter(|r| r.is_sound());
     answered(|| {
+        // (read inside the catch: a panic while reading the caller's things is a "no" too, never an unwind into C)
+        // SAFETY: passed on from the caller's contract.
+        let (read, four) = unsafe { (things_arg(things), array_arg(boundary, 4)) };
+        let edge = (four.len() == 4)
+            .then(|| Rect::new(four[0], four[1], four[2], four[3]))
+            .filter(|r| r.is_sound());
         said(read.and_then(|t| {
             let Some(edge) = edge else {
                 return Err(b"the boundary is not made of four finite numbers".to_vec());

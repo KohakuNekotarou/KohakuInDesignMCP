@@ -457,6 +457,10 @@ namespace KIDMCPCmdWatch
 
 	/** A request begins (KIDMCPVerify::NoteStage(nil)): OwnTimeUs counts from here. */
 	void ResetOwnTime();
+
+	/** (2026-12-17) Whether a script runs now - ExtendScript, UXP, COM or Python, a DOM request in progress or a script between its
+		requests: what the view moves' record calls "which scripting ran a script". Main thread. */
+	bool AnyScriptRunning();
 }
 
 #endif // __KIDMCPCmdWatch_h__

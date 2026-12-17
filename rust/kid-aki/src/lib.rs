@@ -8,8 +8,8 @@
 //!            before the body + what tsume took off before it
 //!   after  = the selection width - that offset - the glyph's advance + the empty part after the body + what tsume took
 //!            off after it - tracking - kerning
-//! Tsume takes its ratio of the gap between the body and the ink on each side. A side is told as unknown where something
-//! the arithmetic cannot take apart is in it (`gap_unknown`).
+//! Tsume takes its ratio of the gap between the body and the ink on each side. A side Metrics kerning moved a Japanese
+//! character on is the space as set, the move in it (`metrics_moved`): no interface gives the move apart.
 //!
 //! No unsafe code, no other crate.
 
@@ -72,17 +72,14 @@ pub fn body_by_class(class: i32) -> (f64, f64) {
     }
 }
 
-/// Whether the space between two neighbours on a line cannot be told: Metrics kerning moves a non-Roman character by
-/// amounts no interface gives back (measured: IPairKernDict, the font's kern lookups and the DOM's kerningValue all
-/// answer 0 there). `first` None: the start of the line; `second` None: its end.
-pub fn gap_unknown(first: Option<&Glyph>, second: Option<&Glyph>) -> bool {
-    let moved = |g: &Glyph| g.metrics && !g.roman;
-    match (first, second) {
-        (Some(a), Some(b)) => (a.metrics && (!a.roman || !b.roman)) || moved(b),
-        (Some(a), None) => moved(a),
-        (None, Some(b)) => moved(b),
-        (None, None) => false,
-    }
+/// Whether Metrics kerning moved the characters on the gap after `first` by amounts no interface gives back - a gap a
+/// Japanese character takes part in (measured: IPairKernDict, the font's kern lookups and the DOM's kerningValue answer 0
+/// there, or 0.2 pt where the wax shows 3.4). Kozuka Mincho Pr6N by Metrics (2026-12-17): an opening bracket's empty half
+/// nearly gone, kanji and kana 0.2 to 3.4 pt closer - the move is in the wax's widths and offsets, so the side is the space
+/// as set with no kern taken off. Before 2026-12-17 such a side was NOTHING: every Japanese side of a document under the
+/// English edition's default (Metrics) told nothing. `second` None: the line's end.
+pub fn metrics_moved(first: &Glyph, second: Option<&Glyph>) -> bool {
+    first.metrics && (!first.roman || second.is_some_and(|b| !b.roman))
 }
 
 /// Two places, and no negative zero.
@@ -110,19 +107,17 @@ pub fn aki_of(g: &Glyph) -> Aki {
     Aki { before: Some(rounded(before / g.em * 100.0)), after: Some(rounded(after / g.em * 100.0)) }
 }
 
-/// The glyphs of one composed line, in order: each one's two sides, with the sides Metrics kerning leaves untold.
+/// The glyphs of one composed line, in order: each one's two sides - a gap Metrics kerning moved Japanese characters on
+/// as set, the kern no reader gives not taken off.
 pub fn line(glyphs: &[Glyph]) -> Vec<Aki> {
     (0..glyphs.len())
         .map(|i| {
-            let mut aki = aki_of(&glyphs[i]);
-            let prev = if i > 0 { glyphs.get(i - 1) } else { None };
-            if gap_unknown(prev, Some(&glyphs[i])) {
-                aki.before = None;
+            let g = &glyphs[i];
+            if metrics_moved(g, glyphs.get(i + 1)) {
+                aki_of(&Glyph { kern: 0.0, ..*g })
+            } else {
+                aki_of(g)
             }
-            if gap_unknown(Some(&glyphs[i]), glyphs.get(i + 1)) {
-                aki.after = None;
-            }
-            aki
         })
         .collect()
 }
@@ -202,23 +197,30 @@ mod tests {
     }
 
     #[test]
-    fn metrics_beside_japanese_is_unknown() {
-        let kana = Glyph { metrics: true, ..g(13.8, -0.6) };
-        let dot = Glyph { metrics: true, empty_before: 0.25, empty_after: 0.25, ..g(25.0, 5.0) };
-        let out = line(&[kana, dot]);
-        assert_eq!(both(out[0]), (None, None));
-        assert_eq!(both(out[1]), (None, None));
-        // a Roman letter by Metrics before a kana set otherwise: that gap only
-        let a = Glyph { advance: 12.92, metrics: true, roman: true, ..g(12.92, 0.0) };
+    fn metrics_beside_japanese_is_the_space_as_set() {
+        // Kozuka Mincho Pr6N at 20 pt by Metrics (2026-12-17, each also set by None): InDesign moves Japanese characters - an
+        // opening bracket's empty half nearly gone, a kanji 0.6 pt closer - and no pair-kern reader says how much
+        // (IPairKernDict gave 0, and 0.2 pt after a katakana that moved 3.4). The side is the space as set, the move in it.
+        let open = Glyph { metrics: true, empty_before: 0.5, ..g(9.4, -9.6) };
+        let hi = Glyph { metrics: true, ..g(19.4, 0.0) };
+        let su = Glyph { metrics: true, kern: 0.2, ..g(16.6, 0.0) };
+        let out = line(&[open, hi, su]);
+        assert_eq!(both(out[0]), (Some(2.0), Some(-5.0)));
+        assert_eq!(both(out[1]), (Some(0.0), Some(-3.0)));
+        assert_eq!(both(out[2]), (Some(0.0), Some(-17.0)));
+        // the same bracket by None
+        let open = Glyph { empty_before: 0.5, ..g(20.0, 0.0) };
+        assert_eq!(both(line(&[open, g(20.0, 0.0)])[0]), (Some(50.0), Some(0.0)));
+        // a Roman letter by Metrics before a kana: the space as set, whatever IPairKernDict says of the pair
+        let a = Glyph { advance: 12.92, kern: -0.5, metrics: true, roman: true, ..g(12.92, 0.0) };
         let ka = g(20.0, 0.0);
         let out = line(&[a, ka, ka]);
-        assert_eq!(both(out[0]), (Some(0.0), None));
-        assert_eq!(both(out[1]), (None, Some(0.0)));
-        assert_eq!(both(out[2]), (Some(0.0), Some(0.0)));
-        // a kana set otherwise before a Roman letter by Metrics: told
-        let out = line(&[ka, a]);
         assert_eq!(both(out[0]), (Some(0.0), Some(0.0)));
         assert_eq!(both(out[1]), (Some(0.0), Some(0.0)));
+        assert_eq!(both(out[2]), (Some(0.0), Some(0.0)));
+        // a kana set otherwise before a Roman letter by Metrics
+        let out = line(&[ka, a]);
+        assert_eq!(both(out[0]), (Some(0.0), Some(0.0)));
     }
 
     #[test]

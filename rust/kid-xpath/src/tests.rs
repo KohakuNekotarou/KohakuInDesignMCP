@@ -442,6 +442,7 @@ fn a_name_the_tree_does_not_have_is_said_above_the_answer() {
     // (one it holds says nothing)
     assert!(!ask_ok("//paragraph[@style = '見出し2']").words.contains("no style the text"));
     assert_eq!(style_literals("//p[@style='A'] | //s[@style eq \"B\"] | //c[@style != 'A']"), vec!["A", "B"]);
+    assert_eq!(style_literals("//p[@style = 'Kohaku''s'] | //p[@style = \"say \"\"hi\"\"\"]"), vec!["Kohaku's", "say \"hi\""]);
 }
 
 #[test]

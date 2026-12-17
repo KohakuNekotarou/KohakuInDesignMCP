@@ -585,6 +585,13 @@ public:
 		action watched or none, the recent ones forgotten when off. Main thread only.
 		@return false with `why` when the choice could not be kept - the watch has turned all the same. */
 	virtual bool WatchActions(bool on, std::string& why) = 0;
+
+	// ---- WHAT INDESIGN SKIPPED READING AN IDML OR A SNIPPET (2026-12-17, KIDMCPImportProblems; the UI half's
+	//      KIDMCPUIImportAlert). APPENDED LAST.
+
+	/** text shown to the person in a warning once InDesign is idle and no command runs - asked for in the middle of the command
+		that read. Main thread. */
+	virtual void ShowImportProblems(const std::string& text) = 0;
 };
 
 /** ShortcutSets' flags (2026-11-03). */

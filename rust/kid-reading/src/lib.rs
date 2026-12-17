@@ -65,6 +65,8 @@ pub struct Block {
     pub chars: usize,
     /// Its story's paragraphs.
     pub paragraphs: usize,
+    /// The tables its story holds, one inside another's cell too (a table stands in its story's text as one character).
+    pub tables: usize,
     /// The point size most of its story's characters are set in.
     pub size: f64,
     /// Its story's first paragraph style, by name.

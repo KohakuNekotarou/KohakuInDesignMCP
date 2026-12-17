@@ -45,6 +45,7 @@
 #include "KIDMCPKeep.h"			// Shutdown - keep's stores (app.kesKeep's)
 #include "KIDMCPImageExport.h"	// Shutdown - a recording left going (kesRecordWebP), and the file it last wrote
 #include "KIDMCPPythonLang.h"	// Shutdown - a Python that scripts started: what its scripts left to be done at the end (2026-11-13)
+#include "KIDMCPImportProblems.h"	// Install / Shutdown - what InDesign skipped reading an IDML or a snippet: the INX error handler (2026-12-17)
 
 /** Implements IStartupShutdownService for the model half of Kohaku InDesign MCP. */
 class KIDMCPStartupShutdown : public CPMUnknown<IStartupShutdownService>
@@ -80,6 +81,9 @@ public:
 	virtual void Startup()
 	{
 		KIDMCPCmdWatch::Install();
+		// (2026-12-17) What InDesign skipped reading an IDML or a snippet - its reader's error handler installed, after the one
+		//  there (KIDMCPImportProblems). Both editions.
+		KIDMCPImportProblems::Install();
 		// (2026-10-28) The Defaults' size as InDesign started - what ping measures its growth against (KIDMCPDefaultsSize) - and
 		//  where the file is, which app.kesDefaultsSize reads in both editions.
 		KIDMCPDefaultsSize::Remember();
@@ -108,6 +112,7 @@ public:
 	{
 		KIDMCPPythonLang::Shutdown();	// Python, when a script started it (2026-11-13) - after the door, so no script can start: atexit functions, files left open
 		KIDMCPIndex::Shutdown();		// the document indexes' databases (2026-11-17) - after the door, so no statement can come
+		KIDMCPImportProblems::Shutdown();	// the INX error handler's creator - a function of this DLL's - taken out (2026-12-17)
 		KIDMCPCmdWatch::Shutdown();
 		KIDMCPLog::Shutdown();			// the command log's held outer command (2026-11-08) - after the interceptor is gone
 		KIDMCPCommandEvents::Shutdown();	// the command event's timer (2026-11-09) - it holds a function of this DLL's

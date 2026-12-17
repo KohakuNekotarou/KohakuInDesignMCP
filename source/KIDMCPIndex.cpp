@@ -223,7 +223,7 @@ public:
 
 	/** One table: its objects, each column of each, and the check against the handler's way. */
 	bool ReadTable(IScript* document, const SchemaTable& t, bool tamper, std::vector<std::vector<KValue> >& rows, size_t& checked,
-				   std::string& disagrees, std::string& why)
+				   std::string& disagrees, bool& planted, bool& caught, std::string& why)
 	{
 		// A ROW IS ASKED ITS COLUMNS' FIRST STEPS, AN OBJECT A PATH REACHES ONLY THE LATER ONES. One set for both asked every
 		//  object every name of the table it has: a run's font (no UID, so asked again for every run) was asked `index` for
@@ -259,7 +259,7 @@ public:
 				row.push_back(Eval(objects[r].fObject, &props, t.fColumns[c], objects[r].fPosition, false));
 			rows.push_back(row);
 		}
-		Check(t, objects, rows, tamper, checked, disagrees);
+		Check(t, objects, rows, tamper, checked, disagrees, planted, caught);
 		return true;
 	}
 
@@ -861,11 +861,16 @@ private:
 		}
 	}
 
-	/** THE CHECK: counts under some parents, and a dozen cells, asked again through the handler - what a script gets. */
-	void Check(const SchemaTable& t, const std::vector<Row>& objects, std::vector<std::vector<KValue> >& rows, bool tamper, size_t& checked, std::string& disagrees)
+	/** THE CHECK: counts under some parents, and a dozen cells, asked again through the handler - what a script gets.
+		tamper (check_tamper, the self-test): the first checked cell is changed in the table first and put back once it is compared -
+		`planted` says one was changed, `caught` that the check found it; every cell after it is checked as ever. */
+	void Check(const SchemaTable& t, const std::vector<Row>& objects, std::vector<std::vector<KValue> >& rows, bool tamper, size_t& checked,
+			   std::string& disagrees, bool& planted, bool& caught)
 	{
 		checked = 0;
 		disagrees.clear();
+		planted = false;
+		caught = false;
 		// (a) counts
 		std::map<IScript*, size_t> under;
 		std::vector<IScript*> parents;
@@ -895,16 +900,26 @@ private:
 		std::mt19937 pick(static_cast<unsigned>(Clock::now().time_since_epoch().count()));
 		for (size_t i = 0; i < kCheckedCells; ++i)
 			cells.push_back(std::make_pair(pick() % rows.size(), columns[pick() % columns.size()]));
+		const KValue kept = rows[cells[0].first][cells[0].second];
 		if (tamper)
 		{
 			KValue& v = rows[cells[0].first][cells[0].second];
 			v = (v.fKind == KValue::kInt) ? KValue::Int(v.fInt + 1) : KValue::Text("(changed by check_tamper)");
+			planted = true;
 		}
 		for (size_t i = 0; i < cells.size(); ++i)
 		{
 			const size_t r = cells[i].first, c = cells[i].second;
 			const KValue dom = Eval(objects[r].fObject, nil, t.fColumns[c], objects[r].fPosition, true);
 			++checked;
+			if (planted && i == 0)
+			{
+				// PUT BACK BEFORE ANY OTHER CELL IS COMPARED: the same cell may be drawn again, and the table is kept as read. A
+				//  passing self-test leaves nothing behind it (until 2026-12-17 the changed cell stayed, and the self-test's pass was
+				//  this very disagreement - the tool answered it as an error).
+				caught = !Same(dom, rows[r][c]);
+				rows[r][c] = kept;
+			}
 			if (!Same(dom, rows[r][c]))
 			{
 				disagrees = t.fName + "." + t.fColumns[c].fName + " of row " + std::to_string(r + 1) + " (" + t.fColumns[c].fPath + "): the table holds "
@@ -944,6 +959,8 @@ struct TableState
 	Clock::time_point	fReadAt;
 	size_t				fChecked = 0;
 	std::string			fDisagrees;		///< not empty: its last read disagreed with the DOM - nothing is answered from it
+	bool				fPlanted = false;	///< its last read was check_tamper's: one checked cell changed first (and put back)
+	bool				fCaught = false;	///< and the check found that cell
 };
 
 struct DocIndex
@@ -1100,6 +1117,7 @@ bool ReadInto(DocIndex& idx, IDocument* doc, IScript* script, TableState& s, boo
 	std::vector<std::vector<KValue> > rows;
 	size_t checked = 0;
 	std::string disagrees;
+	bool planted = false, caught = false;
 	const Clock::time_point began = Clock::now();
 	{
 		IDataBase::SaveRestoreModifiedState keepClean(db);		// a read must not leave it modified
@@ -1113,7 +1131,7 @@ bool ReadInto(DocIndex& idx, IDocument* doc, IScript* script, TableState& s, boo
 		else
 		{
 			IndexReader reader;
-			if (!reader.Open(why, seconds) || !reader.ReadTable(script, s.fTable, tamper, rows, checked, disagrees, why))
+			if (!reader.Open(why, seconds) || !reader.ReadTable(script, s.fTable, tamper, rows, checked, disagrees, planted, caught, why))
 				return false;
 		}
 	}
@@ -1138,9 +1156,13 @@ bool ReadInto(DocIndex& idx, IDocument* doc, IScript* script, TableState& s, boo
 	s.fReadAt = Clock::now();
 	s.fChecked = checked;
 	s.fDisagrees = disagrees;
+	s.fPlanted = planted;
+	s.fCaught = caught;
 	lines.push_back(s.fTable.fName + ": " + reason + " - " + std::to_string(rows.size()) + " row(s) in " + std::to_string(ms) + " ms, "
 		+ (s.fTable.fNative ? std::string("read from the text itself (the DOM leaves these rows out - none to check against)")
 							  : std::to_string(checked) + " cell(s) checked against the DOM")
+		+ (!planted ? std::string() : caught ? std::string(" (check_tamper: the cell it changed was caught, and put back)")
+										   : std::string(" (check_tamper: the cell it changed was NOT caught; put back)"))
 		+ (disagrees.empty() ? std::string() : std::string(": DISAGREES"))
 		+ (after.fGeneration != before.fGeneration ? std::string(" (!) reading it ran a command - a fault of what it reads") : std::string()));
 	return true;
@@ -1264,6 +1286,13 @@ bool KIDMCPIndex::Query(IDocument* doc, const std::string& sql, const std::vecto
 		{
 			why = "the index does not agree with the DOM - " + idx->fTables[named[n]].fDisagrees + ". Nothing answered from it (it is read again at the next statement that names it)";
 			return false;
+		}
+	// check_tamper's verdict, table by table - the caller says it; the statement is answered as ever (the changed cell is back).
+	if (tamper)
+		for (size_t n = 0; n < named.size(); ++n)
+		{
+			const TableState& s = idx->fTables[named[n]];
+			(!s.fPlanted ? out.fTamperNone : (s.fCaught ? out.fTamperCaught : out.fTamperMissed)).push_back(s.fTable.fName);
 		}
 	return statement->Run(parameters, kStatementSeconds, maxRows, out.fColumns, out.fRows, out.fTotal, why);
 }

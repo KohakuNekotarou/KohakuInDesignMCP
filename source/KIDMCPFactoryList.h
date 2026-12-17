@@ -44,3 +44,5 @@ REGISTER_PMINTERFACE(KIDMCPCommandEventsObserver, kKIDMCPCommandEventsObserverIm
 REGISTER_PMINTERFACE(KIDMCPHistoryObserver, kKIDMCPHistoryObserverImpl)	// ... its undo and redo (2026-11-16)
 REGISTER_PMINTERFACE(KIDMCPCommandJobFunctor, kKIDMCPCommandJobFunctorImpl)	// ... and kesOnCommand's jobs (2026-11-16)
 REGISTER_PMINTERFACE(KIDMCPTextEditRecorder, kKIDMCPTextEditRecorderImpl)
+// What InDesign skipped reading an IDML or a snippet (2026-12-17, KIDMCPImportProblems.cpp): the INX manager's error handler.
+REGISTER_PMINTERFACE(KIDMCPINXErrorHandler, kKIDMCPINXErrorHandlerImpl)

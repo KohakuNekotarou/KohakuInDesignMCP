@@ -580,3 +580,19 @@ fn many_pairs_shared_among_threads_are_the_pairs_of_a_plain_walk() {
     assert!(near >= super::PAIRS_A_THREAD * 2, "{near} pairs near each other: too few to be shared out");
     assert_eq!(overlapping_pairs(&shapes, Touch::Apart), want);
 }
+
+#[test]
+fn shapes_a_millionth_apart_are_a_pair_when_meeting_counts() {
+    let a = solid(0.0, 0.0, 10.0, 10.0, 0.0);
+    let b = solid(10.000_001, 0.0, 20.0, 10.0, 0.0);
+    assert!(a.overlaps(&b, Touch::Counts));
+    assert_eq!(overlapping_pairs(&[a.clone(), b.clone()], Touch::Counts), vec![(0, 1)]);
+    assert_eq!(overlapping(&[a, b], 0, Touch::Counts), vec![1]);
+}
+
+#[test]
+fn a_shape_reaching_past_the_numbers_leaves_the_others_their_pairs() {
+    let shapes = [solid(0.0, 0.0, 10.0, 10.0, 0.0), solid(5.0, 5.0, 15.0, 15.0, 0.0), solid(1e308, 1e308, 1.5e308, 1.5e308, 1e308)];
+    assert!(shapes[2].bounds().is_none());
+    assert_eq!(overlapping_pairs(&shapes, Touch::Counts), vec![(0, 1)]);
+}

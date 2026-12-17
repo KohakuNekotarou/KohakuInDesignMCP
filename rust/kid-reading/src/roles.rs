@@ -17,6 +17,9 @@ const CAPTION_MOST_PARAGRAPHS: usize = 4;
 const FOLIO_EDGE: f64 = 0.10;
 /// A running head stands within this share of its page's height from the top or the foot.
 const RUNNING_EDGE: f64 = 0.08;
+/// ... and lies wholly within this share of it, from that edge: a tall frame whose top is near the page's top is no running
+/// head (a vertical line of verse set from the top down).
+const RUNNING_DEPTH: f64 = 0.15;
 const RUNNING_MOST_CHARS: usize = 40;
 /// A running head is set no larger than this many times the body's size.
 const RUNNING_MOST_SCALE: f64 = 1.1;
@@ -170,7 +173,10 @@ pub(crate) fn roles(pages: &[Page], blocks: &[Block], read: &[bool]) -> Vec<Foun
             // (a title set large at the same place on two pages is two titles, not a running head)
             let body_size = body.get(&page.spread).copied().unwrap_or(0.0);
             let small = body_size <= 0.0 || b.size <= 0.0 || b.size <= body_size * RUNNING_MOST_SCALE;
-            (short && small && from_edge(&b.rect, &page.rect).0 <= RUNNING_EDGE).then_some((i, page.id, b.rect.top - page.rect.top))
+            let (edge, end) = from_edge(&b.rect, &page.rect);
+            let height = (page.rect.bottom - page.rect.top).max(f64::MIN_POSITIVE);
+            let depth = if end == "head" { (b.rect.bottom - page.rect.top) / height } else { (page.rect.bottom - b.rect.top) / height };
+            (short && small && edge <= RUNNING_EDGE && depth <= RUNNING_DEPTH).then_some((i, page.id, b.rect.top - page.rect.top))
         })
         .collect();
     let repeated = |i: usize| {
@@ -333,12 +339,13 @@ fn text_layout(b: &Block, page: &Page, body_size: f64, frames: &HashMap<u32, usi
         let letters: Vec<char> = b.text.trim().chars().collect();
         letters.len() == b.chars && letters.iter().all(|c| c.is_alphabetic())
     };
-    if b.chars <= ORNAMENT_MOST_CHARS && !word {
+    // (a table stands in its story's text as one character: a frame that holds one is no ornament, nor a caption)
+    if b.chars <= ORNAMENT_MOST_CHARS && !word && b.tables == 0 {
         return Layout::new(Role::Decoration, Certainty::Likely, vec![format!("{} character(s) in a frame of their own: an ornament", b.chars)]);
     }
     let short = b.chars <= CAPTION_MOST_CHARS && b.paragraphs <= CAPTION_MOST_PARAGRAPHS;
     let smaller = body_size > 0.0 && b.size > 0.0 && b.size < body_size;
-    if short {
+    if short && b.tables == 0 {
         let figure = grouped.map(|f| (gap(&b.rect, &f.rect), f)).or(near);
         if let Some((distance, f)) = figure {
             let turned = turned_a_quarter(b.rotation);
@@ -372,8 +379,11 @@ fn text_layout(b: &Block, page: &Page, body_size: f64, frames: &HashMap<u32, usi
         return Layout::new(Role::Sidebar, Certainty::Likely, evidence);
     }
     let threaded = b.story.and_then(|s| frames.get(&s)).is_some_and(|n| *n > 1);
-    if b.chars >= BODY_LEAST_CHARS || threaded {
+    if b.chars >= BODY_LEAST_CHARS || threaded || b.tables > 0 {
         let mut evidence = vec![format!("{} characters", b.chars)];
+        if b.tables > 0 {
+            evidence.push(format!("holds {} table(s)", b.tables));
+        }
         if threaded {
             evidence.push("its story runs through more than one frame".to_owned());
         }

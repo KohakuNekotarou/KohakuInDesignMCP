@@ -27,6 +27,8 @@ https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases
 
 Do it with InDesign quit. If an earlier version is in the `Plug-Ins` folder - the Scripts only edition (0.2.2 and before) too, which ends there: Kohaku InDesign MCP has all of it - take it out first: they have the same files.
 
+**If you have 0.3.6 or earlier, please update.** While one of those was loaded, InDesign could read some IDML files and snippets wrong: values written "Unknown" were refused, and - depending on the other plug-ins loaded with it - a condition with a wavy underline was not made and values written "Default" were refused. 0.3.7 corrects it (the cause: [Two things InDesign reads by name](#if-you-build-on-this-code-two-things-indesign-reads-by-name)).
+
 ## The MCP server
 **This MCP server is for Claude Code only.** It was made for Claude to work in InDesign, and the way it hands Claude Code the door's pass is Claude Code's. It does not take the place of other MCP servers for InDesign: it can be used beside them.
 
@@ -187,10 +189,10 @@ https://github.com/sponsors/KohakuNekotarou
 https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions
 
 ## IDs registered with Adobe
-So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku InDesign MCP's prefixes are registered, and 429 of the 466 ScriptIDs in 0.3.0 (December 2026); the other 37 - 34 added since, and 3 whose names changed after they were registered - are to be applied for. The list, with each one's state: `SCRIPT-IDS.md`.
+So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku InDesign MCP's prefixes are registered, and 419 of the 464 ScriptIDs in 0.3.7 (December 2026); 38 - 35 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
 
 ## Source code
-The source of what **Kohaku InDesign MCP** 0.3.6 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
+The source of what **Kohaku InDesign MCP** 0.3.7 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
 
 With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
 
@@ -198,6 +200,13 @@ With the source open, people without deep knowledge of programming can keep exte
 - The MCP server: it is published as the download only. A plug-in built from this source has the script functions and Python, without the MCP server.
 - The task start: `app.kesTaskStart()`, `app.kesTaskEnd()`, `app.kesTaskChanges()` and `story.kesTaskStartContents`. They work with a comparison of two versions of a document that is shared with another product, and that part is not published. The download has them; a plug-in built from this source does not.
 - The comments were written while it was being made: some name parts that are not published, or tell how something was measured.
+
+### If you build on this code: two things InDesign reads by name
+What you add to InDesign's scripting is also how InDesign writes and reads IDML files, snippets (`.idms`), InCopy files and libraries. Two things to know before you add to it:
+
+- **An enumerator named as one of InDesign's own must take InDesign's code.** These files hold enumerator values by name (`"Wavy"`, `"None"`, `"Default"`), and InDesign turns a name into a code by looking it up among all the enumerators loaded - InDesign's and every plug-in's. If a plug-in gives one of InDesign's names a code of its own, which code the name means depends on which plug-ins are loaded, and InDesign can read its own files wrong. That is what versions up to 0.3.6 did: ten enumerators had InDesign's names and their own codes. While the plug-in was loaded, values written "Unknown" in an IDML were refused; with other plug-ins loaded too, a condition in an IDML or a snippet was not made, and values written "Default" were refused. Among your own enumerators, too, keep one code for one name. Before you build, check every enumerator name in your `.fr` against InDesign's scripting type library (`Resources for Visual Basic.tlb`, in InDesign's Scripting Support folder): this repository's enumerators named as InDesign's are in `source/KIDMCPScriptingDefs.h`, with InDesign's codes.
+- **A property you add to an object in a document is written into IDML.** InDesign writes every scripting property of a page item, a story, a font, a document... into an exported IDML file, whether or not anyone used it, and reads it back on opening - into a file that may go to someone without your plug-in. To keep one out and still have it in scripting, add a second `VersionedScriptElementInfo` resource whose context is `kINXScriptManagerBoss` and list it under a `Provider` of `kNotSupported`. InDesign's SDK describes this in `source/sdksamples/basicshape/BscShp.fr` ("the preferred approach going forward"); this repository does it in `source/KIDMCP.fr` (search for `kNotSupported`).
+- To see what InDesign skipped reading a file - an unknown property, a value it does not take - this plug-in has `app.kesCheckImport(file)` (0.3.7).
 
 ## About Creation
 This plug-in was designed and implemented by **KohakuNekotarou** in collaboration with Anthropic's AI, **Claude (Claude Code)**.

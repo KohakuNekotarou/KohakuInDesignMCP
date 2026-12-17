@@ -2385,4 +2385,12 @@ void KIDMCPCmdWatch::ClearOwnTouched()
 
 // (TouchedDatabases - the others' set, listed - stood here until 2026-10-12; see above.)
 
+
+/* AnyScriptRunning
+*/
+bool KIDMCPCmdWatch::AnyScriptRunning()
+{
+	return RunningScripts() != 0;
+}
+
 // End, KIDMCPCmdWatch.cpp.

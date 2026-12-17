@@ -154,9 +154,14 @@ fn zeta_em(s: C) -> C {
     sum
 }
 
-/// The Riemann zeta function at s; NaN at its pole s = 1 and where a value passes f64.
+/// The highest |Im s| zeta is worked out at: Euler-Maclaurin takes about |Im s| terms, so a curve of 4,097 points at
+/// t = 1e6 kept InDesign's thread minutes, and past 2^53 its counter stopped moving and never ended. Past it: NaN, a
+/// break in the curve as any other value that is not a number.
+const ZETA_MOST_IM: f64 = 1e4;
+
+/// The Riemann zeta function at s; NaN at its pole s = 1, where a value passes f64, and past ZETA_MOST_IM.
 pub(crate) fn zeta_c(s: C) -> C {
-    if !s.re.is_finite() || !s.im.is_finite() || (s.re == 1.0 && s.im == 0.0) {
+    if !s.re.is_finite() || !s.im.is_finite() || s.im.abs() > ZETA_MOST_IM || (s.re == 1.0 && s.im == 0.0) {
         return c(f64::NAN, f64::NAN);
     }
     let z = if s.re >= 0.0 {
@@ -236,6 +241,12 @@ mod tests {
         assert!(near(z.re, 0.7980219851462756, 1e-12) && near(z.im, -0.11374430805293852, 1e-12), "{z:?}");
         let z = zeta_c(c(0.5, 40.0));
         assert!(near(z.re, 0.7930449525619246, 1e-12) && near(z.im, -1.0412746146510723, 1e-12), "{z:?}");
+    }
+
+    #[test]
+    fn zeta_far_up_the_line_is_no_number_rather_than_no_end() {
+        assert!(hardy_z(1e300).is_nan() && zeta_c(c(0.5, 1e8)).re.is_nan());
+        assert!(hardy_z(1e4).is_finite());
     }
 
     #[test]

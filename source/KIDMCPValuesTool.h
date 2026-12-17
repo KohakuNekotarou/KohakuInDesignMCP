@@ -74,6 +74,10 @@ namespace KIDMCPValuesTool
 	/** What CallBegins found had moved since the last call: "" when nothing had. To stand in front of the verify. */
 	std::string ChangedBetweenCalls();
 
+	/** (2026-12-17) The script about to cross to the main thread is click_widget's then_script, right after its own press: what the
+		next CallBegins finds moved is said as the press's, not as changed between calls. Any thread; the next CallBegins takes it. */
+	void PressedBefore();
+
 	/** A run_extendscript made with observe=false (2026-11-07 late night, proposal 0i-4): CallBegins and CallEnded were not run, so
 		what is known of every document is let go - the next call reads afresh and says nothing moved "between your calls" for what
 		this one did. values take's held reading and the task start's are left: they are asked for by name. */

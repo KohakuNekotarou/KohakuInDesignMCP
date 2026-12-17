@@ -228,7 +228,33 @@ bool KIDMCPSqlTool::Run(const Request& r, std::string& out)
 			out += "\n" + answer.fReads[i];
 		return false;
 	}
-	out = std::to_string(answer.fTotal) + " row(s) from " + whose;
+	// check_tamper SPEAKS FIRST (2026-12-17): its pass is an answer, not an error. Until then the caught change was returned
+	//  as "the index does not agree with the DOM" with isError set, and a caller read the self-test's pass as a failure.
+	std::string verdict;
+	if (r.fTamper)
+	{
+		const auto joined = [](const std::vector<std::string>& v)
+		{
+			std::string s;
+			for (size_t i = 0; i < v.size(); ++i)
+				s += (i ? ", " : "") + v[i];
+			return s;
+		};
+		if (!answer.fTamperMissed.empty())
+			verdict = "CHECK_TAMPER FAILED - the check did not catch the cell changed in " + joined(answer.fTamperMissed)
+				+ ": a wrong value in that table could be answered unseen (the cell is put back).";
+		else if (answer.fTamperCaught.empty())
+			verdict = "CHECK_TAMPER NOT MEASURED - no table the statement names had a checked cell to change"
+				+ (answer.fTamperNone.empty() ? std::string() : " (" + joined(answer.fTamperNone) + ": read from the text itself, or empty)")
+				+ ". Name a table read through the DOM that has rows: select count(*) from items.";
+		else
+			verdict = "CHECK_TAMPER PASSED - the cell changed in " + joined(answer.fTamperCaught) + " was caught by the check and put back"
+				+ (answer.fTamperNone.empty() ? std::string() : "; nothing to change in " + joined(answer.fTamperNone))
+				+ ". The statement's answer below is the index as read.";
+	}
+	const bool passed = !r.fTamper || (answer.fTamperMissed.empty() && !answer.fTamperCaught.empty());
+	out = verdict.empty() ? std::string() : verdict + "\n";
+	out += std::to_string(answer.fTotal) + " row(s) from " + whose;
 	if (answer.fTotal > answer.fRows.size())
 		out += " - the first " + std::to_string(answer.fRows.size()) + " shown (max_rows" + (wanted > kMostRows ? ", at most " + std::to_string(kMostRows) : std::string()) + ")";
 	for (size_t i = 0; i < answer.fReads.size(); ++i)
@@ -246,7 +272,7 @@ bool KIDMCPSqlTool::Run(const Request& r, std::string& out)
 	}
 	if (answer.fTotal > answer.fRows.size())
 		out += "\n(" + std::to_string(answer.fTotal - answer.fRows.size()) + " more row(s) held back)";
-	return true;
+	return passed;
 }
 
 // End, KIDMCPSqlTool.cpp.

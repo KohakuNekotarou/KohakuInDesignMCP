@@ -158,7 +158,10 @@ DECLARE_PMID(kClassIDSpace, kKIDMCPRepeatControlBoss, kKIDMCPPrefix + 34)
 // The click events (2026-12-11): the UI half's door to kesAfterDoubleClick / kesAfterMiddleClick - IKIDMCPClickControl.h. Both
 // editions have the events, so it stands outside the scripts-only cut.
 DECLARE_PMID(kClassIDSpace, kKIDMCPClickControlBoss, kKIDMCPPrefix + 35)
-// next free ClassID: kKIDMCPPrefix + 36
+// What InDesign skipped reading an IDML or a snippet (2026-12-17): the INX manager's error handler - KIDMCPImportProblems.cpp.
+// Both editions.
+DECLARE_PMID(kClassIDSpace, kKIDMCPINXErrorHandlerBoss, kKIDMCPPrefix + 36)
+// next free ClassID: kKIDMCPPrefix + 37
 
 // InterfaceIDs:
 // kKIDMCPPrefix + 0 WAS IID_IKIDMCPALERTSTATE - RETIRED, NOT FREE (2026-10-11, with kKIDMCPAlertStateBoss).
@@ -338,7 +341,9 @@ DECLARE_PMID(kImplementationIDSpace, kKIDMCPRepeatControlImpl, kKIDMCPPrefix + 4
 // (kKIDMCPPrefix + 48 was kKIDMCPScreenSwitchImpl - retired 2026-11-24 with the screen copy; not given again.)
 // The click events (2026-12-11) - IKIDMCPClickControl, KIDMCPClickEvents.cpp.
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPClickControlImpl, kKIDMCPPrefix + 49)
-// next free ImplementationID: kKIDMCPPrefix + 50
+// What InDesign skipped reading an IDML or a snippet (2026-12-17) - IINXErrorHandler, KIDMCPImportProblems.cpp.
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPINXErrorHandlerImpl, kKIDMCPPrefix + 50)
+// next free ImplementationID: kKIDMCPPrefix + 51
 
 // Resource IDs:
 /** The icon a .py has in the Scripts panel (KIDMCP.fr; the runner's GetFileIcon): PNGA / PNGAD at 16, +kHIDPIIconOffset
@@ -745,7 +750,12 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPWatchActionsPropertyScriptElement, kKIDM
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRecentActionsPropertyScriptElement, kKIDMCPBand2Prefix + 15)	// app.kesRecentActions
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPRepeatActionMethodScriptElement, kKIDMCPBand2Prefix + 16)	// app.kesRepeatAction
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPAfterRecentActionsChangeEventScriptElement, kKIDMCPBand2Prefix + 17)	// the event kesAfterRecentActionsChange
-// next free ScriptInfoID: kKIDMCPBand2Prefix + 18
+// +18 to +25 are the 2026-12-14 branches' (kesImportStyles, the panel selections, kesEngrave) - not merged yet, not free.
+// What InDesign skipped reading an IDML or a snippet (2026-12-17) - KIDMCPImportProblems.
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportProblemsPropertyScriptElement, kKIDMCPBand2Prefix + 26)	// app.kesImportProblems
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportAlertPropertyScriptElement, kKIDMCPBand2Prefix + 27)		// app.kesImportAlert
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPCheckImportMethodScriptElement, kKIDMCPBand2Prefix + 28)		// app.kesCheckImport
+// next free ScriptInfoID: kKIDMCPBand2Prefix + 29
 
 // InvalHandlerIDs: none.
 // kKIDMCPPencilUndoInvalHandlerID (kKIDMCPPrefix + 0) was the Blue Pencil's modified-flag inval

@@ -37,6 +37,11 @@ enum KIDMCPScriptClasses
 enum KIDMCPScriptEnumerators
 {
 	en_KIDMCPPython				= 'nKMy',	// n=enumerator  K=Kohaku  M=MCP  y=pYthon: the language, as IScriptManager::GetLanguageEnumerator names it (2026-11-13)
+	// A NAME INDESIGN'S OWN ENUMERATIONS HAVE TAKES INDESIGN'S CODE (2026-12-17). An IDML, a snippet or an ICML is read by
+	// enumerator NAME ("Default", "None", "Normal", "Unknown", "Wavy"...) looked up across every enumeration, so the same name
+	// under another code made InDesign read its own files wrong: a condition (UnderlineIndicatorAppearance="Wavy") was not made,
+	// "Default" and "Unknown" were refused - which of the two codes won changing with the plug-ins loaded. One name has one code
+	// among this plug-in's own too (circle, other). Checked against the enumerator names of InDesign's scripting type library.
 	// THE FIXED WORDS AS ENUMERATIONS (2026-11-16): the types
 	//  of KIDMCP's own, where InDesign has none that fits, and their members (KIDMCPEnumWords.cpp maps each to its word).
 	//  n=enumeration  K=Kohaku  then KIDMCP's tag (W the shapes, M the rest)  then the member.
@@ -86,22 +91,22 @@ enum KIDMCPScriptEnumerators
 	en_KIDMCPShapeContours                  = 'nKWv',	//   KesShapeName.CONTOURS
 	en_KIDMCPMarkStyle                      = 'nKMM',	// KmcpMarkStyle - the type
 	en_KIDMCPMarkStyleWash                  = 'nKMw',	//   KmcpMarkStyle.WASH
-	en_KIDMCPMarkStyleWavy                  = 'nKMW',	//   KmcpMarkStyle.WAVY
+	en_KIDMCPMarkStyleWavy                  = 'swvy',	//   KmcpMarkStyle.WAVY
 	en_KIDMCPMarkStyleStrike                = 'nKMs',	//   KmcpMarkStyle.STRIKE
 	en_KIDMCPMarkStyleCaret                 = 'nKMc',	//   KmcpMarkStyle.CARET
 	en_KIDMCPMarkStyleBox                   = 'nKMB',	//   KmcpMarkStyle.BOX
-	en_KIDMCPMarkStyleCircle                = 'nKMC',	//   KmcpMarkStyle.CIRCLE
+	en_KIDMCPMarkStyleCircle                = 'nKWc',	//   KmcpMarkStyle.CIRCLE
 	en_KIDMCPItemPart                       = 'nKMI',	// KesItemPart - the type
 	en_KIDMCPItemPartAny                    = 'nKMa',	//   KesItemPart.ANY
-	en_KIDMCPItemPartFill                   = 'nKMf',	//   KesItemPart.FILL
-	en_KIDMCPItemPartStroke                 = 'nKMS',	//   KesItemPart.STROKE
+	en_KIDMCPItemPartFill                   = 'Fill',	//   KesItemPart.FILL
+	en_KIDMCPItemPartStroke                 = 'Strk',	//   KesItemPart.STROKE
 	en_KIDMCPTightness                      = 'nKMT',	// KesTightness - the type
 	en_KIDMCPTightnessVeryLoose             = 'nKMv',	//   KesTightness.VERY_LOOSE
 	en_KIDMCPTightnessLoose                 = 'nKMl',	//   KesTightness.LOOSE
-	en_KIDMCPTightnessNormal                = 'nKMn',	//   KesTightness.NORMAL
+	en_KIDMCPTightnessNormal                = 'norm',	//   KesTightness.NORMAL
 	en_KIDMCPTightnessTight                 = 'nKMt',	//   KesTightness.TIGHT
 	en_KIDMCPTightnessVeryTight             = 'nKMV',	//   KesTightness.VERY_TIGHT
-	en_KIDMCPTightnessUnknown               = 'nKMu',	//   KesTightness.UNKNOWN
+	en_KIDMCPTightnessUnknown               = 'Unkn',	//   KesTightness.UNKNOWN
 	en_KIDMCPDestinationState               = 'nKMD',	// KesDestinationState - the type
 	en_KIDMCPDestinationStateOk             = 'nKMo',	//   KesDestinationState.OK
 	en_KIDMCPDestinationStateMissing        = 'nKMm',	//   KesDestinationState.MISSING
@@ -114,7 +119,7 @@ enum KIDMCPScriptEnumerators
 	en_KIDMCPDestinationStateDeleted        = 'nKMd',	//   KesDestinationState.DELETED
 	en_KIDMCPDestinationStateNote           = 'nKMN',	//   KesDestinationState.NOTE
 	en_KIDMCPDestinationStateOtherLocation  = 'nKMe',	//   KesDestinationState.OTHER_LOCATION
-	en_KIDMCPDestinationStateUnknown        = 'nKM0',	//   KesDestinationState.UNKNOWN - a digit: the 52 letters of nKM? are all taken (2026-11-16)
+	en_KIDMCPDestinationStateUnknown        = 'Unkn',	//   KesDestinationState.UNKNOWN - a digit: the 52 letters of nKM? are all taken (2026-11-16)
 	en_KIDMCPPlugInState                    = 'nKMP',	// KesPlugInState - the type
 	en_KIDMCPPlugInStateLoaded              = 'nKML',	//   KesPlugInState.LOADED
 	en_KIDMCPPlugInStateNotForThisProduct   = 'nKMF',	//   KesPlugInState.NOT_FOR_THIS_PRODUCT
@@ -123,7 +128,7 @@ enum KIDMCPScriptEnumerators
 	en_KIDMCPPlugInStateNotLoaded           = 'nKMg',	//   KesPlugInState.NOT_LOADED
 	en_KIDMCPPlugInImportance               = 'nKMU',	// KesPlugInImportance - the type
 	en_KIDMCPPlugInImportanceCritical       = 'nKMR',	//   KesPlugInImportance.CRITICAL
-	en_KIDMCPPlugInImportanceDefault        = 'nKMj',	//   KesPlugInImportance.DEFAULT
+	en_KIDMCPPlugInImportanceDefault        = 'Dflt',	//   KesPlugInImportance.DEFAULT
 	en_KIDMCPPlugInImportanceIgnore         = 'nKMG',	//   KesPlugInImportance.IGNORE
 	en_KIDMCPSpellingErrorKind              = 'nKMK',	// KesSpellingErrorKind - the type
 	en_KIDMCPSpellingErrorKindMisspelled    = 'nKMk',	//   KesSpellingErrorKind.MISSPELLED
@@ -132,7 +137,7 @@ enum KIDMCPScriptEnumerators
 	en_KIDMCPSpellingErrorKindUncapitalizedSentence = 'nKMZ',	//   KesSpellingErrorKind.UNCAPITALIZED_SENTENCE
 	en_KIDMCPSpellingErrorKindUnchecked     = 'nKMx',	//   KesSpellingErrorKind.UNCHECKED
 	en_KIDMCPEpubPageBreakSource            = 'nKMJ',	// KesEpubPageBreakSource - the type
-	en_KIDMCPEpubPageBreakSourceNone        = 'nKMQ',	//   KesEpubPageBreakSource.NONE
+	en_KIDMCPEpubPageBreakSourceNone        = 'none',	//   KesEpubPageBreakSource.NONE
 	en_KIDMCPEpubPageBreakSourceIsbn        = 'nKMX',	//   KesEpubPageBreakSource.ISBN
 	en_KIDMCPEpubPageBreakSourceOther       = 'nKMY',	//   KesEpubPageBreakSource.OTHER
 	// 2026-11-25 - the plug-in list (KIDMCPPlugInManager): what a plug-in is, read from its file. The tag F's enumerators (no 'nKF?' stood
@@ -140,14 +145,14 @@ enum KIDMCPScriptEnumerators
 	en_KIDMCPPlugInKind                     = 'nKFK',	// KesPlugInKind - the type
 	en_KIDMCPPlugInKindRequired             = 'nKFr',	//   KesPlugInKind.REQUIRED - InDesign's own, .rpln
 	en_KIDMCPPlugInKindAdobe                = 'nKFa',	//   KesPlugInKind.ADOBE - Adobe's, .apln: InDesign warns at its start when one is left out
-	en_KIDMCPPlugInKindOther                = 'nKFo',	//   KesPlugInKind.OTHER - a third party's or one's own, .pln
+	en_KIDMCPPlugInKindOther                = 'nKMY',	//   KesPlugInKind.OTHER - a third party's or one's own, .pln
 	en_KIDMCPPlugInKindThis                 = 'nKFt',	//   KesPlugInKind.THIS - Kohaku InDesign MCP's two
 	en_KIDMCPKinsoku                        = 'nKDK',	// KesKinsoku - the type (2026-12-10; tag D - the letters of nKM? are all taken)
-	en_KIDMCPKinsokuNone                    = 'nKDn',	//   KesKinsoku.NONE
+	en_KIDMCPKinsokuNone                    = 'none',	//   KesKinsoku.NONE
 	en_KIDMCPKinsokuPushedIn                = 'nKDi',	//   KesKinsoku.PUSHED_IN
 	en_KIDMCPKinsokuPushedOut               = 'nKDo',	//   KesKinsoku.PUSHED_OUT
 	en_KIDMCPKinsokuHanging                 = 'nKDh',	//   KesKinsoku.HANGING
-	en_KIDMCPKinsokuUnknown                 = 'nKDu',	//   KesKinsoku.UNKNOWN - not judged (2026-12-10, the use-it round: an error stopped a whole everyItem)
+	en_KIDMCPKinsokuUnknown                 = 'Unkn',	//   KesKinsoku.UNKNOWN - not judged (2026-12-10, the use-it round: an error stopped a whole everyItem)
 	// 2026-12-11 - InDesign's own window (KIDMCPAppWindow), tag E. kes words for the values: InDesign's own "normal" ('norm') is a
 	//  word of many enumerations, and InDesign has no enumerator for a maximized or a minimized window.
 	en_KIDMCPWindowStateKind                = 'nKEK',	// KesWindowStateKind - the type
@@ -677,7 +682,12 @@ enum KIDMCPScriptProperties
 	p_KIDMCPWatchActions			= 'pKEW',	// W=Watch - app.kesWatchActions
 	p_KIDMCPRecentActions			= 'pKEA',	// A=Actions - app.kesRecentActions
 	e_KIDMCPRepeatAction			= 'eKEp',	// p=Perform - app.kesRepeatAction([number]) ('eKEg' was kesMissingCharacters' - retired, never reused)
-	e_KIDMCPAfterRecentActionsChange	= 'eKEv'	// v=eVent - the event kesAfterRecentActionsChange
+	e_KIDMCPAfterRecentActionsChange	= 'eKEv',	// v=eVent - the event kesAfterRecentActionsChange
+	// 2026-12-17 - what InDesign skipped reading an IDML or a snippet (KIDMCPImportProblems), tag E. kesCheckImport's argument is
+	//  "kes file" with p_KIDMCPPDFFile's code: one name, one code. ('pKEh' and 'eKEi' are the 2026-12-14 branches'.)
+	p_KIDMCPImportProblems			= 'pKEi',	// i=Import - app.kesImportProblems
+	p_KIDMCPImportAlert				= 'pKEI',	// I=Import alert - app.kesImportAlert
+	e_KIDMCPCheckImport				= 'eKEI'	// I=Import check - app.kesCheckImport(file)
 };
 
 // RETIRED, AND STILL SPELLED OUT SO THAT NOBODY TAKES IT BACK (see the registry,

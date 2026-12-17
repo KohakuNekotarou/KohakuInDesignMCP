@@ -136,9 +136,22 @@ impl Rect {
 
     /// Where this one stands against a boundary.
     pub fn place_in(&self, boundary: &Rect) -> Place {
+        // Crossing: some of it - as much as it has: an area, or for a line a length - lies inside. A line along the
+        // boundary's edge that runs out past it is that (its part on the edge is inside); a box that only meets the
+        // edge from outside is not (what it has inside is an edge, no area).
+        let across = |a1: f64, a2: f64, b1: f64, b2: f64| {
+            if a1 < a2 {
+                a1 < b2 && b1 < a2
+            } else {
+                b1 <= a1 && a1 <= b2
+            }
+        };
         if boundary.holds(self) {
             Place::Inside
-        } else if self.touches(boundary, Touch::Apart) {
+        } else if (self.left < self.right || self.top < self.bottom)
+            && across(self.left, self.right, boundary.left, boundary.right)
+            && across(self.top, self.bottom, boundary.top, boundary.bottom)
+        {
             Place::Crossing
         } else {
             Place::Outside

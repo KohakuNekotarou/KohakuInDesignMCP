@@ -1433,6 +1433,7 @@ public:
 	virtual void RecentActions(std::vector<KIDMCPRecentAction>& out);
 	virtual bool RepeatRecentAction(int32 number, std::string& why);
 	virtual bool WatchActions(bool on, std::string& why);
+	virtual void ShowImportProblems(const std::string& text);
 
 private:
 	/** PointOnLayout's reading; `covered` - a pretend pointer's - skips the question of whose window is in front. */
@@ -5427,6 +5428,16 @@ bool KIDMCPUIUiReader::RepeatRecentAction(int32 number, std::string& why)
 bool KIDMCPUIUiReader::WatchActions(bool on, std::string& why)
 {
 	return KIDMCPUIRepeat::Turn(on, why);
+}
+
+/* What InDesign skipped reading an IDML or a snippet (2026-12-17) - the model half asks once InDesign is at the top of its event
+   loop (KIDMCPImportProblems). */
+void KIDMCPUIUiReader::ShowImportProblems(const std::string& text)
+{
+	PMString said;
+	said.SetUTF8String(text);
+	said.SetTranslatable(kFalse);
+	CAlert::WarningAlert(said);
 }
 
 // End, KIDMCPUIUiReader.cpp.

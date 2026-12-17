@@ -132,7 +132,7 @@ pub fn build(text: &[u8], runs: &[Run]) -> Vec<u8> {
     // What cannot be parsed back is not written. A run with no reading is not ruby at all, and one reaching past the
     // text would produce a notation whose plain form no longer equals the paragraph.
     let mut sorted: Vec<&Run> =
-        runs.iter().filter(|r| !(r.reading.is_empty() || r.len <= 0 || r.at < 0 || r.at.wrapping_add(r.len) > text_chars)).collect();
+        runs.iter().filter(|r| !(r.reading.is_empty() || r.len <= 0 || r.at < 0 || r.at.checked_add(r.len).is_none_or(|end| end > text_chars))).collect();
     sorted.sort_by_key(|r| r.at);
 
     // Overlaps cannot be nested in the notation; the first one wins.
@@ -412,6 +412,12 @@ fn split_into(payload: &[u8], out: &mut Vec<Numbered>) -> Result<(), Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_run_whose_end_passes_i32_is_left_out() {
+        let run = Run { at: i32::MAX, len: 1, reading: b"x".to_vec(), group: false };
+        assert_eq!(build(b"abc", &[run]), b"abc");
+    }
 
     fn run(at: i32, len: i32, reading: &str, group: bool) -> Run {
         Run { at, len, reading: reading.as_bytes().to_vec(), group }

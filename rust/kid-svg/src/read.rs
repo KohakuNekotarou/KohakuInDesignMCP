@@ -214,7 +214,14 @@ struct Reader<'a> {
     rule_checks: u64,
     /// How many more points may be drawn.
     knots_left: usize,
+    /// How many more bytes of ids and paint references the drawing may copy into its nodes (MAX_COPIED).
+    copied_left: usize,
 }
+
+/// The bytes of ids and paint references the nodes may hold in all: each element drawn through use copies its own, and a
+/// long id under use elements that multiply one another would otherwise copy it hundreds of thousands of times (a 17 KB
+/// file wanted 6 GB) - empty groups draw no points, so MAX_KNOTS does not hold them.
+const MAX_COPIED: usize = 4 * MAX_BYTES;
 
 impl<'a> Reader<'a> {
     fn index(&mut self, e: &'a Element) {
@@ -366,6 +373,16 @@ impl<'a> Reader<'a> {
         Ok(Some(paths))
     }
 
+    /// Charges a node's id and paint references against what the drawing may copy.
+    fn copying(&mut self, id: &[u8], style: &Style) -> Result<(), Vec<u8>> {
+        let bytes = id.len() + style.fill.reference.len() + style.stroke.reference.len();
+        self.copied_left = self
+            .copied_left
+            .checked_sub(bytes)
+            .ok_or_else(|| too_much(format!("the SVG copies more than {MAX_COPIED} bytes of ids and references (its use elements multiply them)")))?;
+        Ok(())
+    }
+
     /// `e` and what is in it, drawn through `parent_matrix` (its own transform not yet in it), into `out`. `depth` - how
     /// many walks this one stands inside, the walks through use counted.
     fn walk(&mut self, e: &'a Element, parent_matrix: &Matrix, parent_style: &Style, out: &mut Vec<Node>, depth: usize) -> Result<(), Vec<u8>> {
@@ -436,6 +453,7 @@ impl<'a> Reader<'a> {
                 for child in &e.children {
                     self.walk(child, &inner, &style, &mut children, depth + 1)?;
                 }
+                self.copying(attr_of(e, b"id"), &style)?;
                 out.push(Node { group: true, id: attr_of(e, b"id").to_vec(), style, paths: Vec::new(), children });
                 return Ok(());
             }
@@ -479,6 +497,7 @@ impl<'a> Reader<'a> {
         if Self::has_effect(e) {
             self.report.effects += 1;
         }
+        self.copying(attr_of(e, b"id"), &shape_style)?;
         out.push(Node { group: false, id: attr_of(e, b"id").to_vec(), style: shape_style, paths, children: Vec::new() });
         Ok(())
     }
@@ -517,6 +536,7 @@ impl<'a> Reader<'a> {
         for child in &target.children {
             self.walk(child, placed, &group_style, &mut children, depth + 1)?;
         }
+        self.copying(&[], &group_style)?;
         out.push(Node { group: true, id: Vec::new(), style: group_style, paths: Vec::new(), children });
         Ok(())
     }
@@ -591,7 +611,7 @@ pub fn read(svg: &[u8], px_to_pt: f64) -> Result<Drawing, Vec<u8>> {
     }
     let px_to_pt = if px_to_pt > 0.0 { px_to_pt } else { 1.0 };
     let mut reader =
-        Reader { ids: BTreeMap::new(), sheet: Sheet::new(), report: Report::default(), uses: Vec::new(), steps: 0, rule_checks: 0, knots_left: MAX_KNOTS };
+        Reader { ids: BTreeMap::new(), sheet: Sheet::new(), report: Report::default(), uses: Vec::new(), steps: 0, rule_checks: 0, knots_left: MAX_KNOTS, copied_left: MAX_COPIED };
     reader.index(&doc);
     if reader.sheet.is_full() {
         return Err(too_much(format!("the SVG's style sheets hold more than {MAX_RULES} rules")));
