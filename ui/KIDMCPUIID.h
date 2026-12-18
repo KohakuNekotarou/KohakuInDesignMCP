@@ -426,7 +426,13 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIVersionNoticeActionID,	kKIDMCPUIPrefix + 1
 	opens that release's page in the browser, which takes the title's " New" away (the item stays). A person's: a script and a
 	press through the door are refused (it would take New away unseen). */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUINewVersionActionID,	kKIDMCPUIPrefix + 148)
-// next free ActionID: kKIDMCPUIPrefix + 149
+/** Warn When IDML Reading Skips Things (2026-12-18), under Preferences: app.kesImportAlert's choice - the warning after a person
+	opened an IDML or placed a snippet that had things skipped (KIDMCPImportProblems.h). Anyone's: a script may turn it already. */
+DECLARE_PMID(kActionIDSpace, kKIDMCPUIImportAlertActionID,	kKIDMCPUIPrefix + 149)
+/** Warn Even About Harmless Skips (2026-12-18), under Preferences: app.kesImportAlertHarmless's choice - the warning lists what
+	is harmless too, marked. Anyone's, as the one above. */
+DECLARE_PMID(kActionIDSpace, kKIDMCPUIImportHarmlessActionID,	kKIDMCPUIPrefix + 150)
+// next free ActionID: kKIDMCPUIPrefix + 151
 
 // WidgetIDs:
 // kKIDMCPUIPrefix + 0 and + 1 (WidgetIDSpace) were the console dialog and its body, removed 2026-09-02.
@@ -484,10 +490,14 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 #define kKIDMCPUISettingsMenuPosition		5.0
 // THE PREFERENCES SUB-MENU (2026-12-16): what is the plug-in's own and not the MCP side's - under MCP Settings, above the
 //  separator. Tell Me About New Versions stood under MCP Settings for its first evening; the person moved it here, it not being
-//  the MCP side's. (Remember KIDMCP Dialogs stays on the column: its place there is the person's word of 2026-11-18.)
+//  the MCP side's. Remember KIDMCP Dialogs came here from the column on 2026-12-18 (the person's word): it is the plug-in's
+//  own too - where its window opens.
 #define kKIDMCPUIPreferencesMenuPosition	6.0
 // Within it:
 #define kKIDMCPUIVersionNoticeMenuItemPosition	1.0	// (2026-12-16) Tell Me About New Versions
+#define kKIDMCPUIImportAlertMenuItemPosition	2.0	// (2026-12-18) Warn When IDML Reading Skips Things
+#define kKIDMCPUIImportHarmlessMenuItemPosition	2.1	// (2026-12-18) Warn Even About Harmless Skips - under the one it widens
+#define kKIDMCPUIRememberPlacesMenuItemPosition		3.0	// (2026-12-18) Remember KIDMCP Dialogs - on the column at 1.8 before
 // Within it (the numbers they had on the column):
 #define kKIDMCPUIHttpServerMenuItemPosition	2.0
 // (2.5 was Open MCP HTTP Server at Startup's slot, off the menu on 2026-11-06 - the door's item keeps its state.)
@@ -496,9 +506,8 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 //  A new item goes where its name puts it.
 #define kKIDMCPUIPrintPencilMenuItemPosition	3.5	// (2026-11-10) the marks into print and PDF - the one of the six that is not kept
 #define kKIDMCPUIFileSwitchMenuItemPosition	3.7	// (2026-11-07) files of this plug-in's own on the PC
-// (2026-11-18) Remember KIDMCP Dialogs - on the column itself (under MCP Settings for its first hour, on the person's word). 1.7
-//  was the Last Action sub-menu's (2026-11-17 to 2026-12-13).
-#define kKIDMCPUIRememberPlacesMenuItemPosition		1.8
+// (1.8 on the column was Remember KIDMCP Dialogs' from 2026-11-18 to 2026-12-18 - under Preferences since, above; 1.7 was the
+//  Last Action sub-menu's, 2026-11-17 to 2026-12-13.)
 #define kKIDMCPUIVerifyEveryChangeMenuItemPosition	4.0	// last: the one switch a person should almost never need to touch
 // Position 4.0 was the Diff Method sub-menu (retired 2026-09-02, see the ActionIDs above).
 // (2026-11-10) Last, under ExtendScript Samples (10.0, below): the two items about scripting stand together under the separator.
@@ -651,6 +660,10 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 //  shows the version, set at run time). Their lengths and character sums are no other own key's (the key check).
 #define kKIDMCPUIVersionNoticeMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIVersionNoticeMenuKey"
 #define kKIDMCPUINewVersionMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUINewVersionMenuKey"
+// (2026-12-18) Warn When IDML Reading Skips Things / Warn Even About Harmless Skips - no other own key's length and character
+//  sum (the key check, measured that day).
+#define kKIDMCPUIImportAlertMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIImportAlertMenuKey"
+#define kKIDMCPUIImportHarmlessMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIImportHarmlessMenuKey"
 // Repeat Last Action's keys (2026-11-17 to 2026-12-13: its switches, its sub-menu, the windows' titles, "Repeat Last Action"
 //  and its 2 to 10, "Recent Action") are retired with the windows - not reused.
 // (2026-11-17, back 2026-11-18) "Remember KIDMCP Dialogs" ("Remember Window Places" until the small hours of 2026-11-18 - the key

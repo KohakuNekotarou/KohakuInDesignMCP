@@ -586,6 +586,9 @@ enum KIDMCPScriptProperties
 	// RETIRED 2026-12-11, never to be given again (registered with Adobe): 'eKFx' kesTurnOffPlugIns, 'eKFi' kesTurnOnPlugIns,
 	// 'pKFM' their argument, 'eKFv' kesShowInExplorer, 'eKFk' kesBackUpPlugInConfig - PluginConfig.txt and a copy of it are a
 	// script's to write (a text file); this plug-in only reads it.
+	// 2026-12-18 - a document's own task start, one held per document (KIDMCPTaskSource): its stamp. Its code stood nowhere in
+	// source/ (every branch), the SDK's ScriptingDefs.h or the registry.
+	p_KIDMCPTaskStartStamp			= 'pKFS',	// S=Stamp - document.kesTaskStartStamp
 	// 2026-11-12 - paths out of arithmetic (KIDMCPFormulaPath). The tag V (Vector), the fifth of this plug-in's: no 'eKV?' or
 	// 'pKV?' stood in source/ or in the registry (Adobe's one 'rKVP' is another kind, and codes tell capitals apart).
 	e_KIDMCPPlot					= 'eKVp',	// p=plot - pageItem.kesPlot(formula[, scale][, stretch])
@@ -687,7 +690,13 @@ enum KIDMCPScriptProperties
 	//  "kes file" with p_KIDMCPPDFFile's code: one name, one code. ('pKEh' and 'eKEi' are the 2026-12-14 branches'.)
 	p_KIDMCPImportProblems			= 'pKEi',	// i=Import - app.kesImportProblems
 	p_KIDMCPImportAlert				= 'pKEI',	// I=Import alert - app.kesImportAlert
-	e_KIDMCPCheckFile				= 'eKEI'	// I=Import check - app.kesCheckFile(file) (named kesCheckImport until 2026-12-17: the name read as if it imported)
+	e_KIDMCPCheckFile				= 'eKEI',	// I=Import check - app.kesCheckFile(file) (named kesCheckImport until 2026-12-17: the name read as if it imported)
+	// 2026-12-18 - the unit type sizes cross a Python script's DOM in, for an MCP call (KIDMCPTypeUnits), tag E.
+	p_KIDMCPTypeUnits				= 'pKEU',	// U=Units - app.kesTypeUnits
+	// 2026-12-18 - what InDesign's reader said that is harmless, kept and said when asked for (KIDMCPImportProblems), tag E.
+	p_KIDMCPImportMessages			= 'pKEd',	// d=Disclosed, all of it - app.kesImportMessages
+	p_KIDMCPImportAlertHarmless		= 'pKEv',	// v=Verbose alert - app.kesImportAlertHarmless
+	p_KIDMCPIncludeHarmless			= 'pKEV'	// V=Verbose - kesCheckFile's second argument, "kes include harmless"
 };
 
 // RETIRED, AND STILL SPELLED OUT SO THAT NOBODY TAKES IT BACK (see the registry,

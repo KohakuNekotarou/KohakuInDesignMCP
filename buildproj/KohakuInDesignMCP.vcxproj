@@ -120,6 +120,7 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRecentFiles.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRecentActions.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPImportProblems.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTypeUnits.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAppWindow.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStoryLock.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStoryVertical.cpp" />
@@ -206,6 +207,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTextFoci.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTextFocus.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPClipboard.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPViewHold.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDefaultsSize.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCrashMark.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCrashMark.h" />
@@ -269,6 +271,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRecentFiles.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPRecentActions.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPImportProblems.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTypeUnits.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAppLabel.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAppWindow.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAppWindowLabel.h" />

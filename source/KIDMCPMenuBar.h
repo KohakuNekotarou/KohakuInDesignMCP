@@ -20,11 +20,11 @@
 //  ***** WHAT THE COLUMN SAYS - THREE WORDS, AND THE THIRD IS ABOUT A CLIENT AGAIN (2026-09-02); *****
 //  *****                       A FOURTH SINCE 2026-10-07, ABOUT A TEST IN PROGRESS.          *****
 //
-//      KMCP_OFF            the door is shut
-//      KMCP_NotConnected   the door is open and no client counts as connected
-//      KMCP_Connected      a client's PROCESS is alive and it holds an event stream, or has
+//      KMCP Off            the door is shut
+//      KMCP Not Connected  the door is open and no client counts as connected
+//      KMCP Connected      a client's PROCESS is alive and it holds an event stream, or has
 //                          sent a request and not since given up (2026-09-07)
-//      KMCP_Operating      a tool call is running, or one ended less than three seconds ago - the client
+//      KMCP Operating      a tool call is running, or one ended less than three seconds ago - the client
 //                          is driving InDesign; back to the line above by itself (2026-10-07,
 //                          NoteToolCallStarted - in Japanese for its first afternoon, then in English)
 //  ("KohakuMCP_..." until 2026-10-03 - shortened for the room on the menu bar, KIDMCPBoundaryID.h.)
@@ -153,7 +153,7 @@ namespace KIDMCPMenuBar
 
 	/** A TOOL CALL BEGAN (2026-10-07) - any tools/call; the
 		handshake and the catalogue do not count. From now until kTestingWindowMs after the last call has ENDED
-		(NoteToolCallFinished), the column says kKIDMCPMenuBarOperatingTitle ("KMCP_Operating").
+		(NoteToolCallFinished), the column says kKIDMCPMenuBarOperatingTitle ("KMCP Operating").
 		IT CHANGES THE TITLE TWICE PER PIECE OF TESTING - when it starts and when it ends - and never per call: a call
 		 inside the window asks for nothing. That is the difference from "_Working_<N>s", which was removed on
 		 2026-08-30 for changing every second (the essay at the top): the column is rebuilt once at the start and

@@ -13,7 +13,7 @@ that two plug-ins do not take the same: this is the list of Kohaku InDesign MCP'
 
 ## ScriptIDs
 
-464 codes in version 0.3.9: 419 registered; 3 registered under an earlier name, to be applied for again with the new one; 35 not
+469 codes in version 0.3.10: 419 registered; 3 registered under an earlier name, to be applied for again with the new one; 40 not
 registered yet, to be applied for; 7 are InDesign's own. Where Adobe's registry already held a name, it recorded
 ours with _k or _kk added; InDesign matches the code, not the name, so scripts use the name in the third column.
 
@@ -295,9 +295,12 @@ InDesign reads an IDML or a snippet by these names, so one name must not stand f
 | `pKEP` | Property | kes remember window place | Application | Not registered yet |  |
 | `pKER` | Property | kes page references | Story, Text (characters, words, insertion points, paragraphs...), TextStyleRange | Not registered yet |  |
 | `pKES` | Property | kes window state | Application | Not registered yet |  |
+| `pKEU` | Property | kes type units | Application | Not registered yet |  |
+| `pKEV` | Parameter | kes include harmless | kesCheckFile | Not registered yet |  |
 | `pKEW` | Property | kes watch actions | Application | Not registered yet |  |
 | `pKEb` | Parameter | kes by | kes overlapping items | Registered (2026-12-11) |  |
 | `pKEc` | Parameter | kes columns | kes index table | Registered (2026-12-11) |  |
+| `pKEd` | Property | kes import messages | Application | Not registered yet |  |
 | `pKEe` | Parameter | kes edge | kes items leaving | Registered (2026-12-11) |  |
 | `pKEf` | Property | kes recent files | Application | Not registered yet |  |
 | `pKEi` | Property | kes import problems | Application | Not registered yet |  |
@@ -312,11 +315,13 @@ InDesign reads an IDML or a snippet by these names, so one name must not stand f
 | `pKEs` | Parameter | kes sql | kes query | Registered (2026-12-11) |  |
 | `pKEt` | Parameter | kes touch | kes overlapping items | Registered (2026-12-11) |  |
 | `pKEu` | Parameter | kes outside too | kes items leaving | Registered (2026-12-11) |  |
+| `pKEv` | Property | kes import alert harmless | Application | Not registered yet |  |
 | `pKEw` | Property | kes last click | Application | Not registered yet |  |
 | `pKEx` | Parameter | kes expression | kes x path | Registered (2026-12-11) |  |
 | `pKFG` | Property | kes graphic fonts | Document | Registered (2026-12-11) |  |
 | `pKFL` | Property | kes plug in list | Application | Registered (2026-12-11) |  |
 | `pKFN` | Parameter | kes plug in | kes plug in details | Registered (2026-12-11) |  |
+| `pKFS` | Property | kes task start stamp | Document | Not registered yet |  |
 | `pKFU` | Property | kes underline offset | Font | Not registered yet |  |
 | `pKFW` | Property | kes underline weight | Font | Not registered yet |  |
 | `pKFa` | Property | kes from adobe fonts | Font | Registered (2026-12-11) |  |

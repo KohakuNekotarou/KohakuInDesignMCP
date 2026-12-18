@@ -11,7 +11,8 @@
 
 #include "VCPlugInHeaders.h"
 
-#include "IApplication.h"			// TaskChanges - the task start's document among the open ones
+#include "IActiveContext.h"			// TaskChangesDocument - the active document
+#include "IApplication.h"			// TaskChangesDocument - the documents that hold a task start's values
 #include "IDataBase.h"
 #include "IDocument.h"
 #include "IDocumentList.h"
@@ -24,6 +25,9 @@
 #include "TextID.h"					// kFrameListBoss
 
 #include "KIDMCPValuesTool.h"
+
+#include <map>
+#include <vector>
 
 
 namespace

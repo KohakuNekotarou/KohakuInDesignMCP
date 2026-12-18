@@ -196,11 +196,18 @@ namespace KIDMCPVerify
 		THE TASK START IS AN INX STATE (KIDMCPInxCache::TakeMark, 2026-10-12): stories as word diffs, definitions WITH
 		 their contents, layers, the stacking order and the page set are compared, as on every call.
 
+		EVERY DOCUMENT'S (2026-12-18): with no document named, a block for each document holding a task start, in the
+		 document list's order; with one named, its block alone; with none held, the active document's "none is held".
+
 		@param out OUT the report, or why there was nothing to compare against.
-		@return true when a comparison was made.
+		@return true when a comparison was made (for at least one document).
 		(A `pixels` IN stood last until 2026-10-12 - also photograph the pages; it went with the images.)
 	*/
 	bool DiffAgainstMark(std::string& out, const std::string& document = std::string());
+
+	/** One document's block of DiffAgainstMark. @param frontName IN the active document's name when it is not the one
+		compared and no other block is said ("" otherwise). */
+	bool DiffOneAgainstMark(std::string& out, IDocument* subject, const std::string& frontName);
 
 	/** (2026-11-05, the job undo - KIDMCPJobUndo) Whether the FRONT document is now as it was at the task start, by
 		DiffAgainstMark's own comparison - the INX state held at the task start against an export now, and the page set - as a

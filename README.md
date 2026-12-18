@@ -79,6 +79,12 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   and its first item opens that version's download page in your browser; `New` goes once you have opened it. Nothing
   is downloaded or installed by itself. (To hear of new versions without InDesign asking: on GitHub, `Watch` >
   `Custom` > `Releases`.)
+- **An AI's work is taken back as far as InDesign's undo history reaches.** `KMCP` > `Start Task Now` (or the AI's
+  own `app.kesTaskStart()`) marks the document in front, and each other document the job changes takes its own
+  start. Each of the AI's calls is one step of Edit > Undo, named `KMCP`, and `KMCP` > `History: Go to Start Task`
+  takes the document in front back to its start. What a document saved and closed during the job held cannot be
+  taken back, nor steps InDesign lets go of when memory runs low - keep a backup of the files you hand to an AI, and
+  have it leave them open until you have looked.
 - **What it does not stop, said plainly.** This is a seat belt, not a cage. Scripts read and write
   files wherever you can - a file put where Windows or InDesign runs things at startup runs later,
   outside all of this; a path that names another machine (`\\server\share`) reaches it over the
@@ -191,16 +197,16 @@ https://github.com/sponsors/KohakuNekotarou
 https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions
 
 ## IDs registered with Adobe
-So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku InDesign MCP's prefixes are registered, and 419 of the 464 ScriptIDs in 0.3.9 (December 2026); 38 - 35 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
+So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku InDesign MCP's prefixes are registered, and 419 of the 469 ScriptIDs in 0.3.10 (December 2026); 43 - 40 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
 
 ## Source code
-The source of what **Kohaku InDesign MCP** 0.3.9 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
+The source of what **Kohaku InDesign MCP** 0.3.10 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
 
 With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
 
 ### What is not in it
 - The MCP server: it is published as the download only. A plug-in built from this source has the script functions and Python, without the MCP server.
-- The task start: `app.kesTaskStart()`, `app.kesTaskEnd()`, `app.kesTaskChanges()` and `story.kesTaskStartContents`. They work with a comparison of two versions of a document that is shared with another product, and that part is not published. The download has them; a plug-in built from this source does not.
+- The task start: `app.kesTaskStart()`, `app.kesTaskEnd()`, `app.kesTaskChanges()`, `story.kesTaskStartContents`, and each document's own (`document.kesTaskStart()`, `kesTaskEnd()`, `kesTaskChanges()`, `kesTaskStartStamp`). They work with a comparison of two versions of a document that is shared with another product, and that part is not published. The download has them; a plug-in built from this source does not.
 - The comments were written while it was being made: some name parts that are not published, or tell how something was measured.
 
 ### If you build on this code: two things InDesign reads by name

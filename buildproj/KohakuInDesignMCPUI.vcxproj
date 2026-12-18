@@ -76,7 +76,8 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIBookPanel.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIShortcuts.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeatRules.cpp" />
-    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeat.cpp" />    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeatWatch.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeat.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeatWatch.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIUiReader.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIClicks.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIMainWindow.cpp" />
@@ -96,7 +97,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIShortcuts.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIMainWindow.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeatRules.h" />
-    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeat.h" />    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIConnectLineJa.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUIRepeat.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPOpenWith.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPShortcutText.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\ui\KIDMCPUILogDialog.h" />

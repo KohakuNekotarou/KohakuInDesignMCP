@@ -755,7 +755,14 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPAfterRecentActionsChangeEventScriptEleme
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportProblemsPropertyScriptElement, kKIDMCPBand2Prefix + 26)	// app.kesImportProblems
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportAlertPropertyScriptElement, kKIDMCPBand2Prefix + 27)		// app.kesImportAlert
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPCheckFileMethodScriptElement, kKIDMCPBand2Prefix + 28)		// app.kesCheckFile
-// next free ScriptInfoID: kKIDMCPBand2Prefix + 29
+// The unit type sizes cross a Python script's DOM in, for an MCP call (2026-12-18) - KIDMCPTypeUnits.
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTypeUnitsPropertyScriptElement, kKIDMCPBand2Prefix + 29)		// app.kesTypeUnits
+// What InDesign's reader said that is harmless (2026-12-18) - KIDMCPImportProblems.
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportMessagesPropertyScriptElement, kKIDMCPBand2Prefix + 30)	// app.kesImportMessages
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportAlertHarmlessPropertyScriptElement, kKIDMCPBand2Prefix + 31)	// app.kesImportAlertHarmless
+// A document's own task start (2026-12-18) - KIDMCPTaskSource.
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTaskStartStampPropertyScriptElement, kKIDMCPBand2Prefix + 32)	// document.kesTaskStartStamp
+// next free ScriptInfoID: kKIDMCPBand2Prefix + 33
 
 // InvalHandlerIDs: none.
 // kKIDMCPPencilUndoInvalHandlerID (kKIDMCPPrefix + 0) was the Blue Pencil's modified-flag inval

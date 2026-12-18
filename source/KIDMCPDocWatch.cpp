@@ -77,6 +77,7 @@
 
 #include "IDocumentLog.h"		// ping's provenance notes - what happened to a document this run (2026-10-28)
 #include "KIDMCPPdfRead.h"		// PageCount - an exported PDF's pages, read from the file (2026-11-24)
+#include "KIDMCPViewHold.h"		// a PDF a call of the door's exports is not opened afterwards (2026-12-18)
 #include <windows.h>			// GetProcessTimes - "this run" begins when this process did
 
 namespace

@@ -672,12 +672,16 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			return result;
 		}
 
+
 		case p_KIDMCPImportProblems:
 		case p_KIDMCPImportAlert:
+		case p_KIDMCPImportMessages:
+		case p_KIDMCPImportAlertHarmless:
 		{
 			// app.kesImportProblems / kesImportAlert (2026-12-17 - KIDMCPImportProblems: what InDesign skipped reading an IDML or a
-			//  snippet; a person's warning after an open or a placing by hand).
-			if (propID.Get() == p_KIDMCPImportProblems && data->IsPropertyPut())
+			//  snippet; a person's warning after an open or a placing by hand), kesImportMessages / kesImportAlertHarmless (2026-12-18 -
+			//  what is harmless, kept and said when asked for).
+			if ((propID.Get() == p_KIDMCPImportProblems || propID.Get() == p_KIDMCPImportMessages) && data->IsPropertyPut())
 				return RefuseWrite(data, propID);
 			if (!data->IsPropertyGet() && !data->IsPropertyPut())
 				return CScriptProvider::AccessProperty(propID, data, script);

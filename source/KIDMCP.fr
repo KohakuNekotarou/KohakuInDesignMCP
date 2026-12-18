@@ -1041,6 +1041,9 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPImportProblemsPropertyScriptElement, kReadOnly },
 				Property{ kKIDMCPImportAlertPropertyScriptElement, kReadWrite },
 				Method{ kKIDMCPCheckFileMethodScriptElement },
+				// 2026-12-18 - what is harmless, kept and said when asked for (KIDMCPImportProblems)
+				Property{ kKIDMCPImportMessagesPropertyScriptElement, kReadOnly },
+				Property{ kKIDMCPImportAlertHarmlessPropertyScriptElement, kReadWrite },
 			}
 		}
 
@@ -2967,7 +2970,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPImportProblemsPropertyScriptElement,
 			p_KIDMCPImportProblems,
 			"kes import problems",				// name -> app.kesImportProblems
-			"What InDesign skipped the last time it read an IDML, an INX or a snippet - opened, placed (dragged too) or from a library - as InDesign's reader itself reports it: an element or a property it does not know, a reference to nothing, a value it did not take, XML it could not read. One line each, the same line once with how many times it came. An empty array when the last reading skipped nothing, or none happened since InDesign started. What was skipped is not in the document; what InDesign took without a word but reads otherwise than meant is not reported. app.kesCheckFile(file) reads a file without keeping anything. Without this plug-in it is undefined.",
+			"What InDesign skipped the last time it read an IDML, an INX or a snippet - opened, placed (dragged too) or from a library - as InDesign's reader itself reports it: an element or a property it does not know, a reference to nothing, a value it did not take, XML it could not read. One line each, the same line once with how many times it came. An empty array when the last reading skipped nothing, or none happened since InDesign started. What was skipped is not in the document; what InDesign took without a word but reads otherwise than meant is not reported. What is harmless is not listed here - what InDesign's own export writes and its own reading refuses (the object reads back as it was written, or the setting is one InDesign no longer has a menu or script for), and errors InDesign's SDK counts as no problem: app.kesImportMessages lists them too. A Japanese edition's Q or Ha unit read by an edition without them is listed: the setting is lost. app.kesCheckFile(file) reads a file without keeping anything. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ StringType },
 			{}
 			kNoAttributeClass,
@@ -2977,7 +2980,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPImportAlertPropertyScriptElement,
 			p_KIDMCPImportAlert,
 			"kes import alert",					// name -> app.kesImportAlert
-			"True (the default) to have a person warned when an IDML or a snippet they opened or placed by hand had things skipped: one warning once the open or the placing has ended, with the first lines. Never while a script runs - the script reads app.kesImportProblems. The choice is kept with InDesign's defaults (the application label kesImportAlert) for the next start. Not a change to a document: nothing to undo. Without this plug-in it is undefined.",
+			"True (the default) to have a person warned when an IDML or a snippet opened or placed had things skipped: one warning with the first lines once the open or the placing has ended - by hand, or by a script, whose warning comes once the script has ended (it reads app.kesImportProblems too). A script at userInteractionLevel NEVER_INTERACT raises none, as it raises none of InDesign's own; app.kesCheckFile never does. The plug-in's menu has the same choice: Preferences > Warn When IDML Reading Skips Things. The choice is kept with InDesign's defaults (the application label kesImportAlert) for the next start. Not a change to a document: nothing to undo. Without this plug-in it is undefined.",
 			BoolType,
 			{}
 			kNoAttributeClass,
@@ -2991,7 +2994,29 @@ resource VersionedScriptElementInfo(1)
 			VariableArrayType( kVariableLength ){ StringType }, "what InDesign skipped, one line each; empty when nothing",
 			{
 				p_KIDMCPPDFFile, "kes file", "The file: a File, or its full Windows path as a string.", VariableType { FileType, StringType }, kRequired,
+				p_KIDMCPIncludeHarmless, "kes include harmless", "True: the harmless lines too, after the others, each ending in [harmless: ...] - what InDesign's own export writes and its own reading refuses (the object reads back as it was written, or the setting is one InDesign no longer has), and errors InDesign's SDK counts as no problem. Left out: false.", BoolType, kOptional,
 			}
+		}
+		// WHAT IS HARMLESS, KEPT AND SAID WHEN ASKED FOR (2026-12-18, KIDMCPImportProblems): left out of the lines above, never thrown away.
+		Property
+		{
+			kKIDMCPImportMessagesPropertyScriptElement,
+			p_KIDMCPImportMessages,
+			"kes import messages",				// name -> app.kesImportMessages
+			"Everything InDesign's reader said the last time it read an IDML, an INX or a snippet: the lines of app.kesImportProblems, then the harmless ones, each ending in [harmless: ...] - what InDesign's own export writes and its own reading refuses (a file straight from InDesign gives them; the object reads back as it was written, or the setting is one InDesign no longer has a menu or script for), and errors InDesign's SDK counts as no problem. An empty array when the reader said nothing. Without this plug-in it is undefined.",
+			VariableArrayType( kVariableLength ){ StringType },
+			{}
+			kNoAttributeClass,
+		}
+		Property
+		{
+			kKIDMCPImportAlertHarmlessPropertyScriptElement,
+			p_KIDMCPImportAlertHarmless,
+			"kes import alert harmless",		// name -> app.kesImportAlertHarmless
+			"True to have the person's warning (app.kesImportAlert) list the harmless lines too, marked - and come when a reading said only those. False (the default): they are counted in the warning, not listed, and a reading that said only those brings no warning. The plug-in's menu has the same choice: Preferences > Warn Even About Harmless Skips. Kept with InDesign's defaults (the application label kesImportAlertHarmless) for the next start. Not a change to a document: nothing to undo. Without this plug-in it is undefined.",
+			BoolType,
+			{}
+			kNoAttributeClass,
 		}
 		Provider
 		{

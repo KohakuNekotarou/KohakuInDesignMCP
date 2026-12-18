@@ -155,6 +155,26 @@ namespace KIDMCPDomRequest
 		Run(const Run&);
 		Run& operator=(const Run&);
 	};
+
+	// TYPE SIZES IN A UNIT OF THEIR OWN (2026-12-18 - run_python / read_python type_units=, KIDMCPTypeUnits): while one stands,
+	//  the numbers of the type-size properties (pointSize, leading, baselineShift, opticalMarginSize, leadingKeyIncrement,
+	//  baselineShiftKeyIncrement - each read in points and divided, each written as "<points>pt" - and rubyFontSize and
+	//  kentenFontSize, numbers of points to InDesign whatever the units) cross a Python script's requests in that unit,
+	//  whatever units= or the script's own measurementUnit put lengths in. 0 points per unit: nothing converted.
+	//  The main thread only; nested, the one outside comes back.
+	class TypeUnits
+	{
+	public:
+		explicit TypeUnits(double pointsPerUnit);
+		~TypeUnits();
+		// The values converted, either way, while this one stood.
+		size_t Converted() const;
+	private:
+		double fBefore;
+		size_t fMark;
+		TypeUnits(const TypeUnits&);
+		TypeUnits& operator=(const TypeUnits&);
+	};
 }
 
 #endif // __KIDMCPDomRequest_h__

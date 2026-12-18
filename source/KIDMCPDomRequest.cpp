@@ -31,6 +31,7 @@
 #include "IScriptError.h"
 #include "IScriptInfoManager.h"
 #include "IScriptManager.h"
+#include "IScriptPreferences.h"		// a type size read in points (PointsWhileAsked)
 #include "IScriptRequestData.h"
 #include "IScriptRequestHandler.h"
 #include "IScriptUtils.h"
@@ -50,13 +51,16 @@
 #include "ScriptObject.h"		// a reference of every object of a collection (AppendSpecifier with kFormAll)
 #include "ScriptReturnData.h"
 #include "Utils.h"
+#include "MeasurementSystemID.h"	// kPointsBoss - the same
 
 #include "KIDMCPDomRequest.h"
 #include "KIDMCPDocWatch.h"		// whether a document came or went inside a script's step of undo
 #include "KIDMCPCommandEvents.h"	// Recorded / ThrowAwaySince - a step taken back tells none of its commands (2026-11-22, O2)
+#include "KIDMCPTypeUnits.h"		// a type size given in words ("13Q") - the units it knows
 #include "KIDMCPDom.h"			// what the DOM says of a class, in the dom tool's words - a script's help()
 
 #include <algorithm>
+#include <charconv>		// a type size written as "<points>pt", read from "13Q" - whatever the C locale says
 #include <cstring>		// memcpy, strncpy_s - the crash record's line (gDomAsked)
 #include <cmath>
 #include <map>
@@ -489,6 +493,44 @@ namespace
 		return elementClass == "Change" && (parentClass == "Table" || parentClass == "Row" || parentClass == "Column");
 	}
 
+	// ---- type sizes in a unit of their own (KIDMCPDomRequest::TypeUnits, 2026-12-18) --------------------------------------
+	double	gTypePointsPer = 0.0;		// points in one of the unit; 0: nothing is converted
+	size_t	gTypeConverted = 0;			// the values converted so far, either way (counted up)
+
+	// The script's measurementUnit set to points while one request is asked, and put back as it stood - kInvalidClass, the
+	// rulers' units, as such (KIDMCPPythonLang::ScriptUnits does the same for a whole call). A provider puts a measurement into
+	// the unit the engine names when it answers (ScriptData::SetUnit - the kind of unit is not asked while the engine names
+	// one), so under points every type size reads in points, whatever units= or the rulers say. wanted false: nothing.
+	class PointsWhileAsked
+	{
+	public:
+		PointsWhileAsked(IScriptEngine* engine, bool wanted) : fEngine(wanted ? engine : nil), fBefore(kInvalidClass), fSet(false)
+		{
+			if (fEngine == nil)
+				return;
+			InterfacePtr<IScriptPreferences> preferences(fEngine, UseDefaultIID());
+			if (preferences == nil)
+				return;
+			fBefore = preferences->GetUnitOfMeasure();
+			preferences->SetUnitOfMeasure(kPointsBoss);
+			fSet = true;
+		}
+		~PointsWhileAsked()
+		{
+			if (!fSet)
+				return;
+			InterfacePtr<IScriptPreferences> preferences(fEngine, UseDefaultIID());
+			if (preferences != nil)
+				preferences->SetUnitOfMeasure(fBefore);
+		}
+	private:
+		IScriptEngine*	fEngine;
+		ClassID			fBefore;
+		bool			fSet;
+		PointsWhileAsked(const PointsWhileAsked&);
+		PointsWhileAsked& operator=(const PointsWhileAsked&);
+	};
+
 	class Request
 	{
 	public:
@@ -641,24 +683,46 @@ namespace
 				if (data == nil)
 					return Refuse(answer, "no request could be made");
 				const Expecting expecting(*this, itsClass, member);
-				return Answered(target, fHandler->DoGetProperty(target, member.id, data), data, answer);
+				// A type size read in points and put into the type unit (KIDMCPDomRequest::TypeUnits); those of a record of
+				// properties are read again, each alone (TypeOutOfProperties).
+				const TypeKind type = TypeKindOf(a[2].text);
+				bool done = false;
+				{
+					const PointsWhileAsked points(fEngine, type == kTypeInUnits);
+					done = Answered(target, fHandler->DoGetProperty(target, member.id, data), data, answer);
+				}
+				if (done && type != kNotType)
+					TypeOut(answer, type);
+				else if (done && gTypePointsPer > 0.0 && member.id == ScriptID(p_Properties))
+					TypeOutOfProperties(target, table, answer);
+				return done;
 			}
 			if (op == "set" && a.size() == 4 && member.what == Member::kProperty)
 			{
 				InterfacePtr<IScriptRequestData> data(fEngine->CreateScriptRequestData());
 				ScriptData value;
-				if (data == nil || !FromWire(a[3], table, value, why))
+				// A type size given in the type unit, as the DOM takes it (KIDMCPDomRequest::TypeUnits); a record's, in FromWire.
+				const TypeKind type = TypeKindOf(a[2].text);
+				Wire typed;
+				const Wire* given = &a[3];
+				if (type != kNotType)
+				{
+					typed = a[3];
+					TypeIn(typed, type);
+					given = &typed;
+				}
+				if (data == nil || !FromWire(*given, table, value, why))
 					return Refuse(answer, why.empty() ? "no request could be made" : why);
 				// None SET IS ExtendScript's null (2026-11-22, D12 of the two-language run): app.kesFrontBook = None was
 				//  refused by InDesign's type check ("expected Book, received nothing", 30477) before the property's provider
 				//  saw it - None goes as nothing, an empty value - where ExtendScript's null reached the provider, which
 				//  answered in its own words. A property set to None is set to an object that is none, as InDesign answers
 				//  null (an s_object of nil - ToWire).
-				if (a[3].kind == Wire::kNone)
+				if (given->kind == Wire::kNone)
 					value = ScriptData(static_cast<IScript*>(nil));
 				bool done = false;
 				ScriptRecordData record;
-				if (member.id == ScriptID(p_Properties) && a[3].kind == Wire::kRecord && value.GetRecord(record) == kSuccess)
+				if (member.id == ScriptID(p_Properties) && given->kind == Wire::kRecord && value.GetRecord(record) == kSuccess)
 				{
 					// properties = { ... }: each property of the record goes into the request under its OWN ID, and the handler
 					// sets them all, in the DOM's order (IScriptRequestData::InsertRequestData( record ) and
@@ -826,6 +890,153 @@ namespace
 		{
 			answer = Wire::Error(0, words);
 			return false;
+		}
+
+		// ---- type sizes in a unit of their own (KIDMCPDomRequest::TypeUnits) -------------------------------------------
+		// WHICH PROPERTIES ARE TYPE SIZES WAS MEASURED (2026-12-18, InDesign 21.6.1: a
+		//  document's rulers in inches and centimetres, its strokes in millimetres, every property of 30 kinds of object read
+		//  under POINTS, MILLIMETERS and AUTO_VALUE): these six are measurements that follow the script's measurementUnit and,
+		//  under AUTO_VALUE, the text size and typographic units - the DOM gives no kind of unit with them, so a name is how
+		//  they are known. rubyFontSize and kentenFontSize are numbers of points to the DOM whatever the units (typed Real: it
+		//  refuses "6pt"), -1 their "auto". The rest of what reads as points under AUTO_VALUE are lengths of the line kind
+		//  (strokes, underline offsets) and stay in units=.
+		enum TypeKind { kNotType, kTypeInUnits, kTypeInPoints };
+		static TypeKind TypeKindOf(const std::string& name)
+		{
+			if (gTypePointsPer <= 0.0)
+				return kNotType;
+			static const char* const kInUnits[] = { "pointSize", "leading", "baselineShift", "opticalMarginSize",
+													"leadingKeyIncrement", "baselineShiftKeyIncrement" };
+			static const char* const kInPoints[] = { "rubyFontSize", "kentenFontSize" };
+			for (const char* one : kInUnits)
+				if (name == one)
+					return kTypeInUnits;
+			for (const char* one : kInPoints)
+				if (name == one)
+					return kTypeInPoints;
+			return kNotType;
+		}
+
+		// "<points>pt": a measurement in points whatever unit the script's numbers are in (written with a point whatever the
+		//  C locale says - a script may set it).
+		static std::string PointsText(double points)
+		{
+			char buffer[64];
+			const std::to_chars_result made = std::to_chars(buffer, buffer + sizeof(buffer), points);
+			return std::string(buffer, made.ptr) + "pt";
+		}
+
+		// A type size written in words - "13Q", "1.5 cicero", "12" (a number alone is in the type unit) - in points; false
+		// for words in a unit this does not know ("1p6": InDesign reads it).
+		static bool PointsInWords(const std::string& words, double& points)
+		{
+			const size_t first = words.find_first_not_of(" \t");
+			if (first == std::string::npos)
+				return false;
+			double number = 0.0;
+			const std::from_chars_result read = std::from_chars(words.data() + first, words.data() + words.size(), number);
+			if (read.ec != std::errc() || !std::isfinite(number))
+				return false;
+			std::string unit(read.ptr, words.data() + words.size());
+			unit.erase(0, std::min(unit.find_first_not_of(" \t"), unit.size()));
+			unit.erase(unit.find_last_not_of(" \t") + 1);
+			double each = gTypePointsPer;
+			std::string why;
+			if (!unit.empty() && (unit == "as_is" || !KIDMCPTypeUnits::Named(unit, each, why)))
+				return false;
+			points = number * each;
+			return true;
+		}
+
+		// A type size read in points, put into the type unit: a number, or each number of a list (everyItem()'s answer).
+		// An "auto" of rubyFontSize's (-1) is left as it is.
+		static void TypeOut(Wire& value, TypeKind kind)
+		{
+			if (value.kind == Wire::kList)
+			{
+				for (Wire& one : value.items)
+					TypeOut(one, kind);
+				return;
+			}
+			if (value.kind != Wire::kFloat && value.kind != Wire::kInt)
+				return;
+			const double points = (value.kind == Wire::kFloat) ? value.f : static_cast<double>(value.i);
+			if (kind == kTypeInPoints && points < 0.0)
+				return;
+			value = Wire();
+			value.kind = Wire::kFloat;
+			value.f = Tidied(points / gTypePointsPer);
+			++gTypeConverted;
+		}
+
+		// A type size a script gives - a number in the type unit, a measurement, a length in words ("13Q") - as the DOM takes
+		// it: "<points>pt" for a property in the script's units, a number of points for one the DOM keeps in points. Anything
+		// else (Leading.AUTO, "1p6", an "auto" -1) goes as it came.
+		static void TypeIn(Wire& value, TypeKind kind)
+		{
+			double points = 0.0;
+			if (value.kind == Wire::kFloat || value.kind == Wire::kInt)
+			{
+				const double given = (value.kind == Wire::kFloat) ? value.f : static_cast<double>(value.i);
+				if (!std::isfinite(given) || (kind == kTypeInPoints && given < 0.0))
+					return;		// (FromWire refuses an infinite one; -1 is "auto")
+				points = given * gTypePointsPer;
+			}
+			else if (value.kind == Wire::kUnit)
+			{
+				if (!std::isfinite(value.f))
+					return;
+				points = value.f;	// a measurement - in points already
+			}
+			else if (value.kind != Wire::kText || !PointsInWords(value.text, points))
+				return;
+			value = Wire();
+			if (kind == kTypeInUnits)
+			{
+				value.kind = Wire::kText;
+				value.text = PointsText(points);
+			}
+			else
+			{
+				value.kind = Wire::kFloat;
+				value.f = points;
+			}
+			++gTypeConverted;
+		}
+
+		// The type sizes of a record of properties, put into the type unit. In the record each is in the script's unit - under
+		// AUTO_VALUE the document's text size or typographic unit, which nothing in the record names - so each is read again,
+		// alone, in points. One that does not read again is left as the record had it.
+		void TypeOutOfProperties(IScript* target, const Class* table, Wire& record)
+		{
+			if (record.kind != Wire::kRecord)
+				return;
+			for (size_t n = 0; n < record.items.size() && n < record.names.size(); ++n)
+			{
+				const TypeKind type = TypeKindOf(record.names[n]);
+				if (type == kNotType || (record.items[n].kind != Wire::kFloat && record.items[n].kind != Wire::kInt))
+					continue;
+				if (type == kTypeInPoints)
+				{
+					TypeOut(record.items[n], type);
+					continue;
+				}
+				ScriptID id;
+				InterfacePtr<IScriptRequestData> data(fEngine->CreateScriptRequestData());
+				if (data == nil || !PropertyId(table, record.names[n], id))
+					continue;
+				Wire again;
+				bool read = false;
+				{
+					const PointsWhileAsked points(fEngine, true);
+					read = Answered(target, fHandler->DoGetProperty(target, id, data), data, again);
+				}
+				if (read && (again.kind == Wire::kFloat || again.kind == Wire::kInt))
+				{
+					TypeOut(again, type);
+					record.items[n] = again;
+				}
+			}
 		}
 
 		// A class's name as a script writes it. (Through the base: the class's own two-argument form is not public.)
@@ -1713,7 +1924,16 @@ namespace
 							why = "InDesign has no property called " + name;
 							return false;
 						}
-						if (!FromWire(wire.items[n], nil, one, why, depth + 1))
+						// A type size in the type unit, as the DOM takes it (KIDMCPDomRequest::TypeUnits): properties = {...}, withProperties.
+						const TypeKind type = TypeKindOf(name);
+						if (type != kNotType)
+						{
+							Wire typed = wire.items[n];
+							TypeIn(typed, type);
+							if (!FromWire(typed, nil, one, why, depth + 1))
+								return false;
+						}
+						else if (!FromWire(wire.items[n], nil, one, why, depth + 1))
 							return false;
 						pairs.push_back(ScriptIDValuePair(id, one));
 					}
@@ -2022,15 +2242,27 @@ namespace
 				return Refuse(answer, "no request could be made");
 			ErrorCode err = kFailure;
 			bool valued = true;
+			const TypeKind type = TypeKindOf(a[2].text);		// (a type size in the type unit - KIDMCPDomRequest::TypeUnits)
 			if (op == "get" && a.size() == 3 && member->what == Member::kProperty)
+			{
+				const PointsWhileAsked points(fEngine, type == kTypeInUnits);
 				err = fHandler->DoGetProperty(targets, member->id, data);
+			}
 			else if (op == "set" && a.size() == 4 && member->what == Member::kProperty)
 			{
 				// (A record of properties goes through SetProperties, which takes one object: the caller sets it on each.)
 				ScriptData value;
 				if (member->id == ScriptID(p_Properties))
 					return Refuse(answer, "properties is set on one object at a time");
-				if (!FromWire(a[3], table, value, why))
+				Wire typed;
+				const Wire* given = &a[3];
+				if (type != kNotType)
+				{
+					typed = a[3];
+					TypeIn(typed, type);
+					given = &typed;
+				}
+				if (!FromWire(*given, table, value, why))
 					return Refuse(answer, why);
 				if (data->InsertRequestData(member->id, value) != kSuccess)
 					return Refuse(answer, "InDesign did not take the value");
@@ -2102,6 +2334,8 @@ namespace
 					return Refuse(answer, why);
 				answer.items.push_back(one);
 			}
+			if (type != kNotType)
+				TypeOut(answer, type);
 			return true;
 		}
 
@@ -2307,4 +2541,19 @@ KIDMCPDomRequest::Run::~Run()
 const char* KIDMCPDomRequest::AskedNow()
 {
 	return gDomAsked;
+}
+
+KIDMCPDomRequest::TypeUnits::TypeUnits(double pointsPerUnit) : fBefore(gTypePointsPer), fMark(gTypeConverted)
+{
+	gTypePointsPer = (std::isfinite(pointsPerUnit) && pointsPerUnit > 0.0) ? pointsPerUnit : 0.0;
+}
+
+KIDMCPDomRequest::TypeUnits::~TypeUnits()
+{
+	gTypePointsPer = fBefore;
+}
+
+size_t KIDMCPDomRequest::TypeUnits::Converted() const
+{
+	return gTypeConverted - fMark;
 }

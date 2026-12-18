@@ -35,6 +35,7 @@
 #include <atomic>
 #include <clocale>
 #include <cstdint>
+#include <cstdio>		// snprintf - the address a refusal names
 #include <cstring>
 #include <exception>
 #include <fstream>

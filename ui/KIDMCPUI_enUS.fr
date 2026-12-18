@@ -63,6 +63,8 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		//  version instead, set at run time; this is the name Edit > Keyboard Shortcuts lists).
 		kKIDMCPUIVersionNoticeMenuKey,	"Tell Me About New Versions",
 		kKIDMCPUINewVersionMenuKey,		"Open the New Version's Download Page...",
+		kKIDMCPUIImportAlertMenuKey,	"Warn When IDML Reading Skips Things",
+		kKIDMCPUIImportHarmlessMenuKey,	"Warn Even About Harmless Skips",
 		// (2026-11-17, back 2026-11-18) The command log's place, kept for the next start.
 		kKIDMCPUIRememberPlacesMenuKey,	"Remember KIDMCP Dialogs",
 		// (2026-11-05) The key the person gives the window that stops a script holding InDesign (KIDMCPScriptStop) - in
@@ -176,7 +178,7 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		// ***** THE MENU-BAR COLUMN'S TITLE WHILE THE DOOR IS SHUT. *****
 		//
 		// *THE CLOSED STATE IS SPELLED HERE AS WELL AS IN CODE, and the pair is what makes startup
-		//  free. The column starts under this KEY, which renders as "KMCP_OFF"; the model half
+		//  free. The column starts under this KEY, which renders as "KMCP Off"; the model half
 		//  answers the closed state with the literal kKIDMCPMenuBarClosedTitle (KIDMCPBoundaryID.h -
 		//  a token returned at run time is shown verbatim, so it could not be this key), and the UI
 		//  half recognises key-on-the-column plus closed-literal-asked-for as nothing to rebuild
@@ -184,13 +186,14 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		//  which is what the first version did and why the raw key once showed on the menu bar.)
 		//
 		// !The other states are built from constants the model half picks, because they carry facts
-		//  only it has (KMCP_NotConnected, KMCP_Connected, KMCP_Operating; "KohakuMCP_..." until the
+		//  only it has (KMCP Not Connected, KMCP Connected, KMCP Operating - spelled with "_" until
+		//  2026-12-18; "KohakuMCP_..." until the
 		//  rename of 2026-10-03, and "KohakuMCP_ON" before 2026-09-02). !It once carried a client
 		//  NAME and an elapsed time; both were removed on 2026-08-30 - see KIDMCPMenuBar.h.
 		//
 		// *No "[US]": this sits on the menu bar the whole time InDesign is open, like a panel
 		//  title, so a debugging suffix would be permanently on screen.
-		kKIDMCPMenuBarTitleKey,			kKIDMCPMenuBarName "_OFF",
+		kKIDMCPMenuBarTitleKey,			kKIDMCPMenuBarName " Off",
 
 		// Keyboard Shortcuts editor's Product Areas (2026-11-17 - KIDMCPUIID.h says why): KMCP's commands under "KIDMCP Menu" - no
 		// colon, so no prefix.

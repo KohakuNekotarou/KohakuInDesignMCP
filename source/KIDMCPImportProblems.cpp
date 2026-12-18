@@ -57,30 +57,45 @@
 #include "KIDMCPScriptingDefs.h"
 #include "KIDMCPImportProblems.h"
 #include "KIDMCPAppLabel.h"
-#include "KIDMCPCmdWatch.h"			// AnyScriptRunning
 #include "KIDMCPCommandEvents.h"	// AtTheTop / Quitting - when the person's warning may be shown
 #include "IKIDMCPUiReader.h"		// ShowImportProblems - the person's warning is the UI half's
+#include "CAlert.h"					// GetShowAlerts - whether InDesign shows alerts where the reading ran (read, never shown here)
+#include "KIDMCPCmdWatch.h"			// AnyScriptRunning - a warning waits for a script's end however long it runs
 
 namespace
 {
+/** Why a line is harmless (2026-12-18): kept apart and marked, said only when asked for - app.kesImportMessages,
+	app.kesCheckFile(file, true), the person's warning with app.kesImportAlertHarmless. Nothing the reader says is thrown away. */
+enum Harmless
+{
+	kNotHarmless = 0,	///< a problem: reported
+	kInDesignsOwn,		///< what InDesign's own export writes and its own reading refuses, the object reading back as it was written
+	kRetired,			///< a setting InDesign no longer has: its export writes it, its reading refuses it, no menu or script reaches it
+	kNoProblemCode		///< an error IINXErrorHandler.h lists as no problem (NoProblem)
+};
+
 /** One import session: what was read (the file, when the stream names one) and the lines, each said once with how many
 	times it came. */
 struct Line
 {
 	std::string	fText;
-	int32		fTimes;
+	int32		fTimes = 1;
+	Harmless	fWhy = kNotHarmless;
 };
 
 struct Session
 {
 	uint32				fSeq = 0;
 	std::string			fWhat;			///< the file's path; "" when the stream named no file (an IDML package, a library item)
-	std::vector<Line>	fLines;
-	size_t				fLeftOut = 0;	///< different lines past kLinesKept
+	std::vector<Line>	fLines;			///< the problems
+	size_t				fLeftOut = 0;	///< different problem lines past kLinesKept
+	std::vector<Line>	fHarmless;		///< the harmless lines (2026-12-18), each with its reason
+	size_t				fHarmlessLeftOut = 0;
 	bool				fTold = false;	///< said at the end of an answer (TakeNotice)
+	bool				fAlerted = false;	///< a warning was booked for it (2026-12-18) - the answer says one will stand
 };
 
-const size_t kLinesKept = 200;		// a session's different lines; more are counted
+const size_t kLinesKept = 200;		// a session's different lines of each kind - problems, harmless; more are counted
 const size_t kSessionsKept = 20;	// the sessions with lines, kept for TakeNotice
 
 /** What the handlers hand on - from any thread (the INX manager makes handlers for other threads' imports too), so under
@@ -95,12 +110,11 @@ uint32				gSeq = 0;
 	not the person's, and goes to gCheckLines. */
 int32						gCheckDepth = 0;
 std::vector<std::string>*	gCheckLines = nil;
+bool						gCheckHarmless = false;	///< app.kesCheckFile(file, true): the harmless lines too
 
 /** The creator found installed before ours - every handler of ours makes one of it and passes each call on. */
 IINXManager::CreateINXErrorHandler	gPrevious = nil;
 bool								gInstalled = false;
-
-const char* const kAlertLabel = "kesImportAlert";	///< "off" when app.kesImportAlert is false; none (on) by default
 
 std::string Utf8(const WideString& w)
 {
@@ -146,21 +160,36 @@ bool NoProblem(ErrorCode code)
 	}
 }
 
-/* What InDesign's own export writes and its own reading refuses or does not know - not something an edit broke, so left out:
-   a file straight from InDesign reads as clean. Measured 2026-12-17 on InDesign 21.6.1 (English), once this plug-in's
-   enumerator names no longer clashed with InDesign's (KIDMCPScriptingDefs.h - "Default" refused by seven properties and
-   "Unknown" by two had been that clash, not InDesign): new and rich documents' IDML and their snippets, exported and read
-   back, each left-out line's object reading back as it was written. Matched on IDML's own names and the value given - never
-   on the message, which is in the edition's language. */
-bool InDesignsOwnElement(const std::string& element, const std::string& parent)
+/* What InDesign's own export writes and its own reading refuses - not something an edit broke, so kept apart as harmless.
+   Measured 2026-12-17 on InDesign 21.6.1 (English), once this plug-in's enumerator names no longer clashed with InDesign's
+   (KIDMCPScriptingDefs.h - "Default" refused by seven properties and "Unknown" by two had been that clash, not InDesign), and
+   again 2026-12-18 with values that are not the defaults (set in a document, or written into an IDML by hand, read back and
+   exported again):
+   - TextFrameFootnoteOptionsObject (in a document, an object style): its four values are written on TextFramePreference too,
+     and read from there - a frame's, an object style's and the document's own came back as they were set.
+   - Section AlternateLayout, empty: refused as a duplicate; two alternate layouts and five sections came back the same.
+   - Tint ColorOverride "Normal" (a tint of [Black] or of [Registration]): the tint and what it colours came back the same.
+   - Retired (kRetired): LayoutAdjustmentPreference in a document, and HTMLExportPreference's four margins. A value that is not
+     the default is lost, but InDesign has no menu or script name for either: Layout Adjustment gave way to Adjust Layout
+     (AdjustLayoutPreference, read), and the only "Page Margin" of the export dialogs is EPUB's (EPubExportPreference, read).
+   NOT HARMLESS, SO NOT HERE: a Japanese edition's Q and Ha units. An English edition has neither (its DOM refuses
+   MeasurementUnits.Q and .HA), so the setting is lost - reported, with a note (UnitThisEditionLacks).
+   Matched on IDML's own names and the value given - never on the message, which is in the edition's language. */
+Harmless InDesignsOwnElement(const std::string& element, const std::string& parent)
 {
-	return element == "TextFrameFootnoteOptionsObject" || (element == "LayoutAdjustmentPreference" && parent == "Document");
+	if (element == "TextFrameFootnoteOptionsObject")
+		return kInDesignsOwn;
+	if (element == "LayoutAdjustmentPreference" && parent == "Document")
+		return kRetired;
+	return kNotHarmless;
 }
 
-bool InDesignsOwnProperty(const std::string& property, const std::string& element)
+Harmless InDesignsOwnProperty(const std::string& property, const std::string& element)
 {
-	return element == "HTMLExportPreference"
-		   && (property == "LeftMargin" || property == "RightMargin" || property == "TopMargin" || property == "BottomMargin");
+	if (element == "HTMLExportPreference"
+		&& (property == "LeftMargin" || property == "RightMargin" || property == "TopMargin" || property == "BottomMargin"))
+		return kRetired;
+	return kNotHarmless;
 }
 
 bool InDesignsOwnValue(const std::string& property, const std::string& element, const std::string& value)
@@ -168,7 +197,16 @@ bool InDesignsOwnValue(const std::string& property, const std::string& element, 
 	// A second section's alternate layout, written empty ("$ID/"): refused as a duplicate, the section as it was.
 	if (element == "Section" && property == "AlternateLayout" && (value.empty() || value == "$ID/"))
 		return true;
-	// A Japanese edition's units, which an English edition has not got (its DOM refuses MeasurementUnits.HA too).
+	// A tint of [Black] or of [Registration]: written with ColorOverride "Normal", which reading refuses for such a tint (30477,
+	//  "Expected ColorOverride enumerator, but received Normal"). A colour, and a tint of any other swatch, take the same value -
+	//  the name is read right - and the tint reads back as it was written: exported again, the same element.
+	return element == "Tint" && property == "ColorOverride" && value == "Normal";
+}
+
+/** A Japanese edition's unit (Q, Ha) given to a ...MeasurementUnits property and refused: an English edition has neither, so
+	the file's setting is lost - a problem, and this says why. */
+bool UnitThisEditionLacks(const std::string& property, const std::string& value)
+{
 	const std::string units = "MeasurementUnits";
 	return (value == "Ha" || value == "Q") && property.size() > units.size()
 		   && property.compare(property.size() - units.size(), units.size(), units) == 0;
@@ -212,6 +250,40 @@ std::string LineSaid(const Line& line)
 	return line.fTimes > 1 ? line.fText + " (" + std::to_string(line.fTimes) + " times)" : line.fText;
 }
 
+size_t CountHarmless(const Session& s)
+{
+	size_t n = s.fHarmlessLeftOut;
+	for (size_t i = 0; i < s.fHarmless.size(); ++i)
+		n += static_cast<size_t>(s.fHarmless[i].fTimes);
+	return n;
+}
+
+/** A harmless line as a script reads it: the line, and why it is harmless. */
+std::string HarmlessSaid(const Line& line)
+{
+	const char* why = " [harmless: InDesign's own - its own export writes this and its own reading refuses it]";
+	if (line.fWhy == kNoProblemCode)
+		why = " [harmless: an error InDesign's SDK counts as no problem]";
+	else if (line.fWhy == kRetired)
+		why = " [harmless: a setting InDesign no longer has - its own export writes it, no menu or script reaches it]";
+	return LineSaid(line) + why;
+}
+
+/** The problems' lines (app.kesImportProblems), and - harmlessToo - then the harmless ones, marked (app.kesImportMessages). */
+void Said(const Session& s, bool harmlessToo, std::vector<std::string>& lines)
+{
+	for (size_t i = 0; i < s.fLines.size(); ++i)
+		lines.push_back(LineSaid(s.fLines[i]));
+	if (s.fLeftOut > 0)
+		lines.push_back("and " + std::to_string(s.fLeftOut) + " more lines");
+	if (!harmlessToo)
+		return;
+	for (size_t i = 0; i < s.fHarmless.size(); ++i)
+		lines.push_back(HarmlessSaid(s.fHarmless[i]));
+	if (s.fHarmlessLeftOut > 0)
+		lines.push_back("and " + std::to_string(s.fHarmlessLeftOut) + " more harmless lines");
+}
+
 std::string WhatSaid(const Session& s)
 {
 	if (!s.fWhat.empty())
@@ -226,9 +298,19 @@ std::string		gAlertText;
 ICallbackTimer*	gAlertTimer = nil;
 int32			gAlertTries = 0;
 const uint32	kAlertAgainMs = 250;
-const int32		kAlertTriesMost = 240;		// a minute: then it is let go - the lines stay in app.kesImportProblems
+const int32		kAlertTriesMost = 2400;		// ten minutes of something else holding InDesign (a dialog, a menu): then it is let go - the
+										// lines stay in app.kesImportProblems. (A minute until 2026-12-18: a dialog the reading
+										// itself brings - missing fonts - may stand longer while its person is away.)
 
 uint32 AlertFired(void* /*refPtr*/);
+
+/** A script, or a call of the door's, still running - what the warning waits for without counting. Main thread. */
+bool StillRunning()
+{
+	if (KIDMCPCmdWatch::AnyScriptRunning())
+		return true;
+	return false;
+}
 
 void BookAlert(uint32 ms)
 {
@@ -252,7 +334,9 @@ uint32 AlertFired(void* /*refPtr*/)
 			gAlertText.clear();
 		else if (!KIDMCPCommandEvents::AtTheTop())
 		{
-			if (++gAlertTries < kAlertTriesMost)
+			// A script or a call of the door's still running is not counted: the answer said a warning stands once it ends
+			//  (TakeNotice), and a long script is no reason to let it go.
+			if (StillRunning() || ++gAlertTries < kAlertTriesMost)
 				BookAlert(kAlertAgainMs);
 			else
 				gAlertText.clear();
@@ -273,42 +357,83 @@ uint32 AlertFired(void* /*refPtr*/)
 	return IIdleTask::kEndOfTime;
 }
 
-/** A person's warning when one is wanted: on (app.kesImportAlert), no script running and no call of the door's (they read the
-	lines instead). Main thread. Shown later, at the top of the event loop (AlertFired) - never in the middle of the command that read. */
-void MaybeAlert(const Session& s)
+/** Whether a reading brings a warning: on (app.kesImportAlert), something to say - a problem, or a harmless line while
+	app.kesImportAlertHarmless is on - and alerts shown where it ran. Main thread, during the reading.
+	(2026-12-18) A SCRIPT'S READING AND A CALL'S OF THE DOOR'S TOO, as InDesign's own warnings come: the person sees what was
+	 skipped, and the AI that read it reads the warning and answers it (answer_modal_dialog) - the answer's [!] line says one
+	 stands. A script that wants none says so as it does for InDesign's own, userInteractionLevel NEVER_INTERACT: ActiveScriptState
+	 sets CAlert's flag from the running script's level around each of its requests (KIDMCPUIUiReader's ScriptRequestBegins does
+	 the same for Python's), so the flag read here, inside the request that read, is that script's. (From 2026-12-17 to 12-18 no
+	 warning came under any script or call of the door's: the answer's line alone told the AI, and nothing told the person.)
+	 app.kesCheckFile's reading never comes here - Ended gives its lines to the check. */
+bool AlertWanted(const Session& s)
 {
-	std::string off;
-	KIDMCPAppLabel::Read(kAlertLabel, off);
-	if (off == "off")
-		return;
-	if (KIDMCPCmdWatch::AnyScriptRunning())
-		return;
-	std::string text = "InDesign skipped " + std::to_string(Count(s)) + (Count(s) == 1 ? " thing" : " things") + " reading "
-					   + WhatSaid(s) + ":\n";
-	const size_t shown = std::min<size_t>(s.fLines.size(), 8);
-	for (size_t i = 0; i < shown; ++i)
-		text += "\n- " + LineSaid(s.fLines[i]);
-	if (s.fLines.size() > shown || s.fLeftOut > 0)
-		text += "\n- and " + std::to_string(s.fLines.size() - shown + s.fLeftOut) + " more";
-	text += "\n\nWhat was skipped is not in the document. A script lists it all: app.kesImportProblems. "
-			"app.kesImportAlert = false turns this warning off.";
+	if (KIDMCPAppLabel::Read(KIDMCPImportProblems::kAlertLabel) == "off")
+		return false;
+	if (s.fLines.empty()
+		&& !(KIDMCPAppLabel::Read(KIDMCPImportProblems::kAlertHarmlessLabel) == "on" && CountHarmless(s) > 0))
+		return false;
+	return CAlert::GetShowAlerts() != kFalse;
+}
+
+/** The person's warning for a reading AlertWanted said yes to. Main thread. Shown later, at the top of the event loop
+	(AlertFired) - never in the middle of the command that read. */
+void BookAlertFor(const Session& s)
+{
+	const bool harmlessToo = (KIDMCPAppLabel::Read(KIDMCPImportProblems::kAlertHarmlessLabel) == "on");
+	const size_t harmless = CountHarmless(s);
+	std::string text;
+	if (!s.fLines.empty())
+	{
+		text = "InDesign skipped " + std::to_string(Count(s)) + (Count(s) == 1 ? " thing" : " things") + " reading "
+			   + WhatSaid(s) + ":\n";
+		const size_t shown = std::min<size_t>(s.fLines.size(), 8);
+		for (size_t i = 0; i < shown; ++i)
+			text += "\n- " + LineSaid(s.fLines[i]);
+		if (s.fLines.size() > shown || s.fLeftOut > 0)
+			text += "\n- and " + std::to_string(s.fLines.size() - shown + s.fLeftOut) + " more";
+	}
+	else
+		text = "InDesign skipped nothing that matters reading " + WhatSaid(s) + ".";
+	const char* const harmlessIs = "what InDesign's own export writes and its own reading refuses (the object reads back as it was "
+								   "written, or the setting is one InDesign no longer has), or an error InDesign's SDK counts as no problem";
+	if (harmlessToo && harmless > 0)
+	{
+		text += "\n\nHarmless, " + std::to_string(harmless) + (harmless == 1 ? " line - " : " lines - ") + harmlessIs + ":\n";
+		const size_t shown = std::min<size_t>(s.fHarmless.size(), 8);
+		for (size_t i = 0; i < shown; ++i)
+			text += "\n- " + LineSaid(s.fHarmless[i])
+					+ (s.fHarmless[i].fWhy == kNoProblemCode ? " (no problem, by InDesign's SDK)"
+					   : s.fHarmless[i].fWhy == kRetired ? " (no longer in InDesign)" : " (InDesign's own)");
+		if (s.fHarmless.size() > shown || s.fHarmlessLeftOut > 0)
+			text += "\n- and " + std::to_string(s.fHarmless.size() - shown + s.fHarmlessLeftOut) + " more";
+	}
+	text += "\n\n";
+	if (!s.fLines.empty())
+		text += "What was skipped is not in the document. ";
+	if (!harmlessToo && harmless > 0)
+		text += std::to_string(harmless) + (harmless == 1 ? " harmless line is" : " harmless lines are") + " not listed - "
+				+ harmlessIs + ". ";
+	text += "A script reads the lines in app.kesImportProblems, and the harmless ones too in app.kesImportMessages; one at "
+			"userInteractionLevel NEVER_INTERACT raises no such warning. "
+			"KMCP > Preferences turns this warning off, or has it list the harmless lines too.";
 	gAlertText += (gAlertText.empty() ? "" : "\n\n") + text;
 	gAlertTries = 0;
 	BookAlert(0);
 }
 
-/** A session ended: the check's lines (main thread, during app.kesCheckFile), else kept, and a person warned. */
+/** A session ended: the check's lines (main thread, during app.kesCheckFile), else kept, and a warning booked when one is wanted
+	(AlertWanted - asked before the session is kept, so the answer's line can say it). */
 void Ended(Session& s)
 {
 	const bool mainThread = IDThreading::IsMainThreadDomain();
 	if (mainThread && gCheckDepth > 0 && gCheckLines != nil)
 	{
-		for (size_t i = 0; i < s.fLines.size(); ++i)
-			gCheckLines->push_back(LineSaid(s.fLines[i]));
-		if (s.fLeftOut > 0)
-			gCheckLines->push_back("and " + std::to_string(s.fLeftOut) + " more lines");
+		Said(s, gCheckHarmless, *gCheckLines);
 		return;
 	}
+	if (mainThread && (!s.fLines.empty() || !s.fHarmless.empty()))
+		s.fAlerted = AlertWanted(s);
 	{
 		std::lock_guard<std::mutex> lock(gMutex);
 		s.fSeq = ++gSeq;
@@ -321,8 +446,8 @@ void Ended(Session& s)
 				gSessions.pop_front();
 		}
 	}
-	if (mainThread && !s.fLines.empty())
-		MaybeAlert(s);
+	if (s.fAlerted)
+		BookAlertFor(s);
 }
 
 }	// anonymous namespace
@@ -371,7 +496,7 @@ public:
 	virtual void ScriptingError(const IScript* script, const IScriptRequestData* request, const ScriptReturnData& returnData);
 
 private:
-	void Add(const std::string& text);
+	void Add(const std::string& text, Harmless why = kNotHarmless);
 	void Finish();
 
 	IINXErrorHandler*	fNext;
@@ -381,25 +506,26 @@ private:
 
 CREATE_PMINTERFACE(KIDMCPINXErrorHandler, kKIDMCPINXErrorHandlerImpl)
 
-void KIDMCPINXErrorHandler::Add(const std::string& text)
+void KIDMCPINXErrorHandler::Add(const std::string& text, Harmless why)
 {
 	if (!fOpen)
 		return;		// an export's, or before any import began
-	for (size_t i = 0; i < fSession.fLines.size(); ++i)
-		if (fSession.fLines[i].fText == text)
+	std::vector<Line>& lines = (why == kNotHarmless) ? fSession.fLines : fSession.fHarmless;
+	for (size_t i = 0; i < lines.size(); ++i)
+		if (lines[i].fText == text)
 		{
-			++fSession.fLines[i].fTimes;
+			++lines[i].fTimes;
 			return;
 		}
-	if (fSession.fLines.size() >= kLinesKept)
+	if (lines.size() >= kLinesKept)
 	{
-		++fSession.fLeftOut;
+		++(why == kNotHarmless ? fSession.fLeftOut : fSession.fHarmlessLeftOut);
 		return;
 	}
 	Line line;
 	line.fText = text;
-	line.fTimes = 1;
-	fSession.fLines.push_back(line);
+	line.fWhy = why;
+	lines.push_back(line);
 }
 
 void KIDMCPINXErrorHandler::Finish()
@@ -434,16 +560,18 @@ void KIDMCPINXErrorHandler::UnknownElement(const ScriptID& parent, const WideStr
 {
 	if (fNext != nil)
 		fNext->UnknownElement(parent, elem);
-	if (fOpen && !InDesignsOwnElement(Utf8(elem), ElementName(parent)))
-		Add("unknown element \"" + Utf8(elem) + "\" in " + ElementName(parent));
+	if (fOpen)
+		Add("unknown element \"" + Utf8(elem) + "\" in " + ElementName(parent),
+			InDesignsOwnElement(Utf8(elem), ElementName(parent)));
 }
 
 void KIDMCPINXErrorHandler::UnknownProperty(const ScriptID& parent, const WideString& prop)
 {
 	if (fNext != nil)
 		fNext->UnknownProperty(parent, prop);
-	if (fOpen && !InDesignsOwnProperty(Utf8(prop), ElementName(parent)))
-		Add("unknown property \"" + Utf8(prop) + "\" on " + ElementName(parent));
+	if (fOpen)
+		Add("unknown property \"" + Utf8(prop) + "\" on " + ElementName(parent),
+			InDesignsOwnProperty(Utf8(prop), ElementName(parent)));
 }
 
 void KIDMCPINXErrorHandler::UnresolvedReference(const WideString& selfID)
@@ -471,17 +599,22 @@ void KIDMCPINXErrorHandler::ScriptingError(const IScript* script, const IScriptR
 	if (!fOpen || request == nil)
 		return;
 	const ErrorCode code = returnData.GetErrorCode();
-	if (NoProblem(code))
-		return;
+	Harmless why = NoProblem(code) ? kNoProblemCode : kNotHarmless;
 
 	const ScriptInfo::ObjectScriptElement* const target = request->GetTargetInfo();
-	if (request->GetRequestType() == IScriptRequestData::kPutPropertyRequest && target != nil)
+	std::string note;	// what a refused value means for the document, when that is known (UnitThisEditionLacks)
+	if (why == kNotHarmless && request->GetRequestType() == IScriptRequestData::kPutPropertyRequest && target != nil)
 	{
 		Utils<IINXInfo> info;
-		if (info.Exists()
-			&& InDesignsOwnValue(Utf8(info->GetPropertyName(target->GetScriptID(), returnData.GetRequestID())),
-								 ElementName(target->GetScriptID()), GivenText(request, returnData.GetRequestID())))
-			return;
+		if (info.Exists())
+		{
+			const std::string idmlName = Utf8(info->GetPropertyName(target->GetScriptID(), returnData.GetRequestID()));
+			const std::string given = GivenText(request, returnData.GetRequestID());
+			if (InDesignsOwnValue(idmlName, ElementName(target->GetScriptID()), given))
+				why = kInDesignsOwn;
+			else if (UnitThisEditionLacks(idmlName, given))
+				note = " - this edition of InDesign has no " + given + " unit, so the file's setting is lost";
+		}
 	}
 
 	const std::string error = ErrorText(code, returnData.GetErrorString());
@@ -491,7 +624,7 @@ void KIDMCPINXErrorHandler::ScriptingError(const IScript* script, const IScriptR
 	switch (request->GetRequestType())
 	{
 		case IScriptRequestData::kGetObjectRequest:
-			Add("could not find " + askedName + " in " + targetName);
+			Add("could not find " + askedName + " in " + targetName, why);
 			break;
 		case IScriptRequestData::kMethodRequest:
 			if (returnData.GetRequestID() == e_Create)
@@ -503,10 +636,10 @@ void KIDMCPINXErrorHandler::ScriptingError(const IScript* script, const IScriptR
 					if (info != nil)
 						parent = info->GetName().GetUTF8String();
 				}
-				Add("could not create " + targetName + " in " + parent + ": " + error);
+				Add("could not create " + targetName + " in " + parent + ": " + error, why);
 			}
 			else
-				Add(askedName + " on " + targetName + " failed: " + error);
+				Add(askedName + " on " + targetName + " failed: " + error, why);
 			break;
 		case IScriptRequestData::kGetPropertyRequest:
 		case IScriptRequestData::kPutPropertyRequest:
@@ -526,11 +659,11 @@ void KIDMCPINXErrorHandler::ScriptingError(const IScript* script, const IScriptR
 				}
 			}
 			Add(std::string(request->GetRequestType() == IScriptRequestData::kPutPropertyRequest ? "value not taken: " : "value not read: ")
-				+ property + " on " + targetName + " - " + error);
+				+ property + " on " + targetName + " - " + error + note, why);
 			break;
 		}
 		default:
-			Add("request on " + targetName + " failed: " + error);
+			Add("request on " + targetName + " failed: " + error, why);
 			break;
 	}
 }
@@ -556,18 +689,21 @@ IINXManager* QueryManager()
 class CheckScope
 {
 public:
-	explicit CheckScope(std::vector<std::string>& lines) : fWas(gCheckLines)
+	CheckScope(std::vector<std::string>& lines, bool harmlessToo) : fWas(gCheckLines), fWasHarmless(gCheckHarmless)
 	{
 		++gCheckDepth;
 		gCheckLines = &lines;
+		gCheckHarmless = harmlessToo;
 	}
 	~CheckScope()
 	{
 		--gCheckDepth;
 		gCheckLines = fWas;
+		gCheckHarmless = fWasHarmless;
 	}
 private:
 	std::vector<std::string>* fWas;
+	bool fWasHarmless;
 };
 
 /** File > Open Recent left as it was: a file the open put on it taken off, and room made first when the list is full - a full
@@ -825,6 +961,13 @@ std::string KIDMCPImportProblems::TakeNotice()
 		if (s.fLines.size() > shown || s.fLeftOut > 0)
 			text += "; and " + std::to_string(s.fLines.size() - shown + s.fLeftOut) + " more";
 		text += ". What was skipped is not in the document.";
+		if (s.fAlerted)
+			text += " A warning of it stands for the person once this call ends: list_modal_dialogs reads it, answer_modal_dialog"
+					" answers it (a script at userInteractionLevel NEVER_INTERACT raises none).";
+		const size_t harmless = CountHarmless(s);
+		if (harmless > 0)
+			text += " " + std::to_string(harmless) + (harmless == 1 ? " harmless line" : " harmless lines")
+					+ " left out (app.kesImportMessages).";
 	}
 	if (said > 3)
 		text += "\n\n[!] AND " + std::to_string(said - 3) + " MORE READINGS THAT SKIPPED THINGS.";
@@ -835,30 +978,28 @@ std::string KIDMCPImportProblems::TakeNotice()
 
 ErrorCode KIDMCPImportProblems::Access(ScriptID propID, IScriptRequestData* data, IScript* script, std::string& why)
 {
-	if (propID.Get() == p_KIDMCPImportProblems)
+	if (propID.Get() == p_KIDMCPImportProblems || propID.Get() == p_KIDMCPImportMessages)
 	{
+		// The problems - and for app.kesImportMessages (2026-12-18) the harmless lines too, marked.
 		std::vector<std::string> lines;
 		{
 			std::lock_guard<std::mutex> lock(gMutex);
 			if (gHaveLast)
-			{
-				for (size_t i = 0; i < gLast.fLines.size(); ++i)
-					lines.push_back(LineSaid(gLast.fLines[i]));
-				if (gLast.fLeftOut > 0)
-					lines.push_back("and " + std::to_string(gLast.fLeftOut) + " more lines");
-			}
+				Said(gLast, propID.Get() == p_KIDMCPImportMessages, lines);
 		}
 		data->AppendReturnData(script, propID, Words(lines));
 		return kSuccess;
 	}
 
-	// app.kesImportAlert
+	// app.kesImportAlert ("off" kept when false) and app.kesImportAlertHarmless (2026-12-18 - "on" kept when true): the two choices
+	//  KMCP > Preferences turns too.
+	const bool harmless = (propID.Get() == p_KIDMCPImportAlertHarmless);
+	const char* const label = harmless ? kAlertHarmlessLabel : kAlertLabel;
 	if (data->IsPropertyGet())
 	{
-		std::string off;
-		KIDMCPAppLabel::Read(kAlertLabel, off);
+		const std::string kept = KIDMCPAppLabel::Read(label);
 		ScriptData out;
-		out.SetBoolean(off == "off" ? kFalse : kTrue);
+		out.SetBoolean((harmless ? kept == "on" : kept != "off") ? kTrue : kFalse);
 		data->AppendReturnData(script, propID, out);
 		return kSuccess;
 	}
@@ -866,12 +1007,14 @@ ErrorCode KIDMCPImportProblems::Access(ScriptID propID, IScriptRequestData* data
 	bool16 on = kTrue;
 	if (data->ExtractRequestData(propID, value) != kSuccess || value.GetBoolean(&on) != kSuccess)
 	{
-		why = "give true to have a person warned when an IDML or a snippet opened or placed by hand had things skipped, false not to";
+		why = harmless
+			? "give true to have the person's warning list the harmless lines too, false not to"
+			: "give true to have a person warned when an IDML or a snippet opened or placed by hand had things skipped, false not to";
 		return kInvalidParameterError;
 	}
-	if (!KIDMCPAppLabel::Write(kAlertLabel, on ? "" : "off"))
+	if (!KIDMCPAppLabel::Write(label, harmless ? (on ? "on" : "") : (on ? "" : "off")))
 	{
-		why = "the choice could not be kept in the application label kesImportAlert: InDesign did not take the write";
+		why = std::string("the choice could not be kept in the application label ") + label + ": InDesign did not take the write";
 		return kFailure;
 	}
 	return kSuccess;
@@ -899,9 +1042,19 @@ ErrorCode KIDMCPImportProblems::Check(IScriptRequestData* data, IScript* script,
 		return kFailure;
 	}
 
+	// The second argument (2026-12-18): the harmless lines too, marked.
+	bool16 harmlessToo = kFalse;
+	ScriptData asked;
+	if (data->ExtractRequestData(p_KIDMCPIncludeHarmless, asked) == kSuccess && !asked.IsEmpty()
+		&& asked.GetBoolean(&harmlessToo) != kSuccess)
+	{
+		why = "give true as the second argument to have the harmless lines too, marked - or false, or nothing";
+		return kInvalidParameterError;
+	}
+
 	std::vector<std::string> lines;
 	{
-		CheckScope scope(lines);
+		CheckScope scope(lines, harmlessToo == kTrue);
 		if (open)
 			ReadByOpening(file, lines);
 		else

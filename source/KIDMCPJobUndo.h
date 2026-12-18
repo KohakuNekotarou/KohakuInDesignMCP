@@ -11,7 +11,7 @@
 //   1. WHILE A JOB IS OPEN (a task start taken - Start Task Now, or app.kesTaskStart() - until task_diff action=done or the
 //      next task start), run_extendscript runs each call as ONE undo step named "KMCP" (RunScriptParams::kUndoEntireScript):
 //      a call is all or nothing, and the person's Edit menu says "Undo KMCP". Outside a job nothing changes.
-//   2. THE LEDGER (KIDMCPJobLedger) mirrors the task-start document's undo history above the task start, read at every tool
+//   2. THE LEDGERS (KIDMCPJobLedger) mirror each task-start document's undo history above its task start, read at every tool
 //      call's begin and end (HandleToolsCall's BetweenScope) and around the menu's own undo: what came inside a call is this
 //      server's, what came between calls the person's - or, after a call answered off the main thread (click_widget,
 //      send_input) with nobody's hand on the machine since, still this server's.
@@ -19,9 +19,11 @@
 //      what the steps changed), then whether the document is as at the task start (KIDMCPVerify::SameAsTaskStart). Steps not
 //      made through KIDMCP, a purge that cut into the job, or a history that could not be followed are said first, and the
 //      undo waits for a yes (the menu's dialog, verify's include_person=true).
-//  MAIN THREAD ONLY, except AnsweredOffMain. One job at a time, as one task start is held at a time (KIDMCPTaskSource).
-//  THE JOB'S DOCUMENT IS FOUND BY ITS DATABASE, never followed after it closes: Forget is called at the close
-//   (KIDMCPDocWatch), so a later document at the same address is never taken for it.
+//  MAIN THREAD ONLY, except AnsweredOffMain. One job at a time - OVER EVERY DOCUMENT WHOSE TASK START WAS TAKEN WHILE IT WAS
+//   OPEN (2026-12-18: one task start per document, KIDMCPTaskSource), each with a ledger of its own. Undo to Task Start and
+//   Redo to Task End step the front document's, as InDesign's undo does; the answer names the job's other documents left.
+//  THE JOB'S DOCUMENTS ARE FOUND BY THEIR DATABASES, never followed after they close: Forget is called at the close
+//   (KIDMCPDocWatch), so a later document at the same address is never taken for one.
 //
 //========================================================================================
 
@@ -39,7 +41,9 @@ namespace KIDMCPJobUndo
 		(app.kesTaskStart(name), 2026-11-24) has its steps called "KMCP: <name>" instead - StepNameFor. */
 	extern const char* const kStepName;
 
-	/** A task start was taken for doc (KIDMCPVerify::MarkTaskStart): a new job opens, the previous one's ledger goes.
+	/** A task start was taken for doc (KIDMCPVerify::MarkTaskStart): while a job is open, doc's ledger begins (again) and the
+		job's other documents keep theirs; otherwise a new job opens and the previous one's ledgers go. A non-empty jobName
+		becomes the job's.
 		@param jobName IN the name the script gave the job (app.kesTaskStart(name)) - "" for none, and for the menu's. Line ends
 		       and tabs become spaces, the ends are trimmed, and 60 characters are kept. */
 	void TaskStarted(IDocument* doc, const std::string& jobName = std::string());
@@ -60,10 +64,11 @@ namespace KIDMCPJobUndo
 	/** The open job's step name as its later calls will carry it: "KMCP: <name>", or "" when the job has no name (or none is held). */
 	std::string NamedStep();
 
-	/** task_diff action=done: later calls do not join the job. The ledger stays - Undo to Task Start still works. */
+	/** task_diff action=done (every task start let go): later calls do not join the job. The ledgers stay - Undo to Task
+		Start still works. */
 	void TaskDone();
 
-	/** A document is closing (KIDMCPDocWatch): the job goes with it when it is the job's. */
+	/** A document is closing (KIDMCPDocWatch): its ledger goes, and the job with its last document. */
 	void Forget(IDataBase* closing);
 
 	/** Fresh values. */
@@ -99,7 +104,7 @@ namespace KIDMCPJobUndo
 	/** A call was answered without the main thread - a press of it may land after its answer. Any thread. */
 	void AnsweredOffMain();
 
-	/** Whether the front document is the job's and has steps above the task start to undo / job steps undone to redo. */
+	/** Whether the front document is one of the job's and has steps above its task start to undo / job steps undone to redo. */
 	bool CanUndo();
 	bool CanRedo();
 
@@ -123,7 +128,9 @@ namespace KIDMCPJobUndo
 		plug-in's own around the call would be taken back too, but InDesign refuses a save inside one (measured that day),
 		which a job's call may do now. The undone step waits on the redo side until the next change, as after any undo.
 		No undo is made on a guess: only when the call left exactly one step, no low-memory purge cut the job's history
-		while it ran (the step could then not be told from the ones before it), and the job's document is in front.
+		while it ran (the step could then not be told from the ones before it), the call changed one document of the job
+		alone (2026-12-18 - one undo of a step that changed two took both back, which the other's ledger does not follow),
+		and that document is in front.
 		@param mayUndo IN false when a document was made, opened, closed or saved during the call: an undo does not take
 		       that back, so none is made.
 		@param why OUT for kNotTaken, why.
@@ -137,13 +144,13 @@ namespace KIDMCPJobUndo
 	Taken TakeBackFailedCall(bool mayUndo, std::string& why);
 
 	/** run_extendscript's job lines, after its script ran ("" outside a job). Reads this call's step first. The job's line
-		goes out when it has news: the first time, and when what it counts differs from what it said last.
+		goes out when it has news, a line a document: its first, and when what it counts differs from what it said last.
 		@param scriptFailed IN the script ended in an error - inside a job its whole call was taken back.
 		@param nothingRan IN (with scriptFailed) no command ran and no setting was touched: the verify block says "NOTHING
 			   CHANGED", and nothing is said here of a call taken back. */
 	std::string CallNote(bool scriptFailed, bool nothingRan = false);
 
-	/** task_diff's job line ("" with no job). */
+	/** task_diff's job lines, one a document ("" with no job). */
 	std::string Summary();
 }
 
