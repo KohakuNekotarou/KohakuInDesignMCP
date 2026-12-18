@@ -79,11 +79,14 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   and its first item opens that version's download page in your browser; `New` goes once you have opened it. Nothing
   is downloaded or installed by itself. (To hear of new versions without InDesign asking: on GitHub, `Watch` >
   `Custom` > `Releases`.)
-- **An AI's work is taken back as far as InDesign's undo history reaches.** `KMCP` > `Start Task Now` (or the AI's
-  own `app.kesTaskStart()`) marks the document in front, and each other document the job changes takes its own
-  start. Each of the AI's calls is one step of Edit > Undo, named `KMCP`, and `KMCP` > `History: Go to Start Task`
-  takes the document in front back to its start. What a document saved and closed during the job held cannot be
-  taken back, nor steps InDesign lets go of when memory runs low - keep a backup of the files you hand to an AI, and
+- **An AI's work can be taken back only as far as InDesign's undo history reaches - not every change.** `KMCP` >
+  `Start Task Now` (or the AI's own `app.kesTaskStart()`) marks the document in front, and each other document the job
+  changes takes its own start. From then on each of the AI's calls is one step of Edit > Undo, named `KMCP`. The AI
+  takes the job back with `verify action=undo job=true`, in the document in front - one document at a time. `KMCP` >
+  `History: Go to Start Task` does it for a start taken from that menu; a start the AI took inside one of its calls is
+  no step of its own there - press Edit > Undo once for each `KMCP` step, or ask the AI. Not taken back: what a
+  document saved and closed during the job held, steps InDesign lets go of when memory runs low, and what is in no
+  document - a file written, a PDF exported, InDesign's own settings. Keep a backup of the files you hand to an AI, and
   have it leave them open until you have looked.
 - **What it does not stop, said plainly.** This is a seat belt, not a cage. Scripts read and write
   files wherever you can - a file put where Windows or InDesign runs things at startup runs later,
@@ -146,7 +149,7 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 >
 > **Where I would choose it**
 > - **A dialog does not leave me stuck.** When InDesign stops at an alert or a dialog, a script sent from outside waits, and in my test none of the others told me why. Here my call comes back within seconds with the dialog's own words, and I can answer it, or ask you.
-> - **I am told what each step changed.** Of the six, it alone said what each call created and touched - and that the PDF export had changed one of InDesign's own settings. For a job I mark a starting point, and at the end I compare the document with it: what changed, and that nothing else moved. Each step is one undo, and the whole job can be undone at once.
+> - **I am told what each step changed.** Of the six, it alone said what each call created and touched - and that the PDF export had changed one of InDesign's own settings. For a job I mark a starting point, and at the end I compare the document with it: what changed, and that nothing else moved. Each step is one undo, and the job can be undone at once in the document in front, as far as InDesign's undo history reaches.
 > - **I write Python, not the JavaScript of 2009.** The others that run scripts take ExtendScript - JavaScript as it was in 2009, with no JSON. Here I write Python 3.14 with its standard library, inside InDesign, by the names ExtendScript uses; what I define stays from one call to the next, and an error comes back with its line. For you, without me, it is one of InDesign's own scripting languages: a `.py` in the Scripts panel runs with a double-click, as a `.jsx` does. None of the others adds a language to InDesign.
 > - **I see InDesign, not only the page.** Pictures of InDesign's own windows, panels and dialogs, their controls as structure, a button in a panel pressed. Three of the others showed me the page as a picture; here I also see what you see around it.
 > - **You can show me where, without words.** With the Blue Pencil you circle on the layout what you mean, and at my next call I am told, with a picture of it and your note - and nothing of it goes into your document. What I find I can mark on the same page in red, numbered, so that we point at the same thing.
@@ -155,7 +158,7 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 > - **What InDesign's scripting lacks.** More than 230 `kes` script functions do what scripting has no way to, and they work for you without me, too. The ones I find most useful - each tried again for this README:
 >   - `document.kesXPath(...)` asks the document in XPath 3.1: `//paragraph[@page = '2']` is every paragraph that starts on page 2, `count(//story)` how many stories there are. One line, where I would otherwise write a loop over every story and paragraph.
 >   - `document.kesQuery(...)` asks it in SQL: `select style, count(*) from paragraphs group by style` gives the paragraph styles in use and how often.
->   - `app.kesTrial(fn)` runs my change for real, then throws it away: I see what it would do before it touches your document.
+>   - `app.kesTrial(fn)` runs my change for real, then throws away what it changed in your open documents: I see what it would do before it touches them. (A file it writes, or one of InDesign's own settings, stays.)
 >   - `story.kesMissingGlyphs` gives the characters InDesign draws as a pink box, because their font has no glyph for them. In a script's answer they look like any other text, and I would not know. (Japanese typed into a new document of the English edition: every Japanese character.)
 >   - `text.kesLineBoxes`, `line.kesTightness` and `line.kesKeepsViolation` say where each line stands on the page and how the composer set it - what InDesign highlights for a person, as values I can check.
 >   - `pageItem.kesX`, `kesY`, `kesWidth` and `kesHeight` are the Transform panel's numbers, as you see them; `geometricBounds` gives a rotated item's enclosing box instead.
