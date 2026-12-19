@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the Python half of KIDMCPPython: what the interpreter runs once, right after it started
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the Python half of KIDMCPPython: what the interpreter runs once, right after it started
 //  (2026-11-13). Included by KIDMCPPython.cpp only.
 //
 //  It runs in a module of its own ("_kidmcp_host"), with _folder set to the CPython folder. What it leaves there:

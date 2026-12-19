@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - A text_focus MARK'S TEXT FOCUS, OF KIDMCP'S OWN CLASS (2026-10-28 - the C++ strengths
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - A text_focus MARK'S TEXT FOCUS, OF KIDMCP'S OWN CLASS (2026-10-28 - the C++ strengths
 //  plan):
 //  a focus the person's Undo and Redo put back. Another plug-in's code (2026-10-26), itself another plug-in's code (2026-10-14),
 //  copied. InDesign's own focus (kTextFocusBoss) follows typing and deleting but not an Undo or a Redo (measured); a focus

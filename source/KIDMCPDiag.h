@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - TEST-BUILD TRACING AND FAULT SWITCHES, BOTH HALVES. The shape of two other plug-ins'
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - TEST-BUILD TRACING AND FAULT SWITCHES, BOTH HALVES. The shape of two other plug-ins'
 //  test-build tracing.
 //
 //  OFF unless the build defines KIDMCP_DIAG, which the public source never does. In a build without it every KIDMCP_DIAG_LOG
@@ -33,11 +33,15 @@
 //                     leaves none held (the suite "diag").
 //    task-start-low-memory  (a value: MB, else 100) KIDMCPTaskSource::RoomForNewStart reads this PC's memory free as that: a
 //                     new task start is refused under 300 MB and taken with a "[!]" line under 600 (the suite "diag").
+//    task-copy-on     KIDMCPTaskCopy: Save a Copy at Each Task Start is on while it exists, whatever the person chose - the suite
+//                     "taskcopy" measures the copies without ever turning the person's switch.
 //    write-replace-moved  KIDMCPWriteSafely's replacement fails as Windows' ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 does - the file
 //                     replaced moved aside, the new one not in - so the new one is moved in after it (the suite "imageexport").
 //    write-move-in-fails  ...and that move is refused too, so the file replaced is put back (the suite "imageexport").
 //    write-put-back-fails ...and putting it back is refused too: the file replaced is left beside it, and the answer names it
 //                     (.kes-old) - the suite "imageexport".
+//    task-start-not-noted  KIDMCPTaskGate::NoteAppeared leaves a document a call brought unnoted: its start is not taken, and the
+//                     call's end names it as a leak nothing said ("TASK START LEAK (fault switch)") - the suite "taskflow".
 //    no-sole-run      KIDMCPAllValues' Reader reads a story's sole run of text as before SoleRun (2026-12-18): every value asked of
 //                     the run - the same document read both ways in one InDesign, for a timing and a comparison beside each other.
 //    window-place-fails  KIDMCPUIMainWindow::SetBounds answers that InDesign's window did not stand at the box after it was

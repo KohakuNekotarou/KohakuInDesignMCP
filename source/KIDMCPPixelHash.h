@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - page.kesPixelHash([bounds], [dpi]) and page.kesPixelHashGrid([cols], [rows], [dpi])
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - page.kesPixelHash([bounds], [dpi]) and page.kesPixelHashGrid([cols], [rows], [dpi])
 //  (2026-11-07 - KESHR, the plug-in KohakuExtendScriptHashRegion, put into this one).
 //
 //  WHY. What a call's answer says changed is VALUES (KIDMCPCallValues); what only SHOWS - a story composed again, a font put

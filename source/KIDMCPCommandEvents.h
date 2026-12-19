@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the command event (2026-11-09 night): app.kesWatchCommand(names) / kesUnwatchCommand(names) /
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the command event (2026-11-09 night): app.kesWatchCommand(names) / kesUnwatchCommand(names) /
 //  kesWatchedCommands, the event kesAfterCommand and document.kesLastCommand - a script told when a command it named has run.
 //
 //  WHAT A SCRIPT GETS: a MutationEvent named kesAfterCommand on the document, bubbling to the application, after a command it named

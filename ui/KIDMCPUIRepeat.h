@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP UI (KIDMCPUI) - the person's recent actions (2026-11-17; for scripts from 2026-12-13): the person's last
+//  Kohaku MCP for Adobe InDesign UI (KIDMCPUI) - the person's recent actions (2026-11-17; for scripts from 2026-12-13): the person's last
 //  menu items and shortcuts, and the last styles they applied, read by a script (app.kesRecentActions) and done again from one
 //  (app.kesRepeatAction) - a script given a shortcut, or a palette a script makes.
 //

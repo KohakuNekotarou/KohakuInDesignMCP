@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the part of KIDMCPValuesTool both editions build: the stories an edit left
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the part of KIDMCPValuesTool both editions build: the stories an edit left
 //  damaged, composed before a read, so the read runs no command of its own (KIDMCPIndex, KIDMCPXPathTool); and the task
 //  start's every value - what app.kesTaskChanges() compares in both editions, and task_diff in the MCP one. See
 //  KIDMCPValuesTool.h.

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - app.kesPDFPageCount and app.kesInflate: the script's side.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - app.kesPDFPageCount and app.kesInflate: the script's side.
 //  See KIDMCPPdfDom.h.
 //
 //========================================================================================

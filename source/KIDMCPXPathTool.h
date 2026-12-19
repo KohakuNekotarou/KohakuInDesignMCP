@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the tool xpath: XPath 3.1 asked of a document (2026-12-09).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the tool xpath: XPath 3.1 asked of a document (2026-12-09).
 //
 //  THE TREE IS ANOTHER PLUG-IN'S (Find: XPath), BY THE SAME NAMES - document > spread > page > item > image, pasteboard;
 //   story > paragraph > span > run - so an expression written for one is read the same by the other. It is built from the

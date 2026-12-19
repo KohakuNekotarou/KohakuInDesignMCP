@@ -1,4 +1,4 @@
-//! The C entry points of Kohaku InDesign MCP's Rust parts, which the plug-in calls: the PDF reader's here
+//! The C entry points of Kohaku MCP for Adobe InDesign's Rust parts, which the plug-in calls: the PDF reader's here
 //! (`include/kid/kid_pdf.h`), the SVG reader's in the module svg (`include/kid/kid_svg.h`).
 //!
 //! A panic inside the library is caught at the entry point and reported as a "no": nothing unwinds into the caller, and

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (model half)
+//  Kohaku MCP for Adobe InDesign (model half)
 //
 //  Scripting: everything this half publishes, served from ONE provider boss.
 //
@@ -508,6 +508,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 		case p_KIDMCPSpotColors:
 		case p_KIDMCPSpotChannels:
 		case p_KIDMCPGraphicFonts:		// (2026-11-18) document.kesGraphicFonts - read-only too
+		case p_KIDMCPMissingFonts:		// (2026-12-18) document.kesMissingFonts - read-only too
 		{
 			// image.kesPixelWidth / kesPixelHeight and pageItem.kesPathLength (2026-11-05 - KIDMCPItemFacts), a placed PDF's
 			// kesHasTransparency / kesSpotColors (2026-11-07, capability catalogue B-217) and a placed image's kesSpotChannels
@@ -805,6 +806,7 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 																		   : KIDMCPOverrides::Get(data, script, why);
 			return Thrown(result, why);
 		}
+
 
 		case p_KIDMCPLabels:
 		case p_KIDMCPSelectedPages:
@@ -1303,7 +1305,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		//  (IKIDMCPUiReader::SendSelection): it is the panels' side, and the model half must not drive the UI.
 		InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());
 		if (ui == nil)
-			return Throw(kFailure, "the UI half (KohakuInDesignMCPUI) is not loaded - there are no panels to send the selection to");
+			return Throw(kFailure, "the UI half (KohakuMCPforInDesignUI) is not loaded - there are no panels to send the selection to");
 		std::string why;
 		if (!ui->SendSelection(why))
 			return Throw(kFailure, why);
@@ -1337,7 +1339,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		//  the model half must not drive the UI.
 		InterfacePtr<IKIDMCPWindowQuery> windows(GetExecutionContextSession(), UseDefaultIID());
 		if (windows == nil)
-			return Throw(kFailure, "the UI half (KohakuInDesignMCPUI) is not loaded - there is no window to show the command log in");
+			return Throw(kFailure, "the UI half (KohakuMCPforInDesignUI) is not loaded - there is no window to show the command log in");
 		std::string why;
 		if (!windows->OpenCommandLog(why))
 			return Throw(kFailure, why.empty() ? std::string("the command log's window could not be opened") : why);
@@ -1408,7 +1410,7 @@ ErrorCode KIDMCPScriptProvider::HandleMethod(ScriptID methodID, IScriptRequestDa
 		ScriptData value;
 		if (ui == nil)
 		{
-			why = "the UI half (KohakuInDesignMCPUI) is not loaded - there are no windows to hold";
+			why = "the UI half (KohakuMCPforInDesignUI) is not loaded - there are no windows to hold";
 			result = kFailure;
 		}
 		else

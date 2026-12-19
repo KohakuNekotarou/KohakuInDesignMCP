@@ -1966,7 +1966,7 @@ ErrorCode KIDMCPDomGaps::PutPanels(ScriptID propID, const ScriptData& value, ISc
 	InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());
 	if (ui == nil)
 	{
-		why = "the UI half (KohakuInDesignMCPUI) is not loaded - there is no panel to change";
+		why = "the UI half (KohakuMCPforInDesignUI) is not loaded - there is no panel to change";
 		return kFailure;
 	}
 	switch (propID.Get())

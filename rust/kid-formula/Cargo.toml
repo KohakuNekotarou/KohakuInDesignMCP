@@ -1,6 +1,6 @@
 [package]
 name = "kid-formula"
-description = "Kohaku InDesign MCP: a formula read and worked out, the named shapes, and the arithmetic of the paths drawn with them"
+description = "Kohaku MCP for Adobe InDesign: a formula read and worked out, the named shapes, and the arithmetic of the paths drawn with them"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true

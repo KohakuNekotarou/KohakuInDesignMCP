@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP)
+//  Kohaku MCP for Adobe InDesign (KIDMCP)
 //
 //  One story, handed over as the snippet XML that describes it - which is the only form in
 //  which HOW THE ATTRIBUTES SIT ON THE TEXT can be read at all.

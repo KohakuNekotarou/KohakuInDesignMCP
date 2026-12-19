@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP)
+//  Kohaku MCP for Adobe InDesign (KIDMCP)
 //
 //  See KIDMCPTextAttr.h for what this answers and why the DOM cannot answer it.
 //

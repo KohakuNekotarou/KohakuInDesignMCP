@@ -1,8 +1,8 @@
 <#
-Fetches the CPython that Kohaku InDesign MCP carries: python.org's "Windows embeddable package (64-bit)", unchanged.
+Fetches the CPython that Kohaku MCP for Adobe InDesign carries: python.org's "Windows embeddable package (64-bit)", unchanged.
 
   fetch.ps1                      download it (once), check its size and SHA-256, unpack it to .\embed
-  fetch.ps1 -Deploy <folder>     the same, then mirror .\embed to <folder>\KohakuInDesignMCP-python (<folder> = where the .pln is)
+  fetch.ps1 -Deploy <folder>     the same, then mirror .\embed to <folder>\KohakuMCPforInDesign-python (<folder> = where the .pln is)
   fetch.ps1 -Zip <file>          take this file instead of downloading (it has to be the very same package)
 
 To move to another CPython, change $Version, $Size and $Sha256 below - nothing else (README.md says where the two numbers are).
@@ -25,7 +25,7 @@ $Sha256 = "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159"
 
 $Name = "python-$Version-embed-amd64.zip"
 $Url = "https://www.python.org/ftp/python/$Version/$Name"
-$FolderName = "KohakuInDesignMCP-python"
+$FolderName = "KohakuMCPforInDesign-python"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Embed = Join-Path $Here "embed"
 

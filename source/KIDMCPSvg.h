@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - SVG READ INTO SHAPES INDESIGN CAN HOLD (2026-11-16): the arithmetic behind page.kesPlaceSVG
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - SVG READ INTO SHAPES INDESIGN CAN HOLD (2026-11-16): the arithmetic behind page.kesPlaceSVG
 //  and svg.kesConvertToPaths. InDesign places an SVG as a picture and has no way to make it paths - its scripting's SVG object
 //  has none, its import settings are the preview and the crop.
 //

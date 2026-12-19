@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCPUI)
+//  Kohaku MCP for Adobe InDesign (KIDMCPUI)
 //
 //  KIDMCPUIUiReader.cpp - InDesign's own user interface READ for the model half (IKIDMCPUiReader): the panels and where
 //  they sit, a panel's or a dialog's widget tree, the keyboard's holder, the canvas of the front layout view, the

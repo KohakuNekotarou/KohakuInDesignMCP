@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP UI (KIDMCPUI) - Repeat Last Action's rules. See KIDMCPUIRepeatRules.h.
+//  Kohaku MCP for Adobe InDesign UI (KIDMCPUI) - Repeat Last Action's rules. See KIDMCPUIRepeatRules.h.
 //
 //  THE RULES ARE THE RUST PART'S (rust/kid-repeat; 2026-11-24): this file hands every question on through
 //   rust/include/kid/kid_repeat.h - a text as a pointer and a length, a list of records or of held seals as an array going

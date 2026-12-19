@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a colour by its values, made once: see KIDMCPColours.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a colour by its values, made once: see KIDMCPColours.h.
 //
 //========================================================================================
 

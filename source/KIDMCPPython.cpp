@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the CPython this plug-in carries, hosted in the process. KIDMCPPython.h says what it is
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the CPython this plug-in carries, hosted in the process. KIDMCPPython.h says what it is
 //  and what a host must know; this file is how.
 //
 //  NO HEADER OF CPYTHON'S. Every function is found in python3NN.dll by its name (Bind) and called through a pointer whose

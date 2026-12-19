@@ -96,6 +96,23 @@ UID KIDMCPTableWhere::TextFrameAt(ITextModel* model, TextIndex at)
 	return (model != nil) ? TextFrameOf(::GetDataBase(model), ColumnAt(model, at)) : kInvalidUID;
 }
 
+void KIDMCPTableWhere::FramesOfStory(ITextModel* model, std::vector<UID>& out)
+{
+	if (model == nil)
+		return;
+	InterfacePtr<IFrameList> frames(model->QueryFrameList());
+	if (frames == nil)
+		return;
+	IDataBase* const db = ::GetDataBase(model);
+	const int32 n = frames->GetFrameCount();
+	for (int32 i = 0; i < n; ++i)
+	{
+		const UID frame = TextFrameOf(db, frames->GetNthFrameUID(i));
+		if (frame != kInvalidUID && std::find(out.begin(), out.end(), frame) == out.end())
+			out.push_back(frame);
+	}
+}
+
 void KIDMCPTableWhere::ComposeThrough(ITextModel* model, TextIndex at)
 {
 	if (model == nil || at < 0 || at >= model->TotalLength())

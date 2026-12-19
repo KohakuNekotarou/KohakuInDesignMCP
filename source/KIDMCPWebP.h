@@ -2,7 +2,7 @@
 //
 //  KIDMCPWebP.h
 //
-//  Kohaku InDesign MCP (KIDMCP) - pixels to a WebP file's bytes and back, by libwebp (2026-11-10).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - pixels to a WebP file's bytes and back, by libwebp (2026-11-10).
 //
 //  THE ONE PLACE libwebp IS CALLED. Two things are encoded as WebP - what kesExportWebP writes to a file
 //  (KIDMCPImageExport) and a picture capture sends when format=webp is asked (KIDMCPCapture, KIDMCPSnapshot) - and one is

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - WHERE PAGE ITEMS STAND, ASKED OF MANY AT ONCE (2026-11-28): which overlap each other,
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - WHERE PAGE ITEMS STAND, ASKED OF MANY AT ONCE (2026-11-28): which overlap each other,
 //  which overlap one of them, which stand nearest to one, which stand in the same place, which hang out of the page.
 //
 //  WHAT A SCRIPT HAS INSTEAD: geometricBounds / visibleBounds of one item at a time, compared in its own loops - every

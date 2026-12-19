@@ -1,6 +1,6 @@
 [package]
 name = "kid-capi"
-description = "Kohaku InDesign MCP: the C entry points the plug-in calls"
+description = "Kohaku MCP for Adobe InDesign: the C entry points the plug-in calls"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true

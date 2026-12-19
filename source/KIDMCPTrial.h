@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - run_extendscript trial=true (2026-10-28 - the C++ strengths plan T6):
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - run_extendscript trial=true (2026-10-28 - the C++ strengths plan T6):
 //  a script run for real inside an ABORTABLE step, its value and
 //  what it touched read, and then the step thrown away - the documents as they were, nothing in the undo history.
 //  A script alone can only run and then undo(), which leaves the redo behind and is no unit a Ctrl+Z knows; an abortable

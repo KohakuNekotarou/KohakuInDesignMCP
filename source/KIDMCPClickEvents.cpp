@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the click events (2026-12-11). See KIDMCPClickEvents.h and IKIDMCPClickControl.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the click events (2026-12-11). See KIDMCPClickEvents.h and IKIDMCPClickControl.h.
 //
 //========================================================================================
 

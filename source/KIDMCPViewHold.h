@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - an export through the door opens nothing afterwards.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - an export through the door opens nothing afterwards.
 //
 //  WHY (2026-12-18, the destructive test's P1-48): a script that came through the door set
 //   app.pdfExportPreferences.viewPDF = true and exported a PDF, and InDesign opened it in the PC's PDF viewer - a

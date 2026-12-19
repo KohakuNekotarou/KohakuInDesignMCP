@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - SQLite, bound from the sqlite3.dll of the CPython this plug-in carries (2026-11-17).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - SQLite, bound from the sqlite3.dll of the CPython this plug-in carries (2026-11-17).
 //
 //  WHY: the document index (KIDMCPIndex) keeps a document's numbers as tables in memory, asked in SQL. InDesign carries no
 //   SQLite; KIDMCP always ships CPython's embeddable package beside its .pln, and sqlite3.dll is in it - the library Python's

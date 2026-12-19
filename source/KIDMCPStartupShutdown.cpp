@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  Kohaku InDesign MCP (model half): startup and shutdown.
+//  Kohaku MCP for Adobe InDesign (model half): startup and shutdown.
 //
 //  Everything that has to be standing before anybody asks starts here, and everything that must
 //  not outlive this DLL stops here (the two lists are on Startup and Shutdown below).
@@ -47,7 +47,7 @@
 #include "KIDMCPPythonLang.h"	// Shutdown - a Python that scripts started: what its scripts left to be done at the end (2026-11-13)
 #include "KIDMCPImportProblems.h"	// Install / Shutdown - what InDesign skipped reading an IDML or a snippet: the INX error handler (2026-12-17)
 
-/** Implements IStartupShutdownService for the model half of Kohaku InDesign MCP. */
+/** Implements IStartupShutdownService for the model half of Kohaku MCP for Adobe InDesign. */
 class KIDMCPStartupShutdown : public CPMUnknown<IStartupShutdownService>
 {
 public:

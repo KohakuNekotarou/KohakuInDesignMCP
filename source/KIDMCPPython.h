@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the CPython this plug-in carries, hosted in the process (2026-11-13).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the CPython this plug-in carries, hosted in the process (2026-11-13).
 //
 //  WHAT IT IS. python.org's Windows embeddable package, unchanged, in a folder next to the .pln
 //   (third_party/cpython/fetch.ps1 says which one and fetches it). This file finds that folder's python3NN.dll, loads it by

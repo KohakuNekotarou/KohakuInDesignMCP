@@ -324,9 +324,11 @@ std::vector<Entry> Entries(const Config& config)
 		if (e.fName.empty() && !e.fPath.empty())
 			e.fName = Upper(LeafOf(e.fPath));
 		e.fLoaded = list->IsLoaded(e.fID) != kFalse;
-		// KIDMCP's two: the model half by its id; the UI half by its name (its ids are the UI band's, a header the model does not
-		// include - KIDMCPBoundaryID.h).
-		const bool self = e.fID == kKIDMCPPluginID || Upper(e.fName) == "KOHAKUINDESIGNMCPUI.PLN";
+		// KIDMCP's two: the model half by its id; the UI half by its file name, the model's with "UI" (its ids are the UI band's,
+		// a header the model does not include - KIDMCPBoundaryID.h). Built from kKIDMCPFileName, not written out: on the rename
+		// of 2026-12-18 a name written out in capitals was missed, and the UI half came back OTHER.
+		static const std::string kUiFile = Upper(std::string(kKIDMCPFileName) + "UI.pln");
+		const bool self = e.fID == kKIDMCPPluginID || Upper(e.fName) == kUiFile;
 		e.fKind = self ? Kind::kThis : KindOfFile(e.fPath.empty() ? e.fName : e.fPath);
 		if (!e.fPath.empty())
 			byKey[Key(e.fPath)] = all.size();

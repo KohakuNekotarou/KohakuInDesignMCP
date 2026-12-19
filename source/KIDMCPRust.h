@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - HOW THE C++ READS AN ANSWER OF THE RUST PARTS (2026-11-24).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - HOW THE C++ READS AN ANSWER OF THE RUST PARTS (2026-11-24).
 //
 //  The parts of the plug-in that touch nothing of the SDK and nothing of Windows - readers of somebody else's bytes,
 //  arithmetic - are written in Rust (rust/, linked as kohaku_idmcp.lib). Each keeps its C++ header, and its .cpp hands

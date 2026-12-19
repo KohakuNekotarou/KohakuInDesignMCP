@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - page / spread / pageItem .kesExportTIFF(to, [options], [colorSpace], [bounds]) and
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - page / spread / pageItem .kesExportTIFF(to, [options], [colorSpace], [bounds]) and
 //  .kesExportWebP(to, [options], [quality], [lossless], [bounds]) (2026-11-10; bounds, a page's part, 2026-11-13).
 //
 //  WHY. A script's exportFile writes JPEG, PNG, PDF and EPS and no TIFF (a feature request asks for one). InDesign's own

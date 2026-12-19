@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - PAGE ITEMS PUT SOMEWHERE, AND LET FALL (2026-11-15): app.kesPutEach(items, places) and
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - PAGE ITEMS PUT SOMEWHERE, AND LET FALL (2026-11-15): app.kesPutEach(items, places) and
 //  app.kesFall(items, formula, seconds) - letters made into shapes, placed along a line or let fall like so many grains.
 //
 //  ONE COMMAND FOR THEM ALL: every item's new matrix (KIDMCPPlace: its shape kept, turned about its middle, the middle put

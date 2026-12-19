@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - Repeat Last Action's model half: the switch's state and the style a person applied, for the
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - Repeat Last Action's model half: the switch's state and the style a person applied, for the
 //  rest of the model half. The UI half reaches the same through IKIDMCPRepeatControl.h.
 //
 //========================================================================================

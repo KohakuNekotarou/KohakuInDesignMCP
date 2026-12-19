@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - InDesign's own memory purges, counted by level as they come (2026-10-17).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - InDesign's own memory purges, counted by level as they come (2026-10-17).
 //
 //  WHY. A LOW-MEMORY PURGE DROPS THE OLDEST UNDO STEPS OF EVERY OPEN DOCUMENT, and nothing in an undo history says it
 //   was trimmed. Measured 2026-10-17 (metrics action=purge on a document of 6 undo steps): switching-documents and

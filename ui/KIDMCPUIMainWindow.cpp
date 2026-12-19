@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCPUI) - KIDMCPUIMainWindow.cpp: InDesign's own window (2026-12-11) - read, placed, maximized,
+//  Kohaku MCP for Adobe InDesign (KIDMCPUI) - KIDMCPUIMainWindow.cpp: InDesign's own window (2026-12-11) - read, placed, maximized,
 //  minimized and restored for the model half's app.kesWindowBounds / kesWindowState (IKIDMCPUiReader), and its place kept
 //  over a restart for app.kesRememberWindowPlace: written to the application label at the quit, put back at the start.
 //

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP UI (KIDMCPUI) - Repeat Last Action's rules: what may be recorded, and the words the windows show.
+//  Kohaku MCP for Adobe InDesign UI (KIDMCPUI) - Repeat Last Action's rules: what may be recorded, and the words the windows show.
 //
 //  NO SDK TYPE IN HERE, ON PURPOSE (2026-11-17), so the rules are tested outside InDesign
 //   (a test program) - and since 2026-11-24 they are the Rust part's (rust/kid-repeat;

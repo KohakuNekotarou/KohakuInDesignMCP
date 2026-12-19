@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  Kohaku InDesign MCP (model half): the plug-in's resources.
+//  Kohaku MCP for Adobe InDesign (model half): the plug-in's resources.
 //
 //  There is no menu and no string table here on purpose. A model plug-in puts up no UI, and
 //  every string a person reads belongs to the UI half (KIDMCPUI). (One picture is here, at the
@@ -525,7 +525,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPDoPythonMethodScriptElement,
 			e_KIDMCPDoPython,
 			"kes do python",					// name -> app.kesDoPython("len(app.documents)")
-			"Runs a Python script from a script of another language, as app.doScript runs one of InDesign's own languages - its arguments are app.doScript's without the language: app.kesDoPython(script, withArguments, undoMode, undoName). The script is its text or its file (a File whose name ends in .py). It is a program of its own, with app, the enumerations and the module indesign as every Python script here has them, and what it is handed it reads as the list arguments. Returns what the script's last line gave when that line is an expression: a number (a whole number past 32 bits as a real), a string, true or false, a list (an array, lists inside it too), a date, a file, an enumerator, an object of InDesign's (a page item made in Python comes back as that page item), a dict whose keys are properties' names - and anything else as the text Python shows for it (its repr()); nothing for None, or for a last line that is no expression. Undo is app.doScript's: UndoModes.SCRIPT_REQUEST (each change a step - the default), ENTIRE_SCRIPT or FAST_ENTIRE_SCRIPT (one step, named undoName), AUTO_UNDO. A script that fails throws here, with the last line of Python's error and the script's line, and what it changed before it failed is taken back - in every undo mode, with no step left in the undo history, as a failing script run by app.doScript is. No alert is raised. While it runs a document it closes is closed only when this call has returned, and no idle task runs. Refused in words: no Python beside the plug-in (the folder KohakuInDesignMCP-python), a script that is neither a string nor a .py File, and a call made while a Python script is running already - Python here runs one script at a time, so a Python script cannot run ExtendScript that runs Python. InDesign's own app.doScript(script, ScriptLanguage.KES_PYTHON, withArguments, undoMode, undoName) runs Python too (0.2.2), with app.doScript's undo modes. Without this plug-in it is undefined.",
+			"Runs a Python script from a script of another language, as app.doScript runs one of InDesign's own languages - its arguments are app.doScript's without the language: app.kesDoPython(script, withArguments, undoMode, undoName). The script is its text or its file (a File whose name ends in .py). It is a program of its own, with app, the enumerations and the module indesign as every Python script here has them, and what it is handed it reads as the list arguments. Returns what the script's last line gave when that line is an expression: a number (a whole number past 32 bits as a real), a string, true or false, a list (an array, lists inside it too), a date, a file, an enumerator, an object of InDesign's (a page item made in Python comes back as that page item), a dict whose keys are properties' names - and anything else as the text Python shows for it (its repr()); nothing for None, or for a last line that is no expression. Undo is app.doScript's: UndoModes.SCRIPT_REQUEST (each change a step - the default), ENTIRE_SCRIPT or FAST_ENTIRE_SCRIPT (one step, named undoName), AUTO_UNDO. A script that fails throws here, with the last line of Python's error and the script's line, and what it changed before it failed is taken back - in every undo mode, with no step left in the undo history, as a failing script run by app.doScript is. No alert is raised. While it runs a document it closes is closed only when this call has returned, and no idle task runs. Refused in words: no Python beside the plug-in (the folder KohakuMCPforInDesign-python), a script that is neither a string nor a .py File, and a call made while a Python script is running already - Python here runs one script at a time, so a Python script cannot run ExtendScript that runs Python. InDesign's own app.doScript(script, ScriptLanguage.KES_PYTHON, withArguments, undoMode, undoName) runs Python too (0.2.2), with app.doScript's undo modes. Without this plug-in it is undefined.",
 			AnyType, "what the script's last line gave, when that line is an expression",
 			{
 				p_KIDMCPDoPythonScript, "kes script", "The Python script: its text, or its file (a File whose name ends in .py).", VariableType { FileType, StringType }, kRequired,
@@ -1483,6 +1483,26 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPGraphicFontsPropertyScriptElement, kReadOnly },
 			}
 		}
+		// The document's missing fonts as Find Font lists them (2026-12-18, a tryout: proof and sql said none while a style named
+		// Myriad Pro Semibold, where only its Regular is installed - document.fonts listed Myriad Pro Regular in its place).
+		Property
+		{
+			kKIDMCPMissingFontsPropertyScriptElement,
+			p_KIDMCPMissingFonts,
+			"kes missing fonts",				// name -> app.activeDocument.kesMissingFonts
+			"The fonts this document uses that this computer has not got, as Find Font lists them: [[name, style], ...] - the font's whole name as Find Font shows it (Myriad Pro Semibold) and its style (Semibold). What a script cannot read otherwise: document.fonts leaves such a font out - a style naming Myriad Pro Semibold where only Myriad Pro Regular is installed has document.fonts list Myriad Pro Regular in its place (measured 2026-12-18). Worked out again each time it is read, as Find Font does - every story and style looked at. Without this plug-in it is undefined.",
+			VariableArrayType( kVariableLength ){ VariableArrayType( 2 ){ StringType, StringType } },
+			{}
+			kNoAttributeClass,
+		}
+		Provider
+		{
+			kKIDMCPScriptProviderBoss,
+			{
+				Object{ kDocumentObjectScriptElement },
+				Property{ kKIDMCPMissingFontsPropertyScriptElement, kReadOnly },
+			}
+		}
 		// An unsaved document's name (2026-11-07: the demos' documents named after each demo) - kSetDocNameCmdBoss, which
 		// IDocument.h names for third parties; document.name is read-only to a script.
 		Provider
@@ -2399,8 +2419,8 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPItemsLeavingMethodScriptElement,
 			e_KIDMCPItemsLeaving,
 			"kes items leaving",			// name -> doc.kesItemsLeaving("bleed")
-			"On a document (or one spread, or one master spread): the items that are not wholly inside their spread's pages: the ones that cross the edge - and, with outsideToo, the ones wholly outside it (on the pasteboard). edge \"page\" (default): the box that encloses the spread's pages; \"bleed\": that box with the document's bleed around it; \"slug\": with its slug. An item across the spine of two facing pages leaves nothing. By the items' boxes, as they stand on the spread (a turned item's box encloses it): stroke true (default) the box visibleBounds reads, false the path's (geometricBounds). The items asked are the ones kesOverlappingItems asks. At most 20000. No window needed. Without this plug-in it is undefined.",
-			ObjectArrayType( kAnyObjectScriptElement, kVariableLength ), "the items, spread by spread",
+			"On a document - its spreads, then its parent spreads, whose items show on every page that uses them - (or one spread, or one master spread): the items that are not wholly inside their spread's pages: the ones that cross the edge - and, with outsideToo, the ones wholly outside it (on the pasteboard). edge \"page\" (default): the box that encloses the spread's pages; \"bleed\": that box with the document's bleed around it; \"slug\": with its slug. An item across the spine of two facing pages leaves nothing. By the items' boxes, as they stand on the spread (a turned item's box encloses it): stroke true (default) the box visibleBounds reads, false the path's (geometricBounds). The items asked are the ones kesOverlappingItems asks. At most 20000. No window needed. Without this plug-in it is undefined.",
+			ObjectArrayType( kAnyObjectScriptElement, kVariableLength ), "the items, spread by spread, a document's parent spreads last",
 			{
 				p_KIDMCPSpatialEdge, "kes edge", "\"page\" (default), \"bleed\" or \"slug\".", StringType, kOptional,
 				p_KIDMCPSpatialOutsideToo, "kes outside too", "true: the items wholly outside the edge too (false when left out).", BoolType, kOptional,
@@ -2848,7 +2868,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPPlugInListPropertyScriptElement,
 			p_KIDMCPPlugInList,
 			"kes plug in list",				// name -> app.kesPlugInList
-			"Every plug-in there is - those PluginConfig.txt leaves out at the next start too, which InDesign's own list no longer holds: [[name, file, kind, nextStart, loadedNow, summary], ...]. kind is KesPlugInKind.REQUIRED (InDesign's own, .rpln), ADOBE (.apln), OTHER (.pln, a third party's or your own) or THIS (Kohaku InDesign MCP's two). nextStart: InDesign loads it at its next start - PluginConfig.txt, a text file in the folder above the Scripts folder (File(app.scriptPreferences.scriptsFolder.parent.parent + \"/PluginConfig.txt\")), does not leave it out; a plug-in is left out by its full path in double quotes on a line under =Exclude. loadedNow: it is loaded in this run. summary says in a line what it does (menu items, panels, scripting, data it keeps, what it works on), and begins with [!] when nextStart and loadedNow differ. Read each time from InDesign, the disk and the file: nothing is changed. Read-only. Without this plug-in it is undefined.",
+			"Every plug-in there is - those PluginConfig.txt leaves out at the next start too, which InDesign's own list no longer holds: [[name, file, kind, nextStart, loadedNow, summary], ...]. kind is KesPlugInKind.REQUIRED (InDesign's own, .rpln), ADOBE (.apln), OTHER (.pln, a third party's or your own) or THIS (Kohaku MCP for Adobe InDesign's two). nextStart: InDesign loads it at its next start - PluginConfig.txt, a text file in the folder above the Scripts folder (File(app.scriptPreferences.scriptsFolder.parent.parent + \"/PluginConfig.txt\")), does not leave it out; a plug-in is left out by its full path in double quotes on a line under =Exclude. loadedNow: it is loaded in this run. summary says in a line what it does (menu items, panels, scripting, data it keeps, what it works on), and begins with [!] when nextStart and loadedNow differ. Read each time from InDesign, the disk and the file: nothing is changed. Read-only. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ VariableArrayType( 6 ){ StringType, EnumType( kKIDMCPPlugInKindEnumScriptElement ), BoolType } },
 			{}
 			kNoAttributeClass,
@@ -4395,7 +4415,7 @@ resource VersionedScriptElementInfo(1)
 				en_KIDMCPPlugInKindRequired, "required", "InDesign's own (.rpln).",
 				en_KIDMCPPlugInKindAdobe, "adobe", "Adobe's (.apln): InDesign warns at its start when one is left out.",
 				en_KIDMCPPlugInKindOther, "other", "A third party's, or your own (.pln).",
-				en_KIDMCPPlugInKindThis, "this", "Kohaku InDesign MCP's own two."
+				en_KIDMCPPlugInKindThis, "this", "Kohaku MCP for Adobe InDesign's own two."
 			}
 		}
 		Enum
@@ -4445,7 +4465,7 @@ resource VersionedScriptElementInfo(1)
 		{
 			kScriptLanguageEnumScriptElement,
 			{
-				en_KIDMCPPython, "kes python", "Python, run by Kohaku InDesign MCP.",
+				en_KIDMCPPython, "kes python", "Python, run by Kohaku MCP for Adobe InDesign.",
 			}
 		}
 	}

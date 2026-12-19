@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - what a text draws, whichever kind it is: see KIDMCPPicture.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - what a text draws, whichever kind it is: see KIDMCPPicture.h.
 //
 //  THE TEXT IS READ AND DRAWN BY THE RUST PART (rust/kid-formula, its picture; 2026-11-24): this file hands the question
 //   on through rust/include/kid/kid_draw.h. The tolerance is the caller's function, called back once what is drawn has

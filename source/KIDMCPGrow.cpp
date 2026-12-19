@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a picture grown by rules: see KIDMCPGrow.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a picture grown by rules: see KIDMCPGrow.h.
 //
 //  THE RULES ARE READ AND GROWN BY THE RUST PART (rust/kid-formula, its grow; 2026-11-24): this file hands every question
 //   on through rust/include/kid/kid_draw.h.

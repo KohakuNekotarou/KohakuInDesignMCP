@@ -20,6 +20,7 @@
 // Interface includes:
 #include "IDataBase.h"
 #include "IDocument.h"
+#include "IDocumentFontUsage.h"		// the fonts table as Find Font has it (2026-12-18)
 #include "IScript.h"
 #include "IScriptEngine.h"
 #include "IScriptInfoManager.h"		// a collection's plural name, an enumerator's name
@@ -1105,6 +1106,64 @@ size_t Find(const DocIndex& idx, const std::string& name)
 }
 
 /** One table read again into the index: the old version kept as before.<table>, the differences into meta.changes. */
+/** THE FONTS TABLE AS FIND FONT HAS IT (2026-12-18, a tryout): document.fonts leaves out a font of a style this computer has not got
+	and lists a stand-in in its place - Myriad Pro Regular, twice, for a style's Myriad Pro Semibold - so a query for the fonts not
+	installed said none. One row a name, and each missing font Find Font lists (IDocumentFontUsage, as document.kesMissingFonts
+	reads it) with status NOT_AVAILABLE, its type and location null. */
+void FontsAsFindFontHasThem(IDocument* doc, const SchemaTable& t, std::vector<std::vector<KValue> >& rows)
+{
+	const std::vector<std::string> names = NamesOf(t);
+	const size_t none = static_cast<size_t>(-1);
+	size_t nameAt = none, familyAt = none, styleAt = none, statusAt = none;
+	for (size_t i = 0; i < names.size(); ++i)
+	{
+		if (names[i] == "name")
+			nameAt = i;
+		else if (names[i] == "family")
+			familyAt = i;
+		else if (names[i] == "style")
+			styleAt = i;
+		else if (names[i] == "status")
+			statusAt = i;
+	}
+	if (nameAt == none)
+		return;
+	std::set<std::string> seen;
+	std::vector<std::vector<KValue> > kept;
+	kept.reserve(rows.size());
+	for (size_t r = 0; r < rows.size(); ++r)
+		if (nameAt < rows[r].size() && seen.insert(Shown(rows[r][nameAt])).second)
+			kept.push_back(rows[r]);
+	rows.swap(kept);
+	InterfacePtr<IDocumentFontUsage> usage(doc, UseDefaultIID());
+	if (usage == nil)
+		return;
+	usage->UpdateFontList();
+	for (int32 i = 0; i < usage->GetNumMissingFonts(); ++i)
+	{
+		// Find Font's whole name has its style in it ("Myriad Pro Semibold", style "Semibold"): the family is what stands before it,
+		// and the name is written as document.fonts writes one - the family, a tab, the style.
+		const std::string whole = U8(usage->GetNthMissingFontString(i));
+		const std::string style = U8(usage->GetNthMissingFontFaceString(i));
+		std::string family = whole;
+		if (!style.empty() && family.size() > style.size() + 1 && family.compare(family.size() - style.size(), style.size(), style) == 0
+			&& family[family.size() - style.size() - 1] == ' ')
+			family.erase(family.size() - style.size() - 1);
+		const std::string name = style.empty() ? whole : family + "\t" + style;
+		if (!seen.insert(name).second)
+			continue;
+		std::vector<KValue> row(names.size(), KValue::Null());
+		row[nameAt] = KValue::Text(name);
+		if (familyAt != none)
+			row[familyAt] = KValue::Text(family);
+		if (styleAt != none)
+			row[styleAt] = KValue::Text(style);
+		if (statusAt != none)
+			row[statusAt] = KValue::Text("NOT_AVAILABLE");
+		rows.push_back(row);
+	}
+}
+
 bool ReadInto(DocIndex& idx, IDocument* doc, IScript* script, TableState& s, bool tamper, const std::string& reason, std::vector<std::string>& lines, std::string& why,
 			  int seconds = kReadSeconds)
 {
@@ -1133,6 +1192,8 @@ bool ReadInto(DocIndex& idx, IDocument* doc, IScript* script, TableState& s, boo
 			IndexReader reader;
 			if (!reader.Open(why, seconds) || !reader.ReadTable(script, s.fTable, tamper, rows, checked, disagrees, planted, caught, why))
 				return false;
+			if (s.fTable.fName == "fonts")
+				FontsAsFindFontHasThem(doc, s.fTable, rows);
 		}
 	}
 	const long long ms = MsSince(began);

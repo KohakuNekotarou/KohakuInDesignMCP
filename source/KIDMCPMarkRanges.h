@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP)
+//  Kohaku MCP for Adobe InDesign (KIDMCP)
 //
 //  Character ranges a mark lights up, kept in the one shape the text adornment can draw straight
 //  from: sorted, and fused wherever two pieces of the SAME mark in the SAME style overlap or touch.

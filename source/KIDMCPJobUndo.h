@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the job since the task start, taken back and put back whole (2026-11-05).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the job since the task start, taken back and put back whole (2026-11-05).
 //
 //  WHAT IT IS FOR: a job of many calls - scripts and tools - goes back when the person does not like it. AUTO_UNDO was measured
 //   to lose work on redo, so the undo may be several steps, as long as the KMCP menu, or a call, puts the document back to
@@ -108,6 +108,11 @@ namespace KIDMCPJobUndo
 	bool CanUndo();
 	bool CanRedo();
 
+	/** (2026-12-18, stage 2 decision 3) The job's calls standing above db's task start - the KMCP steps of this plug-in's calls on
+		its undo side, the person's own steps not counted - read before a start moves past them (KIDMCPVerify::MarkTaskStart).
+		@return 0 when db holds no part of the job, -1 when its history could not be followed. Main thread. */
+	int JobStepsIn(IDataBase* db);
+
 	/** What Undo to Task Start (undo) or Redo to Task End would do, in English, and whether a person must say yes first:
 		steps not made through KIDMCP, a purge that cut into the job, a history that could not be followed.
 		@return true when the caller must ask first. */
@@ -116,6 +121,51 @@ namespace KIDMCPJobUndo
 	/** Undo to Task Start. Refused (nothing done) when Plan asks for a yes and includePerson is false.
 		@param out OUT what was undone, what the steps changed, and whether the document is now as at the task start. */
 	bool Undo(bool includePerson, std::string& out);
+
+	/** (2026-12-19, stage 2 Task 4) Undo to Task Start for a named document, which must be the one in front (an undo steps the
+		front document) - Undo is UndoIn on the front one; KMCP > History: Go to Start Task's way back for a start the AI took.
+		@param alsoBack OUT the job's other documents the same undo took back, as names with their steps ("\"b.indd\" (1 step(s))")
+		       - "" when it took back none. A call that changed several documents is one step in each, and undone in each. */
+	bool UndoIn(IDocument* doc, bool includePerson, std::string& out, std::string& alsoBack);
+
+	/** (2026-12-19, stage 2 decision 8) The job taken back over EVERY document of it - the plan, one line each, open or closed, as
+		KMCP > History: Take Back the Job (N documents)... and verify action=undo job=true documents=all show it:
+		  "ch1.indd" open - undo to its task start (12 step(s))
+		  "ch2.indd" closed at 12:45:50 - cannot be taken back (saved and closed in the job)
+		  "ch3.indd" open - cannot be taken back all the way (InDesign let 3 step(s) go, low memory) - left as it stands
+		One that cannot be taken back names its copy at the task start when Save a Copy at Each Task Start made one.
+		@param list OUT the lines, each ending in a line break.
+		@param documents OUT how many documents they name.
+		@param ask OUT steps not the job's own (the person's, or a history that could not be followed) are among those taken back.
+		@return the open documents it takes back. Main thread. */
+	int PlanAll(std::string& list, int& documents, bool& ask);
+
+	/** ... and done: each open document of the job undone to its task start, in front or not - a step one call left in several
+		is undone with the first of them where it is on top in the others too, and said once. One undo cannot take all the way is
+		left as it stands. Refused while steps not the job's own are among them, unless includePerson (a person's press is).
+		@param out OUT the answer: each document as it is now, by task_diff's comparison; what was not taken back, and why.
+		@return true when every one it took back is as at its task start. Main thread. */
+	bool UndoAll(bool includePerson, std::string& out);
+
+	/** (2026-12-19, stage 2 Task 4) The job's steps above doc's task start - what KMCP > History: Go to Start Task names and asks
+		about. @param theirs OUT how many of them were not made through KIDMCP (the person's own). @param trimmed OUT the job's
+		oldest steps a low-memory purge dropped. @param uncertain OUT the history changed in a way that could not be followed.
+		@return the steps; 0 when doc holds no part of the job, or none above its start. Main thread. */
+	int StepsAbove(IDocument* doc, int& theirs, int& trimmed, bool& uncertain);
+
+	/** (2026-12-19) The job's name - the request's (request="..."), or app.kesTaskStart(name)'s; "" for none. */
+	std::string JobName();
+
+	/** (2026-12-19, stage 2 Task 5 - decision 7) What the person took back of the job since the AI last heard - the menu's
+		History: Go to Start Task (either path), Edit > Undo or the History panel over the job's own steps: one line a document,
+		"[!] THE PERSON TOOK YOUR WORK BACK: ...", joined by line breaks; "" for none.
+		@param consume IN true: said now - at the head of a call's answer (KIDMCPTaskGate::TakeNotes), main thread; false: ping's
+			   read, from any thread - it stays until a call has said it. */
+	std::string TookBackLine(bool consume);
+
+	/** (2026-12-19) The job documents' histories read now, outside a call - what the person did since is noted (TookBackLine).
+		Main thread: the menu's own undo calls it, so ping says it before the next call. */
+	void SyncNow();
 
 	/** Redo to Task End: the steps below the task start that were undone first, then the job's. */
 	bool Redo(std::string& out);

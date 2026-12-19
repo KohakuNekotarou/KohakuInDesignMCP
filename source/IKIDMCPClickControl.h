@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a person's double click and middle click on the layout, handed from the UI half to the model
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a person's double click and middle click on the layout, handed from the UI half to the model
 //  half (2026-12-11): the events kesAfterDoubleClick / kesAfterMiddleClick and app.kesLastClick (KIDMCPClickEvents.cpp).
 //
 //  THE UI HALF HEARS, THIS HALF TELLS. The click is an event of the UI's (ui/KIDMCPUIClicks.cpp - an IEventWatcher of the

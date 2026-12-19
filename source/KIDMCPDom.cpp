@@ -2061,7 +2061,7 @@ std::string Gist(const std::string& help, size_t most)
 const size_t kMaxMapChars = 30000;		// (245 names in 312 rows, 2026-12-15: about 27,000 with gists of 64 characters)
 
 /** THE MAP OF THIS INDESIGN'S ADDITIONS (2026-12-15): dom with neither object nor find.
-	What this InDesign's scripting has that no manual and no training data has - the kes names (Kohaku InDesign MCP's, and
+	What this InDesign's scripting has that no manual and no training data has - the kes names (Kohaku MCP for Adobe InDesign's, and
 	any other plug-in's that uses the prefix) and the kmcp ones (the server's own) - every one, under the object that
 	declares it, with the first sentence of its help. WHY ONE ANSWER WITH ALL OF THEM: a find needs a word the caller
 	already has, and a caller who does not know the additions exist has none - a fresh session asked to check a document
@@ -2162,7 +2162,7 @@ bool DescribeAdditions(IScriptInfoManager* info,
 
 	if (names.empty())
 	{
-		out = "This InDesign's scripting has no additions (no name begins with kes or kmcp): Kohaku InDesign MCP's model plug-in "
+		out = "This InDesign's scripting has no additions (no name begins with kes or kmcp): Kohaku MCP for Adobe InDesign's model plug-in "
 			  "is not loaded, or this DOM is not ExtendScript's. dom object=X lists what X has; find=<words> searches the DOM.";
 		return true;
 	}
@@ -2181,7 +2181,7 @@ bool DescribeAdditions(IScriptInfoManager* info,
 	static const struct { const char* fName; const char* fTool; } kAlsoATool[] = {
 		{ "kesXPath", "xpath" }, { "kesQuery", "sql" }, { "kesMissingGlyphs", "proof" }, { "kesMissingMarkGlyphs", "proof" },
 		{ "kesSpellingErrors", "proof" }, { "kesKeepsViolation", "proof" }, { "kesHyphenationViolation", "proof" },
-		{ "kesDuplicateItems", "proof" }, { "kesGraphicFonts", "proof" }, { "kesPlugInsWithData", "proof" }, { "kesOutOfDate", "proof" },
+		{ "kesDuplicateItems", "proof" }, { "kesGraphicFonts", "proof" }, { "kesMissingFonts", "proof" }, { "kesPlugInsWithData", "proof" }, { "kesOutOfDate", "proof" },
 		{ "kesExportWebP", "document action=export" },
 		{ "kesExportTIFF", "document action=export" }, { "kesExportSVG", "document action=export" } };
 	const auto toolFor = [](const std::string& name) -> const char*

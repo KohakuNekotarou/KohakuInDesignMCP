@@ -1,6 +1,6 @@
 //========================================================================================
 //
-//  Kohaku InDesign MCP (UI half): keeps the linker from dropping implementations nothing appears
+//  Kohaku MCP for Adobe InDesign (UI half): keeps the linker from dropping implementations nothing appears
 //  to call.
 //
 //========================================================================================

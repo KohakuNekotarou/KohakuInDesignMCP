@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the arithmetic of paths (2026-11-12): a curve given as a function of one number fitted
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the arithmetic of paths (2026-11-12): a curve given as a function of one number fitted
 //  with the few Bezier curves that follow it (pageItem.kesPlot / kesShape), a path's length, the part of a path between
 //  two fractions of that length (pageItem.kesDrawPart) and points spaced evenly along it (pageItem.kesPointsAlong).
 //

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP - which pages a change touched or recomposed (2026-10-12).
+//  Kohaku MCP for Adobe InDesign - which pages a change touched or recomposed (2026-10-12).
 //
 //  WHAT THIS IS. The page half of the image comparison that stood here until 2026-10-12
 //  (KIDMCPPixelRun), kept after the photographs went: the pages the command record names (with

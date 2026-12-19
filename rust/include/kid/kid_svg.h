@@ -1,4 +1,4 @@
-/* kid_svg.h - the C entry points of Kohaku InDesign MCP's SVG reader (rust/kid-svg, in kohaku_idmcp.lib).
+/* kid_svg.h - the C entry points of Kohaku MCP for Adobe InDesign's SVG reader (rust/kid-svg, in kohaku_idmcp.lib).
 
    The plug-in's KIDMCPSvg.cpp is the one caller: it keeps the C++ interface the rest of the plug-in uses and hands
    every question on to these. The plug-in itself asks one thing - kid_svg_read. The other questions are the reader's

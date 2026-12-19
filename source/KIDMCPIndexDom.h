@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the document index's door for scripts: document.kesQuery and document.kesIndexTable
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the document index's door for scripts: document.kesQuery and document.kesIndexTable
 //  (2026-11-17). The index itself is KIDMCPIndex; the tool `sql` is its other door (KIDMCPSqlTool). document.kesXPath
 //  (2026-12-09) asks its tables as the tool xpath does (KIDMCPXPathTool), and hands back what it finds as the document's objects.
 //

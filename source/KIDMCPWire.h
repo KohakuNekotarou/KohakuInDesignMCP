@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - one value on its way between a script's language and the host (2026-11-13).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - one value on its way between a script's language and the host (2026-11-13).
 //
 //  The languages this plug-in adds to InDesign (Python first) reach the scripting DOM through one request function, and
 //  what they hand it and get back is made of these. It is the one type both sides know: the language's side

@@ -40,7 +40,7 @@ struct Anchor
 	int32	point = -1;
 };
 
-const char* const kNoUiHalf = "the UI half (KohakuInDesignMCPUI) is not loaded - there is no layout selection to ask";
+const char* const kNoUiHalf = "the UI half (KohakuMCPforInDesignUI) is not loaded - there is no layout selection to ask";
 
 // A PathPoint object given by a script, as (item, path, point) - nil, false, when it is not one.
 bool AnchorOf(IScriptRequestData* data, IScript* point, IDataBase*& db, Anchor& out)

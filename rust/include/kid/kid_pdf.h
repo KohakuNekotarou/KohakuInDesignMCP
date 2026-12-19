@@ -1,4 +1,4 @@
-/* kid_pdf.h - the C entry points of Kohaku InDesign MCP's PDF reader (rust/kid-pdf, in kohaku_idmcp.lib).
+/* kid_pdf.h - the C entry points of Kohaku MCP for Adobe InDesign's PDF reader (rust/kid-pdf, in kohaku_idmcp.lib).
 
    The plug-in's KIDMCPPdfRead.cpp is the one caller: it keeps the C++ interface the rest of the plug-in uses and hands
    every question on to these.

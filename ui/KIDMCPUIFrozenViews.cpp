@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP), the UI half - the layout windows' drawing kept off the screen. KIDMCPUIFrozenViews.h
+//  Kohaku MCP for Adobe InDesign (KIDMCP), the UI half - the layout windows' drawing kept off the screen. KIDMCPUIFrozenViews.h
 //  says why.
 //
 //========================================================================================

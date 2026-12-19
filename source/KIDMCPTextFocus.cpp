@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a text_focus mark's text focus of KIDMCP's own class. See KIDMCPTextFocus.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a text_focus mark's text focus of KIDMCP's own class. See KIDMCPTextFocus.h.
 //
 //  ANOTHER PLUG-IN'S CODE, COPIED WORD FOR WORD BUT THE NAMES (and no test build's trace in
 //  ResetView) - every rule below was measured there and in a test plug-in, and is not KIDMCP's to change on its own:

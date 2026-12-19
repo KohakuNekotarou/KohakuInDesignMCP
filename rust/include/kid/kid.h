@@ -1,4 +1,4 @@
-/* kid.h - the answer the small Rust parts of Kohaku InDesign MCP share (rust/kid-capi, in kohaku_idmcp.lib).
+/* kid.h - the answer the small Rust parts of Kohaku MCP for Adobe InDesign share (rust/kid-capi, in kohaku_idmcp.lib).
 
    A question (kid_ruby.h and the headers beside it declare them) returns an answer the caller owns and gives back with
    kid_free. An answer is never NULL unless there was no memory for the answer itself. kid_ok says whether it is a

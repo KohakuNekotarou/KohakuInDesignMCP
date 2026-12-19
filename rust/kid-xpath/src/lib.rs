@@ -1,4 +1,4 @@
-//! Kohaku InDesign MCP's tool xpath (2026-12-09): XPath 3.1 asked of a document.
+//! Kohaku MCP for Adobe InDesign's tool xpath (2026-12-09): XPath 3.1 asked of a document.
 //!
 //! The tree is kid-doctree's - another plug-in's Find: XPath tree, by the same names, so an expression written for
 //! one is read the same by the other - built from what the plug-in hands over: the document index's tables

@@ -18,6 +18,7 @@
 
 #include <string>
 
+class IDFile;
 class IScriptRequestData;
 class ScriptData;
 
@@ -34,6 +35,13 @@ namespace KIDMCPRecentFiles
 	/** app.kesRemoveRecentFiles(files): the files out of the list, the others in their order. Each must be in the list.
 		@return kInvalidParameterError / kFailure with why when refused - nothing taken out then. */
 	ErrorCode Remove(IScriptRequestData* data, std::string& why);
+
+	/** (2026-12-18) Is the file in the list? False when there is no list (Windows' policy). */
+	bool Holds(const IDFile& file);
+
+	/** (2026-12-18) The file out of the list when it is there - Save a Copy at Each Task Start's copy (KIDMCPTaskCopy.cpp),
+		which InDesign's Save a Copy puts at the top. Nothing said: the copy is not the person's to find there. */
+	void TakeOut(const IDFile& file);
 }
 
 #endif // __KIDMCPRecentFiles_h__

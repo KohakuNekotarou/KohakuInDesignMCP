@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a page item drawn into a raster, and what it draws over a place. See KIDMCPPictureRaster.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a page item drawn into a raster, and what it draws over a place. See KIDMCPPictureRaster.h.
 //
 //========================================================================================
 

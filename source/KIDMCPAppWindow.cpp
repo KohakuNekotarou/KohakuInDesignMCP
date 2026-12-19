@@ -23,7 +23,7 @@
 
 namespace
 {
-const char* const kNoUiHalf = "InDesign's window is its user interface's, and KIDMCP's user-interface half (KohakuInDesignMCPUI) is not here";
+const char* const kNoUiHalf = "InDesign's window is its user interface's, and KIDMCP's user-interface half (KohakuMCPforInDesignUI) is not here";
 
 /* The state's enumerator, and back. */
 ScriptID StateEnum(int32 state)

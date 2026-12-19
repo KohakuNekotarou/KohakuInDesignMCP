@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - paths out of arithmetic, for a script (2026-11-12):
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - paths out of arithmetic, for a script (2026-11-12):
 //
 //    pageItem.kesPlot(formula[, scale][, stretch])          the item's path becomes the curve a formula draws
 //    pageItem.kesShape(name[, values][, scale][, stretch])  ... or a named shape's (app.kesShapes lists them)

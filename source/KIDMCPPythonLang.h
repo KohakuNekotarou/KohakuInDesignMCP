@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - Python, one of InDesign's scripting languages (2026-11-13).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - Python, one of InDesign's scripting languages (2026-11-13).
 //
 //  A LANGUAGE OF ITS OWN. kKIDMCPPythonMgrBoss (KIDMCP.fr) is a script manager, as ExtendScript's and UXP's are: InDesign
 //   lists it among its languages and asks its runner about every file of the Scripts panel. So a .py in the panel's folders
@@ -11,7 +11,7 @@
 //   2026-11-13), so a script of another language runs a Python script through this plug-in's own door, app.kesDoPython
 //   (2026-11-15 - RunForScript below): app.doScript's arguments but the language.
 //
-//  THE INTERPRETER is KIDMCPPython's: the CPython in the folder "KohakuInDesignMCP-python" beside the .pln, started by the
+//  THE INTERPRETER is KIDMCPPython's: the CPython in the folder "KohakuMCPforInDesign-python" beside the .pln, started by the
 //   first script that runs. Before that nothing of Python is loaded, and without the folder the plug-in is whole - a script
 //   is then refused in words.
 //
@@ -43,7 +43,7 @@ class ScriptData;
 
 namespace KIDMCPPythonLang
 {
-	// The folder the carried CPython is looked for in: "KohakuInDesignMCP-python" beside this plug-in's .pln.
+	// The folder the carried CPython is looked for in: "KohakuMCPforInDesign-python" beside this plug-in's .pln.
 	std::wstring Folder();
 
 	// What a run through the language's runner gave.

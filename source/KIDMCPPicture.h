@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - WHAT A TEXT DRAWS, whichever kind it is (2026-11-15): the one door pageItem.kesPlot
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - WHAT A TEXT DRAWS, whichever kind it is (2026-11-15): the one door pageItem.kesPlot
 //  goes through for
 //      a formula      x = cos(3t); y = sin(2t)                      its curves, fitted            (KIDMCPFormula, Fit)
 //      an equation    x^2 + y^2 = 1                                 the lines where it holds      (TraceLines, FitTraced)

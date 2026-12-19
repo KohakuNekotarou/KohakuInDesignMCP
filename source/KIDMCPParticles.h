@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - THINGS THAT FALL (2026-11-15): where each of a set of things is, and how far it has
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - THINGS THAT FALL (2026-11-15): where each of a set of things is, and how far it has
 //  turned, a number of seconds after they were let go - what app.kesFall places page items by (letters made into shapes
 //  of their own, let fall like so many grains).
 //

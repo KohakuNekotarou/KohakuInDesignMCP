@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - Python, one of InDesign's scripting languages. KIDMCPPythonLang.h says what it is; this
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - Python, one of InDesign's scripting languages. KIDMCPPythonLang.h says what it is; this
 //  file is the three implementations on kKIDMCPPythonMgrBoss - the language's manager, its engine, its runner - made as
 //  the SDK's own base classes say a language is made (CScriptManager.h: "language-specific client implementation should
 //  override GetLanguageEnumerator and GetName"; CScriptEngine.h: "may be used as is for most clients with a single
@@ -70,7 +70,7 @@
 
 namespace
 {
-	const wchar_t* const kFolderName = L"KohakuInDesignMCP-python";
+	const wchar_t* const kFolderName = L"KohakuMCPforInDesign-python";
 
 	// What a call of KIDMCPPythonLang::RunText / RunFile hands to the runner and takes from it. The main thread only.
 	struct ToolCall

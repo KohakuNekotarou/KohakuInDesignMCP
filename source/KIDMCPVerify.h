@@ -217,6 +217,23 @@ namespace KIDMCPVerify
 		@return 1 the same, 0 it differs, -1 it could not be compared (no task-start state held, the export failed). */
 	int SameAsTaskStart(std::string& verdict);
 
+	/** (2026-12-19, stage 2 Task 7) The same for the document named - in front or not (the job's take-back over every document
+		of it, KIDMCPJobUndo::UndoAll). */
+	int SameAsTaskStartIn(IDocument* subject, std::string& verdict);
+
+	/** (2026-12-19, stage 2 Task 4 - KMCP > History: Go to Start Task's Show Where) What changed in a document since its task
+		start, as the layout's objects that hold each change: task_diff's comparison (DiffModels - the same keys it reports), read
+		as objects instead of words. Not a comparison of the AI's: nothing is marked compared (KIDMCPTaskGate::Compared) - it is
+		the person's look before going back.
+		@param changed OUT the page items whose own state changed, and the text frames of the stories whose text changed - UIDs.
+		@param added OUT the page items made since - UIDs.
+		@param gone OUT the objects deleted since (one for each deleted object, its own insides not counted).
+		@param elsewhere OUT the changes no page item holds: definitions (styles, swatches), document settings, stories with no frame.
+		@param why OUT why nothing was compared, when false.
+		@return false when the document holds no task-start state or could not be read. Main thread. */
+	bool ChangedSinceStart(IDocument* doc, std::vector<uint32>& changed, std::vector<uint32>& added, int& gone, int& elsewhere,
+						   std::string& why);
+
 
 	// SaveTaskStart(path) STOOD HERE FOR ONE MORNING (2026-09-03) - writing the task-start copy
 	//  to disk. Measured three ways and removed: the copy has no IDocFileHandler, the raw
@@ -299,6 +316,11 @@ namespace KIDMCPVerify
 		CHANGED block that listed those very changes. Whether that block (KIDMCPValuesTool's, its objects as "Story 261")
 		names an object the last TouchedReport put on its "nothing read as changed" line. */
 	bool UnchangedNamedIn(const std::string& alsoChanged);
+	/** WHAT A FOLDED LINE SAID OF ONE OF ITS MEMBERS (2026-12-18, an evaluation): "touched  20 x Rectangle labels "B0" .. "B19""
+		with the fill under it names neither the id nor the label of B7 - and ALSO CHANGED (KIDMCPValuesTool's UnsaidLines),
+		finding an object by those, said B2 .. B18 again one by one. The member's own values lines, as the last TouchedReport
+		printed them under a folded line; "" when it folded no such member. */
+	std::string FoldedSaid(IDataBase* db, uint32 uid);
 	/** The head that line has. */
 	extern const char* const kNothingReadAsChanged;
 

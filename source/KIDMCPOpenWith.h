@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP
+//  Kohaku MCP for Adobe InDesign
 //
 //  Windows' own "Open with" chooser, asked for a file. Header only: both halves use it - the UI half for Open With...
 //  on the Scripts panel's menus (KIDMCPUIScriptsPanel.cpp), the model half for Edit Script on a .py (the Python

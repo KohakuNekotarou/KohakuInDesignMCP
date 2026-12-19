@@ -300,6 +300,40 @@ ErrorCode KIDMCPItemFacts::Get(IScriptRequestData* data, IScript* script, const 
 		data->AppendReturnData(script, propID, out);
 		return kSuccess;
 	}
+	if (propID.Get() == p_KIDMCPMissingFonts)
+	{
+		// document.kesMissingFonts (2026-12-18, a tryout: proof's fonts and sql's fonts table said none while a style named Myriad Pro
+		// Semibold where only its Regular is installed - document.fonts listed Myriad Pro Regular, twice, in its place; the page
+		// watch and preflight named it). Find Font's own list: IDocumentFontUsage on the document, made again first, as the page
+		// watch reads it (KIDMCPPageWatch's ReadMissingFonts) - [name, style] each.
+		InterfacePtr<IDocumentFontUsage> usage(script, UseDefaultIID());
+		if (usage == nil)
+		{
+			why = "kesMissingFonts is a document's (app.activeDocument.kesMissingFonts)";
+			return kInvalidParameterError;
+		}
+		usage->UpdateFontList();
+		ScriptListData list;
+		for (int32 i = 0; i < usage->GetNumMissingFonts(); ++i)
+		{
+			// The "family display name" is the font's whole name, its style in it (measured 2026-11-09, a probe:
+			// family "Kohaku Imaginary Sans R", face "R").
+			PMString name = usage->GetNthMissingFontString(i);
+			PMString style = usage->GetNthMissingFontFaceString(i);
+			name.SetTranslatable(kFalse);		// names, not keys
+			style.SetTranslatable(kFalse);
+			ScriptListData one;
+			ScriptData nameData, styleData;
+			nameData.SetPMString(name);
+			styleData.SetPMString(style);
+			one.push_back(nameData);
+			one.push_back(styleData);
+			list.push_back(ScriptData(one));
+		}
+		out = ScriptData(list);
+		data->AppendReturnData(script, propID, out);
+		return kSuccess;
+	}
 	if (propID.Get() == p_KIDMCPPathLength)
 	{
 		PMReal length = 0;

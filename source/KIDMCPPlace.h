@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - PUTTING AN ITEM SOMEWHERE, TURNED (2026-11-15): the matrix app.kesPutEach and
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - PUTTING AN ITEM SOMEWHERE, TURNED (2026-11-15): the matrix app.kesPutEach and
 //  app.kesFall give an item - its shape as it was (its home matrix: scale, shear and turn kept), turned about a point of it
 //  and that point put somewhere else - and the text an item's label keeps its home in.
 //

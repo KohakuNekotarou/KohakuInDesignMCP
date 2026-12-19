@@ -1,6 +1,6 @@
-# CPython, as Kohaku InDesign MCP carries it
+# CPython, as Kohaku MCP for Adobe InDesign carries it
 
-Kohaku InDesign MCP runs Python scripts inside InDesign with a CPython of its own. This folder says which CPython that is and
+Kohaku MCP for Adobe InDesign runs Python scripts inside InDesign with a CPython of its own. This folder says which CPython that is and
 fetches it. The CPython itself is **not** in the repository.
 
 ## What it is
@@ -21,8 +21,8 @@ powershell -File third_party\cpython\fetch.ps1 -Deploy <the folder the .pln is i
 ```
 
 The script downloads the zip (once, to `download\`), refuses it unless its size and SHA-256 are the ones pinned in the
-script, and unpacks it to `embed\`. With `-Deploy` it mirrors `embed\` to `<folder>\KohakuInDesignMCP-python` - the folder
-the plug-in looks for, next to `KohakuInDesignMCP.pln`. `download\` and `embed\` are ignored by git.
+script, and unpacks it to `embed\`. With `-Deploy` it mirrors `embed\` to `<folder>\KohakuMCPforInDesign-python` - the folder
+the plug-in looks for, next to `KohakuMCPforInDesign.pln`. `download\` and `embed\` are ignored by git.
 
 ## Moving to another version
 

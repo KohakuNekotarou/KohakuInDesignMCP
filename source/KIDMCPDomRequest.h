@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - one request of the scripting DOM, made for a script in a language this plug-in runs
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - one request of the scripting DOM, made for a script in a language this plug-in runs
 //  (Python, 2026-11-13). It knows nothing of the language: what comes in and goes out are KIDMCPWire values, and the
 //  engine whose DOM is asked is the caller's - so the next language asks through the same door with its own engine.
 //

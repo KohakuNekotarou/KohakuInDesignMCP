@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  KohakuInDesignMCP (KIDMCP) - model half
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - model half
 //
 //  THE WORDS OF AN ALERT - in English, whatever language InDesign's interface speaks.
 //

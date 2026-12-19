@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP)
+//  Kohaku MCP for Adobe InDesign (KIDMCP)
 //
 //  The ledger of marks: what the client has pointed at, per open document, in memory only.
 //

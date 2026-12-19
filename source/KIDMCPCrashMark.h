@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  Kohaku InDesign MCP (model half): did the previous run END, or did it DIE?
+//  Kohaku MCP for Adobe InDesign (model half): did the previous run END, or did it DIE?
 //
 //  WHY THIS EXISTS. On 2026-08-29 InDesign was brought down five times by calls made through
 //  this plug-in, and every time the evidence went with it: nothing in the Windows event log, no

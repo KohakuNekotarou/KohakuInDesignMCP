@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP), the UI half - THE LAYOUT WINDOWS' DRAWING KEPT OFF THE SCREEN while a script's function
+//  Kohaku MCP for Adobe InDesign (KIDMCP), the UI half - THE LAYOUT WINDOWS' DRAWING KEPT OFF THE SCREEN while a script's function
 //  runs (app.kesWithViewsHeld, 2026-11-28). *Windows only.
 //
 //  Why Win32. The views held the SDK's way (ILayoutUIUtils::DisableUpdateAllDocumentViews - what InDesign's own trackers

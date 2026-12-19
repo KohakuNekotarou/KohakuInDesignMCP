@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - page items put somewhere, and let fall (KIDMCPPutItems.h says what and why).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - page items put somewhere, and let fall (KIDMCPPutItems.h says what and why).
 //
 //========================================================================================
 

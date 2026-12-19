@@ -1,6 +1,6 @@
 //========================================================================================
 //
-//  Kohaku InDesign MCP (UI half): the English string table - the only string table this plug-in has.
+//  Kohaku MCP for Adobe InDesign (UI half): the English string table - the only string table this plug-in has.
 //
 //========================================================================================
 
@@ -46,10 +46,16 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		// for finding out what went wrong (a crash, the call in progress, logs, the whole of a long answer); it was "Allow Saving
 		// Files on This PC", which did not say what would be saved.
 		kKIDMCPUIFileSwitchMenuKey,		"Save Debug Info on This PC",
+		kKIDMCPUICopySwitchMenuKey,		"Save a Copy at Each Task Start",
 		// (2026-11-24) The door's first alert: copies the line that registers an MCP client with the door's pass.
 		kKIDMCPUICopyConnectLineKey,	"Copy the Line",
 		// (2026-11-24) The switches' alert: shows KIDMCPSettings.json in Explorer, as the Links panel's Reveal in Explorer does.
 		kKIDMCPUIShowSettingsFileKey,	"Show in Explorer",
+		// (2026-12-19) History: Go to Start Task's question for a start the AI took: undo the job to it / mark what changed since.
+		kKIDMCPUIGoBackButtonKey,		"Go Back",
+		kKIDMCPUIShowWhereButtonKey,	"Show Where",
+		kKIDMCPUITakeBackJobMenuKey,	"History: Take Back the Job...",
+		kKIDMCPUITakeBackButtonKey,		"Take Back What Can Be",
 		// (2026-11-10) The sub-menu of the five switches here - each off until a person turns it on, but Verify Every Change.
 		kKIDMCPUISettingsMenuKey,		"MCP Settings",
 		kKIDMCPUIPreferencesMenuKey,	"Preferences",
@@ -201,7 +207,7 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 
 
 		// ----- The command log's dialog (2026-11-08): the layout is drawn at KIDMCPUILogDialog.cpp's head.
-		kKIDMCPUILogDialogTitleKey,		"Kohaku InDesign MCP Log",
+		kKIDMCPUILogDialogTitleKey,		"Kohaku MCP for Adobe InDesign Log",
 		kKIDMCPUILogShowKey,			"Show:",
 		kKIDMCPUILogCommandsKey,		"Commands",
 		kKIDMCPUILogInnerKey,			"All commands",		// (2026-11-08: all, or the main ones - KIDMCPLog::Flag)

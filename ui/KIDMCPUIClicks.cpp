@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCPUI) - the click events' watcher (2026-12-11): a person's double click and middle click on the
+//  Kohaku MCP for Adobe InDesign (KIDMCPUI) - the click events' watcher (2026-12-11): a person's double click and middle click on the
 //  layout, heard here and handed to the model half (IKIDMCPClickControl - kesAfterDoubleClick / kesAfterMiddleClick).
 //
 //  AN IEventWatcher OF THE APPLICATION'S EVENT DISPATCHER: called with each event of the kinds it names BEFORE the event is

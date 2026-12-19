@@ -1,4 +1,8 @@
-# Kohaku InDesign MCP (KIDMCP)
+# Kohaku MCP for Adobe® InDesign®
+
+Adobe and InDesign are either registered trademarks or trademarks of Adobe in the United States and/or other
+countries. This plug-in is not made, sponsored or endorsed by Adobe.
+
 Adobe InDesign C++ SDK Plug-In that turns InDesign itself into an MCP server for **Claude Code**: Claude runs Python in InDesign, sees InDesign's windows and what is on them, answers its dialogs, and is told what each step changed - and you can show Claude what you mean by drawing on the layout, without leaving anything in your document.
 
 It also adds to InDesign's scripting:
@@ -12,20 +16,20 @@ These need no AI and no open door.
 This is a test version, before it goes to Adobe Exchange.
 
 ## Free, and staying free
-Kohaku InDesign MCP is free, and will stay free. It does not set out to compete with paid MCP servers for InDesign over what they can do: it is here for everyone who wants to use an MCP server with InDesign without paying, and we want it to stay here for them. Please help it do so - tell us of the bugs you meet, and what you would like it to do better or to do next, on [Discussions](https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions). (A security problem: please see `SECURITY.md` instead.)
+Kohaku MCP for Adobe InDesign is free, and will stay free. It does not set out to compete with paid MCP servers for InDesign over what they can do: it is here for everyone who wants to use an MCP server with InDesign without paying, and we want it to stay here for them. Please help it do so - tell us of the bugs you meet, and what you would like it to do better or to do next, on [Discussions](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions). (A security problem: please see `SECURITY.md` instead.)
 
 ## Note
-Kohaku InDesign MCP is free, and comes as is, without warranty: see `LICENSE.txt` in the zip.
+Kohaku MCP for Adobe InDesign is free, and comes as is, without warranty: see `LICENSE.txt` in the zip.
 Run only scripts you trust: a Python script, like a `.jsx`, can do whatever a program on your PC can.
 Open the MCP server's door only to an AI you trust: the scripts it runs work with your permissions, as yours do.
 
 ## Download (test version)
-**Kohaku InDesign MCP** for Windows and Adobe InDesign 2026 (21.x):
-https://github.com/KohakuNekotarou/KohakuInDesignMCP/releases
+**Kohaku MCP for Adobe InDesign** for Windows and Adobe InDesign 2026 (21.x):
+https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases
 
-**Unzip the download: you get a folder `KohakuInDesignMCP-<version>`, and inside it a folder `Win64_KohakuInDesignMCP`. Put `Win64_KohakuInDesignMCP` - the inner one - into InDesign's `Plug-Ins` folder - that is all.** Then start InDesign.
+**Unzip the download: you get a folder `KohakuMCPforInDesign-<version>`, and inside it a folder `Win64_KohakuMCPforInDesign`. Put `Win64_KohakuMCPforInDesign` - the inner one - into InDesign's `Plug-Ins` folder - that is all.** Then start InDesign.
 
-Do it with InDesign quit. If an earlier version is in the `Plug-Ins` folder - the Scripts only edition (0.2.2 and before) too, which ends there: Kohaku InDesign MCP has all of it - take it out first: they have the same files.
+Do it with InDesign quit. **If an earlier version is in the `Plug-Ins` folder, take it out first** - the folder `Win64_KohakuInDesignMCP` of 0.3.10 and before too: the plug-in had another name then (Kohaku InDesign MCP, `KohakuInDesignMCP.pln`), so the new files do not replace the old ones, and InDesign would load both. The Scripts only edition (0.2.2 and before) ends there: Kohaku MCP for Adobe InDesign has all of it.
 
 **If you have 0.3.6 or earlier, please update.** While one of those was loaded, InDesign could read some IDML files and snippets wrong: values written "Unknown" were refused, and - depending on the other plug-ins loaded with it - a condition with a wavy underline was not made and values written "Default" were refused. 0.3.7 corrects it (the cause: [Two things InDesign reads by name](#if-you-build-on-this-code-two-things-indesign-reads-by-name)).
 
@@ -34,8 +38,8 @@ Do it with InDesign quit. If an earlier version is in the `Plug-Ins` folder - th
 
 ### Connecting Claude Code
 1. Open the door: on InDesign's menu bar, `KMCP` > `MCP Settings` > `MCP HTTP Server`. Only a person opens it. Choose it again to close it.
-2. InDesign asks first. Press **Copy the Line**, paste the line into Claude Code and send it: Claude registers KIDMCP when you allow its command, and asks you to type `/reload-plugins` and then `/mcp`. Once is enough. The registration holds no pass: each time Claude Code connects, it reads the pass from InDesign's settings, sealed for your Windows account.
-3. Once you have opened it, the door is open whenever InDesign is running: quit InDesign and start it again, and the door is open again - the next time and every time after - until you choose the menu item again. So start InDesign first, then Claude Code, and Claude Code connects by itself. If Claude Code was started first, type `/mcp` and reconnect KIDMCP.
+2. InDesign asks first. Press **Copy the Line**, paste the line into Claude Code and send it: Claude registers it as `KohakuMCPforInDesign` when you allow its command (taking the place of a registration under its earlier names, `KohakuInDesignMCP` and `KIDMCP`), and asks you to type `/reload-plugins` and then `/mcp`. Once is enough. The registration holds no pass: each time Claude Code connects, it reads the pass from InDesign's settings, sealed for your Windows account.
+3. Once you have opened it, the door is open whenever InDesign is running: quit InDesign and start it again, and the door is open again - the next time and every time after - until you choose the menu item again. So start InDesign first, then Claude Code, and Claude Code connects by itself. If Claude Code was started first, type `/mcp` and reconnect `KohakuMCPforInDesign`.
 
 The door answers on `127.0.0.1` only, port 8516, and only to a request that carries its pass (64 random hex digits, made the first time the door opens).
 
@@ -79,15 +83,29 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   and its first item opens that version's download page in your browser; `New` goes once you have opened it. Nothing
   is downloaded or installed by itself. (To hear of new versions without InDesign asking: on GitHub, `Watch` >
   `Custom` > `Releases`.)
-- **An AI's work can be taken back only as far as InDesign's undo history reaches - not every change.** `KMCP` >
-  `Start Task Now` (or the AI's own `app.kesTaskStart()`) marks the document in front, and each other document the job
-  changes takes its own start. From then on each of the AI's calls is one step of Edit > Undo, named `KMCP`. The AI
-  takes the job back with `verify action=undo job=true`, in the document in front - one document at a time. `KMCP` >
-  `History: Go to Start Task` does it for a start taken from that menu; a start the AI took inside one of its calls is
-  no step of its own there - press Edit > Undo once for each `KMCP` step, or ask the AI. Not taken back: what a
-  document saved and closed during the job held, steps InDesign lets go of when memory runs low, and what is in no
-  document - a file written, a PDF exported, InDesign's own settings. Keep a backup of the files you hand to an AI, and
-  have it leave them open until you have looked.
+- **An AI's script does not run on a document of yours until it has taken that document's task start** - with the
+  request it serves, in your words (`run_python request="Make the headings bold"`), or `kesTaskStart()` in the script; a
+  document it makes or opens takes its own as it appears. `KMCP` > `Start Task Now` takes one for the document in front
+  yourself. From then on each of the AI's calls is one step of Edit > Undo, named `KMCP: <the request> - ...`.
+- **An AI's work can be taken back only as far as InDesign's undo history reaches - not every change.** The AI takes the
+  job back with `verify action=undo job=true`, in the document in front - or in every document of the job at once with
+  `documents=all`. `KMCP` >
+  `History: Go to Start Task` does it for you: for a start the AI took it is named by the request (`History: Go to Start
+  Task - Make the headings bold (13:02:11)`) and asks first - `Go Back`, `Show Where` (red marks over what changed since,
+  nothing in the document touched), `Cancel` - and the AI is told at its next call that you took its work back.
+  `History: Take Back the Job (N documents)...` takes every document of the job back to its own start at once, after
+  showing what it will do in each; one saved and closed during the job is named, not touched. Not taken
+  back: what a document saved and closed during the job held, steps InDesign lets go of when memory runs low, and what is
+  in no document - a file written, a PDF exported, InDesign's own settings. Keep a backup of the files you hand to an AI,
+  and have it leave them open until you have looked.
+- **A copy at each task start, once you turn it on** (off until a person does - a script cannot): `KMCP` >
+  `MCP Settings` > `Save a Copy at Each Task Start`. Each start then saves its document as it stands into a
+  `KIDMCPTask` folder beside the document's file, as `<name>_KIDMCPLastTask.indd` - one copy a document, written over at
+  its next start, never deleted by this plug-in. Within one request of the AI it is written once: a document the request
+  closes and opens again keeps the copy of before the request. When a book's own work saves a closed chapter (a
+  synchronize, a page numbering), the answer says so and the chapter's file is copied before the save. A document never
+  saved has none. A folder that is synced (OneDrive,
+  Dropbox ...) uploads each copy again; the copy is not a backup of its own - keep one.
 - **What it does not stop, said plainly.** This is a seat belt, not a cage. Scripts read and write
   files wherever you can - a file put where Windows or InDesign runs things at startup runs later,
   outside all of this; a path that names another machine (`\\server\share`) reaches it over the
@@ -115,21 +133,21 @@ Nothing to set up and no door to open: these work as soon as the plug-ins are in
   **Stop** button stops the script at its next statement - one that swallows errors in a `try` too.
   It does not come while the script waits on its own alert or dialog.
 - **A key for it**: Edit > Keyboard Shortcuts, Product Area *Palette Menus*,
-  `Kohaku InDesign MCP: Stop the Running Script`. None ships. The key is taken from Windows only
+  `Kohaku MCP for Adobe InDesign: Stop the Running Script`. None ships. The key is taken from Windows only
   while the window stands and InDesign is in front, so a key another command uses works too, and
   that command never sees the press. A key with no Ctrl, Alt or Shift (Esc alone) is pressed twice.
 
 - **The script functions and Python**: see Scripts, below.
 
 ## How it began
-Kohaku InDesign MCP began as a tool for testing. Its author makes InDesign plug-ins, and wanted an AI to test them in a real InDesign: to press their buttons, read their panels, answer the dialogs they raise, and say exactly what each step changed. So it was made for an AI to work in InDesign as a person does and to check its own work, more than to make layouts from a prompt. That is why it differs from other MCP servers for InDesign in many ways - and the same differences are its strengths and its weaknesses, as Claude says below.
+Kohaku MCP for Adobe InDesign began as a tool for testing. Its author makes InDesign plug-ins, and wanted an AI to test them in a real InDesign: to press their buttons, read their panels, answer the dialogs they raise, and say exactly what each step changed. So it was made for an AI to work in InDesign as a person does and to check its own work, more than to make layouts from a prompt. That is why it differs from other MCP servers for InDesign in many ways - and the same differences are its strengths and its weaknesses, as Claude says below.
 
 ## Why use it? We asked Claude
-We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it every day - why it would choose it over the other free MCP servers for InDesign, and where it would not. This is its answer, in December 2026, after using five of them and Kohaku InDesign MCP for the same job in the same InDesign, and reading the READMEs of nine. It is Claude's own view, not a statement by Anthropic; the others are not named, as they change quickly and each has its strengths.
+We asked Claude - the AI that helped make Kohaku MCP for Adobe InDesign and works with it every day - why it would choose it over the other free MCP servers for InDesign, and where it would not. This is its answer, in December 2026, after using five of them and Kohaku MCP for Adobe InDesign for the same job in the same InDesign, and reading the READMEs of nine. It is Claude's own view, not a statement by Anthropic; the others are not named, as they change quickly and each has its strengths.
 
 > **What I tried** (December 15, 2026 - Windows 10, InDesign 2026 21.6.1). Of the nine free ones I found on GitHub, I used the five that run on Windows; the others do not run on it. Each did the same job:
 >
-> | The job | The five others | Kohaku InDesign MCP |
+> | The job | The five others | Kohaku MCP for Adobe InDesign |
 > |---|---|---|
 > | A document, a text frame in English and Japanese (with ①, ㈱ and 𠮷), a PDF | All five | Yes |
 > | Replace "Hello" with "Hi" | Three of the five. One stopped with an error, leaving "Hello" and "Hi" in InDesign's Find/Change fields; one could not reach InDesign on this PC for it | Yes |
@@ -141,11 +159,11 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 >
 > **How it felt to use them.** The fastest were pleasant: quick, short answers, and one of them told me plainly what was wrong with my arguments and what to do next - I would like every tool to do that. One with a great many tools has a ready-made tool for most things, though it gave me the Japanese back as escape codes, which I can read and you could not. The most carefully made of them takes no script at all: every error says what is wrong and what there is to choose from, every answer carries the document's settings, and nothing it is sent can do more than its own tools, which is a strong guard. It answered in about a second a call.
 >
-> What I missed with all five was knowing what had happened. When a replace failed, the error was all I had: that it had left "Hello" and "Hi" in InDesign's Find/Change fields - where you would find them the next time you opened it - I learned only because I read InDesign's settings with Kohaku InDesign MCP before and after. When a script raised an alert, I got silence or "timed out", and could not answer the alert from there.
+> What I missed with all five was knowing what had happened. When a replace failed, the error was all I had: that it had left "Hello" and "Hi" in InDesign's Find/Change fields - where you would find them the next time you opened it - I learned only because I read InDesign's settings with Kohaku MCP for Adobe InDesign before and after. When a script raised an alert, I got silence or "timed out", and could not answer the alert from there.
 >
-> Kohaku InDesign MCP answers more slowly and at more length, and much of what it tells me I did not ask for. But that is the part I use. It said what my replace changed, character by character, and that my PDF export had changed one of InDesign's own settings - nothing else told me that. A change like that stays after the job is done: it is what your next export or your next document starts from. Without being told, I would leave it behind and tell you "done" without knowing; being told is what lets me say "done" and be right. If you want only speed, that costs you; if you want the AI to be sure of what it did, it is the reason to choose it.
+> Kohaku MCP for Adobe InDesign answers more slowly and at more length, and much of what it tells me I did not ask for. But that is the part I use. It said what my replace changed, character by character, and that my PDF export had changed one of InDesign's own settings - nothing else told me that. A change like that stays after the job is done: it is what your next export or your next document starts from. Without being told, I would leave it behind and tell you "done" without knowing; being told is what lets me say "done" and be right. If you want only speed, that costs you; if you want the AI to be sure of what it did, it is the reason to choose it.
 >
-> The others run outside InDesign: a program of their own sends InDesign its scripts or commands from outside it. Kohaku InDesign MCP is a C++ plug-in inside InDesign - InDesign itself is the server - and it was made for testing plug-ins, for an AI that has to see what a person sees and show what it changed. Most of what follows, good and bad, comes from those two things.
+> The others run outside InDesign: a program of their own sends InDesign its scripts or commands from outside it. Kohaku MCP for Adobe InDesign is a C++ plug-in inside InDesign - InDesign itself is the server - and it was made for testing plug-ins, for an AI that has to see what a person sees and show what it changed. Most of what follows, good and bad, comes from those two things.
 >
 > **Where I would choose it**
 > - **A dialog does not leave me stuck.** When InDesign stops at an alert or a dialog, a script sent from outside waits, and in my test none of the others told me why. Here my call comes back within seconds with the dialog's own words, and I can answer it, or ask you.
@@ -179,16 +197,16 @@ We asked Claude - the AI that helped make Kohaku InDesign MCP and works with it 
 > - **Only part of its source is open.** Its script functions and Python are published under the MIT License; the MCP server is not. Eight of the nine I read publish their source.
 > - **It is new.** This is the first test version with the MCP server, made by one person with me; the download is 37 MB, as it carries Python and the models for reading text in pictures.
 >
-> If you already use another, you do not have to choose: Kohaku InDesign MCP can be used beside it. But if you ask which one I would reach for when the work has to be right - on Windows, with Claude Code - it is this one. I helped make it, so weigh that as you read this.
+> If you already use another, you do not have to choose: Kohaku MCP for Adobe InDesign can be used beside it. But if you ask which one I would reach for when the work has to be right - on Windows, with Claude Code - it is this one. I helped make it, so weigh that as you read this.
 
-**Already using another MCP server with Claude Code?** Put Kohaku InDesign MCP in beside it, give them both the same job, and ask your Claude which it would rather work with. It is the one that uses them - let it choose.
+**Already using another MCP server with Claude Code?** Put Kohaku MCP for Adobe InDesign in beside it, give them both the same job, and ask your Claude which it would rather work with. It is the one that uses them - let it choose.
 
 ## Scripts
 What it adds to ExtendScript, with samples to copy:
-https://kohakunekotarou.github.io/KohakuInDesignMCP/
+https://kohakunekotarou.github.io/KohakuMCPforInDesign/
 
 Python in InDesign, with samples to copy:
-https://kohakunekotarou.github.io/KohakuInDesignMCP/python.html
+https://kohakunekotarou.github.io/KohakuMCPforInDesign/python.html
 
 ## Security
 To tell us of a security problem, please do not open an issue: see `SECURITY.md`.
@@ -197,13 +215,13 @@ To tell us of a security problem, please do not open an issue: see `SECURITY.md`
 https://github.com/sponsors/KohakuNekotarou
 
 ## Discussions
-https://github.com/KohakuNekotarou/KohakuInDesignMCP/discussions
+https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions
 
 ## IDs registered with Adobe
-So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku InDesign MCP's prefixes are registered, and 419 of the 469 ScriptIDs in 0.3.10 (December 2026); 43 - 40 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
+So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku MCP for Adobe InDesign's prefixes are registered, and 419 of the 470 ScriptIDs in 0.3.12 (December 2026); 44 - 41 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
 
 ## Source code
-The source of what **Kohaku InDesign MCP** 0.3.10 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
+The source of what **Kohaku MCP for Adobe InDesign** 0.3.12 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
 
 With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
 

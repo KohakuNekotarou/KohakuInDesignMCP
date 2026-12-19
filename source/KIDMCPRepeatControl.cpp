@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the recent actions' model half. See IKIDMCPRepeatControl.h and KIDMCPRepeatControl.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the recent actions' model half. See IKIDMCPRepeatControl.h and KIDMCPRepeatControl.h.
 //
 //========================================================================================
 

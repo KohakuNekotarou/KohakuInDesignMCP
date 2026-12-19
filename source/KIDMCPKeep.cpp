@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the keep tool. See KIDMCPKeep.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the keep tool. See KIDMCPKeep.h.
 //
 //========================================================================================
 
@@ -65,6 +65,7 @@
 #include "KIDMCPCmdWatch.h"			// Quiet - a take is this plug-in's housekeeping, not a script's work
 #include "KIDMCPID.h"
 #include "KIDMCPKeep.h"
+#include "KIDMCPTrial.h"				// StepOpen - a trial keeps nothing: no copy taken or let go inside one
 #include "KIDMCPStoryLock.h"			// Held - text is not put back into a locked story
 #include "KIDMCPTextAttr.h"			// FindStory - the same story ids text_attributes accepts
 #include "KIDMCPTextFoci.h"			// ShownText - text shown as text_focus shows it
@@ -1217,6 +1218,15 @@ bool KIDMCPKeep::Run(const Request& r, std::string& out, Placed* placed)
 	if ((a == "describe" || a == "put_back" || a == "drop") && r.name.empty())
 	{
 		out = a + " needs name - keep list names the copies. Nothing was done.";
+		return false;
+	}
+	// A TRIAL KEEPS NOTHING (2026-12-18, an evaluation): the copies live in this plug-in's own stores, which a trial's abort does
+	//  not reach - a copy taken inside one stood after it. Inside a trial's step the stores are read and put back from (what
+	//  put_back places is the document's, and goes with the abort) - not changed.
+	if ((a == "take" || a == "drop" || a == "drop_all") && KIDMCPTrial::StepOpen())
+	{
+		out = "a trial keeps nothing: keep's " + a + " is refused inside one (trial=true, app.kesTrial) - the copies are this plug-in's, "
+			  "out of the trial's reach. Nothing was done; " + (a == "take" ? std::string("take it") : std::string("let it go")) + " outside the trial.";
 		return false;
 	}
 	if (a == "take")

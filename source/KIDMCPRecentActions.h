@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the person's recent actions for scripts (2026-12-13): app.kesWatchActions,
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the person's recent actions for scripts (2026-12-13): app.kesWatchActions,
 //  app.kesRecentActions, app.kesRepeatAction([number]) and the event kesAfterRecentActionsChange on the application.
 //
 //  WHERE EACH PART LIVES: the recording is the UI half's (KIDMCPUIRepeat - it watches the actions; menus and actions are UI

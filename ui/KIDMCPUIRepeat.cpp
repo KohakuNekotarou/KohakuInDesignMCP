@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP UI (KIDMCPUI) - the person's recent actions, for scripts (app.kesRecentActions). See KIDMCPUIRepeat.h.
+//  Kohaku MCP for Adobe InDesign UI (KIDMCPUI) - the person's recent actions, for scripts (app.kesRecentActions). See KIDMCPUIRepeat.h.
 //
 //========================================================================================
 
@@ -1175,7 +1175,7 @@ bool KIDMCPUIRepeat::Turn(bool on, std::string& why)
 	InterfacePtr<IKIDMCPRepeatControl> control(QueryControl());
 	if (control == nil)
 	{
-		why = "KIDMCP's model half (KohakuInDesignMCP) is not here to keep the choice";
+		why = "KIDMCP's model half (KohakuMCPforInDesign) is not here to keep the choice";
 		return false;
 	}
 	PMString report;

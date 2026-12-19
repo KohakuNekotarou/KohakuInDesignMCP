@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - run_extendscript trial=true. See KIDMCPTrial.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - run_extendscript trial=true. See KIDMCPTrial.h.
 //
 //========================================================================================
 

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - text.kesStyleEach(formula). See KIDMCPFormulaText.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - text.kesStyleEach(formula). See KIDMCPFormulaText.h.
 //
 //========================================================================================
 

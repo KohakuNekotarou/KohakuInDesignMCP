@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - story.kesVertical (2026-11-12): whether a story is set vertically - lines from top to
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - story.kesVertical (2026-11-12): whether a story is set vertically - lines from top to
 //  bottom, one after another from the right of the frame to the left - read and written.
 //
 //  WHY: a story's orientation is InDesign's own (IStoryOptions, on every story), and a Japanese InDesign's scripting DOM names

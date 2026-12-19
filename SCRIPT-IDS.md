@@ -1,19 +1,19 @@
-# Kohaku InDesign MCP - its IDs registered with Adobe
+# Kohaku MCP for Adobe InDesign - its IDs registered with Adobe
 
 A plug-in that adds to InDesign's scripting gives every object, property, method, event and enumeration it adds a
 four-character code (a ScriptID), and every plug-in has a numeric prefix for its IDs. Adobe keeps a registry of both, so
-that two plug-ins do not take the same: this is the list of Kohaku InDesign MCP's.
+that two plug-ins do not take the same: this is the list of Kohaku MCP for Adobe InDesign's.
 
 ## ID prefixes
 
 | Plug-in | Prefix | Status |
 |---|---|---|
-| KohakuInDesignMCP.pln | 0x1EA800 - 0x1EA8FF | Registered |
-| KohakuInDesignMCPUI.pln | 0x1EB700 - 0x1EB7FF | Registered (2026-11-06) |
+| KohakuMCPforInDesign.pln | 0x1EA800 - 0x1EA8FF | Registered |
+| KohakuMCPforInDesignUI.pln | 0x1EB700 - 0x1EB7FF | Registered (2026-11-06) |
 
 ## ScriptIDs
 
-469 codes in version 0.3.10: 419 registered; 3 registered under an earlier name, to be applied for again with the new one; 40 not
+470 codes in version 0.3.12: 419 registered; 3 registered under an earlier name, to be applied for again with the new one; 41 not
 registered yet, to be applied for; 7 are InDesign's own. Where Adobe's registry already held a name, it recorded
 ours with _k or _kk added; InDesign matches the code, not the name, so scripts use the name in the third column.
 
@@ -243,6 +243,7 @@ InDesign reads an IDML or a snippet by these names, so one name must not stand f
 | `pKD4` | Property | kes pixel height | Image | Registered (2026-12-11) |  |
 | `pKD5` | Property | kes path length | PageItem | Registered (2026-12-11) |  |
 | `pKD6` | Property | kes missing mark glyphs | Story | Not registered yet |  |
+| `pKD7` | Property | kes missing fonts | Document | Not registered yet |  |
 | `pKDA` | Parameter | kes page | kes override | Registered (2026-12-11) |  |
 | `pKDB` | Parameter | kes based on | kes new shortcut set | Registered (2026-12-11) |  |
 | `pKDC` | Parameter | kes context | kes add shortcut, kes remove shortcut, kes action i d for shortcut | Registered (2026-12-11) |  |

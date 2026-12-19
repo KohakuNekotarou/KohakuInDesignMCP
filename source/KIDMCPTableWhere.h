@@ -17,6 +17,8 @@
 #include "PMRect.h"
 #include "UIDRef.h"
 
+#include <vector>
+
 class IScript;
 class ITextModel;			// ComposeThrough (TextIndex comes with UIDRef.h's BaseType.h)
 
@@ -51,6 +53,10 @@ namespace KIDMCPTableWhere
 		it first as Locate does; kInvalidUID where it is overset. What is anchored in a text is drawn by that frame (2026-11-10,
 		KIDMCPSvgExport: an anchored frame is no child of the frame in the hierarchy, and its holder has no parent to climb to). */
 	UID TextFrameAt(ITextModel* model, TextIndex at);
+
+	/** (2026-12-19, Show Where - KIDMCPVerify::ChangedSinceStart) The text frames a story's text stands in, in its frame list's
+		order, each once (a frame of several columns once); none for a story with no frame. Appended to out. */
+	void FramesOfStory(ITextModel* model, std::vector<UID>& out);
 
 	/** cell.kesGeometricBounds (2026-11-05 - one a script can do, but badly: a script
 		duplicates the frame and turns the cell into a graphic cell to measure it): the cell's box as

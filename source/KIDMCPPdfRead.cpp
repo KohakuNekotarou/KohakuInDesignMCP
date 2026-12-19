@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a PDF's page count, read from the file's own structure.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a PDF's page count, read from the file's own structure.
 //  See KIDMCPPdfRead.h.
 //
 //  THE READING IS IN RUST (2026-11-23): rust/kid-pdf, reached through the C entry points of rust/kid-capi

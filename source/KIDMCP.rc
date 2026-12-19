@@ -1,6 +1,6 @@
 //========================================================================================
 //
-//  Kohaku InDesign MCP (model half): the Win32 resource script.
+//  Kohaku MCP for Adobe InDesign (model half): the Win32 resource script.
 //
 //========================================================================================
 
@@ -40,7 +40,7 @@ BEGIN
             // ships those (the copyright through BuildNumber.h), and a plug-in that keeps them shows up in
             // Explorer and in Task Manager as though Adobe wrote it.
             // Nothing about loading the plug-in reveals this - it is only visible by reading
-            // (Get-Item KohakuInDesignMCP.pln).VersionInfo.
+            // (Get-Item KohakuMCPforInDesign.pln).VersionInfo.
             VALUE "CompanyName", kKIDMCPCompanyValue "\0"
             VALUE "FileDescription", kKIDMCPProductName kKIDMCPEditionSuffix " - Adobe InDesign SDK Plug-in\0"
             VALUE "FileVersion", kKIDMCPVersion, "\0"

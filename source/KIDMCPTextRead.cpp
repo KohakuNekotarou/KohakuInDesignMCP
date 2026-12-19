@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP)
+//  Kohaku MCP for Adobe InDesign (KIDMCP)
 //
 //  See KIDMCPTextRead.h for why the text is read from the model rather than from the snippet.
 //

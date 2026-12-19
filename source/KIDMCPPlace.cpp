@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - putting an item somewhere, turned (KIDMCPPlace.h says what and why).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - putting an item somewhere, turned (KIDMCPPlace.h says what and why).
 //
 //  THE ARITHMETIC IS THE RUST PART'S (rust/kid-formula, its place; 2026-11-24): this file hands every question on
 //   through rust/include/kid/kid_draw.h.

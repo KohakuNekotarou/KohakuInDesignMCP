@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the part of KIDMCPVerify both editions build: a page's name as a person reads it.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the part of KIDMCPVerify both editions build: a page's name as a person reads it.
 //  The scripting DOM's index names the page of a note with it (KIDMCPIndexNotes). See KIDMCPVerify.h.
 //
 //========================================================================================

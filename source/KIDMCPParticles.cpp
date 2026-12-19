@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - things that fall: see KIDMCPParticles.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - things that fall: see KIDMCPParticles.h.
 //
 //  WHERE THE THINGS FALL IS WORKED OUT BY THE RUST PART (rust/kid-formula, its particles; 2026-11-24): this file hands the
 //   question on through rust/include/kid/kid_draw.h - a thing as six numbers, the room as four.

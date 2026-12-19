@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kohaku InDesign MCP: libwebp-1.6.0 as a static library, linked into KohakuInDesignMCP.pln for kmcpExportWebP. Release|x64 only, /MD as
+<!-- Kohaku MCP for Adobe InDesign: libwebp-1.6.0 as a static library, linked into KohakuMCPforInDesign.pln for kmcpExportWebP. Release|x64 only, /MD as
      the plug-in is, single-threaded. Written by a tool - change that, not this. -->
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">

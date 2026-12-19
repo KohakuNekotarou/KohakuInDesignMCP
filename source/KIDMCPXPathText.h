@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the stories read for the tool xpath's tree: the table text_nodes (2026-12-16).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the stories read for the tool xpath's tree: the table text_nodes (2026-12-16).
 //
 //  FIND/CHANGE'S OWN READING OF A STORY, so the two trees hold the
 //   same elements at the same places: paragraph > span, ruby, run, footnote > paragraph ..., table > column, row > cell >

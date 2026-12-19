@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - text.kesAki (2026-12-11). What it reads and what it leaves untold: KIDMCPAki.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - text.kesAki (2026-12-11). What it reads and what it leaves untold: KIDMCPAki.h.
 //
 //========================================================================================
 

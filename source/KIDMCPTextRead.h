@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP)
+//  Kohaku MCP for Adobe InDesign (KIDMCP)
 //
 //  Reading one story's text AND ITS RUBY out of a LIVE document, as paragraphs and runs carrying
 //  positions the scripting DOM understands.

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - text.kesStyleEach(formula) (2026-11-12): every character of a text given its size, width,
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - text.kesStyleEach(formula) (2026-11-12): every character of a text given its size, width,
 //  height, rotation, baseline shift, tracking, skew, tint, stroke weight and colour by a formula of its number in the text.
 //
 //      story.texts[0].kesStyleEach("size = 10 + 6*sin(i/3); rotate = 15*sin(i/2); hue = 360*u; sat = 80; bri = 90")

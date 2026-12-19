@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the text_focus tool. See KIDMCPTextFoci.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the text_focus tool. See KIDMCPTextFoci.h.
 //
 //  another plug-in's code is the model for making a focus and letting one go - Let, the usable-model
 //  check and InManager are theirs, with KIDMCP's names: what they measured is kept as they measured it.

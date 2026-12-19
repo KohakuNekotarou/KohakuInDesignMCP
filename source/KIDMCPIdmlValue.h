@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - app.kesIdmlValue(object, name) and app.kesSetIdmlValue(object, name, value) (2026-11-09,
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - app.kesIdmlValue(object, name) and app.kesSetIdmlValue(object, name, value) (2026-11-09,
 //  the second net of IDML against the scripting DOM).
 //
 //  WHAT A SCRIPT GETS: a value InDesign keeps and an IDML carries, by the name the IDML writes it under - read through InDesign's

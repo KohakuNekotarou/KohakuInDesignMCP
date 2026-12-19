@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - see KIDMCPPurgeWatch.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - see KIDMCPPurgeWatch.h.
 //
 //  NOTHING THAT TRAVELS TO THE CALLER CARRIES A NON-ASCII CHARACTER.
 //

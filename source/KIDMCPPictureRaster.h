@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a page item drawn by itself, as it prints, into a small raster with alpha - and what it
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a page item drawn by itself, as it prints, into a small raster with alpha - and what it
 //  draws over a place (2026-11-12). The one place a picture is read for text and for a script: kesColorFrom (a character's
 //  colour), kesStyleEach and kesTypeEach (dark, cover, picred, picgreen, picblue - a formula's names), kesInk (how much
 //  of a character's place its own frame inks) and kesColorsAt (places a script names).

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - what a script asks of a file's own bytes:
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - what a script asks of a file's own bytes:
 //
 //    app.kesPDFPageCount(file)                   how many pages a PDF has, read from its structure
 //    app.kesPDFPageBoxes(file, page)             one page's boxes and rotation, as the file states them

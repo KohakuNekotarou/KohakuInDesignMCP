@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the stories read for the tool xpath's tree. See KIDMCPXPathText.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the stories read for the tool xpath's tree. See KIDMCPXPathText.h.
 //
 //========================================================================================
 

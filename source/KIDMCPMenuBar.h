@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  Kohaku InDesign MCP: the state behind the menu-bar column. THE MODEL HALF'S SIDE OF IT.
+//  Kohaku MCP for Adobe InDesign: the state behind the menu-bar column. THE MODEL HALF'S SIDE OF IT.
 //
 //  ***** WHAT THIS FILE IS, AND WHAT IT DELIBERATELY IS NOT. *****
 //

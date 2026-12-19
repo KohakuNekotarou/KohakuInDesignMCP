@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the person's recent actions, the model half, for the UI half (2026-11-17; for scripts since
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the person's recent actions, the model half, for the UI half (2026-11-17; for scripts since
 //  2026-12-13 - app.kesWatchActions, app.kesRecentActions, app.kesRepeatAction, kesAfterRecentActionsChange).
 //
 //  WHAT LIVES ON WHICH SIDE. The UI half watches the actions (menus and actions are UI work),

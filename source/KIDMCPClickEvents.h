@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the click events (2026-12-11): kesAfterDoubleClick and kesAfterMiddleClick on the application,
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the click events (2026-12-11): kesAfterDoubleClick and kesAfterMiddleClick on the application,
 //  and app.kesLastClick - a person's double click and middle click on the layout, told to a script after InDesign handled them.
 //
 //  WHAT A SCRIPT GETS: a MutationEvent on the application, event.attributeName kesLastClick, event.attributeValue

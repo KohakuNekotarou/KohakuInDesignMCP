@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - one request of the scripting DOM, made for a script in a language this plug-in runs.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - one request of the scripting DOM, made for a script in a language this plug-in runs.
 //  KIDMCPDomRequest.h says what a request is and what it keeps; this file is how.
 //
 //  The road is IScriptRequestHandler in the engine's own context - Adobe's own in CScriptProvider.cpp, and the one

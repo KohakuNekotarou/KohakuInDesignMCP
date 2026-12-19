@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - SVG made InDesign's own paths: see KIDMCPSvgPlace.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - SVG made InDesign's own paths: see KIDMCPSvgPlace.h.
 //
 //========================================================================================
 

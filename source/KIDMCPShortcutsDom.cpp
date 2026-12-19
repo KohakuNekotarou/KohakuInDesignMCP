@@ -47,7 +47,7 @@ IKIDMCPUiReader* QueryUi(std::string& why)
 	InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());
 	if (ui == nil)
 	{
-		why = "the shortcuts are InDesign's user interface's, and KIDMCP's user-interface half (KohakuInDesignMCPUI) is not here";
+		why = "the shortcuts are InDesign's user interface's, and KIDMCP's user-interface half (KohakuMCPforInDesignUI) is not here";
 		return nil;
 	}
 	return ui.forget();

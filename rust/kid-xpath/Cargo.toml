@@ -1,6 +1,6 @@
 [package]
 name = "kid-xpath"
-description = "Kohaku InDesign MCP: the tool xpath - a document's index tables made into kid-doctree's tree, and XPath 3.1 asked of it"
+description = "Kohaku MCP for Adobe InDesign: the tool xpath - a document's index tables made into kid-doctree's tree, and XPath 3.1 asked of it"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true

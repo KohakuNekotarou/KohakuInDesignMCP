@@ -1,6 +1,6 @@
 //========================================================================================
 //
-//  Kohaku InDesign MCP (UI half): exports the IDs declared in KIDMCPUIID.h.
+//  Kohaku MCP for Adobe InDesign (UI half): exports the IDs declared in KIDMCPUIID.h.
 //
 //========================================================================================
 

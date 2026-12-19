@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the tool `sql`: the document index's door for this server's caller (2026-11-17).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the tool `sql`: the document index's door for this server's caller (2026-11-17).
 //
 //  THE EARS, AS capture IS THE EYES: one SQL statement on a document's index (KIDMCPIndex), its rows as a short table of
 //   text - a line of how many, a line for each table it named (read again, and why, or as read so long ago), then the rows

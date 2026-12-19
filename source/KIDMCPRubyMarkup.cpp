@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP)
+//  Kohaku MCP for Adobe InDesign (KIDMCP)
 //
 //  Building and parsing the ruby tool's HTML5 notation. WHY it is this notation, and what was
 //  measured to arrive at it, is in KIDMCPRubyMarkup.h.

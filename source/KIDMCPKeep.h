@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - THE keep TOOL (2026-10-28 - the C++ strengths plan T2: several pieces of InDesign
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - THE keep TOOL (2026-10-28 - the C++ strengths plan T2: several pieces of InDesign
 //  information kept at once): copies of page items and of
 //  text held aside under names, each in a private scrap of its own - a data exchange controller of this plug-in's
 //  (CDataExchangeController). Not the clipboard (the person's), not the selection, not

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the VALUES a call changed, for the objects it touched (2026-10-13).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the VALUES a call changed, for the objects it touched (2026-10-13).
 //
 //  WHY (2026-10-13): finding the changed parts comes before speed - about 1000 ms a call is a target, and what it
 //  does does not change when it goes past it. Each call's answer had said WHAT

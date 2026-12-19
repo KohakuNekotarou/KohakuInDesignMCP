@@ -188,6 +188,23 @@ ErrorCode KIDMCPRecentFiles::Add(IScriptRequestData* data, std::string& why)
 }
 
 
+bool KIDMCPRecentFiles::Holds(const IDFile& file)
+{
+	Utils<Facade::IRecentFileListFacade> recent;
+	std::string why;
+	return ListToChange(recent, why) && IndexInList(recent, file) >= 0;
+}
+
+void KIDMCPRecentFiles::TakeOut(const IDFile& file)
+{
+	Utils<Facade::IRecentFileListFacade> recent;
+	std::string why;
+	if (!ListToChange(recent, why) || IndexInList(recent, file) < 0)
+		return;
+	if (recent->RemoveFile(&file) != kSuccess)
+		ErrorUtils::PMSetGlobalErrorCode(kSuccess);
+}
+
 ErrorCode KIDMCPRecentFiles::Remove(IScriptRequestData* data, std::string& why)
 {
 	Utils<Facade::IRecentFileListFacade> recent;

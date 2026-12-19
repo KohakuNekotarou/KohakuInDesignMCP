@@ -1,4 +1,4 @@
-# Kohaku InDesign MCP: the parts written in Rust. The crates:
+# Kohaku MCP for Adobe InDesign: the parts written in Rust. The crates:
 #   kid-pdf   a PDF's page count, page boxes and InDesign's own page records, read from the file's structure
 #             (no unsafe code, no other crates)
 #   kid-svg   an SVG's text read into the paths, groups and paints InDesign can hold (no unsafe code, no other crates)

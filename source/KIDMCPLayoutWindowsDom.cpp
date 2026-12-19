@@ -33,7 +33,7 @@ IKIDMCPUiReader* QueryUi(std::string& why)
 	InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());
 	if (ui == nil)
 	{
-		why = "a window is InDesign's user interface's, and KIDMCP's user-interface half (KohakuInDesignMCPUI) is not here";
+		why = "a window is InDesign's user interface's, and KIDMCP's user-interface half (KohakuMCPforInDesignUI) is not here";
 		return nil;
 	}
 	return ui.forget();
@@ -91,7 +91,7 @@ ErrorCode KIDMCPLayoutWindowsDom::SelectedPages(IScriptRequestData* data, IScrip
 		InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());
 		if (ui == nil)
 		{
-			why = "the UI half (KohakuInDesignMCPUI) is not loaded - there is no panel to select in";
+			why = "the UI half (KohakuMCPforInDesignUI) is not loaded - there is no panel to select in";
 			return kFailure;
 		}
 		return ui->SelectPagesInPanel(db, uids, why) ? kSuccess : kFailure;
@@ -143,7 +143,7 @@ ErrorCode KIDMCPLayoutWindowsDom::SelectedLinks(IScriptRequestData* data, IScrip
 		InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());
 		if (ui == nil)
 		{
-			why = "the UI half (KohakuInDesignMCPUI) is not loaded - there is no panel to select in";
+			why = "the UI half (KohakuMCPforInDesignUI) is not loaded - there is no panel to select in";
 			return kFailure;
 		}
 		return ui->SelectLinksInPanel(db, uids, why) ? kSuccess : kFailure;

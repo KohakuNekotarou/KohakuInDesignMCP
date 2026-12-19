@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - page.kesUseMasterGrid and page.kesGridStartingPoint (2026-11-09, the second net of IDML
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - page.kesUseMasterGrid and page.kesGridStartingPoint (2026-11-09, the second net of IDML
 //  against the scripting DOM).
 //
 //  WHAT A SCRIPT GETS: a page's layout grid - whether it is its master's, and where it starts - which an IDML writes as the

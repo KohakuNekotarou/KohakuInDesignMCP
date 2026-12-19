@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - A PICTURE GROWN BY RULES: letters rewritten again and again, and the last row of them
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - A PICTURE GROWN BY RULES: letters rewritten again and again, and the last row of them
 //  walked by a turtle that draws (2026-11-15). What pageItem.kesPlot draws when its text has a line `start:`
 //  (KIDMCPPicture), and some of the named shapes of pageItem.kesShape.
 //

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - text.kesAki (2026-12-11): each character's aki as composed - the space InDesign set before
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - text.kesAki (2026-12-11): each character's aki as composed - the space InDesign set before
 //  and after its body, with tracking, kerning and tsume taken off - as a percentage of its em along the line.
 //
 //      var aki = story.texts[0].kesAki;     // [[0, 0], [0, 50], [50, 0], ...]

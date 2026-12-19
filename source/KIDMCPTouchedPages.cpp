@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP - which pages a change touched or recomposed. See KIDMCPTouchedPages.h.
+//  Kohaku MCP for Adobe InDesign - which pages a change touched or recomposed. See KIDMCPTouchedPages.h.
 //
 //  MOVED, NOT REWRITTEN (2026-10-12): the page lookup, the story walk, the page table and the three
 //  gates on the dirty set are KIDMCPPixelRun's, as measured there (its history is in git). What went

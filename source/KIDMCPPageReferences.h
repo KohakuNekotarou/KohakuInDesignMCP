@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - text.kesPageReferences (2026-12-11): the index's page references whose markers stand in a text,
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - text.kesPageReferences (2026-12-11): the index's page references whose markers stand in a text,
 //  as the DOM's PageReference objects - and so, by their parent, their topics.
 //
 //  WHY: the DOM leads from a page reference to its marker (pageReference.sourceText) and to its topic (pageReference.parent), and

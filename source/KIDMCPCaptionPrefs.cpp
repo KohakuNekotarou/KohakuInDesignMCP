@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - Caption Setup in the scripting DOM (2026-11-01).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - Caption Setup in the scripting DOM (2026-11-01).
 //
 //  WHY (2026-11-01). Measured: the DOM has no Caption Setup - `dom find=caption` answers a text variable's preference alone - so no script can read or set what Object > Captions > Caption Setup
 //  holds (ILinkCaptionPrefs). This is the surface of the plug-in KohakuExtendScriptCaptionPrefs

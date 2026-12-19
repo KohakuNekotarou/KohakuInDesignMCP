@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a font's measures on the scripting DOM's Font object (2026-11-01).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a font's measures on the scripting DOM's Font object (2026-11-01).
 //
 //  WHY: the DOM says what a font is called and whether it may be embedded, and nothing of its size: `dom find=xHeight` finds an enumerator. Text.ascent and Text.descent are of a run already composed, and x-height and cap height
 //  are nowhere - a script gets them only by setting a letter, turning it to outlines and measuring (which changes a document). Fitting a size or lining up a Latin face beside a Japanese one wants them without setting anything.

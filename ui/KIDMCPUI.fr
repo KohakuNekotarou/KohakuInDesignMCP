@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  Kohaku InDesign MCP (UI half): the plug-in's resources.
+//  Kohaku MCP for Adobe InDesign (UI half): the plug-in's resources.
 //
 //========================================================================================
 
@@ -99,7 +99,7 @@ resource PluginDependency(kSDKDefPluginDependencyResourceID)
 	kWildFS
 	{
 		kKIDMCPPluginID,		// the model half's PluginID (KIDMCPBoundaryID.h)
-		kKIDMCPPluginName,		// "KohakuInDesignMCP"
+		kKIDMCPPluginName,		// "KohakuMCPforInDesign"
 		kSDKDefPlugInMajorVersionNumber,
 		kSDKDefPlugInMinorVersionNumber,
 	}
@@ -411,7 +411,7 @@ resource KIDMCPUILogDialogWidget (kKIDMCPUILogDialogRsrcID + index_enUS)
 	kBindNone,						// Binding
 	Frame(0, 0, 680, 464)			// Frame (l,t,r,b): the least size (KIDMCPUILogDialog.cpp's kLeastWidth, kLeastHeight)
 	kTrue, kTrue,					// Visible, Enabled
-	kKIDMCPUILogDialogTitleKey,		// Dialog name: "Kohaku InDesign MCP Log"
+	kKIDMCPUILogDialogTitleKey,		// Dialog name: "Kohaku MCP for Adobe InDesign Log"
 	{
 		// ---- Show: [x] Commands [x] KMCP Tools [x] Scripts [ ] Person [x] Output   [ ] Translucent   (the MCP edition)
 		//            [ ] All commands [ ] Answers

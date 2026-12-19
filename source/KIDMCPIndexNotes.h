@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the document index's notes table (2026-12-02): every note of the document's text a row, read
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the document index's notes table (2026-12-02): every note of the document's text a row, read
 //  in C++ from the text itself.
 //
 //  WHY NOT A TABLE OF DOM PATHS like the others (KIDMCPIndexSchema): the DOM's story.notes leaves out a note in a table cell and

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a document's undo history, reduced to a seal (2026-10-12, verify V2) - and the
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a document's undo history, reduced to a seal (2026-10-12, verify V2) - and the
 //  application's own (2026-10-13, ReadApplication).
 //
 //  WHY: KIDMCPInxCache keeps each document's last known state and reuses it as the next call's "before" only while

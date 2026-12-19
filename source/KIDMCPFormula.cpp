@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a formula read and worked out, and the named shapes. See KIDMCPFormula.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a formula read and worked out, and the named shapes. See KIDMCPFormula.h.
 //
 //  THE READING AND THE WORKING OUT ARE IN RUST (2026-11-24): rust/kid-formula, reached through
 //   rust/include/kid/kid_formula.h. The text is a person's, read inside InDesign - so the reader this file held (the

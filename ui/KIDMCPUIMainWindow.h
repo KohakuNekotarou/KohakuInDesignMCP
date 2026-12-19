@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCPUI) - KIDMCPUIMainWindow.h: InDesign's own window (2026-12-11), for IKIDMCPUiReader's
+//  Kohaku MCP for Adobe InDesign (KIDMCPUI) - KIDMCPUIMainWindow.h: InDesign's own window (2026-12-11), for IKIDMCPUiReader's
 //  AppWindow / SetAppWindowBounds / SetAppWindowState - see KIDMCPUIMainWindow.cpp.
 //
 //========================================================================================

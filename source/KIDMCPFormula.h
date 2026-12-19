@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a FORMULA, as a person writes one, read and worked out: what pageItem.kesPlot draws
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a FORMULA, as a person writes one, read and worked out: what pageItem.kesPlot draws
 //  (KIDMCPFormulaPath) and the named shapes of pageItem.kesShape (2026-11-12).
 //
 //  WHAT A FORMULA IS. Lines of `name = expression`, one to a line or parted by `;`, worked out from the top for every point

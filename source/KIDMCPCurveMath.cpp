@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the arithmetic of paths. See KIDMCPCurveMath.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the arithmetic of paths. See KIDMCPCurveMath.h.
 //
 //  THE ARITHMETIC IS THE RUST PART'S (rust/kid-formula, its curve; 2026-11-24). This file hands every question on through
 //   rust/include/kid/kid_curve.h and turns the answer back into the header's own types (KIDMCPRustPaths.h): paths go

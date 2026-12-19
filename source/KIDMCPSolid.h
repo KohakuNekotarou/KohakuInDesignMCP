@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - A FLAT SHAPE PUSHED BACK TO A SOLID, and seen (2026-11-15): outlined letters as blocks,
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - A FLAT SHAPE PUSHED BACK TO A SOLID, and seen (2026-11-15): outlined letters as blocks,
 //  the way a drawing program's "extrude" makes them. The arithmetic of pageItem.kesSolid.
 //
 //  WHAT COMES OUT IS WHAT TO DRAW, IN ORDER - each an ordinary path with how much light it takes:

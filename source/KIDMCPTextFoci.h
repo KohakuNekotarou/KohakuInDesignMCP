@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - THE text_focus TOOL (2026-10-28 - the C++ strengths plan):
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - THE text_focus TOOL (2026-10-28 - the C++ strengths plan):
 //  named marks on text that follow it through typing,
 //  deleting, a Change All, Undo and Redo - one text focus each, of KIDMCP's own class (KIDMCPTextFocus.h). Pin a range
 //  by name (by its indexes, or by the text it holds), ask later where it is and what it covers, drop it.

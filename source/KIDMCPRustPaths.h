@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - HOW PATHS GO TO THE RUST PARTS AND COME BACK (2026-11-24).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - HOW PATHS GO TO THE RUST PARTS AND COME BACK (2026-11-24).
 //
 //  The arithmetic of paths and what draws with it is the Rust part's (rust/kid-formula). Its questions take paths as two
 //  lists of numbers and answer with the same (rust/include/kid/kid_curve.h says how they are laid out); this header turns

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - SVG MADE INDESIGN'S OWN PATHS (2026-11-16): the doors page.kesPlaceSVG(source[, origin]) and
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - SVG MADE INDESIGN'S OWN PATHS (2026-11-16): the doors page.kesPlaceSVG(source[, origin]) and
 //  svg.kesConvertToPaths() over KIDMCPSvg's tree. InDesign places an SVG as a picture and has no way to make it paths.
 //
 //  EVERY SHAPE A PATH ITEM OF INDESIGN'S OWN, made the way KIDMCPOffsetPath makes its new item (IPathUtils::CreateSpline, the

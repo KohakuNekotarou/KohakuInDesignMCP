@@ -1,6 +1,6 @@
 //========================================================================================
 //
-//  Kohaku InDesign MCP (model half): keeps the linker from dropping implementations nothing
+//  Kohaku MCP for Adobe InDesign (model half): keeps the linker from dropping implementations nothing
 //  appears to call. Every implementation is reached through the object model rather than by
 //  name, so without this the linker would be right to remove them.
 //

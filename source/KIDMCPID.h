@@ -1,8 +1,8 @@
 ﻿//========================================================================================
 //
-//  Kohaku InDesign MCP - IDs for the MODEL half (KIDMCP).
+//  Kohaku MCP for Adobe InDesign - IDs for the MODEL half (KIDMCP).
 //
-//  This plug-in is the non-UI side of Kohaku InDesign MCP, and it is where nearly everything is:
+//  This plug-in is the non-UI side of Kohaku MCP for Adobe InDesign, and it is where nearly everything is:
 //  the HTTP door, every tool behind it, the scripting DOM (app.kes*) and the instruments. The UI
 //  half (KIDMCPUI) holds only what needs a person in front of it - the menu-bar column and its
 //  items, the blue pencil, and the few implementations that need WidgetBin.lib.
@@ -24,7 +24,7 @@
 #include "KIDMCPBoundaryID.h"	// kKIDMCPCompanyKey / kKIDMCPProductName / kKIDMCPVersion / kKIDMCPAuthor / kKIDMCPPluginName / kKIDMCPPrefix / kKIDMCPPluginID - shared with KIDMCPUI
 
 // Plug-in:
-#define kKIDMCPFileName		"KohakuInDesignMCP"		// Base name of the build output: KohakuInDesignMCP.pln and its "(KohakuInDesignMCP Resources)" folder. MUST match the vcxproj TargetName in all four configurations - the SDK's stock TargetName would append ".sdk", and leaving that in place means two plug-ins on disk fighting over one set of IDs.
+#define kKIDMCPFileName		"KohakuMCPforInDesign"		// Base name of the build output: KohakuMCPforInDesign.pln and its "(KohakuMCPforInDesign Resources)" folder. MUST match the vcxproj TargetName in all four configurations - the SDK's stock TargetName would append ".sdk", and leaving that in place means two plug-ins on disk fighting over one set of IDs.
 
 
 
@@ -244,7 +244,9 @@ DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPREPEATCONTROL, kKIDMCPPrefix + 21)
 //  Not given again: a settings file or a saved state of the day may still name it.)
 // The click events (2026-12-11) - IKIDMCPClickControl.h.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPCLICKCONTROL, kKIDMCPPrefix + 23)
-// next free InterfaceID: kKIDMCPPrefix + 24
+// "Save a Copy at Each Task Start" (2026-12-18 - IKIDMCPCopySwitch.h). On kKIDMCPHttpControlBoss, beside the file switch.
+DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPCOPYSWITCH, kKIDMCPPrefix + 24)
+// next free InterfaceID: kKIDMCPPrefix + 25
 
 // MessageIDs:
 // The one thing the model half broadcasts: "what the menu-bar column should say has changed."
@@ -343,7 +345,9 @@ DECLARE_PMID(kImplementationIDSpace, kKIDMCPRepeatControlImpl, kKIDMCPPrefix + 4
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPClickControlImpl, kKIDMCPPrefix + 49)
 // What InDesign skipped reading an IDML or a snippet (2026-12-17) - IINXErrorHandler, KIDMCPImportProblems.cpp.
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPINXErrorHandlerImpl, kKIDMCPPrefix + 50)
-// next free ImplementationID: kKIDMCPPrefix + 51
+// "Save a Copy at Each Task Start" (2026-12-18, KIDMCPTaskCopy.cpp).
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPCopySwitchImpl, kKIDMCPPrefix + 51)
+// next free ImplementationID: kKIDMCPPrefix + 52
 
 // Resource IDs:
 /** The icon a .py has in the Scripts panel (KIDMCP.fr; the runner's GetFileIcon): PNGA / PNGAD at 16, +kHIDPIIconOffset
@@ -762,7 +766,8 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportMessagesPropertyScriptElement, kKI
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportAlertHarmlessPropertyScriptElement, kKIDMCPBand2Prefix + 31)	// app.kesImportAlertHarmless
 // A document's own task start (2026-12-18) - KIDMCPTaskSource.
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTaskStartStampPropertyScriptElement, kKIDMCPBand2Prefix + 32)	// document.kesTaskStartStamp
-// next free ScriptInfoID: kKIDMCPBand2Prefix + 33
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPMissingFontsPropertyScriptElement, kKIDMCPBand2Prefix + 33)	// document.kesMissingFonts (2026-12-18)
+// next free ScriptInfoID: kKIDMCPBand2Prefix + 34
 
 // InvalHandlerIDs: none.
 // kKIDMCPPencilUndoInvalHandlerID (kKIDMCPPrefix + 0) was the Blue Pencil's modified-flag inval

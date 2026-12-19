@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - paths out of arithmetic, for a script. See KIDMCPFormulaPath.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - paths out of arithmetic, for a script. See KIDMCPFormulaPath.h.
 //
 //========================================================================================
 

@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  Kohaku InDesign MCP (model half): the implementation factory list.
+//  Kohaku MCP for Adobe InDesign (model half): the implementation factory list.
 //
 //  A LINE ADDED HERE RE-RUNS THE RESOURCE COMPILER BY ITSELF: both copies of the vcxproj list this
 //  file in the .fr's AdditionalInputs. (Without that the compiler looks at the .fr's timestamp only,

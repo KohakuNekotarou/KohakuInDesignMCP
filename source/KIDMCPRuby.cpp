@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP)
+//  Kohaku MCP for Adobe InDesign (KIDMCP)
 //
 //  See KIDMCPRuby.h for what this tool is for and why the safety lives in three places rather
 //  than in a check. This file is the SDK side of the line KIDMCPRubyMarkup draws: it walks

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the document index's tables: what each holds, written as DOM paths (2026-11-17).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the document index's tables: what each holds, written as DOM paths (2026-11-17).
 //
 //  A TABLE'S OBJECTS are steps from the document separated by "/": a property that holds objects ("allPageItems") or a
 //   collection by its plural name ("stories/paragraphs"). A COLUMN is a path from the row's object: steps separated by ".";

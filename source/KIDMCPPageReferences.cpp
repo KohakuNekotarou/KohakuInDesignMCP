@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - text.kesPageReferences (2026-12-11). What and why: KIDMCPPageReferences.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - text.kesPageReferences (2026-12-11). What and why: KIDMCPPageReferences.h.
 //
 //========================================================================================
 

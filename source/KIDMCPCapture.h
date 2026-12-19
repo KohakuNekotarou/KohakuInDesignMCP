@@ -6,7 +6,7 @@
 //
 //  WHY THIS IS THE ONE TOOL THAT COULD NOT BE ANYTHING ELSE
 //
-//  Everything else Kohaku InDesign MCP does over MCP could be done without MCP. A shell command can
+//  Everything else Kohaku MCP for Adobe InDesign does over MCP could be done without MCP. A shell command can
 //  open the pipe; COM's DoScript can run a script and print what it returns; either way the
 //  answer arrives as text and text is what a terminal carries. Measured 2026-08-24: the console
 //  inside InDesign reaches InDesign through plain COM with no server in between.

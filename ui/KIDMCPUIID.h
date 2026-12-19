@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  Kohaku InDesign MCP - IDs for the UI half (KIDMCPUI).
+//  Kohaku MCP for Adobe InDesign - IDs for the UI half (KIDMCPUI).
 //
 //  This plug-in owns everything a person sees or presses: the menu-bar column and its items, the
 //  About item, and the Blue Pencil (tool, tracker, note dialog) - plus the implementations the
@@ -23,8 +23,8 @@
 #include "KIDMCPBoundaryID.h"	// kKIDMCPCompanyKey / kKIDMCPProductName / kKIDMCPVersion / kKIDMCPAuthor - one definition, shared with the model half
 
 // Plug-in:
-#define kKIDMCPUIPluginName	"KohakuInDesignMCPUI"	// Internal name: the .rc InternalName. Renamed with the plug-in on 2026-08-26 - see the note on kKIDMCPPluginName in KIDMCPBoundaryID.h for what actually reads it.
-#define kKIDMCPUIFileName	"KohakuInDesignMCPUI"	// Base name of the build output: KohakuInDesignMCPUI.pln and its "(KohakuInDesignMCPUI Resources)" folder. MUST match the vcxproj TargetName in all four configurations.
+#define kKIDMCPUIPluginName	"KohakuMCPforInDesignUI"	// Internal name: the .rc InternalName. Renamed with the plug-in on 2026-08-26 - see the note on kKIDMCPPluginName in KIDMCPBoundaryID.h for what actually reads it.
+#define kKIDMCPUIFileName	"KohakuMCPforInDesignUI"	// Base name of the build output: KohakuMCPforInDesignUI.pln and its "(KohakuMCPforInDesignUI Resources)" folder. MUST match the vcxproj TargetName in all four configurations, and be the model's kKIDMCPFileName followed by UI: the model half finds this half by that name (KIDMCPPlugInManager.cpp).
 #define kKIDMCPUIPrefixNumber	0x1EB700		// The band Adobe registered for this half on 2026-11-06 (0x1EB700-0x1EB7FF): 256 slots in every ID space. Until then 0x1EA880, the upper half of KIDMCP's band - the ActionIDs were 2009216 + N there and are 2012928 + N here, so a keyboard shortcut given to an old number is gone.
 
 // Plug-in Prefix: (please change kKIDMCPUIPrefixNumber above to modify the prefix.)
@@ -226,7 +226,7 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIVerifyEveryChangeActionID, kKIDMCPUIPrefix
 	framework supplies a tool's own selection action (another plug-in's code works the same way). */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIPencilToolActionID, kKIDMCPUIPrefix + 14)
 /** "Stop the Running Script" (2026-11-05) - a slot for a KEY, not a command: the person gives it one in Edit > Keyboard Shortcuts
-	(Palette Menus, "Kohaku InDesign MCP: Stop the Running Script"; the person registers it - none ships),
+	(Palette Menus, "Kohaku MCP for Adobe InDesign: Stop the Running Script"; the person registers it - none ships),
 	and the model half's stop window (KIDMCPScriptStop) takes that key from Windows while a runaway script holds the main thread
 	(IKIDMCPUiReader::StopScriptKeys). NO MENU ITEM: InDesign runs an action only when its main thread is free, which is when no
 	script runs - from a menu it would be an item that does nothing. DoAction does nothing for that reason, and a press that
@@ -240,7 +240,7 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIStopScriptActionID, kKIDMCPUIPrefix + 15)
 /** THE SAMPLE SCRIPTS (2026-11-07 - menu items that do, with the properties and methods this plug-in adds, what could not be
 	done or was hard before; each usable as an action, without making a document from scratch) - KMCP > ExtendScript Samples.
 	Each runs one of docs/samples/*.jsx on the FRONT DOCUMENT as it is - nothing is made to show it off - in an engine of its own
-	(KIDMCPUISamples.cpp). Each is an action, so Edit > Keyboard Shortcuts gives it a key (Palette Menus, "Kohaku InDesign MCP:
+	(KIDMCPUISamples.cpp). Each is an action, so Edit > Keyboard Shortcuts gives it a key (Palette Menus, "Kohaku MCP for Adobe InDesign:
 	<name>") - which Inks Under the Pointer needs: from a menu, the pointer is on the menu. */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISamplePressCheckActionID,		kKIDMCPUIPrefix + 18)	// press-check.jsx
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISampleNoBreakActionID,		kKIDMCPUIPrefix + 19)	// mark-no-break-text.jsx
@@ -432,7 +432,11 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIImportAlertActionID,	kKIDMCPUIPrefix + 149
 /** Warn Even About Harmless Skips (2026-12-18), under Preferences: app.kesImportAlertHarmless's choice - the warning lists what
 	is harmless too, marked. Anyone's, as the one above. */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIImportHarmlessActionID,	kKIDMCPUIPrefix + 150)
-// next free ActionID: kKIDMCPUIPrefix + 151
+/** Save a Copy at Each Task Start (2026-12-18), under MCP Settings: a copy of each document beside it at each task start
+	(IKIDMCPCopySwitch.h). A person's - a script and the door's own press are refused, either way. */
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopySwitchActionID,	kKIDMCPUIPrefix + 151)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUITakeBackJobActionID,	kKIDMCPUIPrefix + 152)	// (2026-12-19) History: Take Back the Job (N documents)...
+// next free ActionID: kKIDMCPUIPrefix + 153
 
 // WidgetIDs:
 // kKIDMCPUIPrefix + 0 and + 1 (WidgetIDSpace) were the console dialog and its body, removed 2026-09-02.
@@ -481,6 +485,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // (1.1 and 1.2 were Undo to Task Start / Redo to Task End, 2026-11-05 to 2026-11-08 - retired with their ActionIDs.)
 #define kKIDMCPUIHistoryTaskStartMenuItemPosition	1.1	// (2026-11-08) under Start Task Now: back (or forward) to its step in History
 #define kKIDMCPUIHistoryRedoAllMenuItemPosition		1.2	// (2026-11-09) and every step of the redo side redone
+#define kKIDMCPUITakeBackJobMenuItemPosition		1.15	// (2026-12-19) every document of the job back to its own task start
 #define kKIDMCPUICommandLogMenuItemPosition	1.6	// (2026-11-08) the log of the job and everything else - with the task's items
 // (1.5 was Compare with another plug-in's slot, retired on 2026-10-12.)
 // (1.7, 1.75 and 1.8 were the Copy ... from Task Start items' slots, off the menu on 2026-11-06.)
@@ -505,6 +510,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // AFTER THE DOOR, IN THE ALPHABETICAL ORDER OF THE NAMES THE MENU SHOWS (2026-11-10): Allow..., Print..., Save..., Verify...
 //  A new item goes where its name puts it.
 #define kKIDMCPUIPrintPencilMenuItemPosition	3.5	// (2026-11-10) the marks into print and PDF - the one of the six that is not kept
+#define kKIDMCPUICopySwitchMenuItemPosition	3.6	// (2026-12-18) a copy of each document at each task start - by name, before Save Debug Info
 #define kKIDMCPUIFileSwitchMenuItemPosition	3.7	// (2026-11-07) files of this plug-in's own on the PC
 // (1.8 on the column was Remember KIDMCP Dialogs' from 2026-11-18 to 2026-12-18 - under Preferences since, above; 1.7 was the
 //  Last Action sub-menu's, 2026-11-17 to 2026-12-13.)
@@ -647,12 +653,18 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 #define kKIDMCPUIHttpServerMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIHttpServerMenuKey"
 #define kKIDMCPUIInputSwitchMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIInputSwitchMenuKey"
 #define kKIDMCPUIFileSwitchMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIFileSwitchMenuKey"
+#define kKIDMCPUICopySwitchMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUICopySwitchMenuKey"	// (2026-12-18) the key check: no other key
 // (2026-11-24) The door's first alert: the button that copies the line registering an MCP client (KIDMCPDoorPass.h). Its length
 //  and character sum are no other own key's (the key check).
 #define kKIDMCPUICopyConnectLineKey		kKIDMCPUIStringPrefix "kKIDMCPUICopyConnectLineKey"
 // (2026-11-24) The switches' alert: the button that shows the settings file in Explorer. No other own key shares its length and
 //  character sum (the key check).
 #define kKIDMCPUIShowSettingsFileKey	kKIDMCPUIStringPrefix "kKIDMCPUIShowSettingsFileKey"
+// (2026-12-19, stage 2 Task 4) History: Go to Start Task's question for a start the AI took - its Go Back and Show Where buttons.
+#define kKIDMCPUIGoBackButtonKey		kKIDMCPUIStringPrefix "kKIDMCPUIGoBackButtonKey"
+#define kKIDMCPUIShowWhereButtonKey		kKIDMCPUIStringPrefix "kKIDMCPUIShowWhereButtonKey"
+#define kKIDMCPUITakeBackJobMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUITakeBackJobMenuKey"	// (2026-12-19, stage 2 Task 7)
+#define kKIDMCPUITakeBackButtonKey		kKIDMCPUIStringPrefix "kKIDMCPUITakeBackButtonKey"
 // (2026-11-10) "Print Blue Pencil Marks" - its length and character sum are no other own key's (the key check).
 #define kKIDMCPUIPrintPencilMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIPrintPencilMenuKey"
 #define kKIDMCPUIVerifyEveryChangeMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIVerifyEveryChangeMenuKey"
@@ -678,12 +690,12 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // (2026-11-10) "Properties and Methods Added to Scripts..." (named "Script Reference on the Web..." until 2026-11-16 - the key kept)
 // and the page it opens: what this plug-in adds to scripting, with samples.
 #define kKIDMCPUIScriptReferenceMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIScriptReferenceMenuKey"
-#define kKIDMCPUIScriptReferenceURL		"https://kohakunekotarou.github.io/KohakuInDesignMCP/"	// (2026-12-13) the public repository's page
+#define kKIDMCPUIScriptReferenceURL		"https://kohakunekotarou.github.io/KohakuMCPforInDesign/"	// (2026-12-13) the public repository's page
 // (2026-11-16) "Using Python in InDesign..." and the page it opens: this plug-in's Python, from a first script to what KIDMCP adds.
 //  NOT "...PythonGuideMenuKey": that one shares its length and character sum (35, 3046) with kKIDMCPUISamplesCopyMenuKey, and one
 //   of the two would show its internal name (the key check; this one: 35, 3070, no other key).
 #define kKIDMCPUIUsingPythonMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIUsingPythonMenuKey"
-#define kKIDMCPUIPythonGuideURL			"https://kohakunekotarou.github.io/KohakuInDesignMCP/python.html"	// (2026-12-14) the public repository's Python page
+#define kKIDMCPUIPythonGuideURL			"https://kohakunekotarou.github.io/KohakuMCPforInDesign/python.html"	// (2026-12-14) the public repository's Python page
 #define kKIDMCPUIStopScriptMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIStopScriptMenuKey"	// the action's name in Keyboard Shortcuts (2026-11-05)
 #define kKIDMCPUICommandLogMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUICommandLogMenuKey"	// "Command Log..." (2026-11-08)
 // (2026-11-08) "History: Go to Start Task" - shares its length and character sum with no own plug-in's key
@@ -799,7 +811,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // The Keyboard Shortcuts editor's Product Areas for this plug-in's commands (2026-09-03 - the menu items made
 // shortcut-assignable). The KEY goes in the area field of each ActionDef, and the string table resolves it to the
 // VALUE. AREAS OF THEIR OWN, AS A MENU-BAR COLUMN'S (2026-11-17): until then the column's commands were filed under
-// "Palette Menus" as "Kohaku InDesign MCP: <name>" - another plug-in's shape, a panel's - though KMCP is no panel. InDesign files
+// "Palette Menus" as "Kohaku MCP for Adobe InDesign: <name>" - another plug-in's shape, a panel's - though KMCP is no panel. InDesign files
 // each menu-bar column's commands under an area of its own ("KBSCE Object menu", "KBSCE Scripts menu" - ActionDefs.h),
 // and ActionDefs.h lets a third party make a new one (Adobe's own: SDKDef.h's kSDKPluginActionArea, "KBSCE SDK
 // Plug-Ins"). So: KMCP's commands under "KIDMCP Menu", and the Last column's under "Last Action Menu". A value with no

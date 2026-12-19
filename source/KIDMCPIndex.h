@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the document index: a document's numbers as SQL tables, kept fresh in memory (2026-11-17).
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the document index: a document's numbers as SQL tables, kept fresh in memory (2026-11-17).
 //
 //  WHY: the ears - capture is how a document is seen; this is how its numbers are heard: one SQL statement, its rows (about a
 //   millisecond once a table is read, against one

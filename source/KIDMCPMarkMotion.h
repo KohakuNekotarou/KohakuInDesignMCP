@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP)
+//  Kohaku MCP for Adobe InDesign (KIDMCP)
 //
 //  How a mark of the client's moves (2026-11-02 - the client's marks, made to serve a video recording): mark add draw_ms draws it the way a hand would - a line or a frame grows along
 //  its own path, a ring is drawn round a thing, a wash sweeps over the words like a highlighter, a caption is written a letter at

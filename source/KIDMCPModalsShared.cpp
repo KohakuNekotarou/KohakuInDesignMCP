@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the part of KIDMCPModals both editions build: what a dialog of this process is,
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the part of KIDMCPModals both editions build: what a dialog of this process is,
 //  and whether one holds the user. The scripts-only edition (KIDMCP_SCRIPTS_ONLY) lists and answers no dialog, but it
 //  dispatches script events, which wait while a dialog holds the user (KIDMCPCommandEvents' AtTheTop). See KIDMCPModals.h.
 //

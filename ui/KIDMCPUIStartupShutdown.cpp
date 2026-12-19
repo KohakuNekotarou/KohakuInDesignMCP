@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCPUI) - startup/shutdown service for the UI half.
+//  Kohaku MCP for Adobe InDesign (KIDMCPUI) - startup/shutdown service for the UI half.
 //
 //  At shutdown it takes down what the command log's dialog put up - its timer, its pointer hook, its window's procedure, each a
 //  raw pointer into this DLL (KIDMCPUILogDialog.h). It starts and stops the record of the person's recent actions
@@ -28,7 +28,7 @@
 #include "KIDMCPUILogDialog.h"		// the command log's timer, pointer hook and window procedure - taken down at shutdown (2026-11-08)
 #include "KIDMCPUIRepeat.h"			// the person's recent actions (2026-11-17): the watch and its observer, when the switch was left on
 
-/** Implements IStartupShutdownService for the UI half of Kohaku InDesign MCP. */
+/** Implements IStartupShutdownService for the UI half of Kohaku MCP for Adobe InDesign. */
 class KIDMCPUIStartupShutdown : public CPMUnknown<IStartupShutdownService>
 {
 public:

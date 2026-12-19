@@ -19,6 +19,8 @@
 //        InDesign read them placing it (IGraphicChannelInfo).
 //    document.kesGraphicFonts (2026-11-18) - the fonts the document's placed graphics name and do not carry, as Find Font lists
 //        them: [name, graphic, embedded, missing] each (IDocumentFontUsage).
+//    document.kesMissingFonts (2026-12-18) - the fonts the document uses that this computer has not got, as Find Font lists
+//        them: [name, style] each (IDocumentFontUsage) - document.fonts leaves such a font out.
 //
 //========================================================================================
 
@@ -46,7 +48,7 @@ namespace KIDMCPItemFacts
 	bool PathLength(const UIDRef& item, PMReal& length, std::string& why);
 
 	/** kesPixelWidth / kesPixelHeight (whole numbers), kesPathLength (the script's units), kesHasTransparency (Boolean),
-		kesSpotColors (the swatches), kesSpotChannels or kesGraphicFonts (rows) - read-only. */
+		kesSpotColors (the swatches), kesSpotChannels, kesGraphicFonts or kesMissingFonts (rows) - read-only. */
 	ErrorCode Get(IScriptRequestData* data, IScript* script, const ScriptID& propID, std::string& why);
 }
 

@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP UI (KIDMCPUI) - the listeners of the person's recent actions (2026-11-17; app.kesWatchActions and
+//  Kohaku MCP for Adobe InDesign UI (KIDMCPUI) - the listeners of the person's recent actions (2026-11-17; app.kesWatchActions and
 //  app.kesRecentActions since 2026-12-13): the component every action is given as its kPostNotify while the switch is on, the
 //  session's observer of the model half's kKIDMCPRepeatChangedMessage (a style a person applied), and the palette manager's
 //  service that takes the watch back before the palettes close at quit. Each only passes what it heard to KIDMCPUIRepeat.

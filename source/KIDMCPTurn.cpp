@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a flat shape turned in space: see KIDMCPTurn.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a flat shape turned in space: see KIDMCPTurn.h.
 //
 //  THE ARITHMETIC IS THE RUST PART'S (rust/kid-formula, its turn; 2026-11-24): this file hands every question on through
 //   rust/include/kid/kid_draw.h.

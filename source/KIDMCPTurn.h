@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - A FLAT SHAPE TURNED IN SPACE and seen from before it (2026-11-15): the arithmetic of
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - A FLAT SHAPE TURNED IN SPACE and seen from before it (2026-11-15): the arithmetic of
 //  pageItem.kesTurn. A snowflake that turns round like a coin on its edge, tips away, rolls, grows - a picture of it for
 //  every angle is an animation.
 //

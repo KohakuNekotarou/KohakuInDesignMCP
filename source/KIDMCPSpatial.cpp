@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - where page items stand, asked of many at once. KIDMCPSpatial.h says what and why.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - where page items stand, asked of many at once. KIDMCPSpatial.h says what and why.
 //
 //========================================================================================
 
@@ -16,6 +16,7 @@
 #include "IHierarchy.h"
 #include "ILayoutUtils.h"				// PageType
 #include "IPageItemTypeUtils.h"			// IsGroup - the one item whose items are asked of
+#include "IMasterSpreadList.h"			// a document's parent spreads - kesItemsLeaving asks them too
 #include "IPageList.h"
 #include "IPageSetupPrefs.h"			// the document's bleed and slug
 #include "IPathGeometry.h"
@@ -559,6 +560,14 @@ ErrorCode KIDMCPSpatial::ItemsLeaving(ScriptID methodID, IScriptRequestData* dat
 	{
 		why = "this is no document and no spread";
 		return kFailure;
+	}
+	// A document's parent spreads are asked too, after its own (2026-12-18): an item on a parent shows on every page that uses it,
+	// and a folio that landed on a parent's pasteboard was named nowhere. Its other questions stay with its own spreads.
+	if (asDocument != nil)
+	{
+		InterfacePtr<IMasterSpreadList> masters(doc, UseDefaultIID());
+		for (int32 m = 0; masters != nil && m < masters->GetMasterSpreadCount(); ++m)
+			spreads.push_back(masters->GetNthMasterSpreadUID(m));
 	}
 	int edge = 0;		// 0 the pages, 1 with the bleed, 2 with the slug
 	ScriptData e;

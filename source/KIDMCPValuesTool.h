@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the `values` tool, and what every call gets from it (2026-11-01). See KIDMCPAllValues.h for what is read.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the `values` tool, and what every call gets from it (2026-11-01). See KIDMCPAllValues.h for what is read.
 //
 //  THE TOOL (a checker of every property's change): take, do anything - a script, invoke_action, click_widget, a person's hand - then diff. The answer after a script says what its
 //   commands named; this says what differs, by reading everything twice, so it does not depend on anything having been named. Also: compare (two objects, or two documents), find (who holds this value),

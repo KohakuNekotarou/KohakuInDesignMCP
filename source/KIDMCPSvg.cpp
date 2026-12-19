@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - SVG read into shapes InDesign can hold: see KIDMCPSvg.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - SVG read into shapes InDesign can hold: see KIDMCPSvg.h.
 //
 //  THE READING IS IN RUST (2026-11-24): rust/kid-svg, reached through the C entry points of rust/kid-capi
 //   (rust/include/kid/kid_svg.h, linked as kohaku_idmcp.lib). An SVG is somebody else's bytes, read inside InDesign - so

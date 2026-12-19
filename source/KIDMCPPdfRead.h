@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - a PDF's page count, read from the file's own structure.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - a PDF's page count, read from the file's own structure.
 //
 //  WHY THIS EXISTS. app.kesPDFPageCount asked InDesign's importer, the only public way in: place page k on a hidden
 //  sheet, see whether page k came back, double and halve (KIDMCPPdfShot::PageCount). Right, but a dozen placements for a

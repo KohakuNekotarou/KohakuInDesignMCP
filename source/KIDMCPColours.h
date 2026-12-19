@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - A COLOUR BY ITS VALUES, made once (2026-11-16): the colour a door paints with when a script
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - A COLOUR BY ITS VALUES, made once (2026-11-16): the colour a door paints with when a script
 //  or a file gives numbers rather than a swatch - text.kesColorFrom and kesStyleEach (KIDMCPFormulaText), an SVG's fills and
 //  strokes (KIDMCPSvgPlace). One the document has already (named or not) is used again; else a new UNNAMED process colour, not
 //  among the Swatches panel's - so a picture of a thousand colours does not leave a thousand swatches.

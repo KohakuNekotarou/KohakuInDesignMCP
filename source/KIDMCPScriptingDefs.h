@@ -1,6 +1,6 @@
 ﻿//========================================================================================
 //
-//  Kohaku InDesign MCP (model half): the four-character codes this plug-in publishes.
+//  Kohaku MCP for Adobe InDesign (model half): the four-character codes this plug-in publishes.
 //
 //  A script engine matches on the four characters, never on the C++ name beside them, so these
 //  are allocated centrally in a registry and checked against four
@@ -8,7 +8,7 @@
 //  header, and the registry's RETIRED lines. Skipping the fourth is how a code that was
 //  deliberately withdrawn gets handed out again.
 //
-//  The scheme is [kind][K][tag][member], and Kohaku InDesign MCP's first tag is 'M' - MCP (the
+//  The scheme is [kind][K][tag][member], and Kohaku MCP for Adobe InDesign's first tag is 'M' - MCP (the
 //  later ones are noted where each begins). The seven 'pKN*' codes it had under its first name
 //  are RETIRED in the registry: a code that was deliberately withdrawn must never be handed out again.
 //
@@ -146,7 +146,7 @@ enum KIDMCPScriptEnumerators
 	en_KIDMCPPlugInKindRequired             = 'nKFr',	//   KesPlugInKind.REQUIRED - InDesign's own, .rpln
 	en_KIDMCPPlugInKindAdobe                = 'nKFa',	//   KesPlugInKind.ADOBE - Adobe's, .apln: InDesign warns at its start when one is left out
 	en_KIDMCPPlugInKindOther                = 'nKMY',	//   KesPlugInKind.OTHER - a third party's or one's own, .pln
-	en_KIDMCPPlugInKindThis                 = 'nKFt',	//   KesPlugInKind.THIS - Kohaku InDesign MCP's two
+	en_KIDMCPPlugInKindThis                 = 'nKFt',	//   KesPlugInKind.THIS - Kohaku MCP for Adobe InDesign's two
 	en_KIDMCPKinsoku                        = 'nKDK',	// KesKinsoku - the type (2026-12-10; tag D - the letters of nKM? are all taken)
 	en_KIDMCPKinsokuNone                    = 'none',	//   KesKinsoku.NONE
 	en_KIDMCPKinsokuPushedIn                = 'nKDi',	//   KesKinsoku.PUSHED_IN
@@ -324,6 +324,7 @@ enum KIDMCPScriptProperties
 	// The characters whose glyph the font lacks - InDesign's pink boxes - of a story (2026-11-04 - KIDMCPMissingGlyphs.cpp).
 	p_KIDMCPMissingGlyphs			= 'pKDg',	// g=missing Glyphs
 	p_KIDMCPMissingMarkGlyphs		= 'pKD6',	// 6: one of the last free in pKD?; the glyphs of ruby, kenten, bullets and paragraph numbers (2026-12-13)
+	p_KIDMCPMissingFonts			= 'pKD7',	// 7: the next free in pKD?; the document's missing fonts as Find Font lists them (2026-12-18)
 	// ('eKDg', 'pKDj', 'pKDq' and 'pKDu' were kesFindMissingGlyphs and its arguments layers, pasteboard and nonprinting - 2026-11-04
 	// to 2026-12-13. RETIRED, NOT FREE: they are in the list registered with Adobe.)
 	// app.kesShowCommandLog() - the command log's window opened from a script (2026-12-13 - the UI half's KIDMCPUILogDialog,

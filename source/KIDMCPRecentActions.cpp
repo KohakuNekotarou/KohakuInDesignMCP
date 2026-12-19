@@ -2,7 +2,7 @@
 //
 //  Owner: KohakuNekotarou
 //
-//  Kohaku InDesign MCP (KIDMCP) - the person's recent actions for scripts (2026-12-13). See KIDMCPRecentActions.h.
+//  Kohaku MCP for Adobe InDesign (KIDMCP) - the person's recent actions for scripts (2026-12-13). See KIDMCPRecentActions.h.
 //
 //========================================================================================
 
@@ -150,7 +150,7 @@ void Book(uint32 msecs)
 		gTimer->StartTimer(Fired, msecs, nil);	// 0 = the very next idle
 }
 
-/** The UI half's reader on the session; nil without it (InDesign without its user interface, or KohakuInDesignMCPUI not loaded). */
+/** The UI half's reader on the session; nil without it (InDesign without its user interface, or KohakuMCPforInDesignUI not loaded). */
 IKIDMCPUiReader* QueryUi()
 {
 	InterfacePtr<IKIDMCPUiReader> ui(GetExecutionContextSession(), UseDefaultIID());
@@ -230,7 +230,7 @@ ErrorCode KIDMCPRecentActions::Access(ScriptID propID, IScriptRequestData* data,
 	InterfacePtr<IKIDMCPUiReader> ui(QueryUi());
 	if (ui == nil)
 	{
-		why = "the person's actions are heard by KIDMCP's user-interface half (KohakuInDesignMCPUI), and it is not here";
+		why = "the person's actions are heard by KIDMCP's user-interface half (KohakuMCPforInDesignUI), and it is not here";
 		return kFailure;
 	}
 	return ui->WatchActions(on != kFalse, why) ? kSuccess : kFailure;

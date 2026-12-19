@@ -167,6 +167,7 @@ void KIDMCPDocWatchResponder::Respond(ISignalMgr* signalMgr)
 		const ServiceID id = signalMgr->GetServiceID();
 		const bool documentSignal = id == kAfterNewDocSignalResponderService || id == kAfterOpenDocSignalResponderService
 			|| id == kBeforeCloseDocSignalResponderService || id == kAfterCloseDocSignalResponderService
+			|| id == kBeforeSaveDocSignalResponderService
 			|| id == kAfterSaveDocSignalResponderService || id == kAfterSaveAsDocSignalResponderService;
 		if (documentSignal && !IDThreading::IsMainThreadDomain())
 		{

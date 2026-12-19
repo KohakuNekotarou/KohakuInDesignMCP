@@ -39,7 +39,7 @@
 //! tree on a thread of its own ([Evaluation]), waited for a little at a time and cancelled; it reads nothing from
 //! outside the tree.
 //!
-//! SHARED: Kohaku InDesign MCP holds this crate; another plug-in borrows it (its Rust half links it by path), so
+//! SHARED: Kohaku MCP for Adobe InDesign holds this crate; another plug-in borrows it (its Rust half links it by path), so
 //! a change here changes what another plug-in's Find: XPath lists too.
 
 #![forbid(unsafe_code)]
