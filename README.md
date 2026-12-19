@@ -219,6 +219,12 @@ What you add to InDesign's scripting is also how InDesign writes and reads IDML 
 - **A property you add to an object in a document is written into IDML.** InDesign writes every scripting property of a page item, a story, a font, a document... into an exported IDML file, whether or not anyone used it, and reads it back on opening - into a file that may go to someone without your plug-in. To keep one out and still have it in scripting, add a second `VersionedScriptElementInfo` resource whose context is `kINXScriptManagerBoss` and list it under a `Provider` of `kNotSupported`. InDesign's SDK describes this in `source/sdksamples/basicshape/BscShp.fr` ("the preferred approach going forward"); this repository does it in `source/KIDMCP.fr` (search for `kNotSupported`).
 - To see what InDesign skipped reading a file - an unknown property, a value it does not take - this plug-in has `app.kesCheckFile(file)` (0.3.8 - in 0.3.7 it was `app.kesCheckImport(file)`: it reads the file and keeps nothing, and the old name read as if it imported).
 
+### If you ship a plug-in built on this code: two requests
+The MIT License asks only that the copyright notice and the licence text stay with the code. Beyond that, two requests - requests, not conditions:
+
+- **Say where it came from.** In your plug-in's About box or its README: "Based on Kohaku MCP for Adobe InDesign by KohakuNekotarou".
+- **Give it a name and IDs of its own.** Please do not ship it under the name Kohaku, and do not keep this plug-in's IDs: its plug-in prefixes (registered with Adobe for this plug-in), the script IDs listed in `SCRIPT-IDS.md`, and the `kes` at the head of its script names. Two plug-ins with the same IDs or the same script names in one InDesign collide - yours and this one, in the same person's InDesign. Adobe registers a prefix of your own for you (the InDesign SDK's documentation says how).
+
 ## About Creation
 This plug-in was designed and implemented by **KohakuNekotarou** in collaboration with Anthropic's AI, **Claude (Claude Code)**.
 
